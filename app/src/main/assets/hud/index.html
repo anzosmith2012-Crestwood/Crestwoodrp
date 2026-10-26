@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
+    <script src="common/capital-responsive.js"></script>
+    <title>Crestwood HUD</title>
+    <link rel="stylesheet" href="hud.css" />
+    <link rel="stylesheet" href="hud-finance.css" />
+    <link rel="stylesheet" href="literal-hud.css" />
+    <link rel="stylesheet" href="hud-glass.css" />
+    <link rel="stylesheet" href="minimap.css" />
+    <link rel="stylesheet" href="objectives.css" />
+    <script src="gps/gps-route.js" defer></script>
+    <script src="minimap.js" defer></script>
+    <script src="objectives.js" defer></script>
+    <script src="hud.js" defer></script>
+  </head>
+  <body>
+    <main class="hud-root" aria-label="HUD Crestwood">
+      <div class="minimap-frame" role="button" tabindex="-1" aria-label="Ouvrir la carte"><canvas class="minimap-canvas"></canvas><i></i><i></i><i></i><i></i></div>
+
+      <!-- Objectifs de mission (metiers, missions...) : pilote par le serveur ("@obj", dialogue 9650) -->
+      <section class="obj-tracker" id="objTracker" aria-live="polite" aria-label="Objectifs" hidden>
+        <header class="obj-head"><strong id="objTitle">MISSION</strong><small id="objSub"></small></header>
+        <ol class="obj-list" id="objList"></ol>
+      </section>
+
+      <img class="project-logo hud-movable" data-hud-key="logo" src="assets/project-logo.png" alt="Crestwood" />
+
+      <section class="literal-status-bars hud-movable" data-hud-key="status" aria-label="Statut du personnage">
+        <div class="literal-life-box health" data-status="health" style="--status-fill: 100%" aria-label="Santé"><div class="literal-image-box"><img src="original-speedometer/assets/images/heart.svg" alt="" /></div><div class="literal-life-bar"></div></div>
+        <div class="literal-life-box hunger" data-status="hunger" style="--status-fill: 100%" aria-label="Faim"><div class="literal-image-box"><img src="original-speedometer/assets/images/food.svg" alt="" /></div><div class="literal-life-bar"></div></div>
+        <div class="literal-life-box thirst" data-status="thirst" style="--status-fill: 100%" aria-label="Soif"><div class="literal-image-box"><img src="original-speedometer/assets/images/water.svg" alt="" /></div><div class="literal-life-bar"></div></div>
+        <div class="literal-life-box energy" data-status="energy" style="--status-fill: 100%" aria-label="Énergie"><div class="literal-image-box"><img src="original-speedometer/assets/images/stress.svg" alt="" /></div><div class="literal-life-bar"></div></div>
+        <div class="literal-life-box armour" data-status="armour" style="--status-fill: 0%" aria-label="Gilet"><div class="literal-image-box"><img src="original-speedometer/assets/images/shield.svg" alt="" /></div><div class="literal-life-bar"></div></div>
+      </section>
+
+      <section class="vehicle-speedometer hud-movable" data-hud-key="speedometer" aria-label="Compteur du véhicule" hidden>
+        <iframe class="literal-speedometer-frame" src="original-speedometer/index.html" title="Compteur" scrolling="no" tabindex="-1" allowtransparency="true"></iframe>
+      </section>
+
+      <section class="hud-info-panel hud-movable" data-hud-key="info" aria-label="Informations du joueur">
+        <div class="wanted-row" aria-label="Niveau de recherche">
+          <span class="wanted-star" data-star="1"></span>
+          <span class="wanted-star" data-star="2"></span>
+          <span class="wanted-star" data-star="3"></span>
+          <span class="wanted-star" data-star="4"></span>
+          <span class="wanted-star" data-star="5"></span>
+          <span class="wanted-star" data-star="6"></span>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-pill time">
+            <span class="capital-pill-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><circle cx="15.5" cy="15.5" r="10.8"/><path d="M15.5 8.8v7.1l5.2 4.5"/><path class="cyan-stroke" d="M25 17.8a10.7 10.7 0 0 1-5.4 7.2"/><circle class="cyan-fill" cx="18.8" cy="25.5" r="1.25"/></svg>
+            </span>
+            <strong data-info="time">00:00</strong>
+          </div>
+          <div class="info-pill account">
+            <span class="capital-pill-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><rect x="5.5" y="8" width="21" height="17" rx="1.7"/><path d="M13 8V5.8h6V8"/><circle cx="11.2" cy="15.1" r="2.4"/><path d="M7.9 21.2c.7-2.3 2-3.5 3.4-3.5 1.5 0 2.8 1.2 3.4 3.5M18.2 14h5.2M18.2 18h5.2"/><circle class="cyan-fill" cx="24.4" cy="24.4" r="1.45"/></svg>
+            </span>
+            <strong data-info="account">0</strong>
+          </div>
+          <div class="info-pill coin">
+            <span class="capital-pill-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.3"/><circle cx="16" cy="16" r="8.5"/><path d="M20.4 12.2a5.6 5.6 0 1 0 0 7.6"/><path class="cyan-stroke" d="M6.7 22.3a11.3 11.3 0 0 0 4.3 3.8"/></svg>
+            </span>
+            <strong data-info="coin">0</strong>
+          </div>
+          <div class="info-pill location">
+            <span class="capital-pill-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M16 27.1s8-8.6 8-15.2a8 8 0 1 0-16 0c0 6.6 8 15.2 8 15.2z"/><circle cx="16" cy="11.9" r="3"/><path class="cyan-stroke" d="M11.7 28.5h8.6"/></svg>
+            </span>
+            <strong data-info="location">Los Santos</strong>
+          </div>
+          <div class="info-pill money">
+            <span class="capital-pill-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="14" rx="1.4"/><circle cx="16" cy="16" r="3.2"/><path d="M5.5 13c2.1 0 3.5-1.4 3.5-3.5M23 9.5c0 2.1 1.4 3.5 3.5 3.5M5.5 19c2.1 0 3.5 1.4 3.5 3.5M23 22.5c0-2.1 1.4-3.5 3.5-3.5"/><circle class="cyan-fill" cx="26.1" cy="22.8" r="1.5"/></svg>
+            </span>
+            <strong data-info="money">0 FCFA</strong>
+          </div>
+        </div>
+
+        <div class="weapon-panel" aria-label="Arme actuelle">
+          <button class="weapon-arrow prev" type="button" data-weapon-action="prev" aria-label="Arme précédente"></button>
+          <div class="weapon-card">
+            <img class="weapon-icon" src="assets/weapons/GTASA_Weapon0.png" alt="" />
+          </div>
+          <button class="weapon-arrow next" type="button" data-weapon-action="next" aria-label="Arme suivante"></button>
+        </div>
+
+        <div class="ammo-row" aria-label="Munitions">
+          <img class="ammo-icon" src="assets/ammo-icon.png" alt="" />
+          <strong data-info="ammoClip">0</strong>
+          <span data-info="ammoReserve">0</span>
+        </div>
+      </section>
+
+      <div class="quick-actions hud-movable" data-hud-key="quick" aria-label="Actions rapides">
+        <button class="corner-action" type="button" aria-label="Ouvrir le menu rapide">
+          <img class="menu-icon" src="assets/radial/slot-5-config.png" alt="" />
+          <span class="close-icon"></span>
+        </button>
+        <button class="chat-action" type="button" aria-label="Ouvrir le chat">
+          <img src="assets/chat-icon.png" alt="" />
+        </button>
+        <button class="clothes-test-action" type="button" aria-label="Vêtements" title="Vêtements">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.2l1.7 4 2.3-.9V20h10V9.3l2.3.9 1.7-4-5.5-2.7c-.4 1.3-1.8 2.2-3.5 2.2S8.9 4.8 8.5 3.5z"/></svg>
+          <small>TENUE</small>
+        </button>
+      </div>
+
+      <button class="radio-talk-button hud-movable" type="button" aria-label="Radio" data-hud-key="radio" hidden>
+        <img src="assets/radio-icon.png" alt="" />
+        <span data-radio-frequency>OFF</span>
+      </button>
+
+      <button class="engine-toggle-button hud-movable" type="button" aria-label="Moteur" data-hud-key="engine" hidden>
+        <img src="assets/engine-icon.png" alt="" />
+        <span class="engine-bolt" aria-hidden="true"></span>
+      </button>
+
+      <button class="vehicle-lock-button hud-movable" type="button" aria-label="Verrouiller le véhicule" data-hud-key="vehicleLock" hidden>
+        <img src="assets/vehicle-unlocked.png" alt="" />
+      </button>
+
+      <button class="animations-toggle-button hud-movable" type="button" aria-label="Animations" data-hud-key="animations">
+        <img src="assets/animations-icon.png" alt="" />
+      </button>
+
+      <button class="interact-tap-button" id="interactTap" type="button" aria-label="Interagir" hidden>
+        <span class="interact-tap-ring" aria-hidden="true"></span>
+        <span class="interact-tap-icon" aria-hidden="true">
+          <svg data-icon="hand" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v5.5A5.5 5.5 0 0 1 12.5 22h-1.2a5.5 5.5 0 0 1-4.3-2.1L3.8 15.8a1.6 1.6 0 0 1 2.4-2.1L9 16"/></svg>
+          <svg data-icon="bank" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M3 18h18"/></svg>
+          <svg data-icon="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <svg data-icon="unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>
+          <svg data-icon="shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
+        </span>
+        <span class="interact-tap-label" id="interactTapLabel">Interagir</span>
+      </button>
+
+      <section class="radio-frequency-layer" aria-label="Fréquence de la radio" hidden>
+        <div class="radio-frequency-modal">
+          <strong>Fréquence</strong>
+          <input data-radio-input type="number" min="1" max="300" inputmode="numeric" placeholder="1 - 300" />
+          <div class="radio-keypad" data-radio-keypad>
+            <button type="button" data-key="1">1</button>
+            <button type="button" data-key="2">2</button>
+            <button type="button" data-key="3">3</button>
+            <button type="button" data-key="4">4</button>
+            <button type="button" data-key="5">5</button>
+            <button type="button" data-key="6">6</button>
+            <button type="button" data-key="7">7</button>
+            <button type="button" data-key="8">8</button>
+            <button type="button" data-key="9">9</button>
+            <button type="button" data-key="clear">C</button>
+            <button type="button" data-key="0">0</button>
+            <button type="button" data-key="back">⌫</button>
+          </div>
+          <div class="radio-frequency-actions">
+            <button type="button" data-radio-cancel>Annuler</button>
+            <button type="button" data-radio-confirm>Rejoindre</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="hud-editor-layer" aria-label="Modifier le HUD" hidden>
+        <div class="hud-editor-bar">
+          <strong>Modifier le HUD</strong>
+          <label class="hud-scale-control">
+            <span>Taille</span>
+            <input type="range" min="70" max="130" value="100" data-hud-scale />
+          </label>
+          <button type="button" data-hud-reset>Réinitialiser</button>
+          <button type="button" data-hud-save>Enregistrer</button>
+        </div>
+      </section>
+
+      <form class="floating-chat-composer hud-movable" data-hud-key="chat" aria-label="Message local">
+        <input
+          type="text"
+          maxlength="120"
+          placeholder="Écris ton message... (Entrée pour envoyer)"
+          aria-label="Message"
+          inputmode="text"
+          enterkeyhint="send"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="sentences"
+          spellcheck="false"
+        />
+        <button class="chat-send" type="submit">Envoyer</button>
+      </form>
+
+      <section class="game-notification-stack hud-movable" data-hud-key="notifications" aria-live="polite" aria-label="Notifications du jeu"></section>
+      <section class="first-steps-panel" id="firstStepsPanel" aria-label="Premiers Pas" aria-expanded="false" hidden>
+        <button class="first-steps-toggle" id="firstStepsToggle" type="button" aria-controls="firstStepsBody" aria-expanded="false">
+          <span class="first-steps-logo" aria-hidden="true"><b>P</b></span>
+          <span class="first-steps-title">
+            <strong>PREMIERS PAS</strong>
+            <small>TES PREMIERS OBJECTIFS</small>
+          </span>
+          <span class="first-steps-count">
+            <strong id="firstStepsProgress">0/5</strong>
+            <small>TERMINÉ</small>
+          </span>
+          <span class="first-steps-chevron" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+
+        <div class="first-steps-body" id="firstStepsBody">
+          <div class="first-steps-track" aria-hidden="true">
+            <span class="first-steps-track-fill" id="firstStepsTrackFill"></span>
+            <i data-step-node="1"></i><i data-step-node="2"></i><i data-step-node="4"></i><i data-step-node="8"></i><i data-step-node="16"></i>
+          </div>
+
+          <div class="first-steps-list" role="listbox" aria-label="Objectifs disponibles">
+            <button class="first-step-card" type="button" data-first-step="1" role="option">
+              <span class="first-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="m6 17 4-8h4l4 8M9 12h7M11 7h3"/></svg></span>
+              <span class="first-step-copy"><strong>Loue un Faggio</strong><em><span>✦</span> RECOMMANDÉ</em></span>
+              <span class="first-step-dot" aria-hidden="true"></span>
+              <span class="first-step-radio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></span>
+            </button>
+            <button class="first-step-card" type="button" data-first-step="2" role="option">
+              <span class="first-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4"/><circle cx="10" cy="11" r="1.7"/><path d="M8 16c.5-1.7 1.3-2.5 2.3-2.5s1.8.8 2.3 2.5M14 11h2"/></svg></span>
+              <span class="first-step-copy"><strong>Fais tes papiers</strong><em><span>✦</span> RECOMMANDÉ</em></span>
+              <span class="first-step-dot" aria-hidden="true"></span>
+              <span class="first-step-radio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></span>
+            </button>
+            <button class="first-step-card" type="button" data-first-step="4" role="option">
+              <span class="first-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 9 9-5 9 5M5 10h14M6 19h12M7 10v9M17 10v9M10 10v9M14 10v9"/><path d="M12 12v5M14 13.5c-.5-.4-1.1-.6-1.8-.6-1 0-1.7.5-1.7 1.2 0 1.5 3.2.7 3.2 2.2 0 .7-.7 1.2-1.8 1.2-.8 0-1.4-.2-1.9-.6"/></svg></span>
+              <span class="first-step-copy"><strong>Ouvre un compte en banque</strong><em><span>✦</span> RECOMMANDÉ</em></span>
+              <span class="first-step-dot" aria-hidden="true"></span>
+              <span class="first-step-radio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></span>
+            </button>
+            <button class="first-step-card" type="button" data-first-step="8" role="option">
+              <span class="first-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 5h4M11 18.5h2"/></svg></span>
+              <span class="first-step-copy"><strong>Fais tes achats à la boutique</strong><em><span>✦</span> RECOMMANDÉ</em></span>
+              <span class="first-step-dot" aria-hidden="true"></span>
+              <span class="first-step-radio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></span>
+            </button>
+            <button class="first-step-card" type="button" data-first-step="16" role="option">
+              <span class="first-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></svg></span>
+              <span class="first-step-copy"><strong>Trouve un emploi</strong><em><span>✦</span> RECOMMANDÉ</em></span>
+              <span class="first-step-dot" aria-hidden="true"></span>
+              <span class="first-step-radio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></span>
+            </button>
+          </div>
+
+          <footer class="first-steps-footer">
+            <span class="first-steps-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 0 0-12 0c0 5.8 6 11 6 11z"/><circle cx="12" cy="10" r="2"/></svg></span>
+            <small id="firstStepsHint">Sélectionne une étape pour marquer la prochaine destination.</small>
+            <button class="first-steps-start" id="firstStepsStart" type="button" disabled><span aria-hidden="true">▶</span><b>LANCER L'OBJECTIF</b></button>
+          </footer>
+        </div>
+      </section>
+      <section class="speed-fine-banner" aria-live="assertive" aria-label="Amende de vitesse" hidden>
+        <span class="speed-fine-accent"></span>
+        <img class="speed-fine-icon" src="assets/speedometer-fine.png" alt="" />
+        <span class="speed-fine-text">
+          <strong>AMENDE - EXCÈS DE VITESSE</strong>
+          <small>| Vitesse : <b data-speed-fine-speed>0</b> km/h</small>
+        </span>
+      </section>
+      <section class="radarbot-alert hud-movable" data-hud-key="radarbot" aria-live="polite" aria-label="Alerte radar" hidden>
+        <div class="radarbot-limit"><strong data-radarbot-limit>80</strong><small>km/h</small></div>
+        <div class="radarbot-copy">
+          <strong>RADAR DEVANT</strong>
+          <small><b data-radarbot-distance>100</b> mètres</small>
+        </div>
+      </section>
+      <section class="phone-notification-layer hud-movable" data-hud-key="phoneNotifications" aria-live="polite" aria-label="Notifications WhatsApp"></section>
+      <audio id="phoneNotificationSound" src="assets/somnotificacao.mp3" preload="auto"></audio>
+
+      <section class="id-layer" aria-label="Carte d'identité" hidden>
+        <div class="id-backdrop" data-id-close></div>
+        <article class="id-card" role="dialog" aria-modal="true" aria-label="Carte d'identité Crestwood">
+          <div class="id-pattern"></div>
+          <header class="id-header">
+            <img class="id-crest" src="assets/project-logo.png" alt="Crestwood" />
+            <span>
+              <strong>CRESTWOOD</strong>
+              <small>GOUVERNEMENT</small>
+              <em>Service d'identification civile</em>
+            </span>
+            <button class="id-close" type="button" data-id-close aria-label="Fermer">×</button>
+          </header>
+
+          <div class="id-title">
+            <b>CARTE D'IDENTITÉ</b>
+            <span>Document officiel de roleplay</span>
+          </div>
+
+          <button class="id-photo" type="button" id="idPhotoButton" aria-label="Ajouter une photo">
+            <img id="idPhoto" src="assets/rg/boneco.png" alt="" />
+            <span id="idPhotoHint">Touche pour ajouter une photo</span>
+          </button>
+
+          <dl class="id-fields">
+            <div class="wide"><dt>Nom / Name</dt><dd id="idName">Joueur</dd></div>
+            <div><dt>Numéro d'identité</dt><dd id="idRg">000</dd></div>
+            <div><dt>Sexe / Sex</dt><dd id="idSex">M</dd></div>
+            <div><dt>Date de naissance</dt><dd id="idBirth">Aujourd'hui</dd></div>
+            <div><dt>Nationalité</dt><dd>CRESTWOODIENNE</dd></div>
+            <div><dt>Lieu de naissance</dt><dd>Crestwood</dd></div>
+            <div><dt>Validité</dt><dd id="idExpiry">31/12/2099</dd></div>
+          </dl>
+
+          <div class="id-signature">
+            <button type="button" id="idSignButton">
+              <img id="idSignatureImage" alt="" hidden />
+              <span id="idSignatureHint">Signer la carte d'identité</span>
+            </button>
+            <small>Signature du titulaire / Cardholder signature</small>
+          </div>
+
+          <footer class="id-footer">
+            <span>CRESTWOOD ROLEPLAY</span>
+            <b id="idIssued">Délivrée aujourd'hui</b>
+          </footer>
+        </article>
+      </section>
+
+      <section class="id-camera-layer" aria-label="Caméra" hidden>
+        <div class="id-camera-frame" id="idCameraFrame">
+          <span></span>
+          <small id="idCameraStatus">Glisse vers le bas pour cadrer le visage</small>
+        </div>
+        <div class="id-camera-actions">
+          <button type="button" id="idCameraCancel">Annuler</button>
+          <button type="button" id="idCameraShot">Prendre la photo</button>
+        </div>
+      </section>
+
+      <section class="phone-cam" id="phoneCam" aria-label="Caméra du téléphone" hidden>
+        <div class="pc-top" id="pcTop">
+          <div class="pc-status"><span id="pcClock">00:00</span><span class="pc-sys"><b>5G</b><b>100%</b></span></div>
+          <div class="pc-head">
+            <button type="button" class="pc-round" id="pcBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+            <div class="pc-title"><strong>Caméra</strong><small>Glisse pour regarder</small></div>
+            <button type="button" class="pc-round" id="pcGrid" aria-label="Grille"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zm2 2v4h4V5zm6 0v4h2V5zm4 0v4h4V5zM5 11v2h4v-2zm6 0v2h2v-2zm4 0v2h4v-2zM5 15v4h4v-4zm6 0v4h2v-4zm4 0v4h4v-4z"/></svg></button>
+          </div>
+        </div>
+        <div class="pc-stage" id="pcStage">
+          <div class="pc-view" id="pcView">
+            <i class="pc-grid" id="pcGridLines" hidden></i>
+            <span class="pc-reticle"></span>
+            <svg class="pc-hand" id="pcHand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5V9.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 6-5.5 6h-1.2c-1.7 0-3-.8-4-2l-3.3-4.2a1.4 1.4 0 0 1 2-2L9 14z"/></svg>
+            <b class="pc-count" id="pcCount" hidden></b>
+            <i class="pc-flash" id="pcFlash"></i>
+            <em class="pc-pill" id="pcPill">Ambiance</em>
+          </div>
+        </div>
+        <div class="pc-bottom" id="pcBottom">
+          <div class="pc-controls">
+            <button type="button" class="pc-green" id="pcRatio" aria-label="Format">Max</button>
+            <button type="button" class="pc-shutter" id="pcShutter" aria-label="Prendre la photo"><span></span></button>
+            <button type="button" class="pc-green" id="pcTimer" aria-label="Minuteur"><svg viewBox="0 0 24 24"><path d="M9 2h6v2H9zm3 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-.9 1.5V14l3.6 2 1-1.7-2.7-1.5V9.5z"/></svg><i id="pcTimerLbl"></i></button>
+            <button type="button" class="pc-dark" id="pcGallery" aria-label="Photos"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v8.6l3.5-3.6 2.5 2.5 3.5-4.1L19 15V7zm4 1.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg></button>
+          </div>
+          <div class="pc-nav">
+            <button type="button" id="pcNavRecent" aria-label="Récents"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button>
+            <button type="button" id="pcNavHome" aria-label="Accueil"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/></svg></button>
+            <button type="button" id="pcNavBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="id-sign-layer" aria-label="Signer la carte d'identité" hidden>
+        <div class="id-sign-backdrop"></div>
+        <div class="id-sign-modal">
+          <strong>Signe ta carte d'identité</strong>
+          <canvas id="idSignCanvas" width="520" height="180"></canvas>
+          <div>
+            <button type="button" id="idSignClear">Effacer</button>
+            <button type="button" id="idSignCancel">Annuler</button>
+            <button type="button" id="idSignSave">OK</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="capital-flow-layer" id="capitalFlowLayer" aria-label="Service Crestwood" hidden>
+        <div class="capital-flow-backdrop" data-capital-flow-close></div>
+        <article class="capital-flow-card" role="dialog" aria-modal="true">
+          <button class="capital-flow-close" type="button" data-capital-flow-close aria-label="Fermer">×</button>
+          <div id="capitalFlowContent"></div>
+        </article>
+      </section>
+
+      <section class="radial-menu" aria-label="Menu rapide">
+        <div class="radial-wheel">
+          <button class="wheel-slot s1" type="button" data-slot="inventory" aria-label="Sac à dos">
+            <img src="assets/radial/slot-1-mochila.png" alt="" />
+          </button>
+          <button class="wheel-slot s2" type="button" data-slot="phone" aria-label="Téléphone">
+            <img src="assets/radial/slot-2-smartphone.png" alt="" />
+          </button>
+          <button class="wheel-slot s3" type="button" data-slot="map" aria-label="Carte">
+            <img src="assets/radial/slot-3-mapa.png" alt="" />
+          </button>
+          <button class="wheel-slot s4" type="button" data-slot="report" aria-label="Support / Report">
+            <img src="assets/radial/slot-4-fone.png" alt="" />
+          </button>
+          <button class="wheel-slot s5" type="button" data-slot="settings" aria-label="Paramètres">
+            <img src="assets/radial/slot-5-config.png" alt="" />
+          </button>
+          <button class="wheel-slot s6" type="button" data-slot="store" aria-label="Boutique">
+            <img src="assets/radial/slot-6-loja.png" alt="" />
+          </button>
+          <button class="wheel-slot s7" type="button" data-slot="records" aria-label="Blazer">
+            <img src="assets/radial/slot-7-registros.png" alt="" />
+          </button>
+          <button class="wheel-slot s8" type="button" data-slot="id" aria-label="Identité">
+            <img src="assets/radial/slot-8-identidade.png" alt="" />
+          </button>
+          <div class="wheel-center"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,167 @@
+/* Panneau d'administration Crestwood : meme charte bleue que le site (ink / royal / sky). */
+:root{
+    --ink:#03060d; --night:#070d1c; --deep:#0c1733;
+    --royal:#2561f0; --blue:#3b82ff; --sky:#7db4ff;
+    --text:#e8eefc; --soft:#c3d0ee; --muted:#93a4c8;
+    --line:rgba(125,180,255,.16); --line-strong:rgba(125,180,255,.38);
+    --danger:#ff6b72; --ok:#5fdca0;
+    --r-admin:#7db4ff; --r-rcon:#b394ff; --r-dev:#ffb454;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;
+    font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;color:var(--text);user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit;color:var(--text)}
+.hidden{display:none!important}
+
+.adm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(3,6,13,.62);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
+.adm-panel{position:relative;width:min(96vw,1000px);height:min(92vh,560px);display:flex;flex-direction:column;
+    background:linear-gradient(180deg,rgba(12,23,51,.96),rgba(7,13,28,.97));
+    border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;
+    box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 0 1px rgba(37,97,240,.12)}
+
+/* ---- En-tete ---- */
+.adm-head{display:flex;align-items:center;gap:10px;padding:1.4vh 16px;border-bottom:1px solid var(--line)}
+.adm-title{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.adm-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue);flex:none}
+.adm-title h1{margin:0;font-size:clamp(14px,3.6vh,20px);letter-spacing:.02em;font-family:"Oxanium","Arial Narrow","Roboto Condensed",Arial,sans-serif;text-transform:uppercase}
+.adm-period{color:var(--blue)}
+.adm-title p{margin:2px 0 0;font-size:clamp(10px,2.4vh,12px);color:var(--muted)}
+.adm-role{font-size:clamp(10px,2.4vh,12px);font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    padding:.6vh 11px;border-radius:999px;border:1px solid var(--line-strong);color:var(--sky);background:rgba(59,130,255,.1)}
+.adm-role.r1{color:var(--r-admin)}
+.adm-role.r2{color:var(--r-rcon);border-color:rgba(179,148,255,.45);background:rgba(179,148,255,.1)}
+.adm-role.r3{color:var(--r-dev);border-color:rgba(255,180,84,.5);background:rgba(255,180,84,.1)}
+.adm-tabs{display:flex;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:3px}
+.adm-tab{padding:.7vh 14px;border-radius:7px;font-size:clamp(11px,2.7vh,13px);font-weight:700;color:var(--muted)}
+.adm-tab.active{background:var(--royal);color:#fff}
+.adm-refresh,.adm-close{width:clamp(30px,7vh,38px);height:clamp(30px,7vh,38px);border-radius:50%;flex:none;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:16px}
+.adm-refresh:active{background:rgba(59,130,255,.35)}
+.adm-close:active{background:rgba(255,107,114,.35)}
+
+/* ---- Corps ---- */
+.adm-body{flex:1;min-height:0;display:flex;gap:12px;padding:12px 16px 14px}
+.adm-list-wrap{width:36%;min-width:200px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.adm-search,.adm-input{width:100%;padding:1.2vh 12px;border-radius:10px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);outline:0;font-size:clamp(12px,3vh,14px);user-select:text}
+.adm-search:focus,.adm-input:focus{border-color:var(--blue)}
+.adm-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;-webkit-overflow-scrolling:touch}
+.adm-row{display:flex;align-items:center;gap:10px;padding:1vh 10px;border-radius:10px;text-align:left;
+    background:rgba(255,255,255,.035);border:1px solid transparent}
+.adm-row.sel{border-color:var(--blue);background:rgba(59,130,255,.14)}
+.adm-row:active{background:rgba(59,130,255,.2)}
+.adm-av{width:clamp(28px,7vh,36px);height:clamp(28px,7vh,36px);border-radius:9px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--royal),#143a9e);font-weight:800;font-size:clamp(11px,2.8vh,14px)}
+.adm-row-main{flex:1;min-width:0}
+.adm-row-name{font-weight:700;font-size:clamp(12px,3vh,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-row-sub{font-size:clamp(9px,2.3vh,11px);color:var(--muted);margin-top:1px}
+.adm-tag{font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:999px;
+    border:1px solid currentColor;flex:none}
+.adm-tag.r1{color:var(--r-admin)} .adm-tag.r2{color:var(--r-rcon)} .adm-tag.r3{color:var(--r-dev)}
+.adm-empty{margin:auto;color:var(--muted);font-size:13px;text-align:center;padding:20px}
+
+.adm-detail{flex:1;min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.adm-card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:1.4vh 14px}
+.adm-card h3{margin:0 0 6px;font-size:clamp(11px,2.7vh,13px);color:var(--sky);text-transform:uppercase;letter-spacing:.07em}
+.adm-who{display:flex;align-items:center;gap:12px}
+.adm-who .adm-av{width:clamp(38px,10vh,50px);height:clamp(38px,10vh,50px);font-size:clamp(14px,3.6vh,18px)}
+.adm-who-name{font-size:clamp(14px,3.8vh,19px);font-weight:800}
+.adm-who-sub{font-size:clamp(10px,2.5vh,12px);color:var(--muted);margin-top:2px}
+.adm-bars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.adm-bar{font-size:clamp(9px,2.3vh,11px);color:var(--muted)}
+.adm-bar i{display:block;height:7px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}
+.adm-bar i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9323d,#ff5b66)}
+.adm-bar.a i b{background:linear-gradient(90deg,#2561f0,#7db4ff)}
+
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.adm-btn{padding:1.2vh 12px;border-radius:10px;font-weight:700;font-size:clamp(11px,2.8vh,13px);text-align:center;
+    background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.adm-btn small{display:block;font-weight:500;font-size:clamp(8px,2.1vh,10px);color:var(--muted);margin-top:1px}
+.adm-btn:active{background:rgba(59,130,255,.3)}
+.adm-btn.primary{background:var(--royal);border-color:var(--blue);color:#fff}
+.adm-btn.danger{border-color:rgba(255,107,114,.45);color:#ffb3b7;background:rgba(255,107,114,.08)}
+.adm-btn.danger:active{background:rgba(255,107,114,.3)}
+.adm-btn.ghost{background:transparent}
+.adm-btn.locked{opacity:.38;pointer-events:none}
+
+/* ---- Onglet Serveur ---- */
+.adm-server{overflow-y:auto}
+.adm-cards{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;align-content:start}
+.adm-card.locked{opacity:.45;pointer-events:none}
+.adm-card .lock{float:right;font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.adm-inline{display:flex;gap:8px;margin-top:6px}
+.adm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.adm-chip{padding:.7vh 10px;border-radius:999px;font-size:clamp(10px,2.6vh,12px);font-weight:700;
+    background:rgba(59,130,255,.12);border:1px solid var(--line-strong)}
+.adm-chip:active{background:var(--royal)}
+
+/* ---- Toast + fenetre de saisie ---- */
+.adm-toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:88%;padding:1vh 16px;border-radius:999px;
+    font-size:clamp(11px,2.8vh,13px);font-weight:700;background:rgba(7,13,28,.96);border:1px solid var(--ok);color:var(--ok);
+    box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5}
+.adm-toast.err{border-color:var(--danger);color:var(--danger)}
+.adm-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,6,13,.7);z-index:10}
+.adm-modal-card{width:min(86vw,420px);padding:16px;border-radius:14px;background:var(--deep);border:1px solid var(--line-strong);
+    display:flex;flex-direction:column;gap:10px}
+.adm-modal-card h2{margin:0;font-size:clamp(14px,3.6vh,17px)}
+.adm-modal-card p{margin:0;font-size:clamp(11px,2.8vh,13px);color:var(--muted)}
+.adm-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adm-choices .adm-btn.on{background:var(--royal);border-color:var(--blue)}
+.adm-modal-actions{display:flex;justify-content:flex-end;gap:8px}
+
+/* ---- Onglet Factions ---- */
+.adm-hint{margin:0 0 4px;font-size:clamp(10px,2.5vh,12px);color:var(--muted);line-height:1.4}
+.adm-lockers{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.adm-locker{display:flex;align-items:center;gap:8px;padding:1vh 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.adm-locker-info{flex:1;min-width:0}
+.adm-locker-info b{display:block;font-size:clamp(11px,2.9vh,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-locker-info small{display:block;font-size:clamp(9px,2.3vh,11px);color:var(--muted);margin-top:1px}
+.adm-locker .adm-btn{padding:.9vh 10px;flex:none}
+
+/* Chat du staff */
+.adm-chat{max-height:34vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin:6px 0 8px;padding:8px;border-radius:10px;
+    background:rgba(0,0,0,.25);border:1px solid rgba(125,180,255,.14);-webkit-overflow-scrolling:touch}
+.adm-chat-line{font-size:12px;line-height:1.35;color:#c3d0ee;word-break:break-word}
+.adm-chat-line small{color:#93a4c8;margin-right:6px;font-variant-numeric:tabular-nums}
+.adm-chat-line b{color:#ffb454;margin-right:6px}
+.adm-chat-line b::after{content:" :"}
+
+/* ---- Onglet Reports (support joueurs) ---- */
+.adm-tab{position:relative}
+.adm-tab-badge{display:inline-block;min-width:16px;height:16px;margin-left:5px;padding:0 4px;border-radius:999px;font-size:10px;line-height:16px;
+    text-align:center;background:#ff4d5e;color:#fff;font-weight:800;vertical-align:1px}
+.adm-rep-filter{display:flex;gap:6px;flex-wrap:wrap}
+.adm-rep-filter .adm-chip{margin:0}
+.adm-chip.on{background:var(--royal);border-color:var(--blue)}
+.adm-rep-row .adm-av{background:linear-gradient(135deg,#7b2cd6,#4b148f)}
+.adm-rep-row.wait .adm-av{background:linear-gradient(135deg,#d38a12,#8a5208)}
+.adm-rep-unread{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff4d5e;color:#fff;font-size:10px;font-weight:800;
+    display:grid;place-items:center;flex:none}
+.adm-rep-state{font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:999px;flex:none;
+    border:1px solid rgba(255,204,26,.6);color:#ffcc1a}
+.adm-rep-state.on{border-color:rgba(180,77,255,.6);color:#d9a8ff}
+.adm-rep-detail{gap:8px}
+.adm-rep-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.adm-rep-head .adm-who{flex:1;min-width:160px}
+.adm-rep-actions{display:flex;gap:6px;flex-wrap:wrap}
+.adm-rep-actions .adm-btn{padding:.9vh 10px}
+.adm-rep-thread{flex:1;min-height:120px;display:flex;flex-direction:column;gap:8px;padding:1.2vh 12px}
+.adm-rep-msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;-webkit-overflow-scrolling:touch}
+.adm-rep-m{max-width:84%;display:flex;flex-direction:column;gap:2px}
+.adm-rep-m .who{font-size:clamp(9px,2.2vh,10.5px);color:var(--muted);font-weight:700}
+.adm-rep-m .who time{font-weight:500;margin-left:6px;opacity:.8}
+.adm-rep-m p{margin:0;padding:.9vh 11px;border-radius:12px;font-size:clamp(11.5px,2.9vh,13.5px);line-height:1.35;
+    user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;background:rgba(255,255,255,.06);border:1px solid var(--line);border-bottom-left-radius:4px}
+.adm-rep-m.staff{align-self:flex-end;align-items:flex-end}
+.adm-rep-m.staff p{background:rgba(180,77,255,.16);border-color:rgba(180,77,255,.45);border-bottom-left-radius:12px;border-bottom-right-radius:4px}
+.adm-rep-m.staff .who{color:#d9a8ff}
+.adm-rep-m.sys{align-self:center;align-items:center;max-width:94%}
+.adm-rep-m.sys p{background:transparent;border:0;color:var(--muted);font-size:clamp(10px,2.4vh,11.5px);text-align:center;padding:2px 6px}
+.adm-rep-quick{display:flex;gap:6px;flex-wrap:wrap}
+.adm-rep-quick .adm-chip{margin:0}
+.adm-rep-quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.adm-rep-quick::-webkit-scrollbar{display:none}
+.adm-rep-quick .adm-chip{flex:none;white-space:nowrap}
+.adm-toast{top:clamp(52px,15vh,70px);bottom:auto}
