@@ -48,6 +48,16 @@ struct ClothesLook
     uint8_t policeBelt = 0;
     uint8_t policeVest = 0;
     uint8_t policeHat  = 0;
+    // Accessoires du pack AVZ (0 = aucun ; couleur = numero de texture). Voir ClothesAvz.h.
+    // Chapeau / lunettes / masque : tete ; boucles / collier / montre : bijoux ; sac a dos : dos.
+    // Homme (163) : les 7 ; femme (9) : masque, boucles, montre, sac a dos.
+    uint8_t hatStyle      = 0; uint8_t hatColor      = 1;
+    uint8_t glasseStyle   = 0; uint8_t glasseColor   = 1;
+    uint8_t maskStyle     = 0; uint8_t maskColor     = 1;
+    uint8_t earStyle      = 0; uint8_t earColor      = 1;
+    uint8_t necklaceStyle = 0; uint8_t necklaceColor = 1;
+    uint8_t clockStyle    = 0; uint8_t clockColor    = 1;
+    uint8_t backpackStyle = 0; uint8_t backpackColor = 1;
 };
 
 class ClothesCustomization

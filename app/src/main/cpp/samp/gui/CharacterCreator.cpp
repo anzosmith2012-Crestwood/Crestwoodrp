@@ -323,6 +323,21 @@ namespace {
 		look.policeBelt = static_cast<uint8_t>(JsonInt(json, "policeBelt", 0));
 		look.policeVest = static_cast<uint8_t>(JsonInt(json, "policeVest", 0));
 		look.policeHat  = static_cast<uint8_t>(JsonInt(json, "policeHat", 0));
+		// accessoires (anciens comptes : champs absents -> 0 / 1)
+		look.hatStyle      = static_cast<uint8_t>(JsonInt(json, "hatStyle", 0));
+		look.hatColor      = static_cast<uint8_t>(JsonInt(json, "hatColor", 1));
+		look.glasseStyle   = static_cast<uint8_t>(JsonInt(json, "glasseStyle", 0));
+		look.glasseColor   = static_cast<uint8_t>(JsonInt(json, "glasseColor", 1));
+		look.maskStyle     = static_cast<uint8_t>(JsonInt(json, "maskStyle", 0));
+		look.maskColor     = static_cast<uint8_t>(JsonInt(json, "maskColor", 1));
+		look.earStyle      = static_cast<uint8_t>(JsonInt(json, "earStyle", 0));
+		look.earColor      = static_cast<uint8_t>(JsonInt(json, "earColor", 1));
+		look.necklaceStyle = static_cast<uint8_t>(JsonInt(json, "necklaceStyle", 0));
+		look.necklaceColor = static_cast<uint8_t>(JsonInt(json, "necklaceColor", 1));
+		look.clockStyle    = static_cast<uint8_t>(JsonInt(json, "clockStyle", 0));
+		look.clockColor    = static_cast<uint8_t>(JsonInt(json, "clockColor", 1));
+		look.backpackStyle = static_cast<uint8_t>(JsonInt(json, "backpackStyle", 0));
+		look.backpackColor = static_cast<uint8_t>(JsonInt(json, "backpackColor", 1));
 		return look;
 	}
 
@@ -441,22 +456,24 @@ namespace {
 	}
 
 	// ENREGISTRER : envoie l'apparence au serveur (sauvegarde en base).
-	// Format : /clothact save <skin> <25 valeurs> (voir Cloth_DoSave côté serveur).
+	// Format : /clothact save <skin> <39 valeurs> (25 de base + 14 accessoires ; voir Cloth_DoSave côté serveur).
 	bool SendEditorSave()
 	{
 		if (!pNetGame) return false;
 		const ClothesLook& l = ClothesCustomization::Look();
-		const uint8_t v[25] = {
+		const uint8_t v[39] = {
 			l.skinTone, l.face, l.hairStyle, l.hairColor,
 			l.eyebrowStyle, l.eyebrowColor, l.beardStyle, l.beardColor,
 			l.makeupStyle, l.makeupColor, l.topStyle, l.topColor,
 			l.bottomStyle, l.bottomColor, l.shoesStyle, l.shoesColor,
 			l.tattooArmLeft, l.tattooArmRight, l.tattooLegLeft, l.tattooLegRight,
-			l.tattooBack, l.tattooFront, l.policeBelt, l.policeVest, l.policeHat
+			l.tattooBack, l.tattooFront, l.policeBelt, l.policeVest, l.policeHat,
+			l.hatStyle, l.hatColor, l.glasseStyle, l.glasseColor, l.maskStyle, l.maskColor, l.earStyle, l.earColor,
+			l.necklaceStyle, l.necklaceColor, l.clockStyle, l.clockColor, l.backpackStyle, l.backpackColor
 		};
-		char cmd[200];
+		char cmd[256];
 		int n = std::snprintf(cmd, sizeof(cmd), "/clothact save %u", static_cast<unsigned>(LocalModelId()));
-		for (int i = 0; i < 25 && n > 0 && n < static_cast<int>(sizeof(cmd)) - 5; ++i) {
+		for (int i = 0; i < 39 && n > 0 && n < static_cast<int>(sizeof(cmd)) - 5; ++i) {
 			n += std::snprintf(cmd + n, sizeof(cmd) - n, " %u", static_cast<unsigned>(v[i]));
 		}
 		pNetGame->SendChatCommand(cmd);

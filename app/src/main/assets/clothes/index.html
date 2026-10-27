@@ -10,7 +10,7 @@
 
   Fonctionnement :
     - le moteur natif envoie la liste des options du skin courant (ClothesApp.onState(json)) ;
-    - la page affiche les contrôles de l'onglet choisi (HAUT / BAS / CHAUSSURES / CHEVEUX / VISAGE / TATOUAGES / POLICE) ;
+    - la page affiche les contrôles de l'onglet choisi (HAUT / BAS / CHAUSSURES / TÊTE / BIJOUX / SACS / CHEVEUX / VISAGE / TATOUAGES / POLICE) ;
     - chaque changement part vers le jeu par AndroidClothes.setOption(clé, valeur) : le personnage change en direct.
 -->
 <style>
@@ -181,13 +181,17 @@
     { id: 'bas', label: 'Bas' },
     { id: 'chaussures', label: 'Chaussures' },
     { id: 'cheveux', label: 'Cheveux' },
+    { id: 'tete', label: 'Tête' },
+    { id: 'bijoux', label: 'Bijoux' },
+    { id: 'sacs', label: 'Sacs' },
     { id: 'visage', label: 'Visage' },
     { id: 'tatouages', label: 'Tatouages' },
     { id: 'police', label: 'Police' }
   ];
   var SECTION_TITLES = {
     haut: 'Vêtements — haut', bas: 'Vêtements — bas', chaussures: 'Vêtements — chaussures',
-    cheveux: 'Cheveux', visage: 'Visage', tatouages: 'Tatouages', police: 'Équipement de police'
+    cheveux: 'Cheveux', tete: 'Accessoires — tête (chapeau, lunettes, masque)',
+    bijoux: 'Accessoires — bijoux (boucles, collier, montre)', sacs: 'Accessoires — sacs à dos', visage: 'Visage', tatouages: 'Tatouages', police: 'Équipement de police'
   };
 
   var state = { fields: [], tab: 'haut', gender: 0, canSwitch: false, supported: true };
@@ -431,7 +435,12 @@
         f('topStyle', 'Haut', 'haut', 0, 40, 2), f('topColor', 'Couleur du haut', 'haut', 1, 15, 1),
         f('bottomStyle', 'Bas', 'bas', 1, 30, 3), f('bottomColor', 'Couleur du bas', 'bas', 1, 10, 1),
         f('shoesStyle', 'Chaussures', 'chaussures', 0, 7, 1), f('shoesColor', 'Couleur des chaussures', 'chaussures', 1, 8, 1),
-        f('tattooArmLeft', 'Tatouage bras gauche', 'tatouages', 0, 38, 0)
+        f('tattooArmLeft', 'Tatouage bras gauche', 'tatouages', 0, 38, 0),
+        f('hatStyle', 'Chapeau', 'tete', 0, 1, 1), f('hatColor', 'Couleur du chapeau', 'tete', 1, 20, 1),
+        f('glasseStyle', 'Lunettes', 'tete', 0, 2, 0), f('maskStyle', 'Masque', 'tete', 0, 2, 0),
+        f('earStyle', 'Boucles d\'oreilles', 'bijoux', 0, 4, 0), f('necklaceStyle', 'Collier', 'bijoux', 0, 1, 0),
+        f('clockStyle', 'Montre poignet', 'bijoux', 0, 2, 0),
+        f('backpackStyle', 'Sac à dos', 'sacs', 0, 3, 0)
       ]
     };
   }

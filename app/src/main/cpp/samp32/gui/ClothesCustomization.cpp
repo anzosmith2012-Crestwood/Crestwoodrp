@@ -1,6 +1,7 @@
 #include "ClothesCustomization.h"
 #include "SkinRegistry.h"
 #include "ClothesCatalog.h"
+#include "ClothesAvz.h"
 
 #include <algorithm>
 #include <array>
@@ -41,33 +42,20 @@ namespace {
 		int maxValue;
 	};
 
-	constexpr std::array<ClothingOption, 3> kHairStyles = {{
-			{"fantasy_m_hair1", "fantasy_m_hair1", 6},
-			{"fantasy_m_hair2", "fantasy_m_hair2", 6},
-			{"fantasy_m_hair3", "fantasy_m_hair3", 5}
-	}};
+	// Tables homme (cheveux / hauts / bas / chaussures) : generees par tools/build_avz_catalog.py
+	// (ClothesAvz.h). Les anciens styles gardent leur indice ; les nouveaux sont ajoutes a la fin.
+	template <size_t N>
+	constexpr std::array<ClothingOption, N> MakeOptions(const ClothesAvz::Opt (&src)[N])
+	{
+		std::array<ClothingOption, N> out{};
+		for (size_t i = 0; i < N; ++i) out[i] = ClothingOption{ src[i].material, src[i].prefix, src[i].maxValue };
+		return out;
+	}
 
-	constexpr std::array<ClothingOption, 3> kTopStyles = {{
-			{"fantasy_m_torso1", "fantasy_m_torso1", 26},
-			{"fantasy_m_torso2", "fantasy_m_torso2", 35},
-			{"fantasy_m_torso3", "fantasy_m_torso3", 35}
-	}};
-
-	constexpr std::array<ClothingOption, 3> kBottomStyles = {{
-			{"fantasy_m_pants1", "fantasy_m_pants1", 17},
-			{"fantasy_m_short1", "fantasy_m_short1", 34},
-			{"fantasy_m_underwear", "fantasy_m_underwear", 16}
-	}};
-
-	constexpr std::array<ClothingOption, 7> kShoesStyles = {{
-			{"fantasy_m_boot1", "fantasy_m_boot1", 16},
-			{"fantasy_m_boot2", "fantasy_m_boot2", 55},
-			{"fantasy_m_boot3", "fantasy_m_boot3", 23},
-			{"fantasy_m_boot4", "fantasy_m_boot4", 40},
-			{"fantasy_m_slipper1", "fantasy_m_slipper1", 24},
-			{"fantasy_m_slipper2", "fantasy_m_slipper2", 15},
-			{"fantasy_m_slipper3", "fantasy_m_slipper3", 21}
-	}};
+	constexpr auto kHairStyles = MakeOptions(ClothesAvz::kMaleHair);
+	constexpr auto kTopStyles = MakeOptions(ClothesAvz::kMaleTop);
+	constexpr auto kBottomStyles = MakeOptions(ClothesAvz::kMaleBottom);
+	constexpr auto kShoesStyles = MakeOptions(ClothesAvz::kMaleShoes);
 
 	constexpr std::array<ClothingOption, 3> kPoliceMaleHairStyles = {{
 			{"fantasy_m_hair1", "fantasy_m_hair1", 6},
@@ -213,6 +201,9 @@ namespace {
 	constexpr int kFemaleMakeupColorCount = 26;
 	constexpr const char* kClearTexture = "brl_m7_clear_alpha";
 
+	void ClampAccessories(bool female);
+	void WantAccessories(std::unordered_map<std::string, std::string>& wanted, bool female);
+
 	constexpr std::array<const char*, kMaleEyebrowStyleCount> kMaleEyebrowMaterials = {
 			"body_eyebrown1", "body_eyebrown2", "body_eyebrown3", "body_eyebrown4", "body_eyebrown5"
 	};
@@ -352,6 +343,7 @@ namespace {
 		g_look.tattooLegRight = ClampU8(g_look.tattooLegRight, 0, kMaleTattooLegCount);
 		g_look.tattooBack = ClampU8(g_look.tattooBack, 0, kMaleTattooBackCount);
 		g_look.tattooFront = ClampU8(g_look.tattooFront, 0, kMaleTattooFrontCount);
+		ClampAccessories(false);
 	}
 
 	void ClampFemaleSelection()
@@ -368,6 +360,7 @@ namespace {
 		g_look.shoesColor = ClampU8(g_look.shoesColor, 1, kFemaleShoesStyles[g_look.shoesStyle - 1].maxValue);
 		g_look.makeupStyle = ClampU8(g_look.makeupStyle, 0, kFemaleMakeupStyleCount);
 		g_look.makeupColor = ClampU8(g_look.makeupColor, 1, kFemaleMakeupColorCount);
+		ClampAccessories(true);
 	}
 
 	void ClampPoliceMaleSelection()
@@ -440,6 +433,18 @@ namespace {
 	bool IsPoliceMaleSkin()
 	{
 		return CurrentLocalModelId() == 280;
+	}
+
+	// Parties du corps masquees par un style ajoute (liste "body_xxx body_yyy" generee depuis le pack AVZ).
+	template <size_t N>
+	bool HiddenByAvzStyle(const ClothesAvz::Hide (&table)[N], int style, const std::string& material)
+	{
+		for (const ClothesAvz::Hide& h : table) {
+			if (h.style != style || !h.parts[0]) continue;
+			const std::string parts = std::string(" ") + h.parts + " ";
+			if (parts.find(" " + material + " ") != std::string::npos) return true;
+		}
+		return false;
 	}
 
 	bool IsBodyMaterialHidden(const char* material)
@@ -553,6 +558,8 @@ namespace {
 		if (g_look.shoesStyle >= 1 && g_look.shoesStyle <= 4) {
 			if (maleValue == "body_feetright" || maleValue == "body_feetleft") return true;
 		}
+		if (HiddenByAvzStyle(ClothesAvz::kMaleTopHide, g_look.topStyle, maleValue)) return true;
+		if (HiddenByAvzStyle(ClothesAvz::kMaleBottomHide, g_look.bottomStyle, maleValue)) return true;
 		return false;
 	}
 
@@ -733,6 +740,73 @@ namespace {
 		}
 	}
 
+	// ------------------------------------------------------------
+	// Accessoires du pack AVZ (chapeau, lunettes, masque, boucles, collier, montre, sac)
+	// ------------------------------------------------------------
+	struct AccBinding {
+		const char* key;        // cle du slot dans ClothesAvz::Slot
+		const char* styleKey;   // cle JSON / option (identique cote serveur : g_ClothKeys)
+		const char* colorKey;
+		uint8_t ClothesLook::* style;
+		uint8_t ClothesLook::* color;
+	};
+
+	constexpr AccBinding kAccBindings[] = {
+		{ "hat",      "hatStyle",      "hatColor",      &ClothesLook::hatStyle,      &ClothesLook::hatColor },
+		{ "glasse",   "glasseStyle",   "glasseColor",   &ClothesLook::glasseStyle,   &ClothesLook::glasseColor },
+		{ "mask",     "maskStyle",     "maskColor",     &ClothesLook::maskStyle,     &ClothesLook::maskColor },
+		{ "ear",      "earStyle",      "earColor",      &ClothesLook::earStyle,      &ClothesLook::earColor },
+		{ "necklace", "necklaceStyle", "necklaceColor", &ClothesLook::necklaceStyle, &ClothesLook::necklaceColor },
+		{ "clock",    "clockStyle",    "clockColor",    &ClothesLook::clockStyle,    &ClothesLook::clockColor },
+		{ "backpack", "backpackStyle", "backpackColor", &ClothesLook::backpackStyle, &ClothesLook::backpackColor },
+	};
+
+	const AccBinding* FindAccBinding(const char* key)
+	{
+		for (const AccBinding& b : kAccBindings) {
+			if (std::strcmp(b.key, key) == 0) return &b;
+		}
+		return nullptr;
+	}
+
+	template <class Fn>
+	void ForEachAccessory(bool female, Fn&& fn)
+	{
+		const ClothesAvz::Slot* slots = female ? ClothesAvz::kFemaleSlots : ClothesAvz::kMaleSlots;
+		const int count = female ? ClothesAvz::kFemaleSlotCount : ClothesAvz::kMaleSlotCount;
+		for (int i = 0; i < count; ++i) {
+			if (const AccBinding* b = FindAccBinding(slots[i].key)) fn(slots[i], *b);
+		}
+	}
+
+	void ClampAccessories(bool female)
+	{
+		// Emplacements absents de ce skin (ex. chapeau pour la femme) : remis a zero.
+		for (const AccBinding& b : kAccBindings) {
+			bool present = false;
+			ForEachAccessory(female, [&](const ClothesAvz::Slot& slot, const AccBinding& sb) { if (&sb == &b) present = true; (void)slot; });
+			if (!present) { g_look.*(b.style) = 0; g_look.*(b.color) = 1; }
+		}
+		ForEachAccessory(female, [&](const ClothesAvz::Slot& slot, const AccBinding& b) {
+			uint8_t& style = g_look.*(b.style);
+			uint8_t& color = g_look.*(b.color);
+			style = ClampU8(style, 0, slot.count);
+			color = style > 0 ? ClampU8(color, 1, slot.styles[style - 1].variants) : ClampU8(color, 1, 1);
+		});
+	}
+
+	void WantAccessories(std::unordered_map<std::string, std::string>& wanted, bool female)
+	{
+		ForEachAccessory(female, [&](const ClothesAvz::Slot& slot, const AccBinding& b) {
+			const int style = g_look.*(b.style);
+			if (style <= 0 || style > slot.count) return;
+			const ClothesAvz::Acc& acc = slot.styles[style - 1];
+			const int color = std::clamp(static_cast<int>(g_look.*(b.color)), 1, acc.variants);
+			WantTexture(wanted, acc.material,
+				female ? FemaleClothingTextureName(acc.material, color) : ClothingTextureName(acc.material, color));
+		});
+	}
+
 	void ApplyFemaleCurrent()
 	{
 		ClampFemaleSelection();
@@ -753,6 +827,7 @@ namespace {
 		WantFemaleClothing(wanted, kFemaleBottomStyles[g_look.bottomStyle - 1], g_look.bottomColor);
 		WantFemaleClothing(wanted, kFemaleShoesStyles[g_look.shoesStyle - 1], g_look.shoesColor);
 		ApplyFemaleFaceAccessoriesAndTattoos(wanted);
+		WantAccessories(wanted, true);
 
 		CommitWantedTextures(wanted);
 	}
@@ -932,7 +1007,7 @@ namespace {
 	// ------------------------------------------------------------
 	// Interface du panneau : onglets + sélecteurs tactiles
 	// ------------------------------------------------------------
-	// 0 visage, 1 cheveux, 2 habits, 3 tatouages, 4 police
+	// 0 visage, 1 cheveux, 2 habits, 3 tatouages, 4 police, 5 accessoires
 	int g_panelTab = 0;
 
 	// Chaque sélecteur appartient à un onglet, déduit de son libellé : le code
@@ -940,6 +1015,10 @@ namespace {
 	int TabOfLabel(const char* label)
 	{
 		if (std::strstr(label, "Tatouage")) return 3;
+		if (std::strstr(label, "Chapeau") || std::strstr(label, "du chapeau") || std::strstr(label, "Lunettes") || std::strstr(label, "des lunettes") ||
+			std::strstr(label, "Masque") || std::strstr(label, "du masque") || std::strstr(label, "Boucles") || std::strstr(label, "des boucles") ||
+			std::strstr(label, "Collier") || std::strstr(label, "du collier") || std::strstr(label, "poignet") || std::strstr(label, "de la montre") ||
+			std::strstr(label, "Sac") || std::strstr(label, "du sac")) return 5;
 		if (std::strstr(label, "Arme") || std::strstr(label, "Gilet") || std::strstr(label, "Béret")) return 4;
 		if (std::strstr(label, "cheveux")) return 1;
 		if (std::strstr(label, "Montre") || std::strstr(label, "Hauts") || std::strstr(label, "du haut") || std::strcmp(label, "Bas") == 0 ||
@@ -1049,14 +1128,33 @@ namespace {
 	}
 
 	// Barre d'onglets (boutons de largeur égale, adaptés au tactile)
-	void DrawTabBar(bool withPolice)
+	// Selecteurs ImGui des accessoires (onglet ACCESS.)
+	void DrawAccessorySelectors(bool female)
+	{
+		ForEachAccessory(female, [&](const ClothesAvz::Slot& slot, const AccBinding& b) {
+			uint8_t& style = g_look.*(b.style);
+			uint8_t& color = g_look.*(b.color);
+			DrawSelectorResettingColor(slot.label, style, color, 0, slot.count);
+			if (style > 0) {
+				DrawSelector(slot.colorLabel, color, 1, slot.styles[style - 1].variants);
+			}
+		});
+	}
+
+	void DrawTabBar(bool withPolice, bool withAccessories)
 	{
 		struct Tab { const char* name; int id; };
-		const Tab tabs[] = {
-			{ "VISAGE", 0 }, { "CHEVEUX", 1 }, { "HABITS", 2 }, { "TATOUAGES", 3 }, { "POLICE", 4 }
-		};
-		const int count = withPolice ? 5 : 4;
-		if (g_panelTab >= count) g_panelTab = 0;
+		Tab tabs[6];
+		int count = 0;
+		tabs[count++] = { "VISAGE", 0 };
+		tabs[count++] = { "CHEVEUX", 1 };
+		tabs[count++] = { "HABITS", 2 };
+		tabs[count++] = { "TATOUAGES", 3 };
+		if (withAccessories) tabs[count++] = { "ACCESS.", 5 };
+		if (withPolice) tabs[count++] = { "POLICE", 4 };
+		bool known = false;
+		for (int i = 0; i < count; ++i) known = known || tabs[i].id == g_panelTab;
+		if (!known) g_panelTab = 0;
 
 		const float gap = 6.0f;
 		const float tabW = (ImGui::GetContentRegionAvail().x - gap * (count - 1)) / count;
@@ -1172,7 +1270,9 @@ void ClothesCustomization::ApplyCurrent()
 	WantList(wanted, kFeetMaterials, feet);
 	WantTexture(wanted, kFaceMaterialSlots[g_look.face - 1][0], head);
 
-	WantClothing(wanted, kHairStyles[g_look.hairStyle - 1], g_look.hairColor);
+	if (g_look.hatStyle == 0) {   // un chapeau remplace les cheveux (comme dans le pack AVZ)
+		WantClothing(wanted, kHairStyles[g_look.hairStyle - 1], g_look.hairColor);
+	}
 	if (g_look.topStyle > 0) {
 		WantClothing(wanted, kTopStyles[g_look.topStyle - 1], g_look.topColor);
 	}
@@ -1183,6 +1283,7 @@ void ClothesCustomization::ApplyCurrent()
 		WantClothing(wanted, kShoesStyles[g_look.shoesStyle - 1], g_look.shoesColor);
 	}
 	ApplyMaleFaceAccessoriesAndTattoos(wanted);
+	WantAccessories(wanted, false);
 
 	CommitWantedTextures(wanted);
 }
@@ -1256,7 +1357,7 @@ void ClothesCustomization::RenderPanel()
 	const bool customSkin = modelId == ClothesCatalog::kCustomMaleSkinId;
 	const bool supportedSkin = IsSupportedSkin(modelId);
 
-	DrawTabBar(policeFemaleSkin || policeMaleSkin);
+	DrawTabBar(policeFemaleSkin || policeMaleSkin, (femaleSkin || modelId == 163) && !customSkin);
 	ImGui::BeginChild("clothes_scroll", ImVec2(0.0f, 0.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
 	// Nom du skin affiché en jeu (registre SkinRegistry.h)
@@ -1332,6 +1433,7 @@ void ClothesCustomization::RenderPanel()
 		DrawSelector("Tatouage jambe droite", g_look.tattooLegRight, 0, kMaleTattooLegCount);
 		DrawSelector("Tatouage dos", g_look.tattooBack, 0, kMaleTattooBackCount);
 		DrawSelector("Tatouage ventre", g_look.tattooFront, 0, kMaleTattooFrontCount);
+		DrawAccessorySelectors(true);
 	}
 	else if (policeFemaleSkin) {
 		DrawSelector("Couleur de peau", g_look.skinTone, 1, 6);
@@ -1421,6 +1523,7 @@ void ClothesCustomization::RenderPanel()
 		DrawSelector("Tatouage jambe droite", g_look.tattooLegRight, 0, kMaleTattooLegCount);
 		DrawSelector("Tatouage dos", g_look.tattooBack, 0, kMaleTattooBackCount);
 		DrawSelector("Tatouage ventre", g_look.tattooFront, 0, kMaleTattooFrontCount);
+		DrawAccessorySelectors(false);
 	}
 	RenderSkinPicker(modelId);
 	ImGui::EndChild();
@@ -1510,6 +1613,19 @@ namespace {
 		}
 	}
 
+	void AddAccessoryFields(std::vector<OptField>& f, bool female)
+	{
+		ClampAccessories(female);
+		ForEachAccessory(female, [&](const ClothesAvz::Slot& slot, const AccBinding& b) {
+			uint8_t& style = g_look.*(b.style);
+			uint8_t& color = g_look.*(b.color);
+			f.push_back({ b.styleKey, slot.label, slot.tab, &style, 0, slot.count, &color });
+			if (style > 0) {
+				f.push_back({ b.colorKey, slot.colorLabel, slot.tab, &color, 1, slot.styles[style - 1].variants, nullptr });
+			}
+		});
+	}
+
 	void CollectOptionFields(std::vector<OptField>& f)
 	{
 		const uint16_t modelId = CurrentLocalModelId();
@@ -1537,6 +1653,7 @@ namespace {
 			AddFemaleFace(f, false);
 			AddBaseClothes(f, kFemaleHairStyles, kFemaleTopStyles, kFemaleBottomStyles, kFemaleShoesStyles, 1, 1);
 			AddAllTattoos(f);
+			AddAccessoryFields(f, true);
 		}
 		else if (modelId == 246) {
 			AddFemaleFace(f, true);
@@ -1562,6 +1679,7 @@ namespace {
 			AddMaleEyebrowsAndBeard(f);
 			AddBaseClothes(f, kHairStyles, kTopStyles, kBottomStyles, kShoesStyles, 0, 0);
 			AddAllTattoos(f);
+			AddAccessoryFields(f, false);
 		}
 	}
 
