@@ -1,4 +1,5 @@
 #include "../main.h"
+#include "gta_sym.h"
 #include "game.h"
 #include "RW/RenderWare.h"
 #include <cmath>
@@ -2021,11 +2022,11 @@ RwTexture* LoadTextureFromTxd(const char* txdname, const char* texturename)
     RwTexture* tex;
     if (strncmp(txdname, "none", 5u))
     {
-        uintptr_t v10 = ((int (*)(const char*))(g_libGTASA + 0x5D3E60+1))(txdname);
-        CHook::CallFunction<void>(g_libGTASA + 0x5D4184 + 1);
-        CHook::CallFunction<void>(g_libGTASA + 0x5D4184 + 1, v10, 0);
-        tex = CHook::CallFunction<RwTexture*>(g_libGTASA + 0x1DBABC + 1, texturename, 0);
-        CHook::CallFunction<void>(g_libGTASA + 0x5D41C4 + 1);
+        int v10 = ((int (*)(const char*))GTA_SYM("_ZN9CTxdStore11FindTxdSlotEPKc"))(txdname);
+        ((void (*)())GTA_SYM("_ZN9CTxdStore14PushCurrentTxdEv"))();
+        ((void (*)(int, const char*))GTA_SYM("_ZN9CTxdStore13SetCurrentTxdEiPKc"))(v10, nullptr);
+        tex = ((RwTexture* (*)(const char*, const char*))GTA_SYM("_Z13RwTextureReadPKcS0_"))(texturename, nullptr);
+        ((void (*)())GTA_SYM("_ZN9CTxdStore13PopCurrentTxdEv"))();
     }
 
     if(!tex) tex = (RwTexture*)LoadTexture(std::string(std::string(texturename) + "_" + txdname).c_str());
@@ -2055,26 +2056,26 @@ RwTexture* LoadTextureFromTxd(const char* txdname, const char* texturename)
 int FindTxdSlot(const char* txdname)
 {
 	// CTxdStore::FindTxdSlot 
-	return ((int(*)(const char*))(g_libGTASA + 0x5D3E60 + 1))(txdname);
+	return ((int(*)(const char*))GTA_SYM("_ZN9CTxdStore11FindTxdSlotEPKc"))(txdname);
 }
 // 0.3.7 
 void PushCurrentTxd()
 {
 	// CTxdStore::PushCurrentTxd 
-	((void (*)())(g_libGTASA + 0x5D4184 + 1))();
+	((void (*)())GTA_SYM("_ZN9CTxdStore14PushCurrentTxdEv"))();
 
 }
 // 0.3.7 
 void SetCurrentTxd(int slot)
 {
 	// CTxdStore::SetCurrentTxd 
-	((void (*)(int, int))(g_libGTASA + 0x5D40F4 + 1))(slot, 0);
+	((void (*)(int, const char*))GTA_SYM("_ZN9CTxdStore13SetCurrentTxdEiPKc"))(slot, nullptr);
 }
 // 0.3.7 
 void PopCurrentTxd()
 {
 	// CTxdStore::PopCurrentTxd 
-	((void (*)())(g_libGTASA + 0x5D41C4 + 1))();
+	((void (*)())GTA_SYM("_ZN9CTxdStore13PopCurrentTxdEv"))();
 
 }
 // 0.3.7 
@@ -2083,7 +2084,7 @@ uintptr_t SetTexture(const char* texturename)
 	uintptr_t thiz = 0;
 
 	// CSprite2d::SetTexture 
-	((void (*)(void*, const char*))(g_libGTASA + 0x5C8838 + 1))((void*)&thiz, texturename);
+	((void (*)(void*, const char*))GTA_SYM("_ZN9CSprite2d10SetTextureEPc"))((void*)&thiz, texturename);
 
 	return thiz;
 }
@@ -2287,7 +2288,7 @@ void DrawRaster(RwRaster* raster, CRect const& rect)
 {
 	uint32_t white = 0xFFFFFFFF;
 	//CSprite2d::SetVertices(rect, color::White, color::White, color::White, color::White);
-	((void(*)(RwRaster*, const CRect&, uint32_t, uint32_t, uint32_t, uint32_t))(g_libGTASA + 0x5C9014 + 1))(raster, rect, white, white, white, white);
+	((void(*)(const CRect&, const uint32_t&, const uint32_t&, const uint32_t&, const uint32_t&))GTA_SYM("_ZN9CSprite2d11SetVerticesERK5CRectRK5CRGBAS5_S5_S5_"))(rect, white, white, white, white);
 	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)true);
 	RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex*)(g_libGTASA + 0xA7C264), 4);
@@ -2299,7 +2300,7 @@ void DrawTexture(uintptr_t texture, CRect* rect, uint32_t dwColor)
 	{
 		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 		// CSprite2d::Draw(CRect const&, CRGBA const&)
-		((void(*)(uintptr_t, CRect*, uint32_t*))(g_libGTASA + 0x5C9120 + 1))(texture, rect, &dwColor);
+		((void(*)(uintptr_t, CRect*, uint32_t*))GTA_SYM("_ZN9CSprite2d4DrawERK5CRectRK5CRGBA"))(texture, rect, &dwColor);
 	}
 }
 
@@ -2310,7 +2311,7 @@ void DrawTextureUV(uintptr_t texture, CRect* rect, uint32_t dwColor, float *uv)
 		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 		// CSprite2d::Draw(CRect  const& posn, CRGBA  const& color, float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4);
 		((void(*)(uintptr_t, CRect*, uint32_t*, float, float, float, float, float, float, float, float))
-			(g_libGTASA + (VER_x32?0x1974EC + 1:0x6EDC5C)))(texture, rect, &dwColor, uv[0], uv[1], uv[2], uv[3], uv[4], uv[5], uv[6], uv[7]);
+			GTA_SYM("_ZN9CSprite2d4DrawERK5CRectRK5CRGBAffffffff"))(texture, rect, &dwColor, uv[0], uv[1], uv[2], uv[3], uv[4], uv[5], uv[6], uv[7]);
 	}
 }
 
@@ -2655,7 +2656,7 @@ int LineOfSight(RwV3d* start, RwV3d* end, void* colpoint, uintptr_t ent, char bu
 void RwMatrixInvert(RwMatrix *matOut, RwMatrix *matIn)
 {
 	// RwMatrixInvert
-	(( void (*)(RwMatrix*, RwMatrix*))(g_libGTASA+0x1E3A28+1))(matOut, matIn);
+	(( void (*)(RwMatrix*, RwMatrix*))GTA_SYM("_Z14RwMatrixInvertP11RwMatrixTagPKS_"))(matOut, matIn);
 }
 
 int GetTaskTypeFromTask(uint32_t *task)
@@ -2676,7 +2677,7 @@ int Game_PedStatPrim(int model_id)
 uint32_t GetUpperCaseKey(const char* szUpper)
 {
 	// CKeyGen::GetUpperCaseKey
-	return (( uint32_t (*)(const char*))(g_libGTASA+0x3F4E8C+1))(szUpper);
+	return (( uint32_t (*)(const char*))GTA_SYM("_ZN7CKeyGen15GetUppercaseKeyEPKc"))(szUpper);
 }
 
 enum Flags {

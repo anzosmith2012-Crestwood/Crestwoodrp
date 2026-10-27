@@ -123,6 +123,55 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);max-width:80vw;padding:1.2vh 16px;border-radius:12px;font-weight:700;
   font-size:clamp(11px,2.7vh,13px);background:rgba(10,40,26,.95);border:1px solid rgba(95,220,160,.6);color:var(--ok);z-index:5}
 .toast.err{background:rgba(48,10,14,.95);border-color:rgba(255,107,114,.6);color:var(--danger)}
+
+/* ================= Thème Crestwood (même style que les panneaux faction / gouvernement / menu RP) ================= */
+:root{--text:#f4f5f8;--soft:#c9ccd6;--muted:#9a9eab;--sky:#4d82ff;--blue:#4d82ff;--royal:#4d82ff;
+  --line:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.12);--ok:#3ad070;--danger:#ff5a6a;--gold:#ffb84d}
+html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
+.ui{background:radial-gradient(ellipse at 50% 50%,rgba(6,8,14,.3),rgba(6,8,14,.66))}
+.card{width:min(92vw,380px);border:0;border-radius:26px;padding:clamp(12px,2.8vh,18px) clamp(12px,2vw,18px);
+  background:#33353e;box-shadow:0 0 0 clamp(5px,1.2vh,9px) rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.55)}
+.head{border-bottom:0;padding-bottom:clamp(6px,1.6vh,10px);margin-bottom:clamp(6px,1.6vh,10px)}
+.head .ic{border:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3a5bd0,#0b1330 72%);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.06),0 6px 16px rgba(0,0,0,.4)}
+.head h1{font-weight:800;letter-spacing:.01em}
+.head p{color:var(--soft)}
+.x{border:0;background:rgba(255,255,255,.07);color:var(--soft)}
+.x:active{background:rgba(255,90,106,.25);color:#fff}
+.list,.grid{gap:clamp(5px,1.4vh,9px)}
+.btn{position:relative;border:0;border-radius:14px;padding:clamp(9px,2.3vh,13px) 12px clamp(9px,2.3vh,13px) 16px;
+  background:linear-gradient(180deg,#4f515b,#474953);box-shadow:0 6px 16px rgba(0,0,0,.18);color:var(--text)}
+.btn::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:var(--blue)}
+.btn svg{color:var(--blue)}
+.btn small{color:var(--soft)}
+.btn small.on{color:var(--ok)}
+.btn:active{background:linear-gradient(180deg,#5a5c66,#4f515b)}
+.btn.danger::before{background:var(--danger)}
+.btn.danger svg{color:var(--danger)}
+/* menu d'interaction (appui long) : mêmes gris que les panneaux */
+.ix-who{border-radius:10px;background:rgba(42,44,52,.95);border:0;padding:6px 10px}
+.ix-tab{border-radius:8px;background:rgba(42,44,52,.85);color:var(--soft)}
+.ix-tab.on{background:#363841;color:#fff}
+.ix-btn{border-radius:10px;background:rgba(54,56,65,.95);border:0;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.ix-btn:active{background:rgba(79,81,91,.98)}
+.ix-btn.on{background:rgba(71,73,83,.98);box-shadow:inset 0 0 0 1px var(--tc,#4d82ff),0 6px 16px rgba(0,0,0,.3)}
+.ix-btn.danger{color:#ffb3ba}
+.ix-hint{border-radius:8px;background:rgba(42,44,52,.85);color:var(--soft)}
+.ix-eye{background:rgba(42,44,52,.92)}
+/* carte d'identité */
+.idcard{border:0;border-radius:22px;background:radial-gradient(circle at 88% 8%,rgba(77,130,255,.32),transparent 46%),linear-gradient(135deg,#4a4d58,#2f313a);
+  box-shadow:0 0 0 clamp(5px,1.2vh,9px) rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.55)}
+.id-top b{color:#8fb0ff}
+.id-photo{border:0;background:rgba(255,255,255,.1)}
+.id-fields dt{color:rgba(255,255,255,.6)}
+.id-foot .sig{color:#dfe6ff}
+/* permis */
+.lic{border:0;border-radius:14px;background:linear-gradient(180deg,#4f515b,#474953)}
+.badge.valide{background:rgba(58,208,112,.18);border:0;color:var(--ok)}
+.badge.expire{background:rgba(255,90,106,.18);border:0;color:var(--danger)}
+.badge.none{background:rgba(255,255,255,.07);border:0;color:var(--soft)}
+.toast{border:0;border-radius:14px;background:rgba(22,60,38,.96);color:#bff5d2;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.err{background:rgba(70,20,26,.96);color:#ffc9cf}
+.idcard .btn{width:100%}
 </style>
 </head>
 <body>

@@ -602,31 +602,37 @@ void FLog(const char* fmt, ...)
 	const char* pszStorage = g_pszStorage;
 
 
-	// Avant NvUtilInit, g_pszStorage est nul : on ecrit quand meme dans le dossier data
-	// (sinon un plantage au demarrage du 32 bits ne laisse aucune trace).
-	static bool usingFallback = false;
-	if (pszStorage != nullptr && usingFallback && flLog != nullptr)
+	// Journal natif du client 32 bits : TOUJOURS dans le dossier propre a l'appli (ecriture sans permission,
+	// et pas melange avec les samp_log.txt d'autres clients SA-MP installes sur le telephone).
+	//   /storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt
+	// (a cote de crestwood_32_log.txt, le journal Java du chargement). Dernier recours : dossier des donnees.
+	(void)pszStorage;
+	static int tries = 0;
+	if (flLog == nullptr && tries < 40)
 	{
-		fclose(flLog);
-		flLog = nullptr;
-		usingFallback = false;
-	}
-	if (flLog == nullptr && pszStorage != nullptr)
-	{
-		snprintf(buffer, sizeof(buffer), "%s/samp_log.txt", pszStorage);
-		flLog = fopen(buffer, "a");
-	}
-	if (flLog == nullptr && pszStorage == nullptr && !usingFallback)
-	{
-		static const char* kFallbacks[] = {
-			"/storage/emulated/0/data/samp_log.txt",
-			"/sdcard/data/samp_log.txt",
-			"/storage/emulated/0/Android/data/com.crestwood.rp/files/samp_log.txt",
+		tries++;
+		static char path[256];
+		static const char* kPaths[] = {
+			"/storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt",
+			"/sdcard/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt",
+			"/data/data/com.crestwood.rp/files/crestwood_samp_log.txt",
 		};
-		for (const char* f : kFallbacks)
+		for (const char* f : kPaths)
 		{
 			flLog = fopen(f, "a");
-			if (flLog) { usingFallback = true; fprintf(flLog, "\n===== nouvelle session (32 bits) =====\n"); break; }
+			if (flLog) { snprintf(path, sizeof(path), "%s", f); break; }
+		}
+		if (flLog == nullptr && g_pszStorage != nullptr)
+		{
+			snprintf(path, sizeof(path), "%s/crestwood_samp_log.txt", g_pszStorage);
+			flLog = fopen(path, "a");
+		}
+		if (flLog)
+		{
+			// pas plus de 2 Mo : on repart d'un fichier vide
+			fseek(flLog, 0, SEEK_END);
+			if (ftell(flLog) > 2 * 1024 * 1024) { fclose(flLog); flLog = fopen(path, "w"); }
+			if (flLog) fprintf(flLog, "\n===== nouvelle session (natif 32 bits) =====\n");
 		}
 	}
 

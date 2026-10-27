@@ -972,6 +972,7 @@
   let pcBusy = false;
   let pcClockTimer = 0;
   let pcHandTimer = 0;
+  let pcSelfie = false;
 
   function pcSetStatus(text) {
     if (pcPill) pcPill.textContent = text || "Ambiance";
@@ -1069,6 +1070,20 @@
       if (lines) lines.hidden = !lines.hidden;
     });
     on("#pcRatio", () => { pcRatioIndex = (pcRatioIndex + 1) % PC_RATIOS.length; pcLayout(); });
+    // Selfie : le serveur place la camera du jeu devant le visage (pose avec le bras tendu)
+    on("#pcFlip", () => {
+      pcSelfie = !pcSelfie;
+      document.querySelector("#pcFlip")?.classList.toggle("on", pcSelfie);
+      const bar = document.querySelector("#pcSelfie");
+      if (bar) bar.hidden = !pcSelfie;
+      pcSetStatus(pcSelfie ? "Selfie" : "Ambiance");
+      bridge?.phoneCamMode?.(pcSelfie ? "selfie" : "back");
+      window.setTimeout(scheduleHudSync, 50);
+    });
+    document.querySelectorAll("#pcSelfie [data-cam]").forEach((b) => b.addEventListener("click", (event) => {
+      event.preventDefault();
+      bridge?.phoneCamMode?.(b.dataset.cam);
+    }));
     on("#pcTimer", () => {
       pcTimerIndex = (pcTimerIndex + 1) % PC_TIMERS.length;
       const lbl = document.querySelector("#pcTimerLbl");
@@ -1082,6 +1097,10 @@
   function openPhoneCamera() {
     if (!phoneCam) return;
     phoneCameraMode = true;
+    pcSelfie = false;
+    document.querySelector("#pcFlip")?.classList.remove("on");
+    const selfieBar = document.querySelector("#pcSelfie");
+    if (selfieBar) selfieBar.hidden = true;
     document.body.classList.add("phone-camera-mode");
     state.idCameraOpen = true;
     phoneCam.hidden = false;

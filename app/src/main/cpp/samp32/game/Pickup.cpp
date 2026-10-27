@@ -3,6 +3,7 @@
 //
 
 #include "Pickup.h"
+#include "gta_sym.h"
 #include "World.h"
 #include "../vendor/armhook/patch.h"
 #include "Camera.h"
@@ -71,5 +72,5 @@ bool CPickup::Update() {
 
 
 void CPickup::Remove() {
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x002D7DC8 + 1 : 0x3E427C), this);
+    ((void (*)(CPickup*))GTA_SYM("_ZN7CPickup6RemoveEv"))(this);
 }

@@ -1,4 +1,5 @@
 #include "../main.h"
+#include "gta_sym.h"
 #include "game.h"
 #include "../net/netgame.h"
 #include "../vendor/armhook/patch.h"
@@ -1077,10 +1078,10 @@ void CPlayerPed::GetBoneMatrix(RwMatrix* matOut, int iBoneID)
 		if (m_pPed->m_pRwObject)
 		{
 			// GetAnimHierarchyFromSkinClump
-			uintptr_t pAnimHierarchy = ((uintptr_t(*)(RwObject*))(g_libGTASA + 0x5D1020 + 1))(m_pPed->m_pRwObject);
+			uintptr_t pAnimHierarchy = ((uintptr_t(*)(RwObject*))GTA_SYM("_Z29GetAnimHierarchyFromSkinClumpP7RpClump"))(m_pPed->m_pRwObject);
 
 			// RpHAnimIDGetIndex
-			int index = (( int (*)(uintptr_t, int))(g_libGTASA + 0x1C2C90 + 1))(pAnimHierarchy, iBoneID) << 6;
+			int index = (( int (*)(uintptr_t, int))GTA_SYM("_Z17RpHAnimIDGetIndexP16RpHAnimHierarchyi"))(pAnimHierarchy, iBoneID) << 6;
 			RwMatrix* mat = (RwMatrix*)(index + *(uintptr_t*)(pAnimHierarchy + 8));
 
 			memcpy(matOut, mat, sizeof(RwMatrix));
@@ -1097,7 +1098,7 @@ void CPlayerPed::ClumpUpdateAnimations(float step, int flag)
 		pRwObj = reinterpret_cast<uintptr_t>(m_pPed->m_pRwObject);
 		if (pRwObj) {
 			// RpAnimBlendClumpUpdateAnimations
-			((void (*)(uintptr_t, float, int))(g_libGTASA + 0x38BF00 + 1))(pRwObj, step, flag);
+			((void (*)(uintptr_t, float, int))GTA_SYM("_Z32RpAnimBlendClumpUpdateAnimationsP7RpClumpfb"))(pRwObj, step, flag);
 		}
 	}
 }
@@ -2142,7 +2143,7 @@ void CPlayerPed::ProcessCuffAndCarry()
 
 void CPlayerPed::SetCurrentWeapon(uint8_t weaponType)
 {
-	((int(*)(uintptr_t, uint8_t))(g_libGTASA + 0x4A51AC + 1))((uintptr_t)m_pPed, weaponType);
+	((int(*)(uintptr_t, uint8_t))GTA_SYM("_ZN4CPed16SetCurrentWeaponEi"))((uintptr_t)m_pPed, weaponType);
 }
 
 float CPlayerPed::GetDistanceFromVehicle(CVehicle *pVehicle)

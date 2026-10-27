@@ -1,3 +1,4 @@
+#include "../../vendor/encoding/encoding.h"
 #include "../gui.h"
 #include "../../main.h"
 #include "../../game/game.h"
@@ -104,10 +105,13 @@ void Chat::keyboardEvent(const std::string& input)
 {
     if (input.length() > 0 && pNetGame)
     {
-        if (input[0] == '/') pNetGame->SendChatCommand(input.c_str());
+        // le HUD / les pages envoient de l'UTF-8 : le serveur SA-MP et les autres clients attendent du Windows-1252
+        // (sinon "é" arrive en "Ã©" chez les autres joueurs et dans la base du serveur)
+        const std::string cp = Encoding::utf2cp(input);
+        if (input[0] == '/') pNetGame->SendChatCommand(cp.c_str());
         else
         {
-            pNetGame->SendChatMessage(input.c_str());
+            pNetGame->SendChatMessage(cp.c_str());
 
             // bulle au-dessus de sa propre tete (texte deja en UTF-8)
             CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();

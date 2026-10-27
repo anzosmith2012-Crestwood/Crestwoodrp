@@ -463,8 +463,9 @@ void CGame::DisableAutoAim()
 // 0.3.7
 void CGame::EnabledAutoAim()
 {
-	CHook::RET(g_libGTASA + 0x4C6CF4); // CPlayerPed::FindWeaponLockOnTarget
-	CHook::RET(g_libGTASA + 0x4C7CDC); // CPlayerPed::FindNextWeaponLockOnTarget
+	// (avant : adresses d'une autre libGTASA -> RET ecrit au milieu de FindSprayableBuilding / FindTargetPriority)
+	CHook::RET("_ZN10CPlayerPed22FindWeaponLockOnTargetEv"); // CPlayerPed::FindWeaponLockOnTarget
+	CHook::RET("_ZN10CPlayerPed26FindNextWeaponLockOnTargetEP7CEntityb"); // CPlayerPed::FindNextWeaponLockOnTarget
 }
 // 0.3.7
 CVehicle* CGame::NewVehicle(int iVehicleType, float fX, float fY, float fZ, float fRotation, bool bAddSiren)

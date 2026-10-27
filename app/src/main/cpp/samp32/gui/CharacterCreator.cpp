@@ -389,7 +389,7 @@ namespace {
 			// Retire les textures posees sur l'ancien modele AVANT de le remplacer
 			// (sinon le shader garde des pointeurs vers des materiaux liberes).
 			BrlTextureShader::ResetLocalPlayer();
-			const uint32_t target = gender == 1 ? 9 : 163;
+			const uint32_t target = gender == 1 ? 9 : (gender == 2 ? 289 : 163);   // 2 = Homme Crestwood (skin 289, vetements Clothes.zip)
 			// Ne recree le modele que s'il change vraiment (HOMME deja actif = rien a faire).
 			if (ped->m_pPed->m_nModelIndex != target) {
 				ped->SetModelIndex(target);
@@ -438,7 +438,7 @@ namespace {
 			model = LocalModelId();
 		}
 		else {
-			g_gender = (model == 9) ? 1 : 0;
+			g_gender = (model == 9) ? 1 : (model == 289 ? 2 : 0);
 			ClothesCustomization::ApplyCurrent(); // ré-applique l'apparence en cours
 		}
 
@@ -754,12 +754,17 @@ namespace {
 			ImGui::TextColored(ImVec4(0.48f, 0.53f, 0.50f, 1.0f), "GENRE");
 			ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 0 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
 			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
-			if (ImGui::Button("HOMME", ImVec2(fullW * 0.48f, 43.0f))) { g_gender = 0; PreviewGender(0); }
+			if (ImGui::Button("HOMME", ImVec2(fullW * 0.315f, 43.0f))) { g_gender = 0; PreviewGender(0); }
+			ImGui::PopStyleColor(2);
+			ImGui::SameLine();
+			ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 2 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
+			if (ImGui::Button("HOMME 2", ImVec2(fullW * 0.315f, 43.0f))) { g_gender = 2; PreviewGender(2); }
 			ImGui::PopStyleColor(2);
 			ImGui::SameLine();
 			ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 1 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
 			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
-			if (ImGui::Button("FEMME", ImVec2(fullW * 0.48f, 43.0f))) { g_gender = 1; PreviewGender(1); }
+			if (ImGui::Button("FEMME", ImVec2(fullW * 0.315f, 43.0f))) { g_gender = 1; PreviewGender(1); }
 			ImGui::PopStyleColor(2);
 			ImGui::Spacing();
 
@@ -822,11 +827,15 @@ namespace {
 			ImGui::TextColored(ImVec4(0.45f, 0.50f, 0.48f, 1.0f), g_testMode ? "Les changements sont visibles en direct. Appuyez sur ENREGISTRER pour les garder." : "Choisissez l'apparence qui vous représente.");
 			ImGui::Spacing();
 			const uint16_t editModel = LocalModelId();
-			if (g_testMode && (editModel == 9 || editModel == 163)) {
+			if (g_testMode && (editModel == 9 || editModel == 163 || editModel == 289)) {
 				// Changement homme / femme (les skins de police ne sont pas concernés).
-				const float halfW = (panelW - 18.0f) * 0.48f;
+				const float halfW = (panelW - 18.0f) * 0.315f;
 				ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 0 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
 				if (ImGui::Button("HOMME", ImVec2(halfW, 38.0f))) { if (g_gender != 0) { g_gender = 0; PreviewGender(0, true); } }
+				ImGui::PopStyleColor();
+				ImGui::SameLine();
+				ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 2 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
+				if (ImGui::Button("HOMME 2", ImVec2(halfW, 38.0f))) { if (g_gender != 2) { g_gender = 2; PreviewGender(2, true); } }
 				ImGui::PopStyleColor();
 				ImGui::SameLine();
 				ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 1 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
@@ -939,8 +948,8 @@ namespace {
 			}
 			else if (c.type == CharacterCreator::kHtmlSetGender) {
 				const uint16_t model = LocalModelId();
-				const int gender = c.value ? 1 : 0;
-				if ((model == 9 || model == 163) && g_gender != gender) {
+				const int gender = (c.value == 1 || c.value == 2) ? c.value : 0;   // 0 homme, 1 femme, 2 homme Crestwood (289)
+				if ((model == 9 || model == 163 || model == 289) && g_gender != gender) {
 					g_gender = gender;
 					PreviewGender(gender, true);
 					dirty = true;

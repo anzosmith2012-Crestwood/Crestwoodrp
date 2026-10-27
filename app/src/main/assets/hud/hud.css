@@ -4112,3 +4112,13 @@ body.phone-camera-mode .id-camera-frame span { display: none; }
   0% { box-shadow: 0 0 0 0 rgba(59, 130, 255, 0.55); }
   100% { box-shadow: 0 0 0 9px rgba(59, 130, 255, 0); }
 }
+
+/* Camera du telephone : mode selfie (camera du jeu placee devant le visage par le serveur) */
+.pc-selfie{display:flex;align-items:center;justify-content:center;gap:1.4vh;padding:1vh 1.6vh 0}
+.pc-selfie[hidden]{display:none}
+.pc-selfie button{display:grid;place-items:center;width:5.6vh;height:5.6vh;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;padding:0}
+.pc-selfie button:active{background:rgba(255,255,255,.3)}
+.pc-selfie svg{width:3vh;height:3vh;fill:currentColor}
+.pc-selfie span{min-width:9vh;text-align:center;font-size:max(9px,1.8vh);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd60a}
+#pcFlip.on{background:#ffd60a;color:#000}
+#pcFlip svg{fill:currentColor}

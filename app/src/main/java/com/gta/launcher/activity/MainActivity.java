@@ -292,6 +292,11 @@ public class MainActivity extends AppCompatActivity {
             startButton.setText("...");
             // 64 bits : moteur 2.11 (com.gta.game.SAMP) ; 32 bits : moteur 2.10 base kuzian (com.gta.game32.SAMP)
             Class<?> gameClass = android.os.Process.is64Bit() ? SAMP.class : com.gta.game32.SAMP.class;
+            if (!android.os.Process.is64Bit()) {
+                com.gta.game32.CrashLog.bind(this);
+                com.gta.game32.CrashLog.startSession("launcher");
+                com.gta.game32.CrashLog.log("Lancement du client 32 bits, donnees : " + DataInstaller.getTargetDirectory(this));
+            }
             Intent gameIntent = new Intent(this, gameClass);
             gameIntent.putExtra("nickname", nickname);
             gameIntent.putExtra("server_host", SERVER_HOST);

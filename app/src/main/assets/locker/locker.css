@@ -74,3 +74,29 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     font-size:clamp(11px,2.8vh,13px);font-weight:700;background:rgba(7,13,28,.96);border:1px solid var(--ok);color:var(--ok);
     box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5}
 .lk-toast.err{border-color:var(--danger);color:var(--danger)}
+
+/* ===== Thème Crestwood (même style que les panneaux faction / gouvernement / menu RP) ===== */
+:root{--royal:#4d82ff;--blue:#4d82ff;--sky:#8fb0ff;--text:#f4f5f8;--soft:#c9ccd6;--muted:#9a9eab;
+    --line:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.12);--ok:#3ad070;--danger:#ff5a6a}
+html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
+.lk{background:radial-gradient(ellipse at 50% 50%,rgba(6,8,14,.35),rgba(6,8,14,.7))}
+.lk-panel{border:0;border-radius:26px;background:#33353e;box-shadow:0 0 0 clamp(6px,1.6vh,12px) rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.55)}
+.lk-head{border-bottom:0;background:#2a2c34}
+.lk-dot{box-shadow:0 0 0 4px rgba(77,130,255,.2)}
+.lk-title h1{font-family:inherit;font-weight:800}
+.lk-state{border:0;background:rgba(77,130,255,.2);color:#dfe7ff}
+.lk-state.on{background:rgba(58,208,112,.18);color:var(--ok)}
+.lk-close{border:0;background:rgba(255,255,255,.07)}
+.lk-preview{border:0;border-radius:18px;background:radial-gradient(circle at 50% 35%,rgba(77,130,255,.25),rgba(42,44,52,.9) 72%)}
+.lk-card{position:relative;border:0;border-radius:14px;background:linear-gradient(180deg,#4f515b,#474953);box-shadow:0 6px 16px rgba(0,0,0,.18);padding:1.4vh 14px 1.4vh 18px}
+.lk-card::before{content:"";position:absolute;left:0;top:16%;bottom:16%;width:3px;border-radius:0 3px 3px 0;background:var(--blue)}
+.lk-card h3{color:#fff}
+.lk-seg-btn,.lk-toggle{border:0;background:rgba(20,22,28,.3)}
+.lk-seg-btn.on{background:var(--blue);box-shadow:0 6px 16px rgba(77,130,255,.35)}
+.lk-toggle.on{background:rgba(77,130,255,.3);box-shadow:inset 0 0 0 1px rgba(77,130,255,.7)}
+.lk-chip{border:0;background:rgba(20,22,28,.3)}
+.lk-chip:active{background:var(--blue)}
+.lk-btn{border:0;border-radius:14px;background:rgba(255,255,255,.07)}
+.lk-btn.primary{background:var(--blue);box-shadow:0 6px 16px rgba(77,130,255,.35)}
+.lk-toast{border:0;border-radius:14px;background:rgba(22,60,38,.96);color:#bff5d2}
+.lk-toast.err{background:rgba(70,20,26,.96);color:#ffc9cf}

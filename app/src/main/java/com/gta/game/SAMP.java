@@ -113,6 +113,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     // Menu RP HTML (assets/rp/index.html) : accueil, animations, factures, annonces, urgences, personnage ("@rp", 9690-9692)
     private boolean rpOpen;
     private volatile boolean rpReady;
+    // Telephone (assets/phone/index.html + net.js) : evenements serveur "@phone" 9700, actions /phoneact
+    private volatile boolean phoneReady;
     private volatile String pendingRpJson;
     private Runnable rpWatchdog;
     // Support / reports HTML (assets/report/index.html) : "@report" 9640-9642 (joueur), "@reports" 9643 (panneau admin)
@@ -241,6 +243,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 handleJobDialog(dialogId, content);
                 return;
             }
+        }
+        // Telephone : id 9700, titre "@phone", contenu JSON {"ev":...} (appels, SMS, Wave, urgences)
+        if (dialogId == 9700) {
+            handlePhoneDialog(content);
+            return;
         }
         // Menu RP : ids 9690 (ouvrir), 9691 (mise a jour), 9692 (fermer), titre "@rp", contenu JSON.
         if (dialogId >= 9690 && dialogId <= 9692) {
@@ -670,6 +677,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
         hudWebView.addJavascriptInterface(new SampRpBridge(), "SampRp");
+        hudWebView.addJavascriptInterface(new SampPhoneBridge(), "SampPhone");
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
         hudWebView.addJavascriptInterface(new SampHudBridge(), "SampHud");
         hudWebView.addJavascriptInterface(new SampBankBridge(), "SampBank");
@@ -780,6 +788,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private void openPhonePage() {
         runOnUiThread(() -> {
             if (hudWebView == null) return;
+            phoneReady = false;
             configOpen = true;
             pharmacyOpen = false;
             hudWebView.setWheelOpen(false);
@@ -1608,6 +1617,125 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
     }
 
+    // ---- Telephone : evenements du serveur (dialogue 9700 "@phone") ----
+    private void handlePhoneDialog(final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            String url = hudWebView.getUrl();
+            if (phoneReady && url != null && url.contains("phone/index.html")) {
+                hudWebView.evaluateJavascript("window.PhoneNet && PhoneNet.onNative(" + JSONObject.quote(json) + ")", null);
+                return;
+            }
+            // telephone ferme : notification sur le HUD (appel entrant avec decrocher / refuser, SMS, Wave recu)
+            try {
+                JSONObject o = new JSONObject(json);
+                String ev = o.optString("ev", "");
+                JSONObject n = new JSONObject();
+                if ("call".equals(ev) && "incoming".equals(o.optString("st"))) {
+                    n.put("type", "call"); n.put("status", "incoming");
+                    n.put("name", o.optString("name", "")); n.put("from", o.optString("num", ""));
+                } else if ("sms".equals(ev)) {
+                    n.put("type", "message"); n.put("name", o.optString("name", ""));
+                    n.put("from", o.optString("from", "")); n.put("text", o.optString("text", ""));
+                } else if ("wave".equals(ev) && "in".equals(o.optString("st"))) {
+                    String nm = o.optString("name", "");
+                    n.put("type", "bank_txn"); n.put("label", nm.isEmpty() ? o.optString("num", "") : nm); n.put("amount", o.optInt("amount", 0));
+                } else {
+                    return;
+                }
+                if (url != null && url.contains("hud/index.html")) {
+                    hudWebView.evaluateJavascript("window.HudApp && HudApp.showPhoneNotification && HudApp.showPhoneNotification(" + n + ")", null);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "phone event", e);
+            }
+        });
+    }
+
+    /** Texte libre du telephone : ni retour a la ligne ni guillemets droits (JSON / SQL du serveur). */
+    private static String phoneText(String s, int max) {
+        if (s == null) return "";
+        String t = s.replaceAll("[\\r\\n\\t]", " ").replace('"', '”').replace('\'', '’').replace('\\', '/')
+                .replace('{', '(').replace('}', ')').replaceAll("\\s+", " ").trim();
+        return t.length() > max ? t.substring(0, max) : t;
+    }
+
+    private final class SampPhoneBridge {
+        // JS -> serveur : /phoneact <action> [arguments]. Le serveur re-verifie (telephone possede, numero, solde...).
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                String num = o.optString("num", "").replaceAll("[^0-9]", "");
+                if (num.length() > 9) num = num.substring(0, 9);
+                String cmd;
+                switch (t) {
+                    case "sync": case "convs": case "recents": case "accept": case "decline": case "hangup": case "soscancel":
+                        cmd = t;
+                        break;
+                    case "conv": case "call":
+                        if (num.isEmpty()) return;
+                        cmd = t + " " + num;
+                        break;
+                    case "sms": {
+                        String text = phoneText(o.optString("text", ""), 96);
+                        if (num.isEmpty() || text.isEmpty()) return;
+                        cmd = "sms " + num + " " + text;
+                        break;
+                    }
+                    case "addc": {
+                        String name = phoneText(o.optString("name", ""), 24);
+                        if (num.isEmpty() || name.isEmpty()) return;
+                        cmd = "addc " + num + " " + name;
+                        break;
+                    }
+                    case "delc": {
+                        String id = o.optString("id", "").replaceAll("[^0-9]", "");
+                        if (id.isEmpty() || id.length() > 9) return;
+                        cmd = "delc " + id;
+                        break;
+                    }
+                    case "sos": {
+                        String svc = o.optString("svc", "").replaceAll("[^a-z]", "");
+                        String text = phoneText(o.optString("text", ""), 64);
+                        if (svc.isEmpty() || svc.length() > 8 || text.isEmpty()) return;
+                        cmd = "sos " + svc + " " + text;
+                        break;
+                    }
+                    case "taxi": {
+                        String text = phoneText(o.optString("text", ""), 64);
+                        if (text.isEmpty()) return;
+                        cmd = "taxi " + text;
+                        break;
+                    }
+                    case "wave": {
+                        String amount = o.optString("amount", "").replaceAll("[^0-9]", "");
+                        if (num.isEmpty() || amount.isEmpty() || amount.length() > 7) return;
+                        cmd = "wave " + num + " " + amount;
+                        break;
+                    }
+                    case "camera":
+                        openPhoneCamera();
+                        return;
+                    case "close":
+                        closeConfig();
+                        return;
+                    default:
+                        return;
+                }
+                sendHudCommand("/phoneact " + cmd);
+            } catch (Exception e) {
+                Log.e(TAG, "phone action", e);
+            }
+        }
+
+        @JavascriptInterface public void ready() {
+            phoneReady = true;
+            sendHudCommand("/phoneact sync");
+        }
+    }
+
     // ---- Menu RP (page assets/rp/index.html) ----
     private void handleRpDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
@@ -2399,7 +2527,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
         // JS -> moteur : 0 homme / 1 femme
         @JavascriptInterface public void setGender(int gender) {
-            sendClothesCommand(1, "", gender == 1 ? 1 : 0);
+            sendClothesCommand(1, "", (gender == 1 || gender == 2) ? gender : 0);   // 0 homme, 1 femme, 2 homme Crestwood (289)
         }
 
         @JavascriptInterface public void save() {
@@ -2733,6 +2861,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private void closePhoneCamera() {
         runOnUiThread(() -> {
             cameraOpen = false;
+            sendHudCommand("/phoneact cam off");   // remet la camera du jeu derriere le joueur (fin du selfie)
             openPhonePage();
         });
     }
@@ -2822,8 +2951,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private static final String CMD_MAP = "/gps";
     private static final String CMD_STORE = "/boutique";
     private static final String CMD_AUDIO = "";
-    private static final String CMD_CALL_ACCEPT = "";
-    private static final String CMD_CALL_REJECT = "";
+    private static final String CMD_CALL_ACCEPT = "/phoneact accept";
+    private static final String CMD_CALL_REJECT = "/phoneact decline";
     /** Les actions "système" (boutique, objectifs, documents, Faggio...) passent par "/hudaction <action> <données>". */
     private static final String CMD_SYSTEM = "/hudaction";
 
@@ -2936,9 +3065,17 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
 
         @JavascriptInterface public void phoneCallAction(String action, String phone) {
-            String base = "accept".equals(action) ? CMD_CALL_ACCEPT : CMD_CALL_REJECT;
-            if (base != null && !base.isEmpty()) sendHudCommand(base + (phone == null || phone.isEmpty() ? "" : " " + phone));
-            else Log.d(TAG, "phoneCallAction=" + action + " phone=" + phone);
+            // notification d'appel du HUD : decrocher ouvre le telephone sur l'ecran d'appel (rendu par la synchro)
+            boolean accept = "accept".equals(action);
+            sendHudCommand(accept ? CMD_CALL_ACCEPT : CMD_CALL_REJECT);
+            if (accept) openPhonePage();
+        }
+
+        /** Camera du telephone : back (camera normale), selfie, left/right (tourner), in/out (zoom). */
+        @JavascriptInterface public void phoneCamMode(String mode) {
+            String m = mode == null ? "" : mode.replaceAll("[^a-z]", "");
+            if (m.isEmpty() || m.length() > 7) return;
+            sendHudCommand("/phoneact cam " + m);
         }
 
         // ---- Carte d'identité : stockage local (SharedPreferences) ----

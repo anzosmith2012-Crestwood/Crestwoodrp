@@ -1196,7 +1196,14 @@ void ClothesCustomization::Reset(int gender)
 	g_look.shoesColor = 1;
 	g_look.eyebrowStyle = 0;
 	g_look.eyebrowColor = 1;
-	if (gender == 1) {
+	if (gender == 2) {
+		// Homme Crestwood (skin 289, vetements Clothes.zip) : habille d'office
+		g_look.topStyle = 1;
+		g_look.bottomStyle = 2;
+		g_look.shoesStyle = 2;
+		g_look.beardStyle = 0;
+	}
+	else if (gender == 1) {
 		g_look.beardStyle = 0;
 		g_look.makeupStyle = 0;
 		g_look.makeupColor = 1;
@@ -1701,8 +1708,8 @@ std::string ClothesCustomization::BuildOptionsJson()
 
 	const uint16_t modelId = CurrentLocalModelId();
 	std::string json = "{\"model\":" + std::to_string(static_cast<int>(modelId));
-	json += ",\"gender\":" + std::string(modelId == 9 || modelId == 246 ? "1" : "0");
-	json += ",\"canSwitchGender\":" + std::string(modelId == 9 || modelId == 163 ? "true" : "false");
+	json += ",\"gender\":" + std::string(modelId == 9 || modelId == 246 ? "1" : (modelId == ClothesCatalog::kCustomMaleSkinId ? "2" : "0"));
+	json += ",\"canSwitchGender\":" + std::string(modelId == 9 || modelId == 163 || modelId == ClothesCatalog::kCustomMaleSkinId ? "true" : "false");
 	json += ",\"supported\":" + std::string(IsSupportedSkin(modelId) ? "true" : "false");
 	json += ",\"fields\":[";
 	for (size_t i = 0; i < fields.size(); ++i) {

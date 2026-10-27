@@ -1,4 +1,5 @@
 #include <GLES2/gl2.h>
+#include "gta_sym.h"
 #include <EGL/egl.h>
 #include "../main.h"
 #include "../vendor/armhook/patch.h"
@@ -538,7 +539,7 @@ uint32_t CPed__GetWeaponSkill_hook(CPedGTA *thiz)
 	}
 
 	// CPed::GetWeaponSkill
-	uint32_t result = (( uint32_t (*)(CPedGTA *, uint32_t))(g_libGTASA+0x4A55E2+1))(thiz, thiz->m_aWeapons[thiz->m_nActiveWeaponSlot].dwType);
+	uint32_t result = (( uint32_t (*)(CPedGTA *, uint32_t))GTA_SYM("_ZN4CPed14GetWeaponSkillE11eWeaponType"))(thiz, thiz->m_aWeapons[thiz->m_nActiveWeaponSlot].dwType);
 
 	if(bWeaponSkillStored)
 	{
@@ -987,7 +988,7 @@ uintptr_t CTxdStore__TxdStoreFindCB_hook(const char *a1)
 	for(auto &texdb : texdbs)
 	{
 		// TextureDatabaseRuntime::GetDatabase
-		uintptr_t db_handle = ((uintptr_t (*)(const char *))(g_libGTASA+0x1EAC8C+1))(texdb);
+		uintptr_t db_handle = ((uintptr_t (*)(const char *))GTA_SYM("_ZN22TextureDatabaseRuntime11GetDatabaseEPKc"))(texdb);
 
 		// TextureDatabaseRuntime::registered
 		uint32_t unk_61B8D4 = *(uint32_t*)(g_libGTASA+0x6BD174+4);
@@ -1008,29 +1009,29 @@ uintptr_t CTxdStore__TxdStoreFindCB_hook(const char *a1)
 
 		GetTheTexture:
 		// TextureDatabaseRuntime::Register
-		((void (*)(int))(g_libGTASA+0x1E9BC8+1))(db_handle);
+		((void (*)(int))GTA_SYM("_ZN22TextureDatabaseRuntime8RegisterEPS_"))(db_handle);
 
 		// TextureDatabaseRuntime::GetTexture
 		uintptr_t tex = ((uintptr_t (*)(const char *))(g_libGTASA+0x1E9C64+1))(a1);
 
 		// TextureDatabaseRuntime::Unregister
-		((void (*)(int))(g_libGTASA+0x1E9C80+1))(db_handle);
+		((void (*)(int))GTA_SYM("_ZN22TextureDatabaseRuntime10UnregisterEPS_"))(db_handle);
 
 		if(tex) return tex;
 	}
 
 	// RwTexDictionaryGetCurrent
-	int current = ((int (*)(void))(g_libGTASA+0x1DBA64+1))();
+	int current = ((int (*)(void))GTA_SYM("_Z25RwTexDictionaryGetCurrentv"))();
 	if(current)
 	{
 		while(true)
 		{
 			// RwTexDictionaryFindNamedTexture
-			uintptr_t tex = ((int (*)(int, const char *))(g_libGTASA+0x1DB9B0+1))(current, a1);
+			uintptr_t tex = ((int (*)(int, const char *))GTA_SYM("_Z31RwTexDictionaryFindNamedTextureP15RwTexDictionaryPKc"))(current, a1);
 			if(tex) return tex;
 
 			// CTxdStore::GetTxdParent
-			current = ((int (*)(int))(g_libGTASA+0x5D428C+1))(current);
+			current = ((int (*)(int))GTA_SYM("_ZN9CTxdStore12GetTxdParentEP15RwTexDictionary"))(current);
 			if(!current) return 0;
 		}
 	}

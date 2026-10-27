@@ -18,22 +18,33 @@ public class GTASA extends WarMedia {
     private boolean once = false;
 
     static {
-        ShadowHook.init(new ShadowHook.ConfigBuilder()
-                .setMode(ShadowHook.Mode.UNIQUE)
-                .build());
+        // Journal ecrit avant tout le reste : si une bibliotheque manque sur un telephone 32 bits,
+        // l'erreur exacte est dans Android/data/com.crestwood.rp/files/crestwood_32_log.txt
+        CrashLog.startSession("chargement des bibliotheques");
+        try {
+            ShadowHook.init(new ShadowHook.ConfigBuilder()
+                    .setMode(ShadowHook.Mode.UNIQUE)
+                    .build());
+            CrashLog.log("ShadowHook initialise");
+        } catch (Throwable t) {
+            CrashLog.log("ERREUR ShadowHook.init", t);
+        }
 
         vmVersion = null;
         System.out.println("**** Loading SO's");
         try {
             vmVersion = System.getProperty("java.vm.version");
             System.out.println("vmVersion " + vmVersion);
-            System.loadLibrary("ImmEmulatorJ");
+        } catch (Throwable ignored) {
         }
-        catch (ExceptionInInitializerError | UnsatisfiedLinkError ignored) {
+        CrashLog.loadLibrary("ImmEmulatorJ", false);
+        CrashLog.loadLibrary("GTASA", true);
+        CrashLog.loadLibrary("bass", true);
+        CrashLog.loadLibrary("samp", true);
+        if (CrashLog.sLibError != null) {
+            // on garde le comportement d'avant (le jeu ne peut pas demarrer) mais avec la cause dans le journal
+            throw new UnsatisfiedLinkError("Crestwood 32 bits : " + CrashLog.sLibError);
         }
-        System.loadLibrary("GTASA");
-        System.loadLibrary("bass");
-        System.loadLibrary("samp");
     }
 
     public static void staticEnterSocialClub()
