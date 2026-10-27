@@ -120,6 +120,15 @@ namespace {
 			return it->second;
 		}
 
+		// Texture absente : on ne relance pas la recherche a chaque frame et pour chaque ped
+		// (nouvel essai toutes les 3 s, la data peut finir de se charger apres la connexion).
+		static std::unordered_map<std::string, uint32_t> s_missingUntil;
+		const uint32_t nowMs = GetTickCount();
+		if (auto miss = s_missingUntil.find(normalized); miss != s_missingUntil.end()
+			&& static_cast<int32_t>(miss->second - nowMs) > 0) {
+			return nullptr;
+		}
+
 		RwTexture* texture = TextureDatabaseRuntime::GetTexture(textureName.c_str());
 		if (!texture && normalized != textureName) {
 			texture = TextureDatabaseRuntime::GetTexture(normalized.c_str());
@@ -132,6 +141,9 @@ namespace {
 
 		if (texture) {
 			g_textureCache[normalized] = texture;
+			s_missingUntil.erase(normalized);
+		} else {
+			s_missingUntil[normalized] = nowMs + 3000;
 		}
 		return texture;
 	}

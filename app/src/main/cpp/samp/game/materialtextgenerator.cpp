@@ -23,6 +23,12 @@ void MaterialTextGenerator::SetUpScene()
 	if (!m_camera) return;
 	if (!m_frame) return;
 
+	// Tampon de profondeur obligatoire : Generate() appelle RwCameraClear(..., 3) qui efface aussi Z.
+	// Sans zBuffer le moteur plante (SIGILL dans RwCameraClear, libGame+0x26D1E8, au 1er texte sur
+	// objet). Meme initialisation que CSnapShotHelper ; 512x512 = plus grande taille de materiau.
+	RwRaster* zBuffer = RwRasterCreate(512, 512, 0, rwRASTERTYPEZBUFFER);
+	if (zBuffer) m_camera->zBuffer = zBuffer;
+
     _rwObjectHasFrameSetFrame(m_camera, m_frame);
     RwCameraSetFarClipPlane(m_camera, 300.0f);
     RwCameraSetNearClipPlane(m_camera, 0.01f);
@@ -80,6 +86,8 @@ const ImColor fix_color(uint32_t color)
 
 RwTexture* MaterialTextGenerator::Generate(const char* text, int size, int font_size, bool bold, uint32_t font_color, uint32_t background_color, int alignment)
 {
+	if (!m_camera) return nullptr; // scene non initialisee : pas de crash moteur
+
 	int width, height;
 	GetMaterialSize(size, &width, &height);
     Log("MaterialTextGenerator::Generate");
