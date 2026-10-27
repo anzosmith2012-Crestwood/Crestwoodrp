@@ -46,7 +46,19 @@ public class HudWebView extends WebView {
     @Override public void loadUrl(String url) {
         interactive = false;
         bounds = new ArrayList<>();
+        // Retour au HUD : aucune page plein ecran / telephone ne doit rester "active", sinon la WebView
+        // avale tous les touchers (joystick compris) et le joueur reste fige, meme si un chemin de
+        // fermeture a oublie de remettre ces drapeaux a zero.
+        if (isPlainHudUrl(url)) {
+            fullscreenPage = false;
+            phonePage = false;
+            cameraPage = false;
+        }
         super.loadUrl(url);
+    }
+
+    private static boolean isPlainHudUrl(String url) {
+        return url != null && url.endsWith("hud/index.html");
     }
 
     public void setWheelOpen(boolean value) { wheelOpen = value; }
@@ -114,6 +126,12 @@ public class HudWebView extends WebView {
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {
+        // Filet de securite : tant que la page affichee est le HUD, les drapeaux "plein ecran" / "telephone"
+        // d'une page precedente sont ignores (ils ne peuvent plus bloquer le joystick).
+        if ((fullscreenPage || phonePage) && isPlainHudUrl(getUrl())) {
+            fullscreenPage = false;
+            phonePage = false;
+        }
         if (fullscreenPage) return super.onTouchEvent(event);
         float width = Math.max(1f, getWidth());
         float height = Math.max(1f, getHeight());

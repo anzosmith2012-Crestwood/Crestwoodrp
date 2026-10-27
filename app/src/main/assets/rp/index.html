@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Menu RP</title>
 <!--
-  Tablette RP Crestwood : accueil (raccourcis), animations, factures, annonces, urgences, mon personnage.
+  Tablette RP Crestwood : accueil (raccourcis), factures, annonces, urgences, mon personnage, commandes.
+  (Les animations ont leur propre page : assets/anim/index.html, ouverte par le bouton Animations du HUD.)
   Serveur -> page : RpApp.openFromNative(json) / RpApp.onUpdateFromNative(json)   (dialogues "@rp" 9690-9692)
   Page -> serveur : SampRp.action(type, {"arg":"..."}) -> /rpact <type> <arg>   (SAMP.java, liste blanche)
   Le serveur re-verifie tout (distance, argent, service...).
@@ -85,12 +86,6 @@ button.stat:active{transform:scale(.98)}
 .chip.on{background:rgba(77,130,255,.24);color:#fff;box-shadow:inset 0 0 0 1px rgba(77,130,255,.6)}
 .chip:active{transform:scale(.96)}
 
-/* animations */
-.agrid{display:grid;grid-template-columns: repeat(auto-fill,min13vw); grid-template-columns: repeat(auto-fill,minmax(clamp(84px,13vw,112px),1fr)) /*cw*/;gap: 1.4vh; gap: clamp(5px,1.4vh,9px) /*cw*/;margin-top: 2.2vh; margin-top: clamp(8px,2.2vh,14px) /*cw*/}
-.ab{display:flex;align-items:center;gap:8px;padding: 2vh 10px; padding: clamp(7px,2vh,11px) 10px /*cw*/;border-radius:12px;background:rgba(255,255,255,.045);font-size: 2.5vh; font-size: clamp(9.5px,2.5vh,12.5px) /*cw*/;font-weight:700;text-align:left}
-.ab i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,var(--blue));box-shadow:0 0 8px var(--c,var(--blue))}
-.ab.on{background:rgba(77,130,255,.25);box-shadow:inset 0 0 0 1px rgba(77,130,255,.7)}
-.ab:active{transform:scale(.96)}
 .stopbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top: 2.4vh; margin-top: clamp(8px,2.4vh,14px) /*cw*/}
 
 /* lignes / cartes de liste */
@@ -239,7 +234,6 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
         <div class="fname">Crestwood RP</div>
         <nav class="nav" id="nav">
           <button type="button" data-view="hub" class="on"><svg><use href="#i-home"/></svg>Accueil</button>
-          <button type="button" data-view="anim"><svg><use href="#i-run"/></svg>Animations</button>
           <button type="button" data-view="bill"><svg><use href="#i-bill"/></svg>Factures<span class="badge hidden" id="bBills">0</span></button>
           <button type="button" data-view="ads"><svg><use href="#i-ads"/></svg>Annonces</button>
           <button type="button" data-view="sos"><svg><use href="#i-sos"/></svg>Urgences<span class="badge hidden" id="bCalls">0</span></button>
@@ -272,19 +266,8 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
   const bridge = window.SampRp || null;
   const $ = (id) => document.getElementById(id);
   const S = { v: "hub", me: {}, cnt: {}, hub: {}, cur: "", bin: [], bout: [], near: [], to: -1, forFac: "", max: 1000000,
-    ads: [], price: 150, cd: 0, cdAt: 0, calls: [], my: 0, p: {}, animCat: "all", billTab: "in", billTo: -1, adCat: "vente", svcSel: "police", loading: true };
+    ads: [], price: 150, cd: 0, cdAt: 0, calls: [], my: 0, p: {}, billTab: "in", billTo: -1, adCat: "vente", svcSel: "police", loading: true };
 
-  const ANIMS = [
-    ["salut", "Saluer", "g"], ["pointer", "Pointer", "g"], ["crier", "Crier", "g"], ["non", "Non de la tête", "g"], ["rire", "Rire", "g"],
-    ["bras", "Bras croisés", "g"], ["reflechir", "Réfléchir", "g"], ["regarder", "Regarder autour", "g"], ["gang1", "Signe 1", "g"], ["gang2", "Signe 2", "g"],
-    ["mainsair", "Mains en l'air", "g"],
-    ["assis", "Assis (homme)", "r"], ["assisf", "Assise (femme)", "r"], ["allonge", "Allongé", "r"], ["bronzer", "Bronzer", "r"], ["dormir", "Dormir", "r"],
-    ["adosse", "Adossé", "r"], ["fumer", "Fumer", "r"], ["boire", "Boire", "r"], ["telephone", "Téléphoner", "r"], ["taichi", "Tai-chi", "r"],
-    ["danse1", "Danse 1", "d"], ["danse2", "Danse 2", "d"], ["danse3", "Danse 3", "d"], ["danse4", "Danse 4", "d"], ["danse5", "Danse 5", "d"], ["rap", "Rap", "d"],
-    ["reparer", "Réparer", "w"], ["fouiller", "Fouiller", "w"], ["ordi", "Ordinateur", "w"], ["cpr", "Massage cardiaque", "w"], ["garde", "Monter la garde", "w"],
-    ["blesse", "Blessé au sol", "w"], ["peur", "Se protéger", "w"]
-  ];
-  const ACAT = { all: ["Tout", "#4d82ff"], g: ["Gestes", "#3db5ff"], r: ["Repos", "#3ad070"], d: ["Danse", "#ff7ac6"], w: ["Travail", "#ffb84d"] };
   const ADCAT = { vente: ["Vente", "#3ad070"], achat: ["Achat", "#3db5ff"], service: ["Service", "#ffb84d"], emploi: ["Emploi", "#b48cff"], event: ["Événement", "#ff7ac6"] };
   const SVC = { police: ["Police", "i-cop", "#4d82ff"], medic: ["Médecins", "i-med", "#ff5a6a"], mech: ["Mécano", "i-wrench", "#ffb84d"], taxi: ["Taxi", "i-taxi", "#f5d142"] };
   const FIGHT = [[4, "Normal"], [5, "Boxe"], [6, "Kung-fu"], [7, "Genou-tête"], [15, "Saisie-coup"], [16, "Coude"]];
@@ -327,9 +310,8 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
     $("meR").textContent = S.me.fac ? (S.me.fac + (S.me.rk ? " · " + S.me.rk : "")) : "Citoyen";
     $("wCash").textContent = money(S.me.cash);
     $("wBank").textContent = money(S.me.bank);
-    const a = ANIMS.find((x) => x[0] === S.cur);
-    $("nowDot").className = "pulse" + (a ? "" : " ok");
-    $("nowTxt").textContent = a ? "Animation : " + a[1] : (S.my ? "Appel d'urgence en cours…" : "Prêt pour le RP.");
+    $("nowDot").className = "pulse ok";
+    $("nowTxt").textContent = S.my ? "Appel d'urgence en cours…" : "Prêt pour le RP.";
   }
 
   function head(m, title, sub) {
@@ -365,7 +347,6 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
       b.addEventListener("click", () => { if (opt.lock) { toast(opt.lock, false); return; } fn(); });
       parent.appendChild(b);
     };
-    tile(t1, "Animations", "i-run", "#3db5ff", () => goView("anim"));
     tile(t1, "Factures", "i-bill", "#ffb84d", () => goView("bill"), { badge: Number(S.cnt.bills) || 0 });
     tile(t1, "Annonces", "i-ads", "#3ad070", () => goView("ads"));
     tile(t1, "Urgences", "i-sos", "#ff5a6a", () => goView("sos"), { badge: Number(S.cnt.calls) || 0 });
@@ -390,30 +371,6 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
     tile(t2, "Support", "i-help", "#ff5a6a", () => send("go", "report"));
     tile(t2, "Paramètres", "i-settings", "#9a9eab", () => send("go", "settings"));
     m.appendChild(t2);
-  }
-
-  /* ---------- Animations ---------- */
-  function viewAnim(m) {
-    head(m, "Animations", "Touche une animation pour la jouer. Bouge ou appuie sur Stop pour arrêter.");
-    const bar = el("div", "stopbar");
-    const chips = el("div", "chips");
-    Object.keys(ACAT).forEach((k) => {
-      const c = el("button", "chip" + (S.animCat === k ? " on" : ""), esc(ACAT[k][0]));
-      c.type = "button"; c.addEventListener("click", () => { S.animCat = k; render(); });
-      chips.appendChild(c);
-    });
-    const stop = el("button", "btn red", "Stop");
-    stop.type = "button"; stop.addEventListener("click", () => { hapticLock(stop); send("animstop"); });
-    bar.appendChild(chips); bar.appendChild(stop);
-    m.appendChild(bar);
-    const g = el("div", "agrid");
-    ANIMS.filter((a) => S.animCat === "all" || a[2] === S.animCat).forEach((a) => {
-      const b = el("button", "ab" + (S.cur === a[0] ? " on" : ""), "<i></i>" + esc(a[1]));
-      b.type = "button"; b.style.setProperty("--c", ACAT[a[2]][1]);
-      b.addEventListener("click", () => { S.cur = a[0]; renderFrame(); render(); send("anim", a[0]); });
-      g.appendChild(b);
-    });
-    m.appendChild(g);
   }
 
   /* ---------- Factures ---------- */
@@ -769,8 +726,7 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
     m.innerHTML = "";
     m.dataset.v = S.v;
     if (S.loading) { m.appendChild(el("div", "loading", "Chargement…")); return; }
-    if (S.v === "anim") viewAnim(m);
-    else if (S.v === "bill") viewBill(m);
+    if (S.v === "bill") viewBill(m);
     else if (S.v === "ads") viewAds(m);
     else if (S.v === "sos") viewSos(m);
     else if (S.v === "me") viewMe(m);
@@ -796,8 +752,8 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
     S.loading = false;
     if (d.me) S.me = d.me;
     if (d.cnt) S.cnt = d.cnt;
-    if (d.v === "hub" && d.hub) { S.hub = d.hub; if (d.hub.anim !== undefined) S.cur = d.hub.anim; }
-    if (d.v === "anim") S.cur = d.cur || "";
+    if (d.v === "hub" && d.hub) S.hub = d.hub;
+    if (d.v === "anim") d.v = "hub"; // les animations ont leur propre page (assets/anim) : jamais dans la tablette
     if (d.v === "bill") {
       S.bin = Array.isArray(d.in) ? d.in : []; S.bout = Array.isArray(d.out) ? d.out : []; S.near = Array.isArray(d.near) ? d.near : [];
       S.forFac = d.for || ""; S.max = Number(d.max) || 1000000;
@@ -815,7 +771,7 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
   }
 
   window.RpApp = {
-    openFromNative(raw) { const d = parse(raw); if (d.v) S.v = d.v; apply(d); },
+    openFromNative(raw) { const d = parse(raw); if (d.v === "anim") d.v = "hub"; if (d.v) S.v = d.v; apply(d); },
     onUpdateFromNative(raw) { apply(parse(raw)); }
   };
 
@@ -826,7 +782,6 @@ textarea.in{resize:none;height: 15vh; height: clamp(52px,15vh,84px) /*cw*/}
     const cnt = { bills: 2, calls: 1 };
     const demo = {
       hub: { v: "hub", me, cnt, hub: { gov: 0, veh: 1, anim: "" } },
-      anim: { v: "anim", me, cnt, cur: "danse2" },
       bill: { v: "bill", me, cnt, in: [[4, "Marc_Kone", 3500, "Reparation moteur", now - 600, "Garage Mecano"], [5, "Ibra_Ndiaye", 1500, "Course taxi aeroport", now - 7200, ""]],
         out: [[2, "Moussa_Sow", 8000, "Soins urgence", now - 3600, 1], [3, "Fatou_Ba", 2000, "Consultation", now - 400, 0]], near: [[3, "Moussa Sow"], [7, "Fatou Ba"]], to: -1, for: "Hopital de Crestwood", max: 1000000 },
       ads: { v: "ads", me, cnt, list: [[9, "vente", "Ibra_Ndiaye", "Vends Sultan noir tres propre, 45 000 FCFA, appelez-moi", now - 120], [8, "emploi", "Marc_Kone", "Le garage recrute 2 mecaniciens motives, passez au garage", now - 3000], [7, "event", "Fatou_Ba", "Soiree plage samedi 21h a Santa Maria, venez nombreux", now - 9000]], price: 150, cd: 0 },

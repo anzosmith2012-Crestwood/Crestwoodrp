@@ -25,6 +25,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebResourceRequest;
@@ -139,6 +140,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private Runnable houseWatchdog;
     // Menu RP HTML (assets/rp/index.html) : accueil, animations, factures, annonces, urgences, personnage ("@rp", 9690-9692)
     private boolean rpOpen;
+    // Page des animations (assets/anim/index.html) : ouverte par le bouton Animations du HUD
+    private boolean animOpen;
+    private volatile boolean animReady;
+    private Runnable animWatchdog;
     // Dialogue de PNJ (assets/npc/index.html) : location de BMX a l'aeroport... ("@npc", 9710 ouvrir / 9712 fermer)
     private boolean npcOpen;
     private boolean npcReady;
@@ -722,6 +727,63 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
     }
 
+    /** Remet a zero l'etat de toutes les pages HTML (la WebView vient d'etre recreee). */
+    private void resetAllPageFlags() {
+        clothesPageOpen = false;
+        invOpen = false;
+        adminOpen = false;
+        lockerOpen = false;
+        policeOpen = false;
+        shopOpen = false;
+        jobOpen = false;
+        uiOpen = false;
+        govOpen = false;
+        facOpen = false;
+        gangOpen = false;
+        svcOpen = false;
+        fishOpen = false;
+        houseOpen = false;
+        rpOpen = false;
+        reportOpen = false;
+        configOpen = false;
+        pharmacyOpen = false;
+        bankOpen = false;
+        cameraOpen = false;
+        animOpen = false;
+        authOpen = false;
+        npcOpen = false;
+        authReady = false;
+        animReady = false;
+        rpReady = false;
+        phoneReady = false;
+        npcReady = false;
+    }
+
+    /** Recree la WebView du HUD apres la perte de son processus de rendu, sans quitter le jeu. */
+    private void rebuildHudWebView(WebView dead) {
+        try {
+            if (isFinishing() || dead == null || dead != hudWebView) return;
+            android.view.ViewParent p = dead.getParent();
+            if (!(p instanceof ViewGroup)) return;
+            ViewGroup parent = (ViewGroup) p;
+            boolean wasAuth = authOpen;
+            if (clothesPageOpen) sendClothesCommand(3, "", 0); // l'editeur de vetements est perdu : ANNULER
+            int index = parent.indexOfChild(dead);
+            ViewGroup.LayoutParams lp = dead.getLayoutParams();
+            parent.removeView(dead);
+            try { dead.destroy(); } catch (Throwable ignored) { }
+            HudWebView fresh = new HudWebView(this);
+            fresh.setId(R.id.hudWebView);
+            parent.addView(fresh, index, lp);
+            hudWebView = fresh;
+            resetAllPageFlags();
+            initializeHudWebView();
+            if (wasAuth) requestAuthOpenLater(1200);
+        } catch (Throwable t) {
+            Log.e(TAG, "[webview] reconstruction impossible", t);
+        }
+    }
+
     private void initializeHudWebView() {
         // [32] pas de layout game.xml : la WebView du HUD est creee ici, plein ecran, au-dessus du jeu
         hudWebView = new HudWebView(this);
@@ -737,6 +799,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
         });
         hudWebView.setWebViewClient(new WebViewClient() {
+            // Le processus de rendu de la WebView est mort (memoire, GPU...) : sans ce gestionnaire Android
+            // tue TOUTE l'application (le joueur est "kicke" du jeu en touchant une page HTML).
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                Log.e(TAG, "[webview] processus de rendu perdu (crash=" + (detail != null && detail.didCrash())
+                        + ") -> reconstruction du HUD");
+                final WebView dead = view;
+                runOnUiThread(() -> rebuildHudWebView(dead));
+                return true;
+            }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 Log.e(TAG, "[webview] erreur " + (request != null ? request.getUrl() : "?")
                         + " : " + (error != null ? error.getDescription() : "?"));
@@ -866,6 +937,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampFishBridge(), "SampFish");
         hudWebView.addJavascriptInterface(new SampHouseBridge(), "SampHouse");
         hudWebView.addJavascriptInterface(new SampRpBridge(), "SampRp");
+        hudWebView.addJavascriptInterface(new SampAnimBridge(), "SampAnim");
         hudWebView.addJavascriptInterface(new SampNpcBridge(), "SampNpc");
         hudWebView.addJavascriptInterface(new SampPhoneBridge(), "SampPhone");
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
@@ -1921,6 +1993,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             if (hudWebView == null || isFinishing()) return;
             if (dialogId == 9692) {
                 closeRpPage(false);
+            } else if (dialogId == 9690 && animPageActive()) {
+                // la page des animations a demande /rpact open : on n'affiche pas la tablette
             } else if (dialogId == 9690) {
                 openRpPage(json);
             } else if (rpOpen) {
@@ -1969,6 +2043,62 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
         };
         authHandler.postDelayed(rpWatchdog, 5000);
+    }
+
+    // ---- Page des animations (assets/anim/index.html), ouverte par le bouton Animations du HUD ----
+    // Le serveur n'accepte /rpact anim que si le menu RP est "ouvert" cote serveur : la page envoie donc
+    // /rpact open a l'ouverture (la tablette renvoyee par le serveur est ignoree tant que la page des
+    // animations est affichee) et /rpact close a la fermeture.
+    private boolean animPageActive() {
+        if (!animOpen || hudWebView == null) return false;
+        String u = hudWebView.getUrl();
+        return u == null || u.endsWith("anim/index.html") || u.contains("hud/index.html");
+    }
+
+    private void openAnimPage() {
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing() || authOpen || adminOpen || animOpen) return;
+            String cur = hudWebView.getUrl();
+            if (cur != null && !cur.contains("hud/index.html")) return; // une autre page est deja affichee
+            Log.i(TAG, "[anim] ouverture de la page des animations");
+            animOpen = true;
+            animReady = false;
+            configOpen = true;
+            hudWebView.setWheelOpen(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setFullscreenPage(true);
+            hudWebView.setVisibility(View.VISIBLE);
+            hudWebView.loadUrl("file:///android_asset/anim/index.html");
+            sendChatInput("/rpact open");
+            if (animWatchdog != null) authHandler.removeCallbacks(animWatchdog);
+            animWatchdog = () -> {
+                if (animOpen && !animReady) {
+                    Log.e(TAG, "[anim] la page ne s'est pas affichee a temps -> fermeture de secours");
+                    closeAnimPage(true);
+                }
+            };
+            authHandler.postDelayed(animWatchdog, 5000);
+        });
+    }
+
+    private void closeAnimPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = animOpen;
+            if (animWatchdog != null) { authHandler.removeCallbacks(animWatchdog); animWatchdog = null; }
+            animOpen = false;
+            animReady = false;
+            String curUrl = hudWebView.getUrl();
+            // une autre page a pu s'ouvrir entre-temps : on ne la ferme pas
+            if (curUrl != null && curUrl.endsWith("anim/index.html")) {
+                configOpen = false;
+                hudWebView.setFullscreenPage(false);
+                hudWebView.setPhonePage(false);
+                hudWebView.setVisibility(View.VISIBLE);
+                hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            }
+            if (notifyServer && wasOpen) sendChatInput("/rpact close");
+        });
     }
 
     private void closeRpPage(final boolean notifyServer) {
@@ -2083,6 +2213,36 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             runOnUiThread(() -> {
                 if (pend != null && hudWebView != null) hudWebView.evaluateJavascript("window.NpcApp && NpcApp.open(" + JSONObject.quote(pend) + ")", null);
             });
+        }
+    }
+
+    private final class SampAnimBridge {
+        // JS -> jeu. Liste blanche : anim <cle> | stop | close. Le serveur re-verifie tout (vehicule, menottes...).
+        @JavascriptInterface public void ready() { animReady = true; }
+
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                switch (t) {
+                    case "close":
+                        closeAnimPage(true);
+                        return;
+                    case "stop":
+                        sendHudCommand("/rpact animstop");
+                        return;
+                    case "anim": {
+                        JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                        String key = o.optString("arg", "").replaceAll("[^a-z0-9]", "");
+                        if (key.length() > 12) key = key.substring(0, 12);
+                        if (!key.isEmpty()) sendHudCommand("/rpact anim " + key);
+                        return;
+                    }
+                    default:
+                        return;
+                }
+            } catch (Throwable e) {
+                Log.e(TAG, "anim action", e);
+            }
         }
     }
 
@@ -3359,6 +3519,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             fishOpen = false;
             houseOpen = false;
             rpOpen = false;
+            animOpen = false;
             reportOpen = false;
             configOpen = false;
             pharmacyOpen = false;
@@ -3431,6 +3592,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (facOpen) {
             closeFacPage(true);
+            return;
+        }
+        if (animOpen) {
+            closeAnimPage(true);
             return;
         }
         if (rpOpen) {
@@ -3884,7 +4049,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         /** Tap sur l'icone de main : le serveur choisit lui-meme la cible la plus proche (banque, vehicule...). */
         @JavascriptInterface public void interactAction() { sendHudCommand(CMD_INTERACT); }
         @JavascriptInterface public void vehicleLockAction() { sendHudCommand(CMD_VEHICLE_LOCK); }
-        @JavascriptInterface public void openAnimations() { sendHudCommand(CMD_ANIMATIONS); }
+        @JavascriptInterface public void openAnimations() { openAnimPage(); }
 
         @JavascriptInterface public void radioAction(String action, String value) {
             if (action == null || action.isEmpty()) return;

@@ -57,13 +57,13 @@
   .app .icon svg{width:100%;height:100%;}
   .app:active .icon{transform:scale(.88);}
   .app .lbl{color:#fff;font-size:10px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.85);}
-  .dock{position:absolute;left:10px;right:10px;bottom:6px;z-index:3;height:80px;background:rgba(255,255,255,.26);backdrop-filter:blur(18px) saturate(1.4);border-radius:24px;display:flex;align-items:center;justify-content:space-evenly;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 24px rgba(0,0,0,.25);}
-  .fcbtn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:transform .15s,background .2s,color .2s;border:1px solid rgba(255,255,255,.3)}
+  .dock{position:absolute;left:10px;right:10px;bottom:6px;z-index:3;height:80px;background:rgba(255,255,255,.26);border-radius:24px;display:flex;align-items:center;justify-content:space-evenly;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 24px rgba(0,0,0,.25);}
+  .fcbtn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:transform .15s,background .2s,color .2s;border:1px solid rgba(255,255,255,.3)}
   .fcbtn:active{transform:scale(.88);}
   .fcbtn.on{background:rgba(255,214,10,.85);color:#3a2a00;}
   .lockChevron{animation:chevronBounce 1.7s ease-in-out infinite;}
   @keyframes chevronBounce{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-6px);opacity:1}}
-  .lockNotif{position:absolute;left:16px;right:16px;background:rgba(255,255,255,.16);backdrop-filter:blur(20px) saturate(1.5);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;color:#fff;z-index:2;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);animation:notifIn .5s cubic-bezier(.2,.9,.3,1) both;}
+  .lockNotif{position:absolute;left:16px;right:16px;background:rgba(255,255,255,.16);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;color:#fff;z-index:2;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);animation:notifIn .5s cubic-bezier(.2,.9,.3,1) both;}
   @keyframes notifIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
   .lockNotif .nIcon{width:32px;height:32px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;}
   .lockNotif .nBody{flex:1;min-width:0;}
@@ -105,7 +105,7 @@
 
   .btn{background:#007aff;color:#fff;border:none;border-radius:12px;padding:10px;font-size:14px;font-weight:600;width:100%;cursor:pointer;margin-top:8px;}
   .card{background:#fff;border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
-  .home-bar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:118px;height:5px;background:rgba(255,255,255,.96);border-radius:999px;z-index:100;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.35),0 0 1px rgba(255,255,255,.8);transition:width .18s ease,height .18s ease,opacity .18s ease,background .18s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);} 
+  .home-bar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:118px;height:5px;background:rgba(255,255,255,.96);border-radius:999px;z-index:100;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.35),0 0 1px rgba(255,255,255,.8);transition:width .18s ease,height .18s ease,opacity .18s ease,background .18s ease;} 
 .home-bar:active{width:128px;height:6px;opacity:.82;}
 .home-bar{touch-action:none;}
 .home-bar::after{content:'';position:absolute;left:-44px;right:-44px;top:-28px;bottom:-12px;}
@@ -167,18 +167,18 @@
   .keypadBtn .kd{font-size:27px;font-weight:400;color:#fff;}
   .keypadBtn .kl{font-size:9px;color:#8e8e93;letter-spacing:1.5px;margin-top:1px;}
 
-  .phoneTabbar{display:flex;border-top:1px solid rgba(255,255,255,.08);background:rgba(15,15,17,.9);backdrop-filter:blur(20px);}
+  .phoneTabbar{display:flex;border-top:1px solid rgba(255,255,255,.08);background:rgba(15,15,17,.9);}
   .phoneTab{flex:1;text-align:center;padding:9px 0 8px;cursor:pointer;transition:color .15s;}
   .phoneTab .pti{font-size:19px;}
   .phoneTab .ptl{font-size:9.5px;margin-top:3px;font-weight:600;letter-spacing:.2px;}
 
-  #incomingCallOverlay{background:radial-gradient(circle at 50% 15%,#2a2d38 0%,#0a0a0d 68%);backdrop-filter:blur(6px);}
+  #incomingCallOverlay{background:radial-gradient(circle at 50% 15%,#2a2d38 0%,#0a0a0d 68%);}
   #incomingCallOverlay .incBadge{font-size:12px;color:#9a9aa2;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;margin-top:6px;}
 
   /* ================= CENTRE DE CONTRÔLE ================= */
   .ccZone{position:absolute;top:0;right:0;width:130px;height:44px;z-index:65;pointer-events:auto;cursor:pointer;}
   .ccOverlay{position:absolute;top: 0; right: 0; bottom: 0; left: 0; inset: 0 /*cw*/;z-index:200;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;
-    background:rgba(0,0,0,.4);backdrop-filter:blur(6px);cursor:pointer;}
+    background:rgba(0,0,0,.4);cursor:pointer;}
   .ccOverlay.active{opacity:1;visibility:visible;}
   .ccGrab{width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);margin:2px auto 12px;cursor:pointer;}
   .ccPanel{position:absolute;top:0;left:0;right:0;padding:50px 14px 16px;
@@ -187,7 +187,7 @@
   .ccOverlay.active .ccPanel{transform:translateY(0);}
   .ccSub{text-align:center;color:#fff;font-size:12.5px;font-weight:600;opacity:.85;margin:0 0 12px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
   .ccGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
-  .ccCard{background:rgba(255,255,255,.16);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.14);
+  .ccCard{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14);
     border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);color:#fff;overflow:hidden;transition:background .15s,transform .1s;}
   .ccCard:active{transform:scale(.97);}
   .ccCard.on{background:rgba(255,255,255,.94);color:#111;}
@@ -848,7 +848,7 @@ function ttRefresh(){
 
 function ttHTML(){
   return `<div style="margin:0;overflow-y:auto;height:100%;scroll-snap-type:y mandatory;position:relative;background:#000">
-  <div onclick="ttPickPhoto()" style="position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(28,28,30,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;border-radius:14px;padding:11px;margin:7px 8px 8px;cursor:pointer;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.25)">
+  <div onclick="ttPickPhoto()" style="position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(28,28,30,.88);color:#fff;border-radius:14px;padding:11px;margin:7px 8px 8px;cursor:pointer;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.25)">
     <span style="font-size:17px">＋</span> Publier une photo ou vidéo
   </div>
   ${TT_FEED.map(v=>`
@@ -862,7 +862,7 @@ function ttHTML(){
       : `<img src="${v.img}" style="width:100%;height:100%;object-fit:cover;display:block;opacity:.88" loading="lazy" onerror="this.style.display='none'">`
     }
     <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.68),transparent 38%,rgba(0,0,0,.08) 75%,rgba(0,0,0,.25))"></div>
-    ${v.video?`<div style="position:absolute;top:52px;left:12px;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:700;letter-spacing:.2px">▶ VIDÉO</div>`:''}
+    ${v.video?`<div style="position:absolute;top:52px;left:12px;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:700;letter-spacing:.2px">▶ VIDÉO</div>`:''}
     <div style="position:absolute;left:14px;right:72px;bottom:18px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)">
       <div style="font-weight:700;margin-bottom:6px">${v.user}</div>
       <div style="font-size:13px;opacity:.96">${v.caption}</div>
