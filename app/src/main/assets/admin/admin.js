@@ -539,6 +539,7 @@ function renderFactions() {
     $("tabFactions").classList.toggle("hidden", name !== "factions");
     $("tabServer").classList.toggle("hidden", name !== "server");
     $("tabStaff").classList.toggle("hidden", name !== "staff");
+    $("tabCmds").classList.toggle("hidden", name !== "cmds");
     $("tabReports").classList.toggle("hidden", name !== "reports");
     if (name === "staff") scrollChat();
     if (name === "reports") { renderReports(); scrollRep(); }
@@ -562,6 +563,7 @@ function renderFactions() {
     renderFactions();
     renderServer();
     renderStaff();
+    renderCmds();
   }
 
   function applyExtra(d) {
@@ -573,6 +575,119 @@ function renderFactions() {
     if (d.x === "fac" || d.x === "gang") { renderList(); renderDetail(); renderFactions(); }
     if (d.x === "ban") renderServer();
     if (d.x === "log") renderStaff();
+  }
+
+  /* ---- Onglet Commandes : toutes les commandes staff du serveur, avec leurs champs ---- */
+  const LVL_SEL = ROLES.map((r, i) => [String(i), i + " · " + r]);
+  const GANG_SEL = [["0", "0 · Retirer du gang"], ["1", "1 · Cold Blooded"], ["2", "2 · Jungle Boys"], ["3", "3 · Silent Killers"], ["4", "4 · Royal Vipers"]];
+  const GRANK_SEL = [["1", "1 · Recrue"], ["2", "2 · Soldat"], ["3", "3 · Lieutenant"], ["4", "4 · Chef"]];
+  const HOUSE_SEL = [["1", "1 · Studio"], ["2", "2 · Appartement"], ["3", "3 · Maison"], ["4", "4 · Grande maison"], ["5", "5 · Villa"]];
+  const ITEM_SEL = [["all", "Tous les objets"], ["iphone_orange", "iPhone orange"], ["iphone_noir", "iPhone noir"], ["enceinte_jbl", "Enceinte JBL"], ["apple_watch", "Apple Watch"],
+    ["liasse_billets", "Liasse de billets"], ["gilet_tactique", "Gilet tactique"], ["vody", "Vody"], ["eau_kirene", "Eau Kirène"]];
+  const FTYPE_SEL = FAC_TYPES.map((t, i) => [t, FAC_TYPE_FR[i]]);
+  const FEDIT_SEL = [["name", "Nom"], ["shortname", "Sigle"], ["type", "Type"], ["color", "Couleur (RRGGBB)"], ["rankcount", "Nombre de grades"],
+    ["rankname", "Nom d'un grade (grade nom)"], ["skin", "Skin (emplacement skin)"], ["paycheck", "Salaire (grade montant)"], ["leader", "Chef (pseudo)"]];
+  const P = {
+    id: { ph: "ID joueur", num: true, w: 90 },
+    who: { ph: "ID ou pseudo", w: 130 },
+    msg: { ph: "Message", w: 260 },
+    amount: { ph: "Montant (± FCFA)", num: true, signed: true, w: 140 },
+    n: { ph: "Numéro", num: true, w: 90 }
+  };
+  const CMDS = [
+    { cat: "Staff", c: "/a", lvl: 1, d: "Écrire dans le chat du staff.", p: [P.msg] },
+    { cat: "Staff", c: "/admins", lvl: 1, d: "Liste du staff connecté avec les niveaux." },
+    { cat: "Staff", c: "/reports", lvl: 1, d: "Ouvre la liste des reports des joueurs." },
+    { cat: "Staff", c: "/makeadmin", lvl: 7, d: "Donner un niveau staff (en dessous du tien).", p: [P.id, { sel: LVL_SEL }] },
+    { cat: "Lieux", c: "/lieux", lvl: 1, d: "Liste des lieux et portes d'intérieurs." },
+    { cat: "Lieux", c: "/tplieu", lvl: 1, d: "Se téléporter à un lieu (numéro de /lieux).", p: [P.n] },
+    { cat: "Lieux", c: "/position", lvl: 1, d: "Affiche tes coordonnées X Y Z." },
+    { cat: "Lieux", c: "/setentree", lvl: 6, d: "Placer la porte extérieure d'un intérieur à ta position.", p: [P.n] },
+    { cat: "Police & prison", c: "/wanted", lvl: 1, d: "Liste des avis de recherche." },
+    { cat: "Police & prison", c: "/leveravis", lvl: 1, d: "Lever l'avis de recherche d'un joueur.", p: [P.id] },
+    { cat: "Police & prison", c: "/unjail", lvl: 3, d: "Libérer un joueur de prison.", p: [P.id] },
+    { cat: "Police & prison", c: "/setprison", lvl: 6, d: "Placer la cellule de prison à ta position." },
+    { cat: "Police & prison", c: "/setprisonexit", lvl: 6, d: "Placer la sortie de prison à ta position." },
+    { cat: "Factions", c: "/factions", lvl: 1, d: "Liste des factions et de leurs membres en ligne." },
+    { cat: "Factions", c: "/setfaction", lvl: 4, d: "Mettre un joueur dans une faction (0 = civil) avec un grade.", p: [P.who, { ph: "ID faction", num: true, w: 100 }, { ph: "Grade", num: true, w: 80, opt: true }] },
+    { cat: "Factions", c: "/editfaction", lvl: 4, d: "Modifier une faction : nom, sigle, type, couleur, grades, skins, salaires, chef.", p: [{ ph: "ID faction", num: true, w: 100 }, { sel: FEDIT_SEL }, { ph: "Valeur", w: 200 }] },
+    { cat: "Factions", c: "/createfaction", lvl: 6, d: "Créer une faction.", p: [{ sel: FTYPE_SEL }, { ph: "Nom de la faction", w: 220 }] },
+    { cat: "Factions", c: "/removefaction", lvl: 6, d: "Supprimer une faction (ses membres redeviennent civils).", p: [{ ph: "ID faction", num: true, w: 100 }], danger: true },
+    { cat: "Gangs", c: "/setgang", lvl: 4, d: "Mettre un joueur dans un gang avec un grade.", p: [P.who, { sel: GANG_SEL }, { sel: GRANK_SEL }] },
+    { cat: "Immobilier", c: "/creermaison", lvl: 6, d: "Créer une maison à vendre, porte à ta position.", p: [{ sel: HOUSE_SEL }, { ph: "Prix (FCFA)", num: true, w: 130 }] },
+    { cat: "Immobilier", c: "/allermaison", lvl: 4, d: "Se téléporter devant une maison.", p: [{ ph: "ID maison", num: true, w: 100 }] },
+    { cat: "Immobilier", c: "/supprmaison", lvl: 6, d: "Supprimer une maison.", p: [{ ph: "ID maison", num: true, w: 100 }], danger: true },
+    { cat: "Pêche", c: "/creerpeche", lvl: 6, d: "Créer un ponton de pêche à ta position." },
+    { cat: "Pêche", c: "/supprpeche", lvl: 6, d: "Supprimer un ponton de pêche.", p: [{ ph: "ID ponton", num: true, w: 100 }], danger: true },
+    { cat: "Économie & objets", c: "/givemoney", lvl: 8, d: "Donner (ou retirer avec -) de l'argent liquide.", p: [P.id, P.amount] },
+    { cat: "Économie & objets", c: "/givebank", lvl: 8, d: "Créditer (ou débiter avec -) un compte bancaire.", p: [P.id, P.amount] },
+    { cat: "Économie & objets", c: "/giveitem", lvl: 4, d: "Te donner un objet d'inventaire.", p: [{ sel: ITEM_SEL }, { ph: "Quantité", num: true, w: 90, opt: true }] },
+    { cat: "Véhicules", c: "/v", lvl: 5, d: "Créer un véhicule (ID 400-611 ou nom) avec ses couleurs.", p: [{ ph: "Modèle (ex : infernus)", w: 170 }, { ph: "Couleur 1", num: true, w: 90, opt: true }, { ph: "Couleur 2", num: true, w: 90, opt: true }] },
+    { cat: "Véhicules", c: "/vdel", lvl: 5, d: "Supprimer le véhicule que tu as créé." },
+    { cat: "Véhicules", c: "/vreparer", lvl: 5, d: "Réparer ton véhicule." },
+    { cat: "Divers", c: "/vocal", lvl: 1, d: "État du vocal de proximité (micro)." },
+    { cat: "Divers", c: "/debloquer", lvl: 1, d: "Se débloquer si on est figé." }
+  ];
+  function renderCmds() {
+    const box = $("admCmds");
+    if (!box) return;
+    const q = (($("admCmdSearch") || {}).value || "").trim().toLowerCase();
+    box.replaceChildren();
+    const cats = [];
+    CMDS.forEach((c) => { if (!cats.includes(c.cat)) cats.push(c.cat); });
+    let shown = 0;
+    cats.forEach((cat) => {
+      const rows = CMDS.filter((c) => c.cat === cat && (!q || (c.c + " " + c.d + " " + c.cat).toLowerCase().includes(q)));
+      if (!rows.length) return;
+      const card = el("div", "adm-card adm-cmd-card");
+      card.appendChild(el("h3", "", cat));
+      rows.forEach((c) => {
+        shown++;
+        const locked = state.lvl < c.lvl;
+        const row = el("div", "adm-cmd" + (locked ? " locked" : ""));
+        const head = el("div", "adm-cmd-head");
+        head.appendChild(el("code", "", c.c));
+        head.appendChild(el("span", "adm-tag r" + tier(c.lvl), "Niv. " + c.lvl));
+        row.appendChild(head);
+        row.appendChild(el("p", "adm-hint", c.d + (locked ? " — réservé au niveau " + c.lvl + " (" + ROLES[c.lvl] + ")." : "")));
+        const form = el("div", "adm-cmd-form");
+        const inputs = (c.p || []).map((p) => {
+          let inp;
+          if (p.sel) {
+            inp = el("select", "adm-input adm-select");
+            p.sel.forEach(([v, label]) => { const o = el("option", "", label); o.value = v; inp.appendChild(o); });
+          } else {
+            inp = el("input", "adm-input");
+            inp.type = "text";
+            inp.placeholder = p.ph + (p.opt ? " (option)" : "");
+            if (p.num) inp.inputMode = p.signed ? "text" : "numeric";
+            inp.maxLength = 60;
+          }
+          if (p.w) inp.style.maxWidth = p.w + "px";
+          inp.dataset.opt = p.opt ? "1" : "";
+          form.appendChild(inp);
+          return inp;
+        });
+        const run = el("button", "adm-btn " + (c.danger ? "danger" : "primary"), "Exécuter");
+        run.type = "button";
+        run.addEventListener("click", () => {
+          const parts = [c.c];
+          for (let i = 0; i < inputs.length; i++) {
+            const v = String(inputs[i].value || "").trim().replace(/[\s]+/g, " ");
+            if (!v) { if (inputs[i].dataset.opt) continue; toast("Remplis : " + (c.p[i].ph || "le champ"), false); return; }
+            parts.push(v);
+          }
+          const line = parts.join(" ");
+          const go = () => { send("cmd", 0, line); inputs.forEach((x) => { if (x.tagName === "INPUT") x.value = ""; }); };
+          if (c.danger) openModal({ title: "Exécuter " + c.c + " ?", text: line }, { fn: go }); else go();
+        });
+        form.appendChild(run);
+        row.appendChild(form);
+        card.appendChild(row);
+      });
+      box.appendChild(card);
+    });
+    if (!shown) box.appendChild(el("div", "adm-empty", "Aucune commande ne correspond à ta recherche."));
   }
 
   /* ---- Onglet Staff : staff en ligne, chat staff, commandes ---- */
@@ -664,7 +779,7 @@ function renderFactions() {
       c.appendChild(el("p", "adm-hint", "Chaque niveau a aussi tous les droits des niveaux en dessous."));
     }));
 
-    box.appendChild(serverCard("Exécuter une commande", 6, (c) => {
+    box.appendChild(serverCard("Exécuter une commande", 1, (c) => {
       c.appendChild(el("p", "adm-hint", "N'importe quelle commande du serveur, comme dans le chat. Le résultat s'affiche dans le chat du jeu."));
       inlineForm(c, "/commande arguments", "Exécuter", (v) => send("cmd", 0, v.charAt(0) === "/" ? v : "/" + v));
       chips(c, [["/admins", "/admins"], ["/lieux", "/lieux"], ["/factions", "/factions"], ["/tresor", "/tresor"], ["/position", "/position"]], (v) => send("cmd", 0, v));
@@ -827,6 +942,7 @@ function renderFactions() {
   /* ------------------------------------------------------------ evenements */
   Array.prototype.forEach.call(document.querySelectorAll(".adm-tab"), (b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   $("admSearch").addEventListener("input", (e) => { state.filter = e.target.value.trim(); renderList(); });
+  $("admCmdSearch").addEventListener("input", () => renderCmds());
   $("admRefresh").addEventListener("click", () => send("refresh", 0, ""));
   $("admClose").addEventListener("click", () => {
     if (bridge && typeof bridge.close === "function") { try { bridge.close(); } catch (_) {} }

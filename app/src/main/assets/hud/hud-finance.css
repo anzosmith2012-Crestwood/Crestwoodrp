@@ -1,8 +1,8 @@
 /* HUD financeiro oficial. Carregado por ultimo para isolar o layout das
    regras legadas do restante do HUD. */
 .hud-info-panel {
-  top: max(18px, env(safe-area-inset-top));
-  right: max(22px, env(safe-area-inset-right));
+  top: 18px; top: max(18px, env(safe-area-inset-top)) /*cw*/;
+  right: 22px; right: max(22px, env(safe-area-inset-right)) /*cw*/;
   left: auto;
   width: 578px !important;
   max-width: calc(100vw - 24px) !important;
@@ -112,8 +112,8 @@
 
 @media (max-width: 900px), (max-height: 470px) {
   .hud-info-panel {
-    top: max(10px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
+    top: 10px; top: max(10px, env(safe-area-inset-top)) /*cw*/;
+    right: 12px; right: max(12px, env(safe-area-inset-right)) /*cw*/;
     width: 496px !important;
     max-width: calc(100vw - 24px) !important;
     transform: none;

@@ -31,15 +31,15 @@
 
 /* --------------------------- Logo --------------------------------------- */
 .hud-root .project-logo {
-  width: clamp(84px, 9.6vw, 126px);
+  width: 9.6vw; width: clamp(84px, 9.6vw, 126px) /*cw*/;
   opacity: 0.6;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
 }
 
 /* ----------------------- Panneau d'infos (haut droite) ------------------- */
 .hud-root .hud-info-panel {
-  top: max(10px, env(safe-area-inset-top)) !important;
-  right: max(14px, env(safe-area-inset-right)) !important;
+  top: 10px !important; top: max(10px, env(safe-area-inset-top)) !important /*cw*/;
+  right: 14px !important; right: max(14px, env(safe-area-inset-right)) !important /*cw*/;
   width: auto !important;
   max-width: calc(100vw - 24px) !important;
   transform-origin: top right !important;
@@ -132,8 +132,8 @@
   filter: var(--glass-icon-shadow);
 }
 
-.hud-root:not(.vehicle-hud-active) .animations-toggle-button { left: max(217px, calc(env(safe-area-inset-left) + 217px)); }
-.hud-root .animations-toggle-button { left: max(164px, calc(env(safe-area-inset-left) + 164px)); }
+.hud-root:not(.vehicle-hud-active) .animations-toggle-button { left: 217px; left: max(217px, calc(env(safe-area-inset-left) + 217px)) /*cw*/; }
+.hud-root .animations-toggle-button { left: 164px; left: max(164px, calc(env(safe-area-inset-left) + 164px)) /*cw*/; }
 
 /* --------------- Boutons rapides / chat / animations / véhicule ---------- */
 .hud-root .corner-action,
@@ -187,7 +187,7 @@
 
 /* ----------------------- Notifications téléphone ------------------------- */
 .hud-root .phone-toast {
-  width: min(100%, 226px);
+  width: 100%; width: min(100%, 226px) /*cw*/;
   min-height: 46px;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 8px;
@@ -226,7 +226,7 @@
 .hud-root .radial-menu { background: transparent; }
 
 .hud-root .radial-wheel {
-  width: clamp(210px, 24vw, 280px);
+  width: 24vw; width: clamp(210px, 24vw, 280px) /*cw*/;
   border: 1px solid var(--glass-border);
   background:
     radial-gradient(circle, rgba(255, 255, 255, 0.14) 0 22%, transparent 23%),
@@ -317,20 +317,20 @@
 }
 
 /* Boutons rapides : juste sous le cadre de la minimap, sans le chevaucher. */
-.hud-root .quick-actions { top: calc(min(33vh, 15.3vw) + 8px + env(safe-area-inset-top)); }
+.hud-root .quick-actions { top: calc(33vh + 8px + env(safe-area-inset-top)); top: calc(min(33vh, 15.3vw) + 8px + env(safe-area-inset-top)) /*cw*/; }
 
 /* Ajustements demandés : minimap circulaire, sans halo bleu, HUD gauche décalé vers le bord. */
 .hud-root .minimap-frame{--mm-left:0px;--mm-top:2px;--mm-size:min(34vh,16vw);left:var(--mm-left)!important;box-sizing:border-box!important;border:2px solid #fff!important;border-radius:50%!important;background:rgba(5,8,12,.2)!important;box-shadow:0 2px 8px rgba(0,0,0,.38)!important;overflow:hidden!important}
 .hud-root .minimap-frame .minimap-canvas{border-radius:50%!important;clip-path:circle(50% at 50% 50%)}
 .hud-root .minimap-frame::before,.hud-root .minimap-frame::after,.hud-root .minimap-frame i{display:none!important;content:none!important;box-shadow:none!important;filter:none!important}
-.hud-root .quick-actions{left:0!important;top:calc(min(34vh,16vw) + 6px + env(safe-area-inset-top))!important}
+.hud-root .quick-actions{left:0!important;top: calc(34vh + 6px + env(safe-area-inset-top)) !important; top: calc(min(34vh,16vw) + 6px + env(safe-area-inset-top))!important /*cw*/}
 
 /* ------------------------------------------------------------------
    Logo Crestwood agrandi (en haut au centre)
    ------------------------------------------------------------------ */
 .hud-root .project-logo {
   --hud-item-scale: 0.8;
-  width: clamp(150px, 17vw, 230px);
+  width: 17vw; width: clamp(150px, 17vw, 230px) /*cw*/;
   opacity: 0.92;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
 }
@@ -339,39 +339,34 @@
    Bouton TEST « Vêtements » (à côté du chat) : ouvre le panneau en local
    ------------------------------------------------------------------ */
 .hud-root .clothes-test-action {
+  /* meme bouton que la roue rotative (corner-action) : carre de verre, icone seule */
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 0;
   padding: 0;
   color: #fff;
-  /* bouton transparent : seulement l'icone et le libelle (TENUE / RP) */
-  border: 0;
+  border: 1px solid var(--glass-border);
   border-radius: 10px;
-  background: transparent;
+  background: var(--glass-bg);
   box-shadow: none;
-  transition: transform 100ms ease, opacity 120ms ease, background 120ms ease;
+  transition: transform 100ms ease, opacity 120ms ease, border-color 120ms ease, background 120ms ease;
 }
-.hud-root .clothes-test-action:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.12); }
+.hud-root .clothes-test-action:active {
+  transform: scale(0.94);
+  border-color: var(--glass-border-active);
+  background: var(--glass-bg-active);
+}
 .hud-root .clothes-test-action svg {
   width: 22px;
   height: 22px;
   fill: #fff;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
+  opacity: 0.92;
+  filter: var(--glass-icon-shadow, drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)));
   pointer-events: none;
 }
-.hud-root .clothes-test-action small {
-  margin-top: -1px;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #36d6ff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  pointer-events: none;
-}
+.hud-root .clothes-test-action small { display: none; }
 .hud-root .corner-action.menu-open ~ .clothes-test-action {
   opacity: 0;
   pointer-events: none;
@@ -476,7 +471,7 @@
 .hud-root .literal-status-bars {
   left: auto !important;
   bottom: auto !important;
-  right: max(14px, env(safe-area-inset-right)) !important;
+  right: 14px !important; right: max(14px, env(safe-area-inset-right)) !important /*cw*/;
   top: calc(70px + env(safe-area-inset-top)) !important;
   transform-origin: top right !important;
 }

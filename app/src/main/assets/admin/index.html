@@ -23,6 +23,7 @@
                 <button class="adm-tab" type="button" data-tab="factions">Factions</button>
                 <button class="adm-tab" type="button" data-tab="server">Serveur</button>
                 <button class="adm-tab" type="button" data-tab="staff">Staff</button>
+                <button class="adm-tab" type="button" data-tab="cmds">Commandes</button>
                 <button class="adm-tab" type="button" data-tab="reports">Reports<b class="adm-tab-badge hidden" id="admRepBadge">0</b></button>
             </nav>
             <button class="adm-refresh" id="admRefresh" type="button" aria-label="Actualiser">&#8635;</button>
@@ -43,6 +44,13 @@
 
         <div class="adm-body adm-server hidden" id="tabServer">
             <div class="adm-cards" id="admServer"></div>
+        </div>
+
+        <div class="adm-body adm-server hidden" id="tabCmds">
+            <div class="adm-cmds">
+                <input class="adm-search" id="admCmdSearch" type="text" placeholder="Rechercher une commande (ex : faction, argent, maison...)" autocomplete="off" autocapitalize="off">
+                <div class="adm-cards" id="admCmds"></div>
+            </div>
         </div>
 
         <div class="adm-body adm-server hidden" id="tabStaff">

@@ -203,7 +203,6 @@ int iTotalObjects = 0;
 
 void ScrCreateObject(RPCParameters* rpcParams)
 {
-	/*
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
@@ -334,7 +333,6 @@ void ScrCreateObject(RPCParameters* rpcParams)
 
 
 	iTotalObjects++;
-	*/
 	//LOGI("CreateObject: model %d; Total objects: %d", iModel, iTotalObjects);
 	//MyLog2("CreateObject: model %d; Total objects: %d", iModel, iTotalObjects);
 	//MyLog2("CreateObject: id: %d model: %d x: %f y: %f z: %f", iTotalObjects, iModel, vecPos.x, vecPos.y, vecPos.z);
@@ -358,7 +356,6 @@ void ScrDestroyObject(RPCParameters *rpcParams)
 
 void ScrSetObjectMaterial(RPCParameters* rpcParams)
 {
-	/*
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
@@ -420,20 +417,19 @@ void ScrSetObjectMaterial(RPCParameters* rpcParams)
 		{
 			if (pObject) {
 				pObject->SetMaterialText(
-						byteMaterialIndex,
-						text,
-						byteMaterialSize,
-						fontname,
-						byteFontSize,
-						byteBold,
-						dwFontColor,
-						dwBackColor,
-						byteTextAlignment
+					byteMaterialIndex,
+					text,
+					byteMaterialSize,
+					fontname,
+					byteFontSize,
+					byteBold,
+					dwFontColor,
+					dwBackColor,
+					byteTextAlignment
 				);
 			}
 		}
 	}
-	*/
 }
 
 
@@ -854,12 +850,50 @@ void ScrDetachTrailerFromVehicle(RPCParameters* rpcParams)
 // 0.3.7
 void ScrSetObjectPos(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	OBJECTID ObjectID;
+	float fX;
+	float fY;
+	float fZ;
+	float fUnused;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ObjectID);
+	bsData.Read(fX);
+	bsData.Read(fY);
+	bsData.Read(fZ);
+	bsData.Read(fUnused);
+
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+
+	CObject* pObject = pObjectPool->GetAt(ObjectID);
+	if (pObject) {
+		pObject->SetPos(fX, fY, fZ);
+	}
 }
 // 0.3.7
 void ScrSetObjectRotation(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	OBJECTID ObjectID;
+	CVector vecRot;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ObjectID);
+	bsData.Read(vecRot.x);
+	bsData.Read(vecRot.y);
+	bsData.Read(vecRot.z);
+
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+
+	CObject* pObject = pObjectPool->GetAt(ObjectID);
+	if (!pObject) return;
+
+	pObject->InstantRotate(vecRot.x, vecRot.y, vecRot.z);
 }
 // 0.3.7
 void ScrCreateExplosion(RPCParameters* rpcParams)
@@ -988,7 +1022,50 @@ void ScrRemoveVehicleComponent(RPCParameters* rpcParams)
 // 0.3.7
 void ScrAttachObjectToPlayer(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	OBJECTID ObjectID;
+	PLAYERID PlayerID;
+	float offsetX, offsetY, offsetZ;
+	float rX, rY, rZ;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ObjectID);
+	bsData.Read(PlayerID);
+	bsData.Read(offsetX);
+	bsData.Read(offsetY);
+	bsData.Read(offsetZ);
+	bsData.Read(rX);
+	bsData.Read(rY);
+	bsData.Read(rZ);
+
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+	CObject* pObject = pObjectPool->GetAt(ObjectID);
+	if (!pObject) return;
+
+	CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
+	if (!pPlayerPool) return;
+
+	if (pPlayerPool->GetLocalPlayerID() == PlayerID)
+	{
+		CLocalPlayer* pLocalPlayer = pPlayerPool->GetLocalPlayer();
+		ScriptCommand(&attach_object_to_actor,
+			pObject->m_dwGTAId,
+			pLocalPlayer->GetPlayerPed()->m_dwGTAId,
+			offsetX, offsetY, offsetZ,
+			rX, rY, rZ);
+	}
+	else
+	{
+		CRemotePlayer* pRemotePlayer = pPlayerPool->GetAt(PlayerID);
+		if (!pRemotePlayer || !pRemotePlayer->GetPlayerPed()) return;
+		ScriptCommand(&attach_object_to_actor,
+			pObject->m_dwGTAId,
+			pRemotePlayer->GetPlayerPed()->m_dwGTAId,
+			offsetX, offsetY, offsetZ,
+			rX, rY, rZ);
+	}
 }
 // 0.3.7
 void ScrSetPlayerWantedLevel(RPCParameters* rpcParams)
@@ -1216,6 +1293,7 @@ void ScrSetPlayerName(RPCParameters* rpcParams)
 	}
 }
 // 0.3.7
+void CrestwoodArmFallGuard(uint32_t dwMs);
 void ScrSetPlayerPos(RPCParameters* rpcParams)
 {
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
@@ -1238,6 +1316,7 @@ void ScrSetPlayerPos(RPCParameters* rpcParams)
         pLocalPlayer->GetPlayerPed()->RemoveFromVehicleAndPutAt(vecPos.x, vecPos.y, vecPos.z);
     else
         pLocalPlayer->GetPlayerPed()->m_pPed->SetPosn(vecPos.x, vecPos.y, vecPos.z);
+	CrestwoodArmFallGuard(4000);
 }
 // 0.3.7
 void ScrSetPlayerPosFindZ(RPCParameters* rpcParams)
@@ -1260,6 +1339,7 @@ void ScrSetPlayerPosFindZ(RPCParameters* rpcParams)
 	vecPos.z = pGame->FindGroundZForCoord(vecPos.x, vecPos.y, vecPos.z) + 1.5f;
     pLocalPlayer->DisableSurf();
 	pLocalPlayer->GetPlayerPed()->m_pPed->SetPosn(vecPos.x, vecPos.y, vecPos.z);
+	CrestwoodArmFallGuard(4000);
 }
 // 0.3.7
 void ScrPutPlayerInVehicle(RPCParameters* rpcParams)
@@ -1621,32 +1701,164 @@ int GetInternalBoneIDFromSampID(int sampid)
 
 void ScrSetPlayerAttachedObject(RPCParameters* rpcParams)
 {
+    Log("ScrSetPlayerAttachedObject");
+    unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+    int iBitLength = rpcParams->numberOfBitsOfData;
+    RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 
+    PLAYERID id;
+    uint32_t slot;
+    bool create;
+    ATTACHED_OBJECT_INFO info;
+
+    bsData.Read(id);
+    bsData.Read(slot);
+    bsData.Read(create);
+    CPlayerPed* pPed = nullptr;
+    if (id == pNetGame->GetPlayerPool()->GetLocalPlayerID())
+    {
+        pPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+    }
+    else
+    {
+        if (pNetGame->GetPlayerPool()->GetAt(id))
+        {
+            pPed = pNetGame->GetPlayerPool()->GetAt(id)->GetPlayerPed();
+        }
+    }
+    if (!pPed) return;
+    if (!create)
+    {
+        pPed->DeattachObject(slot);
+        return;
+    }
+    bsData.Read((char*)& info, sizeof(ATTACHED_OBJECT_INFO));
+
+    pPed->AttachObject(&info, slot);
 }
 // 0.3.7
 void ScrApplyActorAnimation(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	CActorPool* pActorPool = pNetGame->GetActorPool();
+	if (!pActorPool) return;
+
+	char szAnimLib[256];
+	char szAnimName[256];
+	memset(szAnimLib, 0, 256);
+	memset(szAnimName, 0, 256);
+
+	PLAYERID ActorID;
+	uint8_t byteAnimLibLen;
+	uint8_t byteAnimNameLen;
+	float fDelta;
+	bool bLoop;
+	bool bLockX;
+	bool bLockY;
+	bool bFreeze;
+	int iTime;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ActorID);
+	bsData.Read(byteAnimLibLen);
+	bsData.Read(szAnimLib, byteAnimLibLen);
+	bsData.Read(byteAnimNameLen);
+	bsData.Read(szAnimName, byteAnimNameLen);
+	bsData.Read(fDelta);
+	bsData.Read(bLoop);
+	bsData.Read(bLockX);
+	bsData.Read(bLockY);
+	bsData.Read(bFreeze);
+	bsData.Read(iTime);
+
+	szAnimLib[byteAnimLibLen] = '\0';
+	szAnimName[byteAnimNameLen] = '\0';
+
+	CActor* pActor = pActorPool->GetAt(ActorID);
+	if (pActor) {
+		pActor->ApplyAnimation(szAnimName, szAnimLib, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
+	}
 }
 // 0.3.7
 void ScrClearActorAnimation(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	CActorPool* pActorPool = pNetGame->GetActorPool();
+	if (!pActorPool) return;
+
+	PLAYERID ActorID;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ActorID);
+
+	CActor* pActor = pActorPool->GetAt(ActorID);
+	if (pActor) {
+		pActor->ClearAnimation();
+	}
 }
 // 0.3.7
 void ScrSetActorFacingAngle(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	CActorPool* pActorPool = pNetGame->GetActorPool();
+	if (!pActorPool) return;
+
+	PLAYERID ActorID;
+	float fAngle;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ActorID);
+	bsData.Read(fAngle);
+
+	CActor* pActor = pActorPool->GetAt(ActorID);
+	if (pActor) {
+		pActor->SetFacingAngle(fAngle);
+	}
 }
 // 0.3.7
 void ScrSetActorPos(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	CActorPool* pActorPool = pNetGame->GetActorPool();
+	if (!pActorPool) return;
+
+	PLAYERID ActorID;
+	CVector vecPos;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ActorID);
+	bsData.Read(vecPos.x);
+	bsData.Read(vecPos.y);
+	bsData.Read(vecPos.z);
+
+	CActor* pActor = pActorPool->GetAt(ActorID);
+	if (pActor && pActor->m_pPed) {
+		pActor->m_pPed->SetPosn(vecPos.x, vecPos.y, vecPos.z);
+	}
 }
 // 0.3.7
 void ScrSetActorHealth(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	CActorPool* pActorPool = pNetGame->GetActorPool();
+	if (!pActorPool) return;
+
+	PLAYERID ActorID;
+	float fHealth;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ActorID);
+	bsData.Read(fHealth);
+
+	CActor* pActor = pActorPool->GetAt(ActorID);
+	if (pActor) {
+		pActor->SetHealth(fHealth);
+	}
 }
 
 void ScrPlayAudioStream(RPCParameters* rpcParams)
@@ -1683,17 +1895,73 @@ void ScrStopAudioStream(RPCParameters* rpcParams)
 
 void ScrMoveObject(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	OBJECTID ObjectID;
+	float fPad0, fPad1, fPad2;
+	float fPosX, fPosY, fPosZ;
+	float fSpeed;
+	float fRotX, fRotY, fRotZ;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ObjectID);
+	bsData.Read(fPad0);
+	bsData.Read(fPad1);
+	bsData.Read(fPad2);
+	bsData.Read(fPosX);
+	bsData.Read(fPosY);
+	bsData.Read(fPosZ);
+	bsData.Read(fSpeed);
+	bsData.Read(fRotX);
+	bsData.Read(fRotY);
+	bsData.Read(fRotZ);
+
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	CObject* pObject = pObjectPool->GetAt(ObjectID);
+	if (pObject) {
+		pObject->MoveTo(fPosX, fPosY, fPosZ, fSpeed, fRotX, fRotY, fRotZ);
+	}
 }
 // 0.3.7
 void ScrStopObject(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	OBJECTID ObjectID;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ObjectID);
+
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	CObject* pObject = pObjectPool->GetAt(ObjectID);
+
+	if (pObject) {
+		pObject->StopMoving();
+	}
 }
 
 void AttachCameraToObject(RPCParameters *rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char *>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
+	RakNet::BitStream bsData((unsigned char*)Data, (iBitLength / 8) + 1, false);
 
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(pObjectPool)
+	{
+		OBJECTID objectId;
+
+		bsData.Read(objectId);
+		if(objectId < 0 || objectId >= MAX_OBJECTS) 
+			return;
+
+		CObject *pObject = pObjectPool->GetAt(objectId);
+		if(pObject)
+		{
+			//if(pGameCamera)
+				//pGameCamera->AttachToEntity(pObject);
+		}
+	}
 }
 
 void RegisterScriptRPCs(RakClientInterface *pRakClient)

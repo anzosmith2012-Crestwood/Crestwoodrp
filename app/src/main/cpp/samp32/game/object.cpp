@@ -80,8 +80,11 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 CObject::~CObject()
 {
     if(m_pEntity)
+    {
+        int iModelIndex = m_pEntity->m_nModelIndex;
         ScriptCommand(&destroy_object, m_dwGTAId);
-    CStreaming::RemoveModelIfNoRefs(m_pEntity->m_nModelIndex);
+        CStreaming::RemoveModelIfNoRefs(iModelIndex);
+    }
 
 	for (int i = 0; i < 16; i++)
 	{

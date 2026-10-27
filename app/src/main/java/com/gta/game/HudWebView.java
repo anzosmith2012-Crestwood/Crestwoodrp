@@ -38,6 +38,17 @@ public class HudWebView extends WebView {
         setFocusableInTouchMode(false);
     }
 
+    /**
+     * Nouvelle page : on oublie l'etat tactile de la page precedente. Sans ca, un drapeau "interactive"
+     * reste a vrai (chat ouvert, carte d'identite...) ou d'anciennes zones restent actives apres le
+     * retour au HUD, et la WebView avale le joystick : le joueur parait fige a l'entree en jeu.
+     */
+    @Override public void loadUrl(String url) {
+        interactive = false;
+        bounds = new ArrayList<>();
+        super.loadUrl(url);
+    }
+
     public void setWheelOpen(boolean value) { wheelOpen = value; }
     public void setFullscreenPage(boolean value) { fullscreenPage = value; cameraPage = false; }
     public void setVehicleMode(boolean value) { vehicleMode = value; }
