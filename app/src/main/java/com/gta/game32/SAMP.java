@@ -117,6 +117,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile boolean facReady;
     private volatile String pendingFacJson;
     private Runnable facWatchdog;
+    // Menu RP HTML (assets/rp/index.html) : accueil, animations, factures, annonces, urgences, personnage ("@rp", 9690-9692)
+    private boolean rpOpen;
+    private volatile boolean rpReady;
+    private volatile String pendingRpJson;
+    private Runnable rpWatchdog;
     // Support / reports HTML (assets/report/index.html) : "@report" 9640-9642 (joueur), "@reports" 9643 (panneau admin)
     private boolean reportOpen;
     private volatile boolean reportReady;
@@ -233,6 +238,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             final boolean jobJson = looksJson(content);
             if (capJob.startsWith("@job") || jobJson) {
                 handleJobDialog(dialogId, content);
+                return;
+            }
+        }
+        // Menu RP : ids 9690 (ouvrir), 9691 (mise a jour), 9692 (fermer), titre "@rp", contenu JSON.
+        if (dialogId >= 9690 && dialogId <= 9692) {
+            final String capRp = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capRp.startsWith("@rp") || looksJson(content)) {
+                handleRpDialog(dialogId, content);
                 return;
             }
         }
@@ -718,6 +731,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampUiBridge(), "SampUi");
         hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
+        hudWebView.addJavascriptInterface(new SampRpBridge(), "SampRp");
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
         hudWebView.addJavascriptInterface(new SampHudBridge(), "SampHud");
         hudWebView.addJavascriptInterface(new SampBankBridge(), "SampBank");
@@ -1642,6 +1656,159 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
     }
 
+    // ---- Menu RP (page assets/rp/index.html) ----
+    private void handleRpDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9692) {
+                closeRpPage(false);
+            } else if (dialogId == 9690) {
+                openRpPage(json);
+            } else if (rpOpen) {
+                hudWebView.evaluateJavascript("window.RpApp && RpApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openRpPage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        String curUrl = hudWebView.getUrl();
+        if (rpOpen && rpReady && curUrl != null && curUrl.endsWith("rp/index.html")) {
+            hudWebView.evaluateJavascript("window.RpApp && RpApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        if (rpOpen && !rpReady && curUrl != null && curUrl.endsWith("rp/index.html")) {
+            pendingRpJson = json; // la page charge encore : elle prendra ce JSON a ready()
+            return;
+        }
+        Log.i(TAG, "[rp] ouverture du menu RP");
+        rpOpen = true;
+        rpReady = false;
+        facOpen = false;
+        govOpen = false;
+        uiOpen = false;
+        shopOpen = false;
+        jobOpen = false;
+        lockerOpen = false;
+        policeOpen = false;
+        configOpen = true;
+        invOpen = false;
+        bankOpen = false;
+        pharmacyOpen = false;
+        pendingRpJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        hudWebView.loadUrl("file:///android_asset/rp/index.html");
+        if (rpWatchdog != null) authHandler.removeCallbacks(rpWatchdog);
+        rpWatchdog = () -> {
+            if (rpOpen && !rpReady) {
+                Log.e(TAG, "[rp] la page ne s'est pas affichee a temps -> fermeture de secours");
+                closeRpPage(true);
+            }
+        };
+        authHandler.postDelayed(rpWatchdog, 5000);
+    }
+
+    private void closeRpPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = rpOpen;
+            if (rpWatchdog != null) { authHandler.removeCallbacks(rpWatchdog); rpWatchdog = null; }
+            rpOpen = false;
+            rpReady = false;
+            pendingRpJson = null;
+            String curUrl = hudWebView.getUrl();
+            // une autre page a pu s'ouvrir entre-temps : on ne la ferme pas
+            if (curUrl == null || !curUrl.endsWith("rp/index.html")) {
+                if (notifyServer && wasOpen) sendChatInput("/rpact close");
+                return;
+            }
+            configOpen = false;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen) sendChatInput("/rpact close");
+        });
+    }
+
+    private final class SampRpBridge {
+        // JS -> serveur : /rpact <action> [argument]. Liste blanche d'actions ; le serveur re-verifie tout
+        // (distance, argent, faction, service...).
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                String arg;
+                switch (t) {
+                    case "refresh": case "animstop": case "soscancel": case "descoff":
+                        arg = "";
+                        break;
+                    case "view": case "anim":
+                        arg = o.optString("arg", "").replaceAll("[^a-z0-9]", "");
+                        if (arg.length() > 12) arg = arg.substring(0, 12);
+                        break;
+                    case "pay":
+                        arg = o.optString("arg", "").replaceAll("[^a-z0-9 ]", "").trim();
+                        if (arg.length() > 20) arg = arg.substring(0, 20);
+                        break;
+                    case "refuse": case "cancel": case "addel": case "sostake": case "sosdone": case "fight":
+                        arg = o.optString("arg", "").replaceAll("[^0-9]", "");
+                        if (arg.length() > 9) arg = arg.substring(0, 9);
+                        break;
+                    case "bill": case "ad": case "sos": case "desc":
+                        arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}']", " ").replaceAll("\\s+", " ").trim();
+                        if (arg.length() > 100) arg = arg.substring(0, 100);
+                        break;
+                    case "go":
+                        arg = o.optString("arg", "").replaceAll("[^a-z]", "");
+                        if (arg.length() > 8) arg = arg.substring(0, 8);
+                        // Raccourcis geres par l'application (pas besoin du serveur)
+                        if (arg.equals("map") || arg.equals("phone") || arg.equals("settings")) {
+                            final String local = arg;
+                            runOnUiThread(() -> {
+                                closeRpPage(true);
+                                if (local.equals("map")) openInteractionPage("map/index.html");
+                                else if (local.equals("phone")) openPhonePage();
+                                else openConfig();
+                            });
+                            return;
+                        }
+                        if (arg.equals("report")) {
+                            runOnUiThread(() -> { rpOpen = false; openReportPage("{\"loading\":1}"); sendHudCommand("/repact open"); sendHudCommand("/rpact close"); });
+                            return;
+                        }
+                        // l'autre page va s'ouvrir : on libere la page RP sans recharger le HUD
+                        runOnUiThread(() -> { rpOpen = false; rpReady = false; });
+                        break;
+                    default:
+                        return;
+                }
+                sendHudCommand("/rpact " + t + (arg.isEmpty() ? "" : " " + arg));
+            } catch (Exception e) {
+                Log.e(TAG, "rp action", e);
+            }
+        }
+
+        @JavascriptInterface public void close() {
+            closeRpPage(true);
+        }
+
+        @JavascriptInterface public void ready() {
+            rpReady = true;
+            final String pend = pendingRpJson;
+            pendingRpJson = null;
+            runOnUiThread(() -> {
+                if (rpWatchdog != null) { authHandler.removeCallbacks(rpWatchdog); rpWatchdog = null; }
+                if (pend != null && hudWebView != null) hudWebView.evaluateJavascript("window.RpApp && RpApp.openFromNative(" + JSONObject.quote(pend) + ")", null);
+            });
+            Log.i(TAG, "[rp] page affichee");
+        }
+    }
+
     // ---- Panneau de faction (page assets/faction/index.html) ----
     private void handleFacDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
@@ -2327,6 +2494,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             uiOpen = false;
             govOpen = false;
             facOpen = false;
+            rpOpen = false;
             reportOpen = false;
             configOpen = false;
             pharmacyOpen = false;
@@ -2383,6 +2551,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (facOpen) {
             closeFacPage(true);
+            return;
+        }
+        if (rpOpen) {
+            closeRpPage(true);
             return;
         }
         if (invOpen) {
@@ -2786,6 +2958,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 case "report": runOnUiThread(() -> { openReportPage("{\"loading\":1}"); sendHudCommand("/repact open"); }); break;
                 case "store": sendHudCommand(CMD_STORE); break;
                 case "records": openInteractionPage("blazer/index.html"); break;
+                // bouton RP du HUD : ouvre la tablette RP (le serveur la remplit)
+                case "rp": runOnUiThread(() -> { openRpPage("{\"v\":\"hub\",\"loading\":1}"); sendHudCommand("/rpact open"); }); break;
                 case "clothes": runOnUiThread(() -> { try { openClothesTest(); } catch (UnsatisfiedLinkError e) { Toast.makeText(SAMP.this, "Vêtements indisponibles sur cette version.", Toast.LENGTH_SHORT).show(); } }); break;
                 default: Log.d(TAG, "menuAction inconnue: " + action);
             }

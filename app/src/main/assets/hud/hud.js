@@ -2103,6 +2103,16 @@
     bridge?.menuAction?.("clothes");
   });
 
+  // Bouton RP : ouvre la tablette RP (animations, factures, annonces, urgences, personnage...)
+  document.querySelector(".rp-action")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (state.hudEditing) return;
+    setRadialMenu(false);
+    setChatComposer(false);
+    bridge?.menuAction?.("rp");
+  });
+
   document.querySelectorAll("[data-weapon-action]").forEach((button) => {
     button.addEventListener("click", () => {
       bridge?.weaponAction?.(button.dataset.weaponAction || "");
