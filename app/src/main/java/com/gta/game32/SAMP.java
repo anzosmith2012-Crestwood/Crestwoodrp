@@ -447,6 +447,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         CrashLog.logNativeDir(this);
         CrashLog.log("Dossier des donnees du jeu : '" + GetGameBaseDirectory() + "'");
         super.onCreate(savedInstanceState);
+        // Vocal de proximite : on demande le micro des le lancement du jeu (sinon SampVoice ne peut pas enregistrer)
+        requestMicPermission();
         CrashLog.log("Activite du jeu creee (moteur 2.10)");
 
         // [32] la vue du jeu (SurfaceView) est creee par NvEventQueueActivity.onCreate : le HUD HTML
@@ -476,6 +478,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private native void initializeSAMP();
     // [32] envoi au serveur (commande "/..." ou message), texte deja en Windows-1252
     private native void sendChatBytes(byte[] input);
+    // [Crestwood] vocal SampVoice : true tant que le bouton micro du HUD est maintenu
+    private native void setVoiceTalk(boolean talk);
     // [32] ouvre la saisie du chat SA-MP natif
     private native void openChatNative();
     // [32] le HUD HTML remplace le HUD de GTA (radar, vie, argent) : le moteur ne le dessine plus
@@ -3275,7 +3279,35 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         return getSharedPreferences("crestwood_hud_identity", MODE_PRIVATE);
     }
 
+    // ---- Micro (vocal SampVoice) : autorisation Android RECORD_AUDIO ----
+    private boolean hasMicPermission() {
+        if (android.os.Build.VERSION.SDK_INT < 23) return true;
+        return checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestMicPermission() {
+        if (android.os.Build.VERSION.SDK_INT < 23 || hasMicPermission()) return;
+        try {
+            requestPermissions(new String[] { android.Manifest.permission.RECORD_AUDIO }, 7701);
+        } catch (Exception e) {
+            Log.e(TAG, "micro", e);
+        }
+    }
+
     private final class SampHudBridge {
+        // Bouton micro du HUD (vocal de proximite) : appuyer = parler, relacher = couper
+        @JavascriptInterface public void voiceTalk(boolean on) {
+            if (on && !hasMicPermission()) {
+                runOnUiThread(() -> requestMicPermission());
+                return;
+            }
+            try { setVoiceTalk(on); } catch (Throwable e) { Log.e(TAG, "voiceTalk", e); }
+        }
+
+        @JavascriptInterface public boolean voiceAllowed() {
+            return hasMicPermission();
+        }
+
         @JavascriptInterface public void ready() {
             SharedPreferences launcher = getSharedPreferences("crestwood_launcher", MODE_PRIVATE);
             String nick = launcher.getString("saved_nickname", "");

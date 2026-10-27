@@ -72,6 +72,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Vocal de proximite (SampVoice) : autorisation du micro demandee des le launcher
+        if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try { requestPermissions(new String[] { android.Manifest.permission.RECORD_AUDIO }, 7700); } catch (Exception ignored) { }
+        }
         try {
             setFullScreenMode();
             setContentView(R.layout.main_activity);

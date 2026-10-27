@@ -1,3 +1,6 @@
+#include <atomic>
+// [Crestwood] bouton micro du HUD HTML (SAMP.java -> setVoiceTalk), defini dans main.cpp
+extern std::atomic<bool> g_bHudVoiceTalk;
 #include "../main.h"
 #include "../gui/gui.h"
 
@@ -129,7 +132,7 @@ void Plugin::MainLoop()
             {
                 //button voice
                 VoiceButton* vbutton = pUI->voicebutton();
-                if (vbutton->recording() && Plugin::recordStatus == 0)
+                if ((vbutton->recording() || g_bHudVoiceTalk.load()) && Plugin::recordStatus == 0)
                 {
                     if (pAudioStream)
                     {
@@ -153,7 +156,7 @@ void Plugin::MainLoop()
                             LogVoice("[sv:err:main:HookWndProc] : failed to send PressKey packet");
                     }
                 }
-                if (!vbutton->recording() && Plugin::recordStatus == 1)
+                if (!(vbutton->recording() || g_bHudVoiceTalk.load()) && Plugin::recordStatus == 1)
                 {
                     if (PluginConfig::GetMicroEnable())
                     {

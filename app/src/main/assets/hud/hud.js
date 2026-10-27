@@ -62,6 +62,7 @@
   const vehicleLockButton = document.querySelector(".vehicle-lock-button");
   const vehicleLockIcon = vehicleLockButton?.querySelector("img");
   const animationsButton = document.querySelector(".animations-toggle-button");
+  const voiceButton = document.querySelector(".voice-talk-button");
   const interactButton = document.querySelector("#interactTap");
   const interactLabel = document.querySelector("#interactTapLabel");
   // Libelles (avec accents) des cibles connues ; sinon on affiche le libelle envoye par le serveur.
@@ -547,6 +548,7 @@
     add("engine", engineButton);
     add("vehicleLock", vehicleLockButton);
     add("animations", animationsButton);
+    add("voice", voiceButton);
     add("interact", interactButton);
     add("quick", document.querySelector(".quick-actions"));
     add("weapon", document.querySelector(".weapon-panel"));
@@ -2251,6 +2253,57 @@
     if (state.hudEditing) return;
     event.preventDefault();
   });
+  // ---- Vocal de proximite (SampVoice) : maintenir = parler ; double appui rapide = micro verrouille ----
+  let voiceTalking = false;
+  let voiceLocked = false;
+  let voiceLastTap = 0;
+  let voicePointer = null;
+  function setVoiceTalk(on) {
+    on = Boolean(on);
+    if (on === voiceTalking) return;
+    voiceTalking = on;
+    voiceButton?.classList.toggle("talking", on);
+    voiceButton?.setAttribute("aria-pressed", on ? "true" : "false");
+    try { bridge?.voiceTalk?.(on); } catch (_) { /* ignore */ }
+    if (on && navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* ignore */ } }
+  }
+  function setVoiceLocked(on) {
+    voiceLocked = Boolean(on);
+    voiceButton?.classList.toggle("locked", voiceLocked);
+  }
+  voiceButton?.addEventListener("pointerdown", (event) => {
+    if (state.hudEditing) { selectHudItem(voiceButton); return; }
+    event.preventDefault();
+    try { voiceButton.setPointerCapture(event.pointerId); } catch (_) { /* ignore */ }
+    voicePointer = event.pointerId;
+    try {
+      if (bridge?.voiceAllowed && !bridge.voiceAllowed()) {
+        voiceButton.classList.add("denied");
+        bridge.voiceTalk?.(true);   // ouvre la demande d'autorisation du micro
+        return;
+      }
+    } catch (_) { /* ignore */ }
+    voiceButton.classList.remove("denied");
+    const now = Date.now();
+    if (voiceLocked) { setVoiceLocked(false); setVoiceTalk(false); voiceLastTap = 0; return; }
+    if (now - voiceLastTap < 320) { setVoiceLocked(true); setVoiceTalk(true); voiceLastTap = 0; return; }
+    voiceLastTap = now;
+    setVoiceTalk(true);
+  });
+  const voiceRelease = (event) => {
+    if (voicePointer !== null && event.pointerId !== voicePointer) return;
+    voicePointer = null;
+    if (!voiceLocked) setVoiceTalk(false);
+  };
+  voiceButton?.addEventListener("pointerup", voiceRelease);
+  voiceButton?.addEventListener("pointercancel", voiceRelease);
+  voiceButton?.addEventListener("lostpointercapture", voiceRelease);
+  voiceButton?.addEventListener("contextmenu", (event) => event.preventDefault());
+  // l'application passe en arriere-plan : on coupe le micro
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { setVoiceLocked(false); setVoiceTalk(false); } });
+  // la page du HUD est rechargee (ouverture d'un panneau) : ne jamais laisser le micro ouvert
+  window.addEventListener("pagehide", () => { try { bridge?.voiceTalk?.(false); } catch (_) { /* ignore */ } });
+
   hudEditorSave?.addEventListener("click", () => {
     saveHudLayout();
     setHudEditor(false);

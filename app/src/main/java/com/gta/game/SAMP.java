@@ -445,6 +445,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     public void onCreate(Bundle savedInstanceState) {
         Log.i(TAG, "**** onCreate");
         super.onCreate(savedInstanceState);
+        // Vocal de proximite : on demande le micro des le lancement du jeu (sinon SampVoice ne peut pas enregistrer)
+        requestMicPermission();
 
         mDialog     = new DialogManager(this);
         mAttachEdit = new AttachEdit(this);
@@ -479,6 +481,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private native void initializeSAMP();
     private native void openChatInput();
     private native void sendChatInput(String input);
+    // [Crestwood] vocal SampVoice : true tant que le bouton micro du HUD est maintenu
+    private native void setVoiceTalk(boolean talk);
     private native void openClothesTest();
     /** Dialogues "@clothes" du serveur (ids 9550 appliquer, 9551 ouvrir l'editeur, 9552 fermer, 9553/9554 apparence d'un autre joueur : appliquer/retirer). */
     private native void onClothesDialog(int dialogId, String json);
@@ -3218,7 +3222,35 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         return getSharedPreferences("crestwood_hud_identity", MODE_PRIVATE);
     }
 
+    // ---- Micro (vocal SampVoice) : autorisation Android RECORD_AUDIO ----
+    private boolean hasMicPermission() {
+        if (android.os.Build.VERSION.SDK_INT < 23) return true;
+        return checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestMicPermission() {
+        if (android.os.Build.VERSION.SDK_INT < 23 || hasMicPermission()) return;
+        try {
+            requestPermissions(new String[] { android.Manifest.permission.RECORD_AUDIO }, 7701);
+        } catch (Exception e) {
+            Log.e(TAG, "micro", e);
+        }
+    }
+
     private final class SampHudBridge {
+        // Bouton micro du HUD (vocal de proximite) : appuyer = parler, relacher = couper
+        @JavascriptInterface public void voiceTalk(boolean on) {
+            if (on && !hasMicPermission()) {
+                runOnUiThread(() -> requestMicPermission());
+                return;
+            }
+            try { setVoiceTalk(on); } catch (Throwable e) { Log.e(TAG, "voiceTalk", e); }
+        }
+
+        @JavascriptInterface public boolean voiceAllowed() {
+            return hasMicPermission();
+        }
+
         @JavascriptInterface public void ready() {
             SharedPreferences launcher = getSharedPreferences("crestwood_launcher", MODE_PRIVATE);
             String nick = launcher.getString("saved_nickname", "");

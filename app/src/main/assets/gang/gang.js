@@ -26,22 +26,28 @@
 
   // Donnees d'exemple : affichees seulement quand la page est ouverte hors du jeu (navigateur)
   const SAMPLE = {
-    season: 1, left: 4 * 86400 + 12 * 3600, my: 2, rank: 4, here: 9, ok: 1, msg: "",
+    season: 1, left: 4 * 86400 + 12 * 3600, my: 2, rank: 4, here: 6, ok: 1, msg: "",
     gangs: [
-      { id: 1, name: "Cold Blooded", tag: "CB", color: "#4da8ff", crest: "coldBlooded", points: 1840, members: 14, online: 3, trend: 1, home: 8 },
-      { id: 2, name: "Jungle Boys", tag: "JB", color: "#3ddc97", crest: "jungleBoys", points: 1798, members: 12, online: 4, trend: -1, home: 9 },
-      { id: 3, name: "Silent Killers", tag: "SK", color: "#ff4d4d", crest: "silentKillers", points: 1265, members: 11, online: 2, trend: 0, home: 7 },
-      { id: 4, name: "Royal Vipers", tag: "RV", color: "#a855f7", crest: "royalVipers", points: 934, members: 9, online: 1, trend: 0, home: 4 }
+      { id: 1, name: "Cold Blooded", tag: "CB", color: "#4da8ff", crest: "coldBlooded", points: 1840, members: 14, online: 3, trend: 1, home: 10, hq: [-1973, 117] },
+      { id: 2, name: "Jungle Boys", tag: "JB", color: "#3ddc97", crest: "jungleBoys", points: 1798, members: 12, online: 4, trend: -1, home: 9, hq: [-2242, 128] },
+      { id: 3, name: "Silent Killers", tag: "SK", color: "#ff4d4d", crest: "silentKillers", points: 1265, members: 11, online: 2, trend: 0, home: 0, hq: [-2625, 1411] },
+      { id: 4, name: "Royal Vipers", tag: "RV", color: "#a855f7", crest: "royalVipers", points: 934, members: 9, online: 1, trend: 0, home: 5, hq: [-1638, 1202] }
     ],
     zones: [
-      { name: "Rodeo", owner: 3, income: 240, home: 0, war: 2, left: 140 }, { name: "Vinewood", owner: 2, income: 220, home: 0, war: 0, left: 0 },
-      { name: "Temple", owner: 4, income: 130, home: 0, war: 0, left: 0 }, { name: "Las Colinas", owner: 2, income: 100, home: 0, war: 0, left: 0 },
-      { name: "Market", owner: 4, income: 125, home: 4, war: 0, left: 0 }, { name: "Downtown", owner: 1, income: 260, home: 0, war: 0, left: 0 },
-      { name: "Glen Park", owner: 0, income: 90, home: 0, war: 0, left: 0 }, { name: "Jefferson", owner: 3, income: 110, home: 3, war: 0, left: 0 },
-      { name: "Idlewood", owner: 1, income: 120, home: 1, war: 0, left: 0 }, { name: "Ganton", owner: 2, income: 140, home: 2, war: 0, left: 0 },
-      { name: "East Beach", owner: 0, income: 150, home: 0, war: 0, left: 900 }, { name: "Playa", owner: 1, income: 115, home: 0, war: 0, left: 0 }
+      { name: "Battery Point", owner: 3, income: 120, home: 3, war: 0, left: 0, r: [-2741, 1268, -2533, 1490] },
+      { name: "Esplanade Nord", owner: 4, income: 150, home: 0, war: 2, left: 140, r: [-2533, 1358, -1996, 1500] },
+      { name: "Juniper Hollow", owner: 3, income: 110, home: 0, war: 0, left: 0, r: [-2533, 968, -2274, 1358] },
+      { name: "Calton Heights", owner: 4, income: 140, home: 0, war: 0, left: 0, r: [-2274, 968, -1982, 1358] },
+      { name: "Paradiso", owner: 0, income: 100, home: 0, war: 0, left: 900, r: [-2741, 793, -2533, 1268] },
+      { name: "Downtown", owner: 4, income: 260, home: 4, war: 0, left: 0, r: [-1982, 744, -1580, 1274] },
+      { name: "Juniper Hill", owner: 2, income: 115, home: 0, war: 0, left: 0, r: [-2533, 578, -2274, 968] },
+      { name: "Chinatown", owner: 1, income: 180, home: 0, war: 0, left: 0, r: [-2274, 578, -1982, 968] },
+      { name: "Ocean Flats", owner: 2, income: 120, home: 0, war: 0, left: 0, r: [-2994, -222, -2593, 277] },
+      { name: "Garcia", owner: 2, income: 130, home: 2, war: 0, left: 0, r: [-2411, -222, -2173, 265] },
+      { name: "Doherty", owner: 1, income: 160, home: 1, war: 0, left: 0, r: [-2173, -324, -1794, 265] },
+      { name: "Easter Basin", owner: 1, income: 200, home: 0, war: 0, left: 0, r: [-1794, 249, -1242, 578] }
     ],
-    events: [{ ago: 180, k: 1, g: 2, o: 3, z: 0 }, { ago: 660, k: 2, g: 1, o: 0, z: 5 }, { ago: 1560, k: 3, g: 3, o: 4, z: 7 }],
+    events: [{ ago: 180, k: 1, g: 2, o: 4, z: 1 }, { ago: 660, k: 2, g: 1, o: 0, z: 7 }, { ago: 1560, k: 3, g: 3, o: 4, z: 2 }],
     members: [["Anzo_Diman", 4, 1], ["Kofi_Mensah", 3, 1], ["Yao_Kouassi", 2, 0], ["Ibra_Traore", 1, 1]]
   };
 
@@ -52,23 +58,36 @@
   let recvAt = Date.now();   // reception de l'etat : sert aux comptes a rebours
   let confirmKick = null, confirmQuit = false, toastTimer = 0;
 
-  /* geometrie de la carte : grille irreguliere 4 x 3, generee une fois (meme ordre que le serveur) */
-  const COLS = 4, ROWS = 3, W = 640, H = 360;
-  const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
-  const P = [];
-  for (let i = 0; i <= COLS; i++) {
-    P[i] = [];
-    for (let j = 0; j <= ROWS; j++) {
-      let x = (i * W) / COLS, y = (j * H) / ROWS;
-      if (i > 0 && i < COLS) x += (rnd(i * 10 + j) - 0.5) * 46;
-      if (j > 0 && j < ROWS) y += (rnd(i * 10 + j + 50) - 0.5) * 42;
-      P[i][j] = [x, y];
-    }
+  /* Carte reelle : decoupe de la carte du jeu (img/sf-map.jpg) couvrant X -3000..-1200, Y -400..1560.
+     Monde -> SVG : sx = x + 3000, sy = 1560 - y (le nord en haut). */
+  const MAP = { x0: -3000, y1: 1560, w: 1800, h: 1960 };
+  const wx = (x) => x - MAP.x0;
+  const wy = (y) => MAP.y1 - y;
+  const vb = { x: 0, y: 0, w: MAP.w, h: MAP.h };
+  const MIN_W = 320;
+  const svgEl = () => document.getElementById("map");
+  function clampVb() {
+    vb.w = Math.max(MIN_W, Math.min(MAP.w, vb.w));
+    vb.h = vb.w * MAP.h / MAP.w;
+    vb.x = Math.max(0, Math.min(MAP.w - vb.w, vb.x));
+    vb.y = Math.max(0, Math.min(MAP.h - vb.h, vb.y));
   }
-  const cells = [];
-  for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
-    const q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]];
-    cells.push({ pts: q.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" "), cx: q.reduce((a, p) => a + p[0], 0) / 4, cy: q.reduce((a, p) => a + p[1], 0) / 4 });
+  function applyVb() { clampVb(); svgEl().setAttribute("viewBox", vb.x.toFixed(1) + " " + vb.y.toFixed(1) + " " + vb.w.toFixed(1) + " " + vb.h.toFixed(1)); }
+  function pxPerUnit() {
+    const r = svgEl().getBoundingClientRect();
+    if (!r.width || !r.height) return 0.15;
+    return Math.min(r.width / vb.w, r.height / vb.h);
+  }
+  function zoomAt(cx, cy, factor) {
+    const nw = Math.max(MIN_W, Math.min(MAP.w, vb.w / factor));
+    const nh = nw * MAP.h / MAP.w;
+    vb.x = cx - nw / 2; vb.y = cy - nh / 2; vb.w = nw; vb.h = nh;
+    applyVb();
+    renderMap();
+  }
+  function zoneRect(z) {
+    const r = z.r || [0, 0, 0, 0];
+    return { x: wx(r[0]), y: wy(r[3]), w: r[2] - r[0], h: r[3] - r[1] };
   }
 
   const gangs = () => (S && S.gangs) || [];
@@ -122,21 +141,40 @@
   /* ---------------- carte ---------------- */
   function renderMap() {
     const here = S ? S.here : -1;
-    $("map").innerHTML = zones().map((z, k) => {
-      const c = cells[k];
-      if (!c) return "";
-      const col = colOf(z.owner), dim = selGang !== null && z.owner !== selGang;
-      const war = z.war ? "war" : "";
+    const s = pxPerUnit();
+    const fs = 10.5 / s, fsi = 8.5 / s, sw = 1 / s;
+    let out = `<image href="img/sf-map.jpg" x="0" y="0" width="${MAP.w}" height="${MAP.h}" preserveAspectRatio="none"/>`;
+    out += `<defs>${gangs().map((g) => `<clipPath id="hqc${g.id}"><circle cx="${wx(g.hq ? g.hq[0] : 0)}" cy="${wy(g.hq ? g.hq[1] : 0)}" r="${(15 / s).toFixed(1)}"/></clipPath>`).join("")}</defs>`;
+    zones().forEach((z, k) => {
+      if (!z.r) return;
+      const R = zoneRect(z), col = colOf(z.owner), dim = selGang !== null && z.owner !== selGang;
       const stroke = z.war ? "#f5c451" : col;
-      let extra = "";
-      if (z.home) extra += `<rect class="zhq ${dim ? "dim" : ""}" x="${(c.cx - 5).toFixed(1)}" y="${(c.cy - 30).toFixed(1)}" width="10" height="10" fill="#fff" transform="rotate(45 ${c.cx.toFixed(1)} ${(c.cy - 25).toFixed(1)})"/>`;
-      if (k === here) extra += `<circle class="zme" cx="${(c.cx + 34).toFixed(1)}" cy="${(c.cy - 22).toFixed(1)}" r="6"/>`;
-      return `<polygon class="z ${war} ${dim ? "dim" : ""} ${selZone === k ? "sel" : ""}" data-z="${k}" points="${c.pts}" fill="${esc(col)}" fill-opacity="${z.owner ? ".32" : ".12"}" stroke="${esc(stroke)}"/>
-        <text class="zt ${dim ? "dim" : ""}" x="${c.cx.toFixed(1)}" y="${(c.cy - 2).toFixed(1)}">${esc(z.name)}</text>
-        <text class="zp ${dim ? "dim" : ""}" x="${c.cx.toFixed(1)}" y="${(c.cy + 13).toFixed(1)}">+${z.income} pts/h</text>${extra}`;
-    }).join("");
+      out += `<rect class="zr ${z.war ? "war" : ""} ${dim ? "dim" : ""} ${selZone === k ? "sel" : ""}" data-z="${k}" x="${R.x}" y="${R.y}" width="${R.w}" height="${R.h}"
+        fill="${esc(col)}" fill-opacity="${z.owner ? ".42" : ".16"}" stroke="${esc(stroke)}" style="stroke-width:${((selZone === k ? 3 : 1.5) * sw).toFixed(2)}px"/>`;
+      if (k === here) out += `<rect class="mez" x="${R.x + 4 * sw}" y="${R.y + 4 * sw}" width="${Math.max(1, R.w - 8 * sw)}" height="${Math.max(1, R.h - 8 * sw)}" style="stroke-width:${(2.4 * sw).toFixed(2)}px"/>`;
+    });
+    // QG : embleme du gang a sa vraie position
+    gangs().forEach((g) => {
+      if (!g.hq) return;
+      const x = wx(g.hq[0]), y = wy(g.hq[1]), r = 15 / s, dim = selGang !== null && g.id !== selGang;
+      out += `<g class="hqm ${dim ? "dim" : ""}"><circle cx="${x}" cy="${y}" r="${(r + 2.5 * sw).toFixed(1)}" fill="${esc(g.color)}"/>
+        <image href="${crest(g, "av")}" x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" clip-path="url(#hqc${g.id})" preserveAspectRatio="xMidYMid slice"/></g>`;
+    });
+    // noms : en taille ecran constante ; abreges quand la zone est trop petite a l'ecran
+    zones().forEach((z, k) => {
+      if (!z.r) return;
+      const R = zoneRect(z), dim = selGang !== null && z.owner !== selGang;
+      const cx = R.x + R.w / 2, cy = R.y + R.h / 2;
+      const wPx = R.w * s, hPx = R.h * s;
+      let label = z.name;
+      if (wPx < z.name.length * 6.2) label = z.name.split(/\s+/).map((w) => w[0]).join("").toUpperCase();
+      const showIncome = hPx > 34 && wPx > 44;
+      out += `<text class="zl ${dim ? "dim" : ""}" x="${cx.toFixed(1)}" y="${(cy + (showIncome ? -2 / s : fs * 0.35)).toFixed(1)}" style="font-size:${fs.toFixed(1)}px;stroke-width:${(3 * sw).toFixed(2)}px">${esc(label)}</text>`;
+      if (showIncome) out += `<text class="zi ${dim ? "dim" : ""}" x="${cx.toFixed(1)}" y="${(cy + 11 / s).toFixed(1)}" style="font-size:${fsi.toFixed(1)}px;stroke-width:${(3 * sw).toFixed(2)}px">+${z.income} pts/h</text>`;
+    });
+    svgEl().innerHTML = out;
     const hz = zones()[here];
-    $("here").textContent = hz ? "Vous êtes à " + hz.name : "";
+    $("here").textContent = hz ? "Tu es à " + hz.name : "";
   }
 
   function zoneStatus(z) {
@@ -158,7 +196,9 @@
       if (att) sub = `<b style="color:${esc(att.color)}">${esc(att.name)}</b> attaque${g ? " <b style=\"color:" + esc(col) + "\">" + esc(g.name) + "</b>" : ""}`;
       else if (g) sub = `Tenu par <b style="color:${esc(col)}">${esc(g.name)}</b>`;
       else sub = "Aucun gang ne contrôle ce territoire";
-      if (canAttack && !isHere) sub += " · rends-toi sur place pour l'attaquer";
+      sub = `<b style="color:var(--gold)">+${z.income} pts/h</b> · ` + sub;
+      if (canAttack && !isHere) sub += " · va sur place pour attaquer";
+      el.classList.add("zone");
       el.style.setProperty("--c", att ? "#f5c451" : col);
       el.innerHTML = `${g ? `<img class="bn" src="${crest(g, "banner")}" alt="">` : ""}
         <div class="grow"><h2>${esc(z.name)}<span class="st ${st.cls}">${st.txt}</span></h2><div class="sub">${sub}</div></div>
@@ -168,6 +208,7 @@
           <button class="chip-btn" type="button" data-act="gps"><span class="ico">${ICON.gps}</span>Localiser</button>
         </div>`;
     } else if (selGang !== null && gOf(selGang)) {
+      el.classList.remove("zone");
       const g = gOf(selGang), i = sorted().findIndex((x) => x.id === g.id) + 1;
       el.style.setProperty("--c", g.color);
       el.innerHTML = `<img class="bn" src="${crest(g, "banner")}" alt="">
@@ -175,6 +216,7 @@
         <div class="kv"><div><b>${count(g.id)}</b><small>Territoires</small></div><div><b>${fmt(g.points)}</b><small>Points</small></div><div><b style="color:var(--gold)">+${fmt(rate(g.id))}</b><small>Pts / h</small></div></div>
         <div class="acts"><button class="chip-btn ghost" type="button" data-act="hq" data-g="${g.id}"><span class="ico">${ICON.hq}</span>QG</button></div>`;
     } else {
+      el.classList.remove("zone");
       const owned = zones().filter((z) => z.owner).length, wars = zones().filter((z) => z.war).length;
       el.style.setProperty("--c", "#00e080");
       el.innerHTML = `<div class="grow"><h2>Vue d'ensemble</h2><div class="sub">Touche un territoire ou un gang pour voir les détails</div></div>
@@ -303,14 +345,48 @@
     selZone = null;
     render();
   });
+  let drag = null, dragged = false;
+  $("mapw").addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".zoom")) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y };
+    dragged = false;
+  });
+  $("mapw").addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) < 7) return;
+    if (!dragged) { dragged = true; $("mapw").classList.add("dragging"); try { $("mapw").setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } }
+    const s = pxPerUnit();
+    vb.x = drag.vx - dx / s;
+    vb.y = drag.vy - dy / s;
+    applyVb();
+  });
+  const endDrag = () => { if (drag) { drag = null; $("mapw").classList.remove("dragging"); } };
+  $("mapw").addEventListener("pointerup", endDrag);
+  $("mapw").addEventListener("pointercancel", endDrag);
   $("map").addEventListener("click", (e) => {
-    const p = e.target.closest(".z");
+    if (dragged) { dragged = false; return; }
+    const p = e.target.closest(".zr");
     if (!p) { selZone = null; selGang = null; render(); return; }
     const k = +p.dataset.z;
-    if (selZone === k) { selZone = null; selGang = null; }
-    else { selZone = k; selGang = zones()[k].owner || null; }
+    if (selZone === k) { selZone = null; selGang = null; render(); return; }
+    selZone = k;
+    selGang = zones()[k].owner || null;
+    // vue d'ensemble : on zoome sur le territoire touche
+    if (vb.w > MAP.w * 0.7) {
+      const R = zoneRect(zones()[k]);
+      zoomAt(R.x + R.w / 2, R.y + R.h / 2, MAP.w / Math.max(MIN_W, Math.max(R.w, R.h * MAP.w / MAP.h) * 2.6));
+    }
     render();
   });
+  document.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const m = b.dataset.zoom;
+    if (m === "reset") { vb.x = 0; vb.y = 0; vb.w = MAP.w; applyVb(); renderMap(); return; }
+    zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, m === "in" ? 1.6 : 1 / 1.6);
+  }));
+  window.addEventListener("resize", () => { if (S && tab === "war") renderMap(); });
+
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]");
     if (!b) return;

@@ -735,6 +735,13 @@ public final class DataInstaller {
         throw new IOException("Trop de redirections pendant le téléchargement");
     }
 
+    private static boolean isManagedRoot(String segment) {
+        for (String managed : MANAGED_ROOTS) {
+            if (managed.equalsIgnoreCase(segment)) return true;
+        }
+        return false;
+    }
+
     private static int detectStripDepth(java.util.zip.ZipFile zip) {
         // Compte, pour chaque profondeur de dossier, combien d'entrées correspondent
         // à un des dossiers/fichiers attendus (MANAGED_ROOTS). Gère n'importe quel
@@ -749,9 +756,12 @@ public final class DataInstaller {
             if (normalized.isEmpty()) continue;
             String[] segments = normalized.split("/");
             for (int i = 0; i < segments.length; i++) {
-                boolean hit = false;
-                for (String managed : MANAGED_ROOTS) {
-                    if (managed.equalsIgnoreCase(segments[i])) { hit = true; break; }
+                boolean hit = isManagedRoot(segments[i]);
+                // Un dossier enveloppe qui s'appelle lui-meme "data" (ex. data.zip -> data/anim, data/texdb...)
+                // ressemble au vrai dossier data/ du jeu. Le vrai data/ ne contient jamais anim/, audio/,
+                // texdb/, models/... : si le segment suivant est un dossier racine du jeu, c'est une enveloppe.
+                if (hit && "data".equalsIgnoreCase(segments[i]) && i + 1 < segments.length && isManagedRoot(segments[i + 1])) {
+                    continue;
                 }
                 if (hit) {
                     depthVotes.merge(i, 1, Integer::sum);

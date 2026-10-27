@@ -364,6 +364,9 @@ void DoInitStuff()
 	}
 }
 
+#include <atomic>
+std::atomic<bool> g_bHudVoiceTalk{false};
+
 extern "C" {
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
 	{
@@ -389,6 +392,11 @@ extern "C" {
 		pEnv->ReleaseByteArrayElements(str, data, JNI_ABORT);
 		std::lock_guard<std::mutex> lock(g_hudCmdMutex);
 		if (g_hudCmdQueue.size() < 64) g_hudCmdQueue.push_back(text);
+	}
+	// [Crestwood] bouton micro du HUD HTML : true tant que le joueur maintient le bouton (vocal SampVoice)
+	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
+	{
+		g_bHudVoiceTalk.store(talk == JNI_TRUE);
 	}
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_openChatNative(JNIEnv *pEnv, jobject thiz)
 	{

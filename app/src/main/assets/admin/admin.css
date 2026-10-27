@@ -165,3 +165,15 @@ input{font:inherit;color:var(--text)}
 .adm-rep-quick::-webkit-scrollbar{display:none}
 .adm-rep-quick .adm-chip{flex:none;white-space:nowrap}
 .adm-toast{top:clamp(52px,15vh,70px);bottom:auto}
+
+/* ---- Ajouts : 10 niveaux, factions, gangs, journal ---- */
+.adm-choices{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.adm-fac-dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.adm-levels{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.adm-level{display:flex;align-items:center;gap:10px;padding:.7vh 8px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid transparent}
+.adm-level.me{border-color:var(--blue);background:rgba(59,130,255,.12)}
+.adm-level .adm-tag{min-width:26px;text-align:center}
+.adm-log{max-height:34vh}
+.adm-log .adm-chat-line.ko{color:var(--danger)}
+.adm-log-lv{font-size:9px;font-weight:800;color:var(--muted);margin-right:6px;text-transform:uppercase}
+.adm-inline .adm-btn{white-space:nowrap;flex:none}

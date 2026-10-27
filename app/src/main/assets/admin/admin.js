@@ -6,11 +6,17 @@
 (function () {
   "use strict";
   const bridge = window.SampAdmin || null;
-  const ROLES = ["Joueur", "Admin", "Rcon", "Développeur"];
-  const FACTIONS = ["Civil", "Police"];
-  const POLICE_RANKS = ["Cadet", "Officier", "Sergent", "Lieutenant", "Capitaine", "Commandant"];
+  // 10 niveaux de staff (meme ordre que Admin_RoleName / Adm_Need dans le gamemode)
+  const ROLES = ["Joueur", "Assistant", "Modérateur", "Modérateur+", "Administrateur", "Administrateur+",
+    "Chef administrateur", "Gestionnaire", "Responsable", "Développeur", "Fondateur"];
+  const ROLE_DESC = ["", "Aller vers, observer, infos, respawn, réparer", "Soigner, amener, geler, muet, avertir, annonces",
+    "Expulser, prison, désarmer, tuer, monde / intérieur", "Factions, gangs, vestiaires, skin, invincible, TP coordonnées",
+    "Bannir (durée), débannir, véhicules, météo, heure, armes, jetpack", "Ban hors ligne, créer / supprimer des factions, points de gang, commandes",
+    "Rôles du staff (en dessous de son niveau)", "Argent liquide et banque", "Redémarrage, fin de saison des gangs", "Tous les droits"];
+  const GANG_RANKS = ["Recrue", "Soldat", "Lieutenant", "Chef"];
   const state = { lvl: 0, role: "Joueur", me: -1, count: 0, players: [], lockers: [], chat: [], sel: null, tab: "players", filter: "",
-    reports: [], repView: -1, thread: null, repFilter: "all", myName: "" };
+    reports: [], repView: -1, thread: null, repFilter: "all", myName: "",
+    fac: [], gangs: [], gangOnline: [], season: 1, bans: [], banNow: 0, log: [], logNow: 0 };
   const REP_CATS = ["Question", "Bug", "Signalement", "Remboursement", "Autre"];
   const REP_QUICK = ["Salut ! Je regarde ça tout de suite.", "J'arrive vers toi.", "Peux-tu me donner plus de détails ?", "C'est réglé de mon côté, tout est bon pour toi ?"];
   // Lieux du serveur (meme ordre que /lieux : mappings puis interieurs)
@@ -20,11 +26,24 @@
   ];
   const FAC_TYPES = ["police", "medic", "news", "government", "hitman", "federal", "mechanic", "terrorist", "army", "cardealer", "burger", "taxi"];
   const FAC_TYPE_FR = ["Police", "Médecins", "Journalistes", "Gouvernement", "Tueurs à gages", "Fédéraux", "Mécaniciens", "Terroristes", "Armée", "Concessionnaire", "Burger", "Taxi"];
+  function facOf(id) { return state.fac.find((f) => f.id === Number(id)) || null; }
+  function facName(id) { const f = facOf(id); return f ? f.n : (Number(id) ? "Faction " + id : "Civil"); }
   function facLabel(p) {
     if (!p || !p.f) return "";
-    const rank = POLICE_RANKS[Math.max(0, Math.min(POLICE_RANKS.length, Number(p.r) || 1) - 1)];
-    return (FACTIONS[p.f] || "Faction") + (p.f === 1 ? " · " + rank : "");
+    const f = facOf(p.f);
+    const rk = f && Array.isArray(f.rk) ? f.rk[(Number(p.r) || 1) - 1] : "";
+    return facName(p.f) + (rk ? " · " + rk : "");
   }
+  function gangOf(id) { return state.gangs.find((g) => g.id === Number(id)) || null; }
+  function gangOfPlayer(pid) { const row = state.gangOnline.find((r) => Number(r[0]) === pid); return row ? { g: Number(row[1]), r: Number(row[2]) } : null; }
+  function gangLabel(pid) {
+    const m = gangOfPlayer(pid);
+    if (!m) return "";
+    const g = gangOf(m.g);
+    return (g ? g.tag : "Gang " + m.g) + " · " + (GANG_RANKS[m.r - 1] || "");
+  }
+  function tier(l) { l = Number(l) || 0; return l <= 0 ? 0 : l <= 3 ? 1 : l <= 6 ? 2 : 3; }
+  function roleName(l) { return ROLES[Math.max(0, Math.min(10, Number(l) || 0))]; }
 
   const $ = (id) => document.getElementById(id);
   function el(tag, cls, text) {
@@ -49,49 +68,58 @@
 
   /* ------------------------------------------------------------ actions */
   const ACTIONS = [
-    { k: "heal",      label: "Soigner",           sub: "Vie + gilet",         lvl: 1 },
     { k: "goto",      label: "Aller vers",        sub: "Te téléporter",       lvl: 1, other: true },
-    { k: "bring",     label: "Amener",            sub: "Le téléporter à toi", lvl: 1, other: true },
-    { k: "freeze",    label: "Geler",             sub: "Bloquer",             lvl: 1, other: true },
-    { k: "unfreeze",  label: "Dégeler",           sub: "Débloquer",           lvl: 1 },
-    { k: "kick",      label: "Expulser",          sub: "Avec raison",         lvl: 1, other: true, danger: true,
-      ask: { title: "Expulser le joueur", text: "Raison de l'expulsion :", value: "Comportement" } },
-    { k: "ban",       label: "Bannir",            sub: "Rcon et plus",        lvl: 2, other: true, danger: true,
-      ask: { title: "Bannir le joueur", text: "Raison du bannissement :", value: "Règlement" } },
-    { k: "givemoney", label: "Donner de l'argent", sub: "Développeur",        lvl: 3,
-      ask: { title: "Donner de l'argent", text: "Montant en liquide (négatif pour retirer) :", value: "1000", number: true } },
-    { k: "makeadmin", label: "Définir le rôle",   sub: "Développeur",         lvl: 3, other: true,
-      ask: { title: "Rôle staff", text: "Choisis le nouveau rôle :", choices: ROLES } },
-    { k: "slap",      label: "Claque",            sub: "Le soulever",         lvl: 1, other: true },
-    { k: "mute",      label: "Rendre muet",       sub: "Bloque le chat",      lvl: 1, other: true, danger: true },
-    { k: "unmute",    label: "Rendre la parole",  sub: "Débloque le chat",    lvl: 1 },
-    { k: "warn",      label: "Avertir",           sub: "3 = expulsion",       lvl: 1, other: true, danger: true,
-      ask: { title: "Avertissement", text: "Raison de l'avertissement :", value: "Règlement" } },
-    { k: "jail",      label: "Prison",            sub: "En minutes",          lvl: 1, other: true, danger: true,
-      ask: { title: "Envoyer en prison", text: "Durée en minutes (1 à 60) :", value: "10", number: true } },
-    { k: "unjail",    label: "Libérer",           sub: "Sortir de prison",    lvl: 1 },
-    { k: "sethp",     label: "Vie",               sub: "0 à 100",             lvl: 1,
-      ask: { title: "Points de vie", text: "Valeur de 0 à 100 :", value: "100", number: true } },
-    { k: "armour",    label: "Gilet",             sub: "0 à 100",             lvl: 1,
-      ask: { title: "Gilet pare-balles", text: "Valeur de 0 à 100 :", value: "100", number: true } },
-    { k: "disarm",    label: "Désarmer",          sub: "Retire les armes",    lvl: 1, other: true, danger: true },
-    { k: "respawn",   label: "Respawn",           sub: "Le faire réapparaître", lvl: 1 },
-    { k: "fixveh",    label: "Réparer véhicule",  sub: "Son véhicule",        lvl: 1 },
     { k: "spec",      label: "Observer",          sub: "Mode spectateur",     lvl: 1, other: true },
     { k: "specoff",   label: "Arrêter l'observation", sub: "Revenir",         lvl: 1 },
     { k: "getinfo",   label: "Infos",             sub: "Ping, argent, IP",    lvl: 1 },
-    { k: "givegun",   label: "Donner une arme",   sub: "Rcon et plus",        lvl: 2,
-      ask: { title: "Donner une arme", text: "ID de l'arme et munitions (ex : 24 200) :", value: "24 200" } },
-    { k: "setskin",   label: "Changer le skin",   sub: "Rcon et plus",        lvl: 2,
+    { k: "respawn",   label: "Respawn",           sub: "Le faire réapparaître", lvl: 1 },
+    { k: "fixveh",    label: "Réparer véhicule",  sub: "Son véhicule",        lvl: 1 },
+    { k: "unfreeze",  label: "Dégeler",           sub: "Débloquer",           lvl: 1 },
+    { k: "unmute",    label: "Rendre la parole",  sub: "Débloque le chat",    lvl: 1 },
+    { k: "heal",      label: "Soigner",           sub: "Vie + gilet",         lvl: 2 },
+    { k: "bring",     label: "Amener",            sub: "Le téléporter à toi", lvl: 2, other: true },
+    { k: "freeze",    label: "Geler",             sub: "Bloquer",             lvl: 2, other: true },
+    { k: "slap",      label: "Claque",            sub: "Le soulever",         lvl: 2, other: true },
+    { k: "mute",      label: "Rendre muet",       sub: "Bloque le chat",      lvl: 2, other: true, danger: true },
+    { k: "warn",      label: "Avertir",           sub: "3 = expulsion",       lvl: 2, other: true, danger: true,
+      ask: { title: "Avertissement", text: "Raison de l'avertissement :", value: "Règlement" } },
+    { k: "sethp",     label: "Vie",               sub: "0 à 100",             lvl: 2,
+      ask: { title: "Points de vie", text: "Valeur de 0 à 100 :", value: "100", number: true } },
+    { k: "armour",    label: "Gilet",             sub: "0 à 100",             lvl: 2,
+      ask: { title: "Gilet pare-balles", text: "Valeur de 0 à 100 :", value: "100", number: true } },
+    { k: "kick",      label: "Expulser",          sub: "Avec raison",         lvl: 3, other: true, danger: true,
+      ask: { title: "Expulser le joueur", text: "Raison de l'expulsion :", value: "Comportement" } },
+    { k: "jail",      label: "Prison",            sub: "En minutes",          lvl: 3, other: true, danger: true,
+      ask: { title: "Envoyer en prison", text: "Durée en minutes (1 à 60) :", value: "10", number: true } },
+    { k: "unjail",    label: "Libérer",           sub: "Sortir de prison",    lvl: 3 },
+    { k: "disarm",    label: "Désarmer",          sub: "Retire les armes",    lvl: 3, other: true, danger: true },
+    { k: "kill",      label: "Tuer",              sub: "Mort immédiate",      lvl: 3, other: true, danger: true },
+    { k: "resetwarns", label: "Effacer avertis.", sub: "Remet à 0",           lvl: 3 },
+    { k: "setvw",     label: "Monde virtuel",     sub: "0 à 9999",            lvl: 3,
+      ask: { title: "Monde virtuel", text: "Numéro du monde (0 = monde normal) :", value: "0", number: true } },
+    { k: "setint",    label: "Intérieur",         sub: "0 à 255",             lvl: 3,
+      ask: { title: "Intérieur", text: "Numéro de l'intérieur (0 = extérieur) :", value: "0", number: true } },
+    { k: "setfaction", label: "Définir la faction", sub: "Toutes les factions", lvl: 4, custom: "faction" },
+    { k: "setrank",   label: "Grade de faction",  sub: "Selon sa faction",    lvl: 4, custom: "rank" },
+    { k: "setgang",   label: "Définir le gang",   sub: "CB, JB, SK, RV",      lvl: 4, custom: "gang" },
+    { k: "setgangrank", label: "Grade de gang",   sub: "Recrue à Chef",       lvl: 4,
+      ask: { title: "Grade de gang", text: "Choisis le grade :", choices: GANG_RANKS, base: 1 } },
+    { k: "setskin",   label: "Changer le skin",   sub: "0 à 311",             lvl: 4,
       ask: { title: "Skin", text: "ID du skin (0 à 311) :", value: "0", number: true } },
-    { k: "delveh",    label: "Renvoyer véhicule", sub: "Rcon et plus",        lvl: 2 },
-    { k: "givebank",  label: "Argent en banque",  sub: "Développeur",         lvl: 3,
-      ask: { title: "Compte bancaire", text: "Montant (négatif pour retirer) :", value: "5000", number: true } },
-    { k: "setfaction", label: "Définir la faction", sub: "Civil / Police",      lvl: 1,
-      ask: { title: "Faction du joueur", text: "Seul un membre du staff peut nommer un policier :", choices: FACTIONS } },
-    { k: "setrank",    label: "Grade de police",   sub: "Cadet à Commandant",  lvl: 1,
-      ask: { title: "Grade de police", text: "Choisis le grade :", choices: POLICE_RANKS, base: 1 } }
+    { k: "god",       label: "Invincible",        sub: "Activer / couper",    lvl: 4 },
+    { k: "ban",       label: "Bannir",            sub: "Avec durée",          lvl: 5, other: true, danger: true,
+      ask: { title: "Bannir le joueur", text: "Durée en jours (0 = définitif) puis la raison. Ex : 7 Triche", value: "0 Règlement" } },
+    { k: "givegun",   label: "Donner une arme",   sub: "ID + balles",         lvl: 5,
+      ask: { title: "Donner une arme", text: "ID de l'arme et munitions (ex : 24 200) :", value: "24 200" } },
+    { k: "jetpack",   label: "Jetpack",           sub: "À pied seulement",    lvl: 5 },
+    { k: "delveh",    label: "Renvoyer véhicule", sub: "À son point",         lvl: 5 },
+    { k: "makeadmin", label: "Définir le rôle",   sub: "Niveau 0 à 10",       lvl: 7, other: true, custom: "role" },
+    { k: "givemoney", label: "Donner de l'argent", sub: "Liquide",            lvl: 8,
+      ask: { title: "Donner de l'argent", text: "Montant en liquide (négatif pour retirer) :", value: "1000", number: true } },
+    { k: "givebank",  label: "Argent en banque",  sub: "Compte bancaire",     lvl: 8,
+      ask: { title: "Compte bancaire", text: "Montant (négatif pour retirer) :", value: "5000", number: true } }
   ];
+
 
   /* ------------------------------------------------------------ fenetre de saisie */
   let modalDone = null;
@@ -152,7 +180,7 @@
   }
 
   /* ------------------------------------------------------------ rendu */
-  function roleClass(l) { return l > 0 ? " r" + Math.min(3, l) : ""; }
+  function roleClass(l) { return tier(l) ? " r" + tier(l) : ""; }
   function initials(n) {
     const parts = String(n || "?").split(/[_\s.]+/).filter(Boolean);
     return ((parts[0] || "?").charAt(0) + (parts[1] ? parts[1].charAt(0) : "")).toUpperCase();
@@ -162,7 +190,7 @@
   function renderHead() {
     $("admCount").textContent = state.count + (state.count > 1 ? " joueurs en ligne" : " joueur en ligne");
     const r = $("admRole");
-    r.textContent = ROLES[Math.min(3, state.lvl)] || state.role;
+    r.textContent = state.lvl ? roleName(state.lvl) + " · niv. " + state.lvl : state.role;
     r.className = "adm-role" + roleClass(state.lvl);
   }
 
@@ -178,9 +206,10 @@
       b.appendChild(el("div", "adm-av", initials(p.n)));
       const main = el("div", "adm-row-main");
       main.appendChild(el("div", "adm-row-name", p.n + (p.id === state.me ? " (toi)" : "")));
-      main.appendChild(el("div", "adm-row-sub", "ID " + p.id + " · " + p.p + " ms" + (p.f ? " · " + facLabel(p) : "")));
+      const gl = gangLabel(p.id);
+      main.appendChild(el("div", "adm-row-sub", "ID " + p.id + " · " + p.p + " ms" + (p.f ? " · " + facLabel(p) : "") + (gl ? " · " + gl : "")));
       b.appendChild(main);
-      if (p.l > 0) b.appendChild(el("span", "adm-tag r" + Math.min(3, p.l), ROLES[Math.min(3, p.l)]));
+      if (p.l > 0) b.appendChild(el("span", "adm-tag r" + tier(p.l), "Niv. " + p.l));
       b.addEventListener("click", () => { state.sel = p.id; renderList(); renderDetail(); });
       list.appendChild(b);
     });
@@ -198,7 +227,8 @@
     row.appendChild(el("div", "adm-av", initials(p.n)));
     const info = el("div");
     info.appendChild(el("div", "adm-who-name", p.n));
-    info.appendChild(el("div", "adm-who-sub", "ID " + p.id + " · " + p.p + " ms · " + ROLES[Math.min(3, p.l || 0)] + (p.f ? " · " + facLabel(p) : "")));
+    const gl = gangLabel(p.id);
+    info.appendChild(el("div", "adm-who-sub", "ID " + p.id + " · " + p.p + " ms · " + roleName(p.l) + (p.f ? " · " + facLabel(p) : "") + (gl ? " · " + gl : "")));
     row.appendChild(info);
     who.appendChild(row);
     const bars = el("div", "adm-bars");
@@ -222,7 +252,7 @@
       const b = el("button", "adm-btn" + (a.danger ? " danger" : "") + (locked ? " locked" : ""));
       b.type = "button";
       b.appendChild(document.createTextNode(a.label));
-      b.appendChild(el("small", "", state.lvl < a.lvl ? "Niveau " + ROLES[a.lvl] : a.sub));
+      b.appendChild(el("small", "", state.lvl < a.lvl ? "Niveau " + a.lvl + " · " + ROLES[a.lvl] : a.sub));
       b.addEventListener("click", () => runAction(a, p));
       grid.appendChild(b);
     });
@@ -230,7 +260,42 @@
     box.appendChild(acts);
   }
 
+  function pickFaction(p) {
+    const list = [{ id: 0, n: "Civil (retirer)", rk: [] }].concat(state.fac);
+    if (list.length === 1) { toast("Aucune faction chargée : appuie sur Actualiser.", false); return; }
+    openModal({ title: "Faction de " + p.n, text: "Choisis la faction :", choices: list.map((f) => f.id ? f.n + " (#" + f.id + ")" : f.n) }, { fn: (pick) => {
+      const f = list[Number(pick) || 0];
+      if (!f.id) { send("setfaction", p.id, "0"); return; }
+      const ranks = Array.isArray(f.rk) && f.rk.length ? f.rk : ["Grade 1"];
+      openModal({ title: f.n, text: "Choisis le grade :", choices: ranks }, { fn: (r) => send("setfaction", p.id, f.id + " " + (Number(r) + 1)) });
+    } });
+  }
+  function pickRank(p) {
+    const f = facOf(p.f);
+    if (!p.f || !f) { toast("Ce joueur n'est dans aucune faction.", false); return; }
+    const ranks = Array.isArray(f.rk) && f.rk.length ? f.rk : ["Grade 1"];
+    openModal({ title: "Grade · " + f.n, text: "Choisis le grade :", choices: ranks }, { fn: (r) => send("setrank", p.id, String(Number(r) + 1)) });
+  }
+  function pickGang(p) {
+    const gangs = state.gangs.length ? state.gangs : [{ id: 1, n: "Cold Blooded" }, { id: 2, n: "Jungle Boys" }, { id: 3, n: "Silent Killers" }, { id: 4, n: "Royal Vipers" }];
+    const list = [{ id: 0, n: "Aucun gang (retirer)" }].concat(gangs);
+    openModal({ title: "Gang de " + p.n, text: "Choisis le gang :", choices: list.map((g) => g.n) }, { fn: (pick) => {
+      const g = list[Number(pick) || 0];
+      if (!g.id) { send("setgang", p.id, "0 1"); return; }
+      openModal({ title: g.n, text: "Choisis le grade :", choices: GANG_RANKS }, { fn: (r) => send("setgang", p.id, g.id + " " + (Number(r) + 1)) });
+    } });
+  }
+  function pickRole(p) {
+    const max = state.lvl >= 10 ? 10 : state.lvl - 1;
+    const list = ROLES.slice(0, Math.max(1, max + 1)).map((r, i) => i + " · " + r);
+    openModal({ title: "Rôle staff de " + p.n, text: "Tu peux donner un niveau inférieur au tien :", choices: list }, { fn: (pick) => send("makeadmin", p.id, String(Number(pick) || 0)) });
+  }
+
   function runAction(a, p) {
+    if (a.custom === "faction") { pickFaction(p); return; }
+    if (a.custom === "rank") { pickRank(p); return; }
+    if (a.custom === "gang") { pickGang(p); return; }
+    if (a.custom === "role") { pickRole(p); return; }
     if (!a.ask) { send(a.k, p.id, ""); return; }
     openModal(a.ask, { fn: (value) => {
       if (a.ask.number && !/^-?\d+$/.test(value)) { toast("Montant invalide.", false); return; }
@@ -242,7 +307,7 @@
   /* ---- Onglet Serveur ---- */
   function serverCard(title, minLvl, buildBody) {
     const c = el("div", "adm-card" + (state.lvl < minLvl ? " locked" : ""));
-    if (state.lvl < minLvl) c.appendChild(el("span", "lock", "Niveau " + ROLES[minLvl]));
+    if (state.lvl < minLvl) c.appendChild(el("span", "lock", "Niveau " + minLvl + " · " + ROLES[minLvl]));
     c.appendChild(el("h3", "", title));
     buildBody(c);
     return c;
@@ -278,31 +343,62 @@
     card.appendChild(wrap);
   }
 
-  function renderServer() {
+function renderServer() {
     const box = $("admServer");
     box.replaceChildren();
-    box.appendChild(serverCard("Annonce globale", 1, (c) => {
-      inlineForm(c, "Message pour tous les joueurs", "Envoyer", (v) => send("announce", 0, v));
+    box.appendChild(serverCard("Annonce globale", 2, (c) => {
+      inlineForm(c, "Message dans le chat de tous les joueurs", "Envoyer", (v) => send("announce", 0, v));
+      inlineForm(c, "Gros texte au milieu de l'écran", "Afficher", (v) => send("screen", 0, v));
     }));
-    box.appendChild(serverCard("Joueurs", 1, (c) => {
-      chips(c, [["Soigner tout le monde", "healall"], ["Effacer le chat", "clearchat"]], (v) => send(v, 0, ""));
+    box.appendChild(serverCard("Joueurs", 2, (c) => {
+      chips(c, [["Effacer le chat", "clearchat"]], (v) => send(v, 0, ""));
+      if (state.lvl >= 4) chips(c, [["Soigner tout le monde", "healall"]], (v) => send(v, 0, ""));
+      if (state.lvl >= 5) chips(c, [["Geler tout le monde", "freezeall"], ["Dégeler tout le monde", "unfreezeall"]], (v) => send(v, 0, ""));
     }));
-    box.appendChild(serverCard("Rôles du staff", 3, (c) => {
-      c.appendChild(el("p", "adm-hint", "Onglet Joueurs → choisis le joueur → « Définir le rôle ». En jeu : /makeadmin <id> <0-3> (propriétaire, Développeur ou RCON)."));
+    box.appendChild(serverCard("Sanctions en cours", 5, (c) => {
+      c.appendChild(el("p", "adm-hint", "Bannissements actifs (nom + IP). Un ban temporaire se lève tout seul à la date de fin."));
+      const list = el("div", "adm-lockers");
+      if (!state.bans.length) list.appendChild(el("div", "adm-empty", "Aucun joueur banni."));
+      state.bans.forEach((b) => {
+        const [id, name, reason, by, until] = b;
+        const row = el("div", "adm-locker");
+        const info = el("div", "adm-locker-info");
+        info.appendChild(el("b", "", name + " · " + (reason || "—")));
+        const left = Number(until) ? Math.max(1, Math.ceil((Number(until) - state.banNow) / 86400)) : 0;
+        info.appendChild(el("small", "", "Par " + by + " · " + (left ? "encore " + left + " jour" + (left > 1 ? "s" : "") : "définitif")));
+        row.appendChild(info);
+        const un = el("button", "adm-btn", "Débannir");
+        un.type = "button";
+        un.addEventListener("click", () => openModal({ title: "Débannir " + name + " ?", text: "Il pourra se reconnecter tout de suite." }, { fn: () => send("unban", id, "") }));
+        row.appendChild(un);
+        list.appendChild(row);
+      });
+      c.appendChild(list);
+      if (state.lvl >= 6) {
+        c.appendChild(el("p", "adm-hint", "Bannir un joueur hors ligne : Prénom_Nom, jours (0 = définitif), raison."));
+        inlineForm(c, "Ex : Carl_Johnson 7 Triche", "Bannir", (v) => {
+          openModal({ title: "Bannir hors ligne ?", text: v }, { fn: () => send("banoff", 0, v) });
+        });
+      }
     }));
-    box.appendChild(serverCard("Créer un véhicule", 2, (c) => {
+    box.appendChild(serverCard("Téléportation", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Coordonnées X Y Z (tape /position en jeu pour lire les tiennes)."));
+      inlineForm(c, "Ex : 1481 -1771 18", "Y aller", (v) => send("tpxyz", 0, v));
+      chips(c, [["Mairie LS", "1481 -1771 18"], ["Aéroport LS", "1685 -2240 13"], ["Grove Street", "2495 -1687 13"], ["Vinewood", "1022 -1124 24"]], (v) => send("tpxyz", 0, v));
+    }));
+    box.appendChild(serverCard("Créer un véhicule", 5, (c) => {
       inlineForm(c, "Nom ou numéro (400 à 611)", "Créer", (v) => send("vehicle", 0, v));
       chips(c, [["Infernus", "411"], ["NRG-500", "522"], ["Sultan", "560"], ["Bullet", "541"], ["Banshee", "429"]], (v) => send("vehicle", 0, v));
     }));
-    box.appendChild(serverCard("Météo", 2, (c) => {
+    box.appendChild(serverCard("Météo", 5, (c) => {
       inlineForm(c, "Numéro de 0 à 45", "Appliquer", (v) => send("weather", 0, v), { number: true });
       chips(c, [["Soleil", "1"], ["Nuageux", "7"], ["Pluie", "8"], ["Brouillard", "9"], ["Tempête", "16"]], (v) => send("weather", 0, v));
     }));
-    box.appendChild(serverCard("Heure du serveur", 2, (c) => {
+    box.appendChild(serverCard("Heure du serveur", 5, (c) => {
       inlineForm(c, "Heure de 0 à 23", "Régler", (v) => send("time", 0, v), { number: true });
       chips(c, [["Aube 6h", "6"], ["Midi 12h", "12"], ["Soir 18h", "18"], ["Nuit 0h", "0"]], (v) => send("time", 0, v));
     }));
-    box.appendChild(serverCard("Redémarrer le serveur", 3, (c) => {
+    box.appendChild(serverCard("Redémarrer le serveur", 9, (c) => {
       const b = el("button", "adm-btn danger", "Redémarrer maintenant");
       b.type = "button";
       b.style.marginTop = "6px";
@@ -314,23 +410,110 @@
   }
 
   /* ---- Onglet Factions : policiers en ligne + vestiaires ---- */
-  function renderFactions() {
+function renderFactions() {
     const box = $("admFactions");
     box.replaceChildren();
+    const FAC_TYPE_OF = (t) => FAC_TYPE_FR[(Number(t) || 1) - 1] || "Faction";
 
-    box.appendChild(serverCard("Vestiaires de police", 1, (c) => {
-      c.appendChild(el("p", "adm-hint", "Place-toi à l'endroit voulu (à pied) puis crée le vestiaire : il apparaît avec une icône et un texte 3D. Seuls les policiers peuvent l'utiliser."));
+    box.appendChild(serverCard("Factions du serveur", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Pour mettre un joueur dans une faction : onglet Joueurs → choisis le joueur → « Définir la faction » puis le grade."));
+      const list = el("div", "adm-lockers");
+      if (!state.fac.length) list.appendChild(el("div", "adm-empty", "Aucune faction. Crée-en une dans l'onglet Staff."));
+      state.fac.forEach((f) => {
+        const row = el("div", "adm-locker");
+        const dot = el("span", "adm-fac-dot");
+        dot.style.background = f.c || "#7db4ff";
+        row.appendChild(dot);
+        const info = el("div", "adm-locker-info");
+        info.appendChild(el("b", "", f.n + " · #" + f.id));
+        info.appendChild(el("small", "", FAC_TYPE_OF(f.t) + " · " + (f.rk ? f.rk.length : 0) + " grades · " + (f.on || 0) + " en ligne"));
+        row.appendChild(info);
+        if (state.lvl >= 6) {
+          const del = el("button", "adm-btn danger", "Supprimer");
+          del.type = "button";
+          del.addEventListener("click", () => openModal({ title: "Supprimer « " + f.n + " » ?", text: "Ses membres redeviennent civils." }, { fn: () => send("removefac", f.id, "") }));
+          row.appendChild(del);
+        }
+        list.appendChild(row);
+      });
+      c.appendChild(list);
+    }));
+
+    box.appendChild(serverCard("Membres de faction en ligne", 4, (c) => {
+      const members = state.players.filter((p) => Number(p.f) > 0);
+      const list = el("div", "adm-lockers");
+      if (!members.length) list.appendChild(el("div", "adm-empty", "Aucun membre de faction connecté."));
+      members.forEach((p) => {
+        const row = el("div", "adm-locker");
+        const info = el("div", "adm-locker-info");
+        info.appendChild(el("b", "", p.n));
+        info.appendChild(el("small", "", "ID " + p.id + " · " + facLabel(p)));
+        row.appendChild(info);
+        const rank = el("button", "adm-btn", "Grade");
+        rank.type = "button";
+        rank.addEventListener("click", () => pickRank(p));
+        const retire = el("button", "adm-btn danger", "Retirer");
+        retire.type = "button";
+        retire.addEventListener("click", () => send("setfaction", p.id, "0"));
+        row.appendChild(rank);
+        row.appendChild(retire);
+        list.appendChild(row);
+      });
+      c.appendChild(list);
+    }));
+
+    box.appendChild(serverCard("Gangs · saison " + (state.season || 1), 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Mettre un joueur dans un gang : onglet Joueurs → « Définir le gang ». Les points se modifient à partir du niveau 6."));
+      const list = el("div", "adm-lockers");
+      if (!state.gangs.length) list.appendChild(el("div", "adm-empty", "Chargement des gangs…"));
+      state.gangs.forEach((g) => {
+        const row = el("div", "adm-locker");
+        const dot = el("span", "adm-fac-dot");
+        dot.style.background = g.c || "#7db4ff";
+        row.appendChild(dot);
+        const info = el("div", "adm-locker-info");
+        info.appendChild(el("b", "", g.n + " (" + g.tag + ") · " + (Number(g.pts) || 0).toLocaleString("fr-FR") + " pts"));
+        info.appendChild(el("small", "", g.m + " membres · " + g.on + " en ligne · " + g.z + " territoire" + (g.z > 1 ? "s" : "")));
+        row.appendChild(info);
+        if (state.lvl >= 6) {
+          const pts = el("button", "adm-btn", "± Points");
+          pts.type = "button";
+          pts.addEventListener("click", () => openModal({ title: "Points · " + g.n, text: "Points à ajouter (négatif pour retirer) :", value: "100", number: true }, { fn: (v) => {
+            if (!/^-?\d+$/.test(v)) { toast("Nombre invalide.", false); return; }
+            send("gangpts", g.id, v);
+          } }));
+          row.appendChild(pts);
+        }
+        list.appendChild(row);
+      });
+      c.appendChild(list);
+      const online = state.gangOnline.length;
+      c.appendChild(el("p", "adm-hint", online + " membre" + (online > 1 ? "s" : "") + " de gang connecté" + (online > 1 ? "s" : "") + "."));
+      if (state.lvl >= 9) {
+        const end = el("button", "adm-btn danger", "Terminer la saison maintenant");
+        end.type = "button";
+        end.style.marginTop = "6px";
+        end.addEventListener("click", () => openModal({ title: "Terminer la saison ?", text: "Le gang en tête gagne, tous les points repartent à 0." }, { fn: () => send("gangseason", 0, "") }));
+        c.appendChild(end);
+      }
+    }));
+
+    box.appendChild(serverCard("Vestiaires de faction", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Place-toi à l'endroit voulu (à pied), choisis la faction : le vestiaire apparaît avec une icône et un texte 3D."));
       const add = el("button", "adm-btn primary", "Créer un vestiaire ici");
       add.type = "button";
       add.style.marginTop = "6px";
-      add.addEventListener("click", () => send("lockeradd", 0, "1"));
+      add.addEventListener("click", () => {
+        if (!state.fac.length) { send("lockeradd", 0, "1"); return; }
+        openModal({ title: "Vestiaire de quelle faction ?", text: "Seuls ses membres pourront l'utiliser.", choices: state.fac.map((f) => f.n) }, { fn: (pick) => send("lockeradd", 0, String(state.fac[Number(pick) || 0].id)) });
+      });
       c.appendChild(add);
       const list = el("div", "adm-lockers");
       if (!state.lockers.length) list.appendChild(el("div", "adm-empty", "Aucun vestiaire pour le moment."));
       state.lockers.forEach((l) => {
         const row = el("div", "adm-locker");
         const info = el("div", "adm-locker-info");
-        info.appendChild(el("b", "", "Vestiaire " + (FACTIONS[l.f] || "") + " #" + l.i));
+        info.appendChild(el("b", "", "Vestiaire " + facName(l.f) + " #" + l.i));
         info.appendChild(el("small", "", "X " + l.x + " · Y " + l.y + " · Z " + l.z));
         row.appendChild(info);
         const go = el("button", "adm-btn", "Y aller");
@@ -343,26 +526,6 @@
         });
         row.appendChild(go);
         row.appendChild(del);
-        list.appendChild(row);
-      });
-      c.appendChild(list);
-    }));
-
-    box.appendChild(serverCard("Policiers en ligne", 1, (c) => {
-      const cops = state.players.filter((p) => p.f === 1);
-      c.appendChild(el("p", "adm-hint", "Pour nommer un policier : onglet Joueurs, choisis le joueur puis « Définir la faction »."));
-      const list = el("div", "adm-lockers");
-      if (!cops.length) list.appendChild(el("div", "adm-empty", "Aucun policier connecté."));
-      cops.forEach((p) => {
-        const row = el("div", "adm-locker");
-        const info = el("div", "adm-locker-info");
-        info.appendChild(el("b", "", p.n));
-        info.appendChild(el("small", "", "ID " + p.id + " · " + facLabel(p)));
-        row.appendChild(info);
-        const retire = el("button", "adm-btn danger", "Retirer");
-        retire.type = "button";
-        retire.addEventListener("click", () => send("setfaction", p.id, "0"));
-        row.appendChild(retire);
         list.appendChild(row);
       });
       c.appendChild(list);
@@ -399,6 +562,17 @@
     renderFactions();
     renderServer();
     renderStaff();
+  }
+
+  function applyExtra(d) {
+    if (d.x === "fac") state.fac = Array.isArray(d.fac) ? d.fac : [];
+    else if (d.x === "gang") { state.gangs = Array.isArray(d.gangs) ? d.gangs : []; state.gangOnline = Array.isArray(d.online) ? d.online : []; state.season = Number(d.season) || 1; }
+    else if (d.x === "ban") { state.bans = Array.isArray(d.bans) ? d.bans : []; state.banNow = Number(d.now) || Math.floor(Date.now() / 1000); }
+    else if (d.x === "log") { state.log = Array.isArray(d.log) ? d.log : []; state.logNow = Number(d.now) || 0; }
+    else return;
+    if (d.x === "fac" || d.x === "gang") { renderList(); renderDetail(); renderFactions(); }
+    if (d.x === "ban") renderServer();
+    if (d.x === "log") renderStaff();
   }
 
   /* ---- Onglet Staff : staff en ligne, chat staff, commandes ---- */
@@ -444,7 +618,7 @@
         const row = el("div", "adm-locker");
         const info = el("div", "adm-locker-info");
         info.appendChild(el("b", "", p.n + (p.id === state.me ? " (toi)" : "")));
-        info.appendChild(el("small", "", "ID " + p.id + " · " + (ROLES[Math.min(3, p.l)] || "")));
+        info.appendChild(el("small", "", "ID " + p.id + " · niv. " + p.l + " · " + roleName(p.l)));
         row.appendChild(info);
         if (p.id !== state.me) {
           const go = el("button", "adm-btn", "Y aller");
@@ -455,10 +629,42 @@
         list.appendChild(row);
       });
       c.appendChild(list);
-      c.appendChild(el("p", "adm-hint", "Rôles : onglet Joueurs → « Définir le rôle », ou /makeadmin <id> <0-3>."));
+      c.appendChild(el("p", "adm-hint", "Rôles : onglet Joueurs → « Définir le rôle » (niveau 7+), ou /makeadmin <id> <0-10>."));
     }));
 
-    box.appendChild(serverCard("Exécuter une commande", 1, (c) => {
+    box.appendChild(serverCard("Journal du staff", 1, (c) => {
+      const list = el("div", "adm-chat adm-log");
+      if (!state.log.length) list.appendChild(el("div", "adm-empty", "Aucune action enregistrée."));
+      state.log.forEach((row) => {
+        const [ts, who, text, ok, lv] = row;
+        const d = new Date((Number(ts) || 0) * 1000);
+        const hh = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+        const line = el("div", "adm-chat-line" + (Number(ok) ? "" : " ko"));
+        line.appendChild(el("small", "", hh));
+        line.appendChild(el("b", "", who));
+        line.appendChild(el("span", "adm-log-lv", "niv. " + lv));
+        line.appendChild(document.createTextNode(text + (Number(ok) ? "" : " (refusé)")));
+        list.appendChild(line);
+      });
+      c.appendChild(list);
+    }));
+
+    box.appendChild(serverCard("Les 10 niveaux du staff", 1, (c) => {
+      const list = el("div", "adm-levels");
+      for (let i = 1; i <= 10; i++) {
+        const row = el("div", "adm-level" + (i === state.lvl ? " me" : ""));
+        row.appendChild(el("b", "adm-tag r" + tier(i), String(i)));
+        const t = el("div", "adm-locker-info");
+        t.appendChild(el("b", "", ROLES[i] + (i === state.lvl ? " (toi)" : "")));
+        t.appendChild(el("small", "", ROLE_DESC[i]));
+        row.appendChild(t);
+        list.appendChild(row);
+      }
+      c.appendChild(list);
+      c.appendChild(el("p", "adm-hint", "Chaque niveau a aussi tous les droits des niveaux en dessous."));
+    }));
+
+    box.appendChild(serverCard("Exécuter une commande", 6, (c) => {
       c.appendChild(el("p", "adm-hint", "N'importe quelle commande du serveur, comme dans le chat. Le résultat s'affiche dans le chat du jeu."));
       inlineForm(c, "/commande arguments", "Exécuter", (v) => send("cmd", 0, v.charAt(0) === "/" ? v : "/" + v));
       chips(c, [["/admins", "/admins"], ["/lieux", "/lieux"], ["/factions", "/factions"], ["/tresor", "/tresor"], ["/position", "/position"]], (v) => send("cmd", 0, v));
@@ -487,11 +693,11 @@
       c.appendChild(list);
     }));
 
-    box.appendChild(serverCard("Prison", 1, (c) => {
+    box.appendChild(serverCard("Prison", 6, (c) => {
       chips(c, [["Cellule ici", "setprison"], ["Sortie de prison ici", "prisonexit"]], (v) => send(v, 0, ""));
     }));
 
-    box.appendChild(serverCard("Créer / supprimer une faction", 1, (c) => {
+    box.appendChild(serverCard("Créer / supprimer une faction", 6, (c) => {
       const b = el("button", "adm-btn primary", "Créer une faction");
       b.type = "button";
       b.style.marginTop = "6px";
@@ -644,6 +850,8 @@
     },
     onUpdateFromNative(raw) {
       const d = parse(raw);
+      // donnees supplementaires (factions, gangs, bannissements, journal) : envoyees a part par le serveur
+      if (d.x) { applyExtra(d); return; }
       // message du chat staff en direct : seule la liste des messages est envoyee
       if (Array.isArray(d.chat) && d.lvl === undefined) {
         state.chat = d.chat;
@@ -659,16 +867,26 @@
   /* Apercu navigateur (hors jeu) : donnees fictives */
   if (!bridge) {
     window.AdminApp.openFromNative(JSON.stringify({
-      lvl: 3, role: "Developpeur", me: 0, count: 4,
+      lvl: 10, role: "Fondateur", me: 0, count: 4,
       chat: ["13:52 Carl_Johnson : quelqu un peut checker le spawn ?", "13:53 Anzo_Smith : oui j y vais"],
       players: [
-        { id: 0, n: "Anzo_Smith", h: 100, a: 100, p: 34, l: 3, f: 0, r: 1 },
+        { id: 0, n: "Anzo_Smith", h: 100, a: 100, p: 34, l: 10, f: 0, r: 1 },
         { id: 1, n: "Sir_Sugo", h: 76, a: 0, p: 58, l: 0, f: 1, r: 2 },
-        { id: 2, n: "Carl_Johnson", h: 100, a: 40, p: 41, l: 1, f: 0, r: 1 },
-        { id: 3, n: "Marie_Dupont", h: 52, a: 0, p: 90, l: 2, f: 1, r: 4 }
+        { id: 2, n: "Carl_Johnson", h: 100, a: 40, p: 41, l: 4, f: 0, r: 1 },
+        { id: 3, n: "Marie_Dupont", h: 52, a: 0, p: 90, l: 7, f: 2, r: 4 }
       ],
       lockers: [{ i: 1, f: 1, x: 1555, y: -1675, z: 16 }, { i: 2, f: 1, x: 1481, y: -1771, z: 18 }]
     }));
+    window.AdminApp.onUpdateFromNative(JSON.stringify({ x: "fac", fac: [
+      { id: 1, n: "Police de Los Santos", t: 1, c: "#3366ff", on: 1, rk: ["Cadet", "Officier", "Sergent", "Lieutenant", "Capitaine", "Commandant"] },
+      { id: 2, n: "Hôpital All Saints", t: 2, c: "#ff5577", on: 1, rk: ["Stagiaire", "Infirmier", "Médecin", "Chef de service"] },
+      { id: 3, n: "Gouvernement", t: 4, c: "#c9a227", on: 0, rk: ["Agent", "Conseiller", "Maire"] } ] }));
+    window.AdminApp.onUpdateFromNative(JSON.stringify({ x: "gang", season: 1, gangs: [
+      { id: 1, n: "Cold Blooded", tag: "CB", c: "#4da8ff", pts: 1840, m: 14, on: 3, z: 3 }, { id: 2, n: "Jungle Boys", tag: "JB", c: "#3ddc97", pts: 1798, m: 12, on: 1, z: 3 },
+      { id: 3, n: "Silent Killers", tag: "SK", c: "#ff4d4d", pts: 1265, m: 11, on: 0, z: 2 }, { id: 4, n: "Royal Vipers", tag: "RV", c: "#a855f7", pts: 934, m: 9, on: 0, z: 2 } ],
+      online: [[1, 2, 3]] }));
+    window.AdminApp.onUpdateFromNative(JSON.stringify({ x: "ban", now: 1800000000, bans: [[4, "Tricheur_Pro", "Aimbot", "Anzo_Smith", 0, 1799990000], [3, "Kevin_Spam", "Spam", "Marie_Dupont", 1800259200, 1799900000]] }));
+    window.AdminApp.onUpdateFromNative(JSON.stringify({ x: "log", now: 1800000000, log: [[1800000000, "Marie_Dupont", "setgang Sir_Sugo 2 3", 1, 7], [1799999000, "Carl_Johnson", "ban Kevin_Spam 3 Spam", 0, 4]] }));
     window.AdminApp.onReports(JSON.stringify({
       reports: [
         { id: 1, num: 3, n: "Sir_Sugo", c: 2, st: 1, by: "", u: 1, m: 2, tg: "Carl_Johnson" },

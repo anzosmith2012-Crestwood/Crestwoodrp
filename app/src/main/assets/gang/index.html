@@ -37,14 +37,20 @@
     <div class="glass board" aria-label="Classement des gangs">
       <div class="ph"><span>Classement</span><span id="cnt"></span></div>
       <div class="rows" id="rows"></div>
+      <div class="info" id="info"></div>
       <div class="feed" id="feed"></div>
     </div>
-    <div class="glass mapp" aria-label="Carte des territoires">
-      <div class="mapw">
-        <svg class="map" id="map" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="legend"><span><i class="lg-war"></i>En guerre</span><span><i class="lg-hq"></i>QG protégé</span><span id="here"></span></div>
+    <div class="glass mapp" aria-label="Carte des territoires de San Fierro">
+      <div class="mapw" id="mapw">
+        <svg class="map" id="map" viewBox="0 0 1800 1960" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="map-title">San Fierro</div>
+        <div class="zoom">
+          <button type="button" data-zoom="in" aria-label="Zoomer">+</button>
+          <button type="button" data-zoom="out" aria-label="Dézoomer">−</button>
+          <button type="button" data-zoom="reset" aria-label="Voir toute la carte">⤢</button>
+        </div>
+        <div class="legend"><span><i class="lg-war"></i>En guerre</span><span><i class="lg-hq"></i>QG (emblème)</span><span id="here"></span></div>
       </div>
-      <div class="info" id="info"></div>
     </div>
   </section>
 

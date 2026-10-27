@@ -27,6 +27,8 @@
 
 // voice
 #include "voice/Plugin.h"
+#include <atomic>
+std::atomic<bool> g_bHudVoiceTalk{false};
 
 #include "vendor/armhook/patch.h"
 #include "vendor/obfuscate/str_obfuscator.hpp"
@@ -356,6 +358,12 @@ extern "C" {
 				}
 			}
 			CharacterCreator::OnHtmlCommand(static_cast<int>(type), k, static_cast<int>(value));
+		}
+
+		// [Crestwood] bouton micro du HUD HTML : true tant que le joueur maintient le bouton (vocal SampVoice)
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
+		{
+			g_bHudVoiceTalk.store(talk == JNI_TRUE);
 		}
 
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_openChatInput(JNIEnv *pEnv, jobject thiz)

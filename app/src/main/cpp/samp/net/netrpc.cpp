@@ -157,8 +157,9 @@ void InitGame(RPCParameters* rpcParams)
 	pPlayerPool->GetLocalPlayer()->HandleClassSelection();
 
 
+	// [Crestwood] le micro passe par le bouton du HUD HTML (setVoiceTalk) : ancien bouton ImGui masque
 	if (pUI) {
-		pUI->voicebutton()->setVisible(true);
+		pUI->voicebutton()->setVisible(false);
 	}
 
 	/*if (pVoice && pVoice->recorder()->active())
