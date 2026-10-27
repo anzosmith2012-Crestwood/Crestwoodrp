@@ -13,6 +13,17 @@
   const DEFAULT_COLOR = "";            // couleur par defaut = celle du theme (CSS)
   const state = { id: 0, style: 0, rows: [], sel: 0, lastTap: 0, sent: false };
 
+  /* ---------- Accents ----------
+     Filet de securite : un ancien client (ou un texte deja converti en Windows-1251) affiche
+     "Gйnйral" au lieu de "Général". Serveur francais : une lettre cyrillique ne peut venir que
+     de la : on la remet sur l'octet Windows-1252 d'origine (й -> é, и -> è, а -> à, з -> ç...). */
+  const CYR_RE = /[\u0410-\u044F]/;
+  function fixAccents(str) {
+    const s = String(str == null ? "" : str);
+    if (!CYR_RE.test(s)) return s;
+    return s.replace(/[\u0410-\u044F]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x410 + 0xC0));
+  }
+
   /* ---------- Codes couleur SA-MP -> HTML ---------- */
   const COLOR_RE = /\{([0-9A-Fa-f]{6})\}/g;
   function stripColors(s) { return String(s || "").replace(COLOR_RE, ""); }
@@ -90,12 +101,18 @@
       r.className = "dg-row" + (k === state.sel ? " on" : "");
       r.setAttribute("role", "option");
       let color = "";
+      const first = (String(row.cells[0] || "").match(/^\{([0-9A-Fa-f]{6})\}/) || [])[1];
+      if (first) r.style.setProperty("--accent", "#" + first);
       row.cells.forEach((c) => {
         const cell = document.createElement("span");
         cell.appendChild(colored(c, color));
         color = lastColor(c, color);
         r.appendChild(cell);
       });
+      const chev = document.createElement("i");
+      chev.className = "dg-chev";
+      chev.setAttribute("aria-hidden", "true");
+      r.appendChild(chev);
       r.addEventListener("click", () => {
         const now = Date.now();
         if (state.sel === k && now - state.lastTap < 450) { respond(1); return; }   // double tap = valider
@@ -131,6 +148,7 @@
   function show(d) {
     if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { d = {}; } }
     d = d || {};
+    ["caption", "text", "left", "right"].forEach((k) => { d[k] = fixAccents(d[k]); });
     state.id = Number(d.id) || 0;
     state.style = Number(d.style) || 0;
     state.sent = false;
@@ -165,10 +183,13 @@
       head.classList.toggle("hidden", !parsed.header);
       if (parsed.header) parsed.header.forEach((h) => { const s = document.createElement("span"); s.appendChild(colored(h)); head.appendChild(s); });
       $("dgSearchWrap").classList.toggle("hidden", state.rows.length <= 10);
+      $("dgHint").classList.toggle("hidden", false);
+      $("dgHint").textContent = state.rows.length + " choix" + " · touche deux fois pour valider";
       renderRows();
     } else {
       state.rows = [];
       $("dgSearchWrap").classList.add("hidden");
+      $("dgHint").classList.add("hidden");
     }
 
     const ok = stripColors(d.left || "").trim(), cancel = stripColors(d.right || "").trim();
@@ -182,10 +203,23 @@
 
   $("dgOk").addEventListener("click", () => respond(1));
   $("dgCancel").addEventListener("click", () => respond(0));
+  $("dgX").addEventListener("click", () => respond(0));
   $("dgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); respond(1); } });
   $("dgInput").addEventListener("focus", () => $("dg").classList.add("kb"));
   $("dgInput").addEventListener("blur", () => $("dg").classList.remove("kb"));
   $("dgSearch").addEventListener("input", renderRows);
+  // clavier physique / manette : fleches pour choisir, Entree pour valider, Echap pour fermer
+  document.addEventListener("keydown", (e) => {
+    if ($("dg").classList.contains("hidden")) return;
+    if (e.key === "Escape") { e.preventDefault(); respond(0); return; }
+    const isList = state.style === S.LIST || state.style === S.TABLIST || state.style === S.HEADERS;
+    if (!isList || document.activeElement === $("dgSearch")) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      state.sel = Math.max(0, Math.min(state.rows.length - 1, state.sel + (e.key === "ArrowDown" ? 1 : -1)));
+      renderRows();
+    } else if (e.key === "Enter") { e.preventDefault(); respond(1); }
+  });
   $("dgSearch").addEventListener("focus", () => $("dg").classList.add("kb"));
   $("dgSearch").addEventListener("blur", () => $("dg").classList.remove("kb"));
   $("dgEye").addEventListener("click", () => {
@@ -214,7 +248,7 @@
       1: { caption: "Renommer", text: "Entre le nouveau nom de ta faction :", left: "Valider", right: "Annuler" },
       2: { caption: "{33CCFF}Crestwood RP {FFFFFF}- Aide", text: "{FFFFFF}Général\n{33CC33}Argent & banque\n{FFB454}Boutique & inventaire\n{FFCC33}Emplois\n{7DB4FF}Véhicules\n{BDF38B}Factions\n{FF6B72}Lieux & GPS", left: "Ouvrir", right: "Fermer" },
       3: { caption: "Connexion", text: "Entre ton mot de passe :", left: "Connexion", right: "Quitter" },
-      4: { caption: "Armes", text: "Desert Eagle\t{33CC33}$1500\t70 balles\nM4\t{33CC33}$5000\t200 balles\nShotgun\t{33CC33}$2500\t40 balles", left: "Acheter", right: "Fermer" },
+      4: { caption: "Armes", text: "Desert Eagle\t{33CC33}1500 FCFA\t70 balles\nM4\t{33CC33}5000 FCFA\t200 balles\nShotgun\t{33CC33}2500 FCFA\t40 balles", left: "Acheter", right: "Fermer" },
       5: { caption: "{33CCFF}Aide {FFFFFF}- Emplois", text: "Commande\tDescription\n{FFCC33}/emplois\tAgence pour l'emploi (liste des métiers + GPS)\n{FFCC33}/contrat\tContrat de travail (au siège d'un métier)\n{FFCC33}/travail\tPrendre son service\n{FFCC33}/finservice\tTerminer son service\n{FFCC33}/demissionner\tQuitter son emploi", left: "Retour", right: "Fermer" }
     };
     show(Object.assign({ id: 1, style: st }, samples[st] || samples[5]));

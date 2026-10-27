@@ -7,7 +7,9 @@
 <!--
   Interfaces joueur (d'apres ui.zip) au style Crestwood.
   Serveur -> page : UiApp.openFromNative(json) / UiApp.onUpdateFromNative(json)   (dialogues "@ui" 9630-9632)
-    {"view":"player","target":3,"targetName":"John Doe","police":0}
+    {"view":"player","target":3,"targetName":"John Doe","px":620,"py":410,      (appui long 5 s sur un joueur)
+     "cop":1,"fbi":0,"med":0,"gov":0,"mech":0,"adm":0,"jd":1,                     (droits de celui qui agit)
+     "cf":0,"dr":0,"brd":0,"wl":0,"mu":0,"amu":0,"frz":0,"lic":1,"hp":100}        (etat de la cible)
     {"view":"vehicle","model":411,"engine":1,"locked":0,"boot":0,"bonnet":0,"doors":0,"driver":1}
     {"view":"id","nom":"Smith","prenom":"Anzo","age":24,"origine":"Abidjan","shownBy":"","num":123456}
     {"view":"licences","drive":"valide|retire","weapon":"none","truck":"none","boat":"none"}
@@ -52,6 +54,47 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn.danger:active{background:rgba(255,107,114,.3)}
 .btn.span{grid-column:span 2}
 .btn[disabled]{opacity:.4}
+/* ---------- Menu d'interaction (appui long) : style Reduto ----------
+   Pastille "oeil" sur le joueur + colonne de boutons sombres a cote de lui. */
+.ix{position:fixed;inset:0;background:transparent;animation:fade .14s ease-out}
+.ix-eye{position:absolute;width:clamp(30px,8vh,40px);height:clamp(30px,8vh,40px);margin:calc(clamp(30px,8vh,40px)/-2) 0 0 calc(clamp(30px,8vh,40px)/-2);
+  border-radius:50%;display:grid;place-items:center;background:rgba(10,12,16,.82);border:1.5px solid rgba(255,255,255,.85);color:#fff;
+  box-shadow:0 0 0 4px rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.5);animation:eyeIn .2s ease-out}
+.ix-eye svg{width:58%;height:58%}
+@keyframes eyeIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.ix-col{position:absolute;width:clamp(138px,19vw,186px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;gap:4px;animation:colIn .18s ease-out}
+.ix-col.left{animation-name:colInL}
+@keyframes colIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes colInL{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.ix-who{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:4px;background:rgba(10,12,16,.9);border:1px solid rgba(255,255,255,.08)}
+.ix-who b{flex:1;min-width:0;font-size:clamp(10.5px,2.7vh,12.5px);font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ix-who small{font-size:clamp(8.5px,2.1vh,10px);font-weight:700;color:var(--muted)}
+.ix-flags{display:flex;flex-wrap:wrap;gap:4px}
+.ix-flag{font-size:clamp(8px,2vh,9.5px);font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:3px;
+  background:rgba(255,255,255,.08);color:#dfe6f5}
+.ix-flag.red{background:rgba(255,77,87,.22);color:#ff9aa0}
+.ix-flag.amber{background:rgba(255,180,84,.2);color:#ffcf8f}
+.ix-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.ix-tabs::-webkit-scrollbar{display:none}
+.ix-tab{flex:1 0 auto;padding:4px 6px;border-radius:4px;font-size:clamp(8px,2.05vh,9.5px);font-weight:900;letter-spacing:.03em;text-transform:uppercase;
+  background:rgba(10,12,16,.72);color:#aab3c5;border:1px solid transparent}
+.ix-tab.on{background:rgba(10,12,16,.94);color:#fff;border-color:var(--tc,#fff)}
+.ix-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent);padding-bottom:10px}
+.ix-list.end{-webkit-mask-image:none;mask-image:none}
+.ix-list::-webkit-scrollbar{display:none}
+.ix-btn{position:relative;flex:none;display:flex;align-items:center;justify-content:center;min-height:clamp(26px,7.4vh,34px);padding:0 24px;border-radius:4px;
+  background:rgba(14,15,18,.9);border:1px solid rgba(255,255,255,.06);color:#f3f5f9;font-size:clamp(10px,2.65vh,12.5px);font-weight:600;
+  text-align:center;line-height:1.15;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:background .12s,transform .08s}
+.ix-btn::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--tc,#fff);opacity:.9}
+.ix-btn svg{position:absolute;left:9px;width:13px;height:13px;color:var(--tc,#fff);opacity:.9}
+.ix-btn:active{transform:scale(.97);background:rgba(40,44,54,.95)}
+.ix-btn.on{background:rgba(26,30,40,.95);border-color:var(--tc,#fff)}
+.ix-btn.danger{color:#ffb3b8}
+.ix-btn[disabled]{opacity:.38}
+.ix-btn .lk{position:absolute;right:8px;font-size:10px;opacity:.75}
+.ix-sep{height:1px;margin:2px 4px;background:rgba(255,255,255,.08)}
+.ix-hint{padding:4px 8px;font-size:clamp(8.5px,2.1vh,10px);color:#9aa4b8;text-align:center;background:rgba(10,12,16,.6);border-radius:4px}
 /* Carte d'identite */
 .idcard{width:min(92vw,400px);border-radius:16px;padding:1.8vh 16px;color:var(--text);position:relative;overflow:hidden;
   background:radial-gradient(circle at 85% 10%,rgba(125,180,255,.25),transparent 45%),linear-gradient(135deg,#16244a,#0a1228);
@@ -99,25 +142,28 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <symbol id="i-shirt" viewBox="0 0 24 24"><path fill="currentColor" d="m8 3 4 2 4-2 6 4-3 4-2-1v11H7V10l-2 1-3-4 6-4Z"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/></symbol>
     <symbol id="i-badge" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a5 5 0 0 1 3.5 8.6L17 22l-5-3-5 3 1.5-11.4A5 5 0 0 1 12 2Z"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3V9Zm13.6.2 1.4-1.4 2 2 2-2 1.4 1.4-2 2 2 2-1.4 1.4-2-2-2 2-1.4-1.4 2-2-2-2Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h2v18H5V3Zm3 1h11l-2.5 4L19 12H8V4Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3 6.6 7 .7-5.3 4.8 1.6 7L12 17.5 5.7 21l1.6-7L2 9.3l7-.7L12 2Z"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path fill="currentColor" d="M11 3h2v3h6l-3 7a3 3 0 0 0 6 0l-3-7h1V4h-7V3h0-2v1H4v2h1l-3 7a3 3 0 0 0 6 0L5 6h6v13H7v2h10v-2h-4V6Z"/></symbol>
+    <symbol id="i-car2" viewBox="0 0 24 24"><path fill="currentColor" d="M5 11 6.6 6.5A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2Zm2.1 0h9.8l-1.2-3.5H8.3L7.1 11Z"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2h2v4.3l2.3-2.3 1.4 1.4L13 9.1V11h1.9l3.7-3.7 1.4 1.4-2.3 2.3H22v2h-4.3l2.3 2.3-1.4 1.4-3.7-3.7H13v1.9l3.7 3.7-1.4 1.4-2.3-2.3V22h-2v-4.3l-2.3 2.3-1.4-1.4 3.7-3.7V13H9.1l-3.7 3.7-1.4-1.4L6.3 13H2v-2h4.3L4 8.7l1.4-1.4L9.1 11H11V9.1L7.3 5.4 8.7 4 11 6.3V2Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 8v7h2v-7h-2Zm0-3v2h2V7h-2Z"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-9 10c0-5 4-8 9-8s9 3 9 8H3Z"/></symbol>
   </defs>
 </svg>
 
-<!-- 1. Interaction avec un joueur -->
-<div id="v-player" class="ui hidden"><div class="card">
-  <div class="head"><span class="ic"><svg><use href="#i-users"/></svg></span><div><h1>Interaction</h1><p id="pl-name">—</p></div><button class="x" data-close>&#10005;</button></div>
-  <div class="list">
-    <button class="btn" data-act="hello"><svg><use href="#i-hand"/></svg>Saluer</button>
-    <button class="btn" data-act="money"><svg><use href="#i-wallet"/></svg>Donner de l'argent</button>
-    <button class="btn" data-act="papers"><svg><use href="#i-id"/></svg>Montrer mes papiers</button>
-    <button class="btn danger" data-act="police" id="pl-police"><svg><use href="#i-cuff"/></svg>Menotter / Fouiller<small>Police</small></button>
-    <div class="list hidden" id="pl-gov">
-      <button class="btn" data-act="gov_give"><svg><use href="#i-badge"/></svg>Délivrer un permis<small>Gouv.</small></button>
-      <button class="btn danger" data-act="gov_take"><svg><use href="#i-badge"/></svg>Retirer un permis<small>Gouv.</small></button>
-      <button class="btn" data-act="gov_check"><svg><use href="#i-id"/></svg>Vérifier ses papiers<small>Gouv.</small></button>
-    </div>
+<!-- 1. Interaction avec un joueur (appui long) : oeil sur le joueur + colonne de boutons -->
+<div id="v-player" class="ui ix hidden">
+  <div class="ix-eye" id="ix-eye"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c5 0 9 4.2 10 7-1 2.8-5 7-10 7S3 14.8 2 12c1-2.8 5-7 10-7Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z"/></svg></div>
+  <div class="ix-col" id="ix-col">
+    <div class="ix-who"><b id="pl-name">—</b><small id="pl-id"></small></div>
+    <div class="ix-flags" id="ix-flags"></div>
+    <div class="ix-tabs" id="ix-tabs"></div>
+    <div class="ix-list" id="ix-list"></div>
   </div>
-</div></div>
+</div>
 
 <!-- 2. Vehicule -->
 <div id="v-vehicle" class="ui hidden"><div class="card">
@@ -149,7 +195,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 <!-- 4. Permis et licences -->
 <div id="v-licences" class="ui hidden"><div class="card">
-  <div class="head"><span class="ic"><svg><use href="#i-badge"/></svg></span><div><h1>Permis &amp; licences</h1><p>Documents officiels</p></div><button class="x" data-close>&#10005;</button></div>
+  <div class="head"><span class="ic"><svg><use href="#i-badge"/></svg></span><div><h1>Permis &amp; licences</h1><p id="lic-by">Documents officiels</p></div><button class="x" data-close>&#10005;</button></div>
   <div class="list">
     <div class="lic"><span>Permis de conduire</span><span id="lic-drive" class="badge none">—</span></div>
     <div class="lic"><span>Permis port d'armes</span><span id="lic-weapon" class="badge none">—</span></div>
@@ -214,10 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   function render(d) {
     switch (d.view) {
       case "player":
-        $("pl-name").textContent = d.targetName || "Joueur";
-        $("pl-police").classList.toggle("hidden", !Number(d.police));
-        $("pl-gov").classList.toggle("hidden", !Number(d.gov));
-        show("v-player"); break;
+        renderInteract(d); break;
       case "vehicle":
         $("vh-name").textContent = (VEH[d.model] || ("Modèle " + d.model)) + (Number(d.driver) ? " · au volant" : "");
         setSmall("vh-engine", Number(d.engine) ? "Allumé" : "Éteint", Number(d.engine));
@@ -239,6 +282,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
         show("v-id"); break;
       case "licences":
         badge("lic-drive", d.drive); badge("lic-weapon", d.weapon); badge("lic-truck", d.truck); badge("lic-boat", d.boat);
+        $("lic-by").textContent = d.shownBy ? "Présentés par " + d.shownBy : "Documents officiels";
         show("v-licences"); break;
       case "outfits":
         $("of-locker").classList.toggle("hidden", !Number(d.police));
@@ -246,6 +290,168 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
         show("v-outfits"); break;
     }
   }
+
+
+  /* ---------- Menu d'interaction (appui long sur un joueur) ----------
+     Onglets selon les droits (civil, police / FBI, medical, gouvernement, mecano, staff).
+     Les boutons verrouilles (cadenas) expliquent pourquoi sans rien envoyer ; le serveur
+     re-verifie de toute facon chaque action. */
+  const TABS = {
+    civ:  { label: "Civil",   color: "#e8eefc" },
+    cop:  { label: "Police",  color: "#3b82ff" },
+    fbi:  { label: "FBI",     color: "#8fb8ff" },
+    med:  { label: "Médical", color: "#5fdca0" },
+    gov:  { label: "Gouv.",   color: "#ffcc33" },
+    mech: { label: "Méca",    color: "#ffb454" },
+    adm:  { label: "Staff",   color: "#c2a2da" }
+  };
+  const ix = { tab: "", target: -1, data: null };
+
+  function B(act, label, icon, opt) { return Object.assign({ act: act, label: label, icon: icon }, opt || {}); }
+  function ixButtons(d, tab) {
+    const cf = Number(d.cf) === 1, jd = Number(d.jd) === 1, wl = Number(d.wl) || 0;
+    const needCuff = "Le suspect doit être menotté.", needRank = "Grade insuffisant pour cette action.";
+    switch (tab) {
+      case "civ": return [
+        B("hello", "Saluer", "i-hand"),
+        B("money", "Donner de l'argent", "i-wallet"),
+        B("papers", "Montrer mes papiers", "i-id"),
+        B("licshow", "Montrer mes permis", "i-badge"),
+        B("mute", Number(d.mu) ? "Réentendre ce joueur" : "Rendre muet (pour moi)", "i-mute", { on: Number(d.mu) }),
+        B("report", "Signaler au staff", "i-flag", { danger: 1 })
+      ];
+      case "cop": case "fbi": return [
+        B("cuff", cf ? "Démenotter" : "Menotter", "i-cuff", { on: cf }),
+        B("drag", Number(d.dr) ? "Lâcher" : "Traîner", "i-hand", { on: Number(d.dr), lock: !cf && needCuff }),
+        B("board", Number(d.brd) ? "Débarquer" : "Embarquer", "i-car2", { on: Number(d.brd), lock: !cf && !Number(d.brd) && needCuff }),
+        B("search", "Fouiller", "i-box", { lock: !cf && needCuff }),
+        B("breath", "Alcootest", "i-info"),
+        B("seize", "Saisir l'illégal", "i-lock", { lock: !cf && needCuff }),
+        "sep",
+        B("idcheck", "Vérifier l'identité", "i-id"),
+        B("record", "Casier judiciaire", "i-scale"),
+        B("wanted", wl ? "Modifier l'avis (" + "★".repeat(wl) + ")" : "Avis de recherche", "i-star", { on: wl > 0 }),
+        wl ? B("unwanted", "Lever l'avis", "i-star") : null,
+        "sep",
+        B("fine", "Amende", "i-wallet", { lock: !jd && needRank }),
+        B("charge", "Inculper", "i-scale", { lock: !jd && needRank }),
+        B("licence", Number(d.lic) === 0 ? "Rendre le permis" : "Retirer le permis", "i-badge", { lock: !jd && needRank }),
+        B("arrest", "Arrêter", "i-cuff", { danger: 1, lock: (!jd && needRank) || (!cf && needCuff) })
+      ].filter(Boolean);
+      case "med": return [
+        B("heal", "Soigner", "i-cross", { lock: Number(d.hp) >= 99 && "Ce patient est en pleine forme." }),
+        B("exam", "Examiner", "i-info")
+      ];
+      case "gov": return [
+        B("gov_file", "Dossier citoyen", "i-id"),
+        B("gov_give", "Délivrer un permis", "i-badge"),
+        B("gov_take", "Retirer un permis", "i-badge", { danger: 1 }),
+        B("gov_check", "Vérifier ses papiers", "i-id")
+      ];
+      case "mech": return [ B("repair", "Réparer son véhicule", "i-wrench") ];
+      case "adm": return [
+        B("a_mute", Number(d.amu) ? "Rendre la parole" : "Muter (staff)", "i-mute", { on: Number(d.amu) }),
+        B("a_freeze", Number(d.frz) ? "Dégeler" : "Geler", "i-snow", { on: Number(d.frz) }),
+        B("a_info", "Infos du joueur", "i-info")
+      ];
+    }
+    return [];
+  }
+  function ixTabs(d) {
+    const t = [];
+    if (Number(d.fbi)) t.push("fbi"); else if (Number(d.cop)) t.push("cop");
+    if (Number(d.med)) t.push("med");
+    if (Number(d.gov)) t.push("gov");
+    if (Number(d.mech)) t.push("mech");
+    t.push("civ");
+    if (Number(d.adm)) t.push("adm");
+    return t;
+  }
+  function svgUse(id) {
+    const ns = "http://www.w3.org/2000/svg";
+    const sv = document.createElementNS(ns, "svg");
+    const u = document.createElementNS(ns, "use");
+    u.setAttribute("href", "#" + id);
+    sv.appendChild(u);
+    return sv;
+  }
+  function flag(text, cls) { const f = document.createElement("span"); f.className = "ix-flag " + (cls || ""); f.textContent = text; return f; }
+
+  function renderInteract(d) {
+    if (Number(d.target) !== ix.target) { ix.tab = ""; ix.target = Number(d.target); }
+    ix.data = d;
+    const tabs = ixTabs(d);
+    if (tabs.indexOf(ix.tab) < 0) ix.tab = tabs[0];
+
+    $("pl-name").textContent = d.targetName || "Joueur";
+    $("pl-id").textContent = d.target !== undefined ? "[" + d.target + "]" : "";
+
+    const fl = $("ix-flags"); fl.replaceChildren();
+    if (Number(d.cf)) fl.appendChild(flag("Menotté", "red"));
+    if (Number(d.wl)) fl.appendChild(flag("Recherché " + "★".repeat(Number(d.wl)), "red"));
+    if (Number(d.brd)) fl.appendChild(flag("Embarqué", "amber"));
+    if (Number(d.mu)) fl.appendChild(flag("Muet pour toi", "amber"));
+    if (Number(d.amu)) fl.appendChild(flag("Muet (staff)", "amber"));
+    if (Number(d.frz)) fl.appendChild(flag("Gelé", "amber"));
+    if (Number(d.med) && Number(d.hp) < 100) fl.appendChild(flag("Vie " + Number(d.hp) + " %", Number(d.hp) < 30 ? "red" : "amber"));
+    fl.classList.toggle("hidden", !fl.childNodes.length);
+
+    const tb = $("ix-tabs"); tb.replaceChildren();
+    tb.classList.toggle("hidden", tabs.length < 2);
+    tabs.forEach((k) => {
+      const b = document.createElement("button");
+      b.className = "ix-tab" + (k === ix.tab ? " on" : "");
+      b.style.setProperty("--tc", TABS[k].color);
+      b.textContent = TABS[k].label;
+      b.addEventListener("click", (e) => { e.stopPropagation(); ix.tab = k; renderInteract(ix.data); });
+      tb.appendChild(b);
+    });
+
+    const list = $("ix-list"); list.replaceChildren();
+    const color = TABS[ix.tab].color;
+    ixButtons(d, ix.tab).forEach((it) => {
+      if (it === "sep") { const s = document.createElement("div"); s.className = "ix-sep"; list.appendChild(s); return; }
+      const b = document.createElement("button");
+      b.className = "ix-btn" + (it.on ? " on" : "") + (it.danger ? " danger" : "");
+      b.style.setProperty("--tc", color);
+      b.appendChild(svgUse(it.icon));
+      b.appendChild(document.createTextNode(it.label));
+      if (it.lock) { const l = document.createElement("span"); l.className = "lk"; l.textContent = "🔒"; b.appendChild(l); b.style.opacity = ".55"; }
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (it.lock) { toast(it.lock, false); return; }
+        send(it.act);
+      });
+      list.appendChild(b);
+    });
+
+    show("v-player");
+    const upd = () => list.classList.toggle("end", list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
+    list.onscroll = upd;
+    requestAnimationFrame(() => { placeInteract(d); upd(); });
+  }
+
+  function placeInteract(d) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const has = Number(d.px) >= 0 && Number(d.py) >= 0 && d.px !== undefined && d.py !== undefined;
+    const x = has ? Number(d.px) / 1000 * W : W * 0.5;
+    const y = has ? Number(d.py) / 1000 * H : H * 0.48;
+    const eye = $("ix-eye"), col = $("ix-col");
+    eye.classList.toggle("hidden", !has);
+    eye.style.left = x + "px"; eye.style.top = y + "px";
+    const cw = col.offsetWidth, ch = col.offsetHeight, gap = Math.max(26, H * 0.06);
+    let left;
+    col.classList.remove("left");
+    if (!has) left = (W - cw) / 2;
+    else if (x + gap + cw <= W - 10) left = x + gap;
+    else { left = x - gap - cw; col.classList.add("left"); }
+    left = Math.max(10, Math.min(left, W - cw - 10));
+    const top = Math.max(8, Math.min(y - ch / 2, H - ch - 8));
+    col.style.left = left + "px"; col.style.top = top + "px";
+  }
+  window.addEventListener("resize", () => { if (ix.data && !$("v-player").classList.contains("hidden")) placeInteract(ix.data); });
+  // toucher a cote du menu = fermer (comme sur Reduto)
+  $("v-player").addEventListener("click", (e) => { if (e.target === $("v-player")) close(); });
 
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => { if (!b.disabled) send(b.dataset.act); }));
   document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", close));
@@ -259,7 +465,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   if (!bridge) {
     const v = (location.search || "?player").slice(1);
     const demo = {
-      player: { view: "player", targetName: "John Doe", police: 1, gov: 1 },
+      player: { view: "player", target: 3, targetName: "John Doe", px: 560, py: 420, cop: 1, gov: 1, adm: 1, jd: 1, cf: 1, wl: 2, mu: 0, lic: 1, hp: 80 },
       vehicle: { view: "vehicle", model: 411, engine: 1, locked: 0, boot: 0, bonnet: 1, doors: 0, driver: 1 },
       id: { view: "id", nom: "Smith", prenom: "Anzo", age: 24, origine: "Abidjan", num: 482913 },
       licences: { view: "licences", drive: "valide", weapon: "none", truck: "none", boat: "none" },

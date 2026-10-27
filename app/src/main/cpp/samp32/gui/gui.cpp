@@ -5,6 +5,7 @@
 #include "../playertags.h"
 #include "../net/playerbubblepool.h"
 #include "CharacterCreator.h"
+#include "../game/PlayerTap.h"
 #include "vendor/str_obfuscator/str_obfuscator.hpp"
 // voice
 #include "../voice_new/Plugin.h"
@@ -141,6 +142,9 @@ void UI::drawList()
 	if (pPlayerTags) pPlayerTags->Render(renderer());
 	if (pNetGame && pNetGame->GetTextLabelPool()) pNetGame->GetTextLabelPool()->Render(renderer());
 	if (pNetGame && pNetGame->GetPlayerBubblePool()) pNetGame->GetPlayerBubblePool()->Render(renderer());
+
+	// appui long sur un joueur : anneau de progression + ouverture du menu d'interaction
+	PlayerTap::Render(renderer());
 
 	draw(renderer());
 

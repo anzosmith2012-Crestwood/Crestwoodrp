@@ -100,6 +100,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile boolean uiReady;
     private volatile String pendingUiJson;
     private Runnable uiWatchdog;
+    // Panneau du gouvernement HTML (assets/gov/index.html) : dossier citoyen, caisse, TVA ("@gov", 9660-9662)
+    private boolean govOpen;
+    private volatile boolean govReady;
+    private volatile String pendingGovJson;
+    private Runnable govWatchdog;
+    // Panneau de faction HTML (assets/faction/index.html) : tableau de bord, membres, calendrier ("@fac", 9680-9682)
+    private boolean facOpen;
+    private volatile boolean facReady;
+    private volatile String pendingFacJson;
+    private Runnable facWatchdog;
     // Support / reports HTML (assets/report/index.html) : "@report" 9640-9642 (joueur), "@reports" 9643 (panneau admin)
     private boolean reportOpen;
     private volatile boolean reportReady;
@@ -212,7 +222,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // Boutique : ids 9590 (ouvrir), 9591 (mise a jour), 9592 (fermer), titre "@shop", contenu JSON.
         if (dialogId >= 9590 && dialogId <= 9592) {
             final String capShop = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean shopJson = content != null && content.trim().startsWith("{");
+            final boolean shopJson = looksJson(content);
             if (capShop.startsWith("@shop") || shopJson) {
                 handleShopDialog(dialogId, content);
                 return;
@@ -221,16 +231,32 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // Emplois : ids 9600 (ouvrir), 9601 (mise a jour), 9602 (fermer), titre "@job", contenu JSON.
         if (dialogId >= 9600 && dialogId <= 9602) {
             final String capJob = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean jobJson = content != null && content.trim().startsWith("{");
+            final boolean jobJson = looksJson(content);
             if (capJob.startsWith("@job") || jobJson) {
                 handleJobDialog(dialogId, content);
+                return;
+            }
+        }
+        // Panneau de faction : ids 9680 (ouvrir), 9681 (mise a jour), 9682 (fermer), titre "@fac", contenu JSON.
+        if (dialogId >= 9680 && dialogId <= 9682) {
+            final String capFac = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capFac.startsWith("@fac") || looksJson(content)) {
+                handleFacDialog(dialogId, content);
+                return;
+            }
+        }
+        // Panneau du gouvernement : ids 9660 (ouvrir), 9661 (mise a jour), 9662 (fermer), titre "@gov", contenu JSON.
+        if (dialogId >= 9660 && dialogId <= 9662) {
+            final String capGov = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capGov.startsWith("@gov") || looksJson(content)) {
+                handleGovDialog(dialogId, content);
                 return;
             }
         }
         // Interfaces joueur : ids 9630 (ouvrir), 9631 (mise a jour), 9632 (fermer), titre "@ui", contenu JSON.
         if (dialogId >= 9630 && dialogId <= 9632) {
             final String capUi = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean uiJson = content != null && content.trim().startsWith("{");
+            final boolean uiJson = looksJson(content);
             if (capUi.startsWith("@ui") || uiJson) {
                 handleUiDialog(dialogId, content);
                 return;
@@ -240,7 +266,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // 9644 "@note" (notification du HUD) ; 9650 "@obj" (objectifs de mission). Contenu JSON, rien n'est affiche en dialogue.
         if ((dialogId >= 9640 && dialogId <= 9644) || dialogId == 9650) {
             final String capRep = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean repJson = content != null && content.trim().startsWith("{");
+            final boolean repJson = looksJson(content);
             if (capRep.startsWith("@report") || capRep.startsWith("@note") || capRep.startsWith("@obj") || repJson) {
                 handleSupportDialog(dialogId, content);
                 return;
@@ -258,7 +284,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // titre "@auth", contenu JSON. Rien n'est affiche en dialogue : on pilote assets/login/index.html.
         if (dialogId >= 9520 && dialogId <= 9522) {
             final String capAuth = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean authJson = content != null && content.trim().startsWith("{");
+            final boolean authJson = looksJson(content);
             if (capAuth.startsWith("@auth") || authJson) {
                 Log.i(TAG, "[auth] dialogue " + dialogId + " intercepte");
                 handleAuthDialog(dialogId, content);
@@ -269,7 +295,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // Administration : ids 9540 (ouvrir), 9541 (mise a jour), 9542 (fermer), titre "@admin", contenu JSON.
         if (dialogId >= 9540 && dialogId <= 9542) {
             final String capAdm = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean admJson = content != null && content.trim().startsWith("{");
+            final boolean admJson = looksJson(content);
             if (capAdm.startsWith("@admin") || admJson) {
                 handleAdminDialog(dialogId, content);
                 return;
@@ -278,7 +304,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // Actions de police : ids 9570 (ouvrir), 9571 (mise a jour), 9572 (fermer), titre "@police", contenu JSON.
         if (dialogId >= 9570 && dialogId <= 9572) {
             final String capPolice = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean policeJson = content != null && content.trim().startsWith("{");
+            final boolean policeJson = looksJson(content);
             if (capPolice.startsWith("@police") || policeJson) {
                 handlePoliceDialog(dialogId, content);
                 return;
@@ -287,7 +313,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // Vestiaire de faction : ids 9560 (ouvrir), 9561 (mise a jour), 9562 (fermer), titre "@locker", contenu JSON.
         if (dialogId >= 9560 && dialogId <= 9562) {
             final String capLocker = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean lockerJson = content != null && content.trim().startsWith("{");
+            final boolean lockerJson = looksJson(content);
             if (capLocker.startsWith("@locker") || lockerJson) {
                 handleLockerDialog(dialogId, content);
                 return;
@@ -297,7 +323,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // titre "@clothes", contenu JSON. Rien n'est affiche en dialogue : le panneau natif prend le relais.
         if (dialogId >= 9550 && dialogId <= 9554) {
             final String capCloth = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean clothJson = content != null && content.trim().startsWith("{");
+            final boolean clothJson = looksJson(content);
             if (capCloth.startsWith("@clothes") || clothJson) {
                 String rawCloth = content == null ? "{}" : content.replace("\u0000", "").trim();
                 int cs = rawCloth.indexOf('{');
@@ -315,7 +341,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // Inventaire : ids 9530 (ouvrir), 9531 (mise a jour), 9532 (fermer), titre "@inv", contenu JSON.
         if (dialogId >= 9530 && dialogId <= 9532) {
             final String capInv = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean invJson = content != null && content.trim().startsWith("{");
+            final boolean invJson = looksJson(content);
             if (capInv.startsWith("@inv") || invJson) {
                 handleInvDialog(dialogId, content);
                 return;
@@ -326,7 +352,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         if (dialogId >= 9500 && dialogId <= 9502) {
             // titre nettoye (codes couleur, caracteres nuls, espaces) + secours : contenu JSON
             final String capClean = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean looksJson = content != null && content.trim().startsWith("{");
+            final boolean looksJson = looksJson(content);
             if (capClean.startsWith("@bank") || looksJson) {
                 Log.i(TAG, "[bank] dialogue " + dialogId + " intercepte, titre='" + capClean + "', "
                         + (content == null ? 0 : content.length()) + " car.");
@@ -341,6 +367,13 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hideLoadingScreen();
         runOnUiThread(() -> { this.mDialog.show(dialogId, dialogTypeId, caption, content, leftBtnText, rightBtnText); });
     }
+    /** Contenu JSON d'un dialogue special ? (un texte qui commence par un code couleur SA-MP {RRGGBB} n'en est pas un) */
+    private static boolean looksJson(String c) {
+        if (c == null) return false;
+        String t = c.replace("\u0000", "").trim();
+        return t.startsWith("{") && !t.matches("(?s)^\\{[0-9A-Fa-f]{6}\\}.*");
+    }
+
     private static String decodeSamp(byte[] b) {
         if (b == null) return "";
         try {
@@ -555,6 +588,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                     pendingJobJson = null;
                     view.evaluateJavascript("window.JobApp && JobApp.openFromNative(" + JSONObject.quote(jobJson) + ")", null);
                 }
+                String facJsonPending = pendingFacJson;
+                if (facJsonPending != null && url != null && url.endsWith("faction/index.html")) {
+                    pendingFacJson = null;
+                    view.evaluateJavascript("window.FacApp && FacApp.openFromNative(" + JSONObject.quote(facJsonPending) + ")", null);
+                }
+                String govJsonPending = pendingGovJson;
+                if (govJsonPending != null && url != null && url.endsWith("gov/index.html")) {
+                    pendingGovJson = null;
+                    view.evaluateJavascript("window.GovApp && GovApp.openFromNative(" + JSONObject.quote(govJsonPending) + ")", null);
+                }
                 String uiJsonPending = pendingUiJson;
                 if (uiJsonPending != null && url != null && url.endsWith("ui/index.html")) {
                     pendingUiJson = null;
@@ -611,6 +654,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudWebView.addJavascriptInterface(new SampShopBridge(), "SampShop");
         hudWebView.addJavascriptInterface(new SampJobBridge(), "SampJob");
         hudWebView.addJavascriptInterface(new SampUiBridge(), "SampUi");
+        hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
+        hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
         hudWebView.addJavascriptInterface(new SampHudBridge(), "SampHud");
         hudWebView.addJavascriptInterface(new SampBankBridge(), "SampBank");
@@ -1365,13 +1410,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     private void openUiPage(String json) {
         if (hudWebView == null || authOpen || adminOpen) return;
-        if (uiOpen && uiReady) {
+        String curUrl = hudWebView.getUrl();
+        if (uiOpen && uiReady && curUrl != null && curUrl.endsWith("ui/index.html")) {
             hudWebView.evaluateJavascript("window.UiApp && UiApp.openFromNative(" + JSONObject.quote(json) + ")", null);
             return;
         }
         Log.i(TAG, "[ui] ouverture d'une interface joueur");
         uiOpen = true;
         uiReady = false;
+        govOpen = false;
+        facOpen = false;
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
@@ -1432,6 +1480,236 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         @JavascriptInterface public void ready() {
             uiReady = true;
             Log.i(TAG, "[ui] page affichee");
+        }
+    }
+
+    // ---- Panneau du gouvernement (page assets/gov/index.html) ----
+    private void handleGovDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9662) {
+                closeGovPage(false);
+            } else if (dialogId == 9660) {
+                openGovPage(json);
+            } else if (govOpen) {
+                hudWebView.evaluateJavascript("window.GovApp && GovApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openGovPage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        String curUrl = hudWebView.getUrl();
+        if (govOpen && govReady && curUrl != null && curUrl.endsWith("gov/index.html")) {
+            hudWebView.evaluateJavascript("window.GovApp && GovApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        Log.i(TAG, "[gov] ouverture du panneau du gouvernement");
+        govOpen = true;
+        govReady = false;
+        facOpen = false;
+        uiOpen = false;
+        shopOpen = false;
+        jobOpen = false;
+        lockerOpen = false;
+        policeOpen = false;
+        configOpen = true;
+        invOpen = false;
+        bankOpen = false;
+        pharmacyOpen = false;
+        pendingGovJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        hudWebView.loadUrl("file:///android_asset/gov/index.html");
+        if (govWatchdog != null) authHandler.removeCallbacks(govWatchdog);
+        govWatchdog = () -> {
+            if (govOpen && !govReady) {
+                Log.e(TAG, "[gov] la page ne s'est pas affichee a temps -> fermeture de secours");
+                closeGovPage(true);
+            }
+        };
+        authHandler.postDelayed(govWatchdog, 5000);
+    }
+
+    private void closeGovPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = govOpen;
+            if (govWatchdog != null) { authHandler.removeCallbacks(govWatchdog); govWatchdog = null; }
+            govOpen = false;
+            govReady = false;
+            pendingGovJson = null;
+            String curUrl = hudWebView.getUrl();
+            // une autre page a pu s'ouvrir entre-temps : on ne la ferme pas
+            if (!wasOpen && (curUrl == null || !curUrl.endsWith("gov/index.html"))) return;
+            configOpen = false;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen) sendChatInput("/govact close");
+        });
+    }
+
+    private final class SampGovBridge {
+        // JS -> serveur : /govact <action> [argument]. Liste blanche d'actions ; le serveur re-verifie
+        // faction, grade, distance du citoyen et montants a chaque action.
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                String arg;
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                switch (t) {
+                    case "refresh":
+                        arg = "";
+                        break;
+                    case "licgive": case "lictake": case "subsidy": case "tax":
+                        arg = o.optString("arg", "").replaceAll("[^0-9]", "");
+                        if (arg.length() > 9) arg = arg.substring(0, 9);
+                        break;
+                    case "announce":
+                        arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}]", " ").replaceAll("\\s+", " ").trim();
+                        if (arg.length() > 100) arg = arg.substring(0, 100);
+                        break;
+                    default:
+                        return;
+                }
+                sendHudCommand("/govact " + t + (arg.isEmpty() ? "" : " " + arg));
+            } catch (Exception e) {
+                Log.e(TAG, "gov action", e);
+            }
+        }
+
+        @JavascriptInterface public void close() {
+            closeGovPage(true);
+        }
+
+        @JavascriptInterface public void ready() {
+            govReady = true;
+            runOnUiThread(() -> { if (govWatchdog != null) { authHandler.removeCallbacks(govWatchdog); govWatchdog = null; } });
+            Log.i(TAG, "[gov] page affichee");
+        }
+    }
+
+    // ---- Panneau de faction (page assets/faction/index.html) ----
+    private void handleFacDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9682) {
+                closeFacPage(false);
+            } else if (dialogId == 9680) {
+                openFacPage(json);
+            } else if (facOpen) {
+                hudWebView.evaluateJavascript("window.FacApp && FacApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openFacPage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        String curUrl = hudWebView.getUrl();
+        if (facOpen && facReady && curUrl != null && curUrl.endsWith("faction/index.html")) {
+            hudWebView.evaluateJavascript("window.FacApp && FacApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        Log.i(TAG, "[faction] ouverture du panneau de faction");
+        facOpen = true;
+        facReady = false;
+        govOpen = false;
+        uiOpen = false;
+        shopOpen = false;
+        jobOpen = false;
+        lockerOpen = false;
+        policeOpen = false;
+        configOpen = true;
+        invOpen = false;
+        bankOpen = false;
+        pharmacyOpen = false;
+        pendingFacJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        hudWebView.loadUrl("file:///android_asset/faction/index.html");
+        if (facWatchdog != null) authHandler.removeCallbacks(facWatchdog);
+        facWatchdog = () -> {
+            if (facOpen && !facReady) {
+                Log.e(TAG, "[faction] la page ne s'est pas affichee a temps -> fermeture de secours");
+                closeFacPage(true);
+            }
+        };
+        authHandler.postDelayed(facWatchdog, 5000);
+    }
+
+    private void closeFacPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = facOpen;
+            if (facWatchdog != null) { authHandler.removeCallbacks(facWatchdog); facWatchdog = null; }
+            facOpen = false;
+            facReady = false;
+            pendingFacJson = null;
+            String curUrl = hudWebView.getUrl();
+            // une autre page a pu s'ouvrir entre-temps : on ne la ferme pas
+            if (!wasOpen && (curUrl == null || !curUrl.endsWith("faction/index.html"))) return;
+            configOpen = false;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen) sendChatInput("/facact close");
+        });
+    }
+
+    private final class SampFactionBridge {
+        // JS -> serveur : /facact <action> [argument]. Liste blanche d'actions ; le serveur re-verifie
+        // faction, grade, distance du citoyen et montants a chaque action.
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                String arg;
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                switch (t) {
+                    case "refresh":
+                        arg = "";
+                        break;
+                    case "view":
+                        arg = o.optString("arg", "").replaceAll("[^a-z]", "");
+                        if (arg.length() > 8) arg = arg.substring(0, 8);
+                        break;
+                    case "deposit": case "withdraw": case "evdel":
+                        arg = o.optString("arg", "").replaceAll("[^0-9]", "");
+                        if (arg.length() > 9) arg = arg.substring(0, 9);
+                        break;
+                    case "promote": case "demote": case "kick":
+                        arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9_\\[\\].$@=()]", "");
+                        if (arg.length() > 24) arg = arg.substring(0, 24);
+                        break;
+                    case "evadd":
+                        arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}']", " ").replaceAll("\\s+", " ").trim();
+                        if (arg.length() > 70) arg = arg.substring(0, 70);
+                        break;
+                    default:
+                        return;
+                }
+                sendHudCommand("/facact " + t + (arg.isEmpty() ? "" : " " + arg));
+            } catch (Exception e) {
+                Log.e(TAG, "faction action", e);
+            }
+        }
+
+        @JavascriptInterface public void close() {
+            closeFacPage(true);
+        }
+
+        @JavascriptInterface public void ready() {
+            facReady = true;
+            runOnUiThread(() -> { if (facWatchdog != null) { authHandler.removeCallbacks(facWatchdog); facWatchdog = null; } });
+            Log.i(TAG, "[faction] page affichee");
         }
     }
 
@@ -1999,6 +2277,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             shopOpen = false;
             jobOpen = false;
             uiOpen = false;
+            govOpen = false;
+            facOpen = false;
             reportOpen = false;
             configOpen = false;
             pharmacyOpen = false;
@@ -2049,6 +2329,14 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             closeUiPage(true);
             return;
         }
+        if (govOpen) {
+            closeGovPage(true);
+            return;
+        }
+        if (facOpen) {
+            closeFacPage(true);
+            return;
+        }
         if (invOpen) {
             closeInvPage(true);
             return;
@@ -2086,6 +2374,13 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 + ",\"posX\":" + posX + ",\"posY\":" + posY
                 + ",\"camFx\":" + camFx + ",\"camFy\":" + camFy + ",\"heading\":" + heading + "}";
         updateHudState(json);
+    }
+
+    /** Argent en poche (appele par le natif a chaque changement). */
+    private volatile int hudMoney = Integer.MIN_VALUE;
+    public void updateHudMoney(final int money) {
+        hudMoney = money;
+        hudJs("window.HudApp && HudApp.updateHudInfo && HudApp.updateHudInfo({money:" + money + "})");
     }
 
     public void updateHudState(final String json) {
@@ -2379,6 +2674,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 info.put("ready", 1);
             } catch (Exception ignored) { }
             hudJs("window.HudApp && HudApp.openFromNative(" + info + ")");
+            if (hudMoney != Integer.MIN_VALUE) {
+                hudJs("window.HudApp && HudApp.updateHudInfo && HudApp.updateHudInfo({money:" + hudMoney + "})");
+            }
             if (!authBootstrapDone) {
                 authBootstrapDone = true;
                 runOnUiThread(() -> requestAuthOpenLater(2500));

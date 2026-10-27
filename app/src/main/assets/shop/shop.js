@@ -23,7 +23,7 @@
 
   const state = { shopName: "", cash: 0, balance: 0, card: 0, max: 10, items: [], cat: "Tout", sel: null, qty: 1, pay: "cash", busy: false };
   const $ = (id) => document.getElementById(id);
-  const money = (v) => (Number(v) || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " $";
+  const money = (v) => (Number(v) || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " FCFA";
   const info = (id) => CATALOG[id] || { name: id, cat: "Divers", desc: "" };
   const img = (id) => "../inventory/items/" + id + ".png";
 

@@ -35,6 +35,9 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
 
     // [Crestwood] HUD HTML (absent d'une ancienne activite : on efface l'exception NoSuchMethodError)
     s_updateHudState = env->GetMethodID(clas, "updateHudState", "(FFFFFZZZZFFZFFFFF)V");
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    s_updateHudMoney = env->GetMethodID(clas, "updateHudMoney", "(I)V");
+    if (env->ExceptionCheck()) { env->ExceptionClear(); s_updateHudMoney = nullptr; }
     if (env->ExceptionCheck()) { env->ExceptionClear(); s_updateHudState = nullptr; }
     s_clothesOpen = env->GetMethodID(clas, "clothesOpen", "(Ljava/lang/String;)V");
     if (env->ExceptionCheck()) { env->ExceptionClear(); s_clothesOpen = nullptr; }
@@ -200,6 +203,17 @@ void CJavaWrapper::HideEditObject() {
     }
 
     env->CallVoidMethod(this->activity, this->s_hideEditObject);
+}
+
+// Argent en poche -> HUD HTML (avant, le HUD restait a 0 FCFA : rien ne lui envoyait l'argent)
+void CJavaWrapper::UpdateHudMoney(int money)
+{
+	if (!javaVM || !activity || !s_updateHudMoney) return;
+	JNIEnv* env = nullptr;
+	javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+	if (!env) return;
+	env->CallVoidMethod(activity, s_updateHudMoney, (jint) money);
+	if (env->ExceptionCheck()) env->ExceptionClear();
 }
 
 void CJavaWrapper::UpdateHudState(float health, float armour, float thirst, float hunger, float energy,

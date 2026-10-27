@@ -450,8 +450,8 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
     if (pGame->IsGamePaused())
         return AND_TouchEvent(type, num, posX, posY);
 
-    // Double tap sur un joueur -> menu d'interaction (/interaction <id>)
-    PlayerTap::OnTouch(type, posX, posY);
+    // Appui long (5 s) sur un joueur -> menu d'interaction (/interaction <id> <x> <y>)
+    PlayerTap::OnTouch(type, num, posX, posY);
 
     if (pUI != nullptr)
     {
@@ -2350,11 +2350,51 @@ void InstallMiscHooks()
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>   // If using OpenGL ES 2.0 or 3.0
 
+// Vetements par joueur (voir BrlTextureShader::BeginPedRender)
+#include "BrlTextureShader.h"
+static void (*CPed__Render)(uintptr_t thiz);
+static void CPed__Render_hook(uintptr_t thiz)
+{
+    BrlTextureShader::BeginPedRender((void*)thiz);
+    CPed__Render(thiz);
+    BrlTextureShader::EndPedRender();
+}
+
+// Garde CPlayerInfo::Process (crash vu dans le logcat : SIGSEGV x0=0 a libGame+0x4ad8e8).
+// Le moteur fait GetSimplestActiveTask() puis appelle une methode virtuelle dessus sans
+// verifier le nul : si le ped n'a aucune tache active (apres un SetPlayerPos/ClearAnim
+// cote serveur, une respawn...), le jeu plante. On saute simplement cette frame.
+#include <dlfcn.h>
+static void (*CPlayerInfo__Process)(uintptr_t thiz, int playerId);
+static void* (*TaskManager_GetSimplestActiveTask)(uintptr_t taskMgr) = nullptr;
+static void CPlayerInfo__Process_hook(uintptr_t thiz, int playerId)
+{
+    if (thiz) {
+        uintptr_t ped = *(uintptr_t*)thiz;
+        if (!ped) return;
+        uintptr_t intel = *(uintptr_t*)(ped + 0x538);
+        if (!intel) return;
+        if (TaskManager_GetSimplestActiveTask && !TaskManager_GetSimplestActiveTask(intel + 8)) return;
+    }
+    CPlayerInfo__Process(thiz, playerId);
+}
+static void InstallPlayerInfoGuard()
+{
+    void* h = dlopen("libGame.so", RTLD_NOW | RTLD_NOLOAD);
+    if (!h) return;
+    void* proc = dlsym(h, "_ZN11CPlayerInfo7ProcessEi");
+    TaskManager_GetSimplestActiveTask = (void*(*)(uintptr_t))dlsym(h, "_ZNK12CTaskManager21GetSimplestActiveTaskEv");
+    if (proc && TaskManager_GetSimplestActiveTask)
+        CHook::InlineHook((uintptr_t)proc, &CPlayerInfo__Process_hook, &CPlayerInfo__Process);
+}
+
 void InstallHooks()
 {
+    CHook::InlineHook("_ZN4CPed6RenderEv", &CPed__Render_hook, &CPed__Render);
     CHook::InlineHook("_Z13Render2dStuffv", &Render2dStuff_hook, &Render2dStuff);
     //CHook::InlineHook("_Z13RenderEffectsv", &RenderEffects_hook, &RenderEffects);
     CHook::InlineHook("_Z14AND_TouchEventiiii", &AND_TouchEvent_hook, &AND_TouchEvent);
+    InstallPlayerInfoGuard();
 
     CHook::Redirect("_ZN11CHudColours12GetIntColourEh", &CHudColours__GetIntColour); // dangerous
     CHook::Redirect("_ZN6CRadar19GetRadarTraceColourEjhh", &CRadar__GetRadarTraceColor); // dangerous

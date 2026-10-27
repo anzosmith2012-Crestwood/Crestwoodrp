@@ -474,8 +474,8 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 	if (pGame->IsGamePaused())
 		return AND_TouchEvent(type, num, posX, posY);
 
-	// Double tap sur un joueur -> menu d'interaction (/interaction <id>)
-	PlayerTap::OnTouch(type, posX, posY);
+	// Appui long (5 s) sur un joueur -> menu d'interaction (/interaction <id> <x> <y>)
+	PlayerTap::OnTouch(type, num, posX, posY);
 
 	if (pUI != nullptr)
 	{
@@ -1339,6 +1339,61 @@ void NvUtilInit_hook()
     ApplyFPSPatch(120);
 }
 
+// [Crestwood] Meme structure de dossiers que le client 64 bits : une seule data (/storage/emulated/0/data/,
+// fichiers en minuscules : data/, models/, texdb/, SAMP/...). Le moteur 2.10 demande les fichiers en
+// MAJUSCULES (DATA/PEDS.IDE, TEXDB/...) : Android etant sensible a la casse, on cherche chaque element
+// du chemin sans tenir compte de la casse (uniquement sous g_pszStorage) avant d'abandonner.
+// Code identique a ResolvePathNoCase de samp/game/hooks.cpp.
+#include <dirent.h>
+#include <strings.h>
+#include <unistd.h>
+#include <dlfcn.h>
+static bool ResolvePathNoCase(char* path, size_t cap)
+{
+    if (!g_pszStorage || !g_pszStorage[0]) return false;
+    size_t rootLen = strlen(g_pszStorage);
+    if (strncmp(path, g_pszStorage, rootLen) != 0) return false;
+
+    char rel[255];
+    snprintf(rel, sizeof(rel), "%s", path + rootLen);
+
+    char cur[512];
+    snprintf(cur, sizeof(cur), "%s", g_pszStorage);
+    size_t curLen = strlen(cur);
+    if (curLen > 0 && cur[curLen - 1] == '/') cur[--curLen] = '\0';
+
+    char* saveptr = nullptr;
+    for (char* part = strtok_r(rel, "/", &saveptr); part; part = strtok_r(nullptr, "/", &saveptr))
+    {
+        if (!part[0]) continue;
+        DIR* dir = opendir(cur[0] ? cur : "/");
+        if (!dir) return false;
+
+        bool found = false;
+        char match[256] = {0};
+        while (dirent* entry = readdir(dir))
+        {
+            if (strcasecmp(entry->d_name, part) == 0)
+            {
+                snprintf(match, sizeof(match), "%s", entry->d_name);
+                found = true;
+                break;
+            }
+        }
+        closedir(dir);
+        if (!found) return false;
+
+        size_t used = strlen(cur);
+        if (used + 1 + strlen(match) + 1 >= sizeof(cur)) return false;
+        cur[used] = '/';
+        snprintf(cur + used + 1, sizeof(cur) - used - 1, "%s", match);
+    }
+
+    if (strlen(cur) + 1 > cap) return false;
+    snprintf(path, cap, "%s", cur);
+    return true;
+}
+
 struct stFile
 {
     int isFileExist;
@@ -1354,7 +1409,9 @@ stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
     static char path[255]{};
     memset(path, 0, sizeof(path));
 
-    sprintf(path, "%s%s", g_pszStorage, r1);
+    // chemin absolu deja complet (comme sur le client 64 bits)
+    if (strstr(r1, "emulated") != NULL) sprintf(path, "%s", r1);
+    else sprintf(path, "%s%s", g_pszStorage, r1);
 
     // ----------------------------
     if(!strncmp(r1+12, "mainV1.scm", 10))
@@ -1431,6 +1488,11 @@ stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
     st->isFileExist = false;
 
     FILE *f  = fopen(path, "rb");
+    // meme data que le 64 bits : DATA/PEDS.IDE -> data/peds.ide, TEXDB/... -> texdb/...
+    if(!f && ResolvePathNoCase(path, sizeof(path)))
+    {
+        f = fopen(path, "rb");
+    }
 
     if(f)
     {
@@ -1444,6 +1506,40 @@ stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
         free(st);
         return nullptr;
     }
+}
+
+// SA-MP n'a pas besoin du fichier de textes GXT du jeu solo : la data commune (64 bits) n'a pas de
+// dossier text/. Sans GXT, on saute CText::Load au lieu de laisser le moteur lire un fichier nul.
+// Si un GXT existe (text/xxx.gxt, casse indifferente), le chargement normal est conserve.
+void (*CText__Load)(void* thiz, unsigned char a2);
+void CText__Load_hook(void* thiz, unsigned char a2)
+{
+    static const char* kLangs[] = { "american", "french", "german", "italian", "spanish", "russian" };
+    static const char* kDirs[]  = { "text/", "" };
+
+    bool hasGxt = false;
+    char probe[255];
+    for (const char* dir : kDirs)
+    {
+        for (const char* lang : kLangs)
+        {
+            snprintf(probe, sizeof(probe), "%s%s%s.gxt", g_pszStorage ? g_pszStorage : "", dir, lang);
+            if (access(probe, F_OK) == 0 || ResolvePathNoCase(probe, sizeof(probe)))
+            {
+                hasGxt = true;
+                break;
+            }
+        }
+        if (hasGxt) break;
+    }
+
+    if (!hasGxt)
+    {
+        FLog("CText::Load ignore (aucun fichier .gxt dans la data, inutile pour SA-MP)");
+        return;
+    }
+
+    CText__Load(thiz, a2);
 }
 
 bool g_bPlaySAMP = false;
@@ -1912,6 +2008,15 @@ void InstallSpecialHooks()
 
     CHook::Redirect("_Z7NvFOpenPKcS0_bb", &NvFOpen);
 
+    // CText::Load : recherche sans CHook::getSym (qui quitte le jeu si le symbole manque)
+    {
+        void* gtasa = dlopen("libGTASA.so", RTLD_NOW | RTLD_NOLOAD);
+        void* ctl = gtasa ? dlsym(gtasa, "_ZN5CText4LoadEh") : nullptr;
+        if (!ctl && gtasa) ctl = dlsym(gtasa, "_ZN5CText4LoadEb");
+        if (ctl) CHook::InlineHook(ctl, &CText__Load_hook, &CText__Load);
+        else FLog("CText::Load introuvable : hook GXT ignore");
+    }
+
     CHook::InlineHook("_ZN14MainMenuScreen6UpdateEf", &MainMenuScreen__Update_hook, &MainMenuScreen__Update);
 
     CHook::RET("_ZN4CPed31RemoveWeaponWhenEnteringVehicleEi"); // CPed::RemoveWeaponWhenEnteringVehicle
@@ -1924,8 +2029,19 @@ void InstallSpecialHooks()
 	CHook::InlineHook("_ZN25CCustomBuildingDNPipeline18CustomPipeRenderCBEP10RwResEntryPvhj", &CCustomBuildingDNPipeline__CustomPipeRenderCB_hook, &CCustomBuildingDNPipeline__CustomPipeRenderCB);
 }
 
+// Vetements par joueur (voir BrlTextureShader::BeginPedRender)
+#include "BrlTextureShader.h"
+static void (*CPed__Render)(uintptr_t thiz);
+static void CPed__Render_hook(uintptr_t thiz)
+{
+    BrlTextureShader::BeginPedRender((void*)thiz);
+    CPed__Render(thiz);
+    BrlTextureShader::EndPedRender();
+}
+
 void InstallHooks()
 {
+    CHook::InlineHook("_ZN4CPed6RenderEv", &CPed__Render_hook, &CPed__Render);
     CHook::Redirect("_Z13Render2dStuffv", &Render2dStuff);
     CHook::Redirect("_Z13RenderEffectsv", &RenderEffects);
     CHook::InlineHook("_Z14AND_TouchEventiiii", &AND_TouchEvent_hook, &AND_TouchEvent);

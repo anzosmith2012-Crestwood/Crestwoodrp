@@ -44,6 +44,11 @@ public final class GameThread {
     private GameActivityBase pendingStartupActivity;
     private GameView pendingStartupView;
     private boolean pendingStartupFirstInit;
+    // Surface recue avant implOnActivityCreated : le moteur appelait OS_ApplicationStartup ->
+    // OS_LanguageUserSelected -> getDeviceLocale() sur un objet services encore nul (SIGABRT CheckJNI).
+    // On la garde de cote et on la livre juste apres implOnActivityCreated.
+    private Surface pendingSurface;
+    private int pendingSurfaceW, pendingSurfaceH;
 
     int fixedWidth = 0;
     int fixedHeight = 0;
@@ -843,6 +848,18 @@ public final class GameThread {
         }
         Log.i(TAG, "[!!] delivering native activity after data setup");
         GameNative.implOnActivityCreated(new GamePlatformServices(activity, view), firstInit);
+        final Surface surface;
+        final int w, h;
+        synchronized (nativeStartupLock) {
+            surface = pendingSurface;
+            w = pendingSurfaceW;
+            h = pendingSurfaceH;
+            pendingSurface = null;
+        }
+        if (surface != null && surface.isValid()) {
+            Log.i(TAG, "[!!] delivering deferred surface " + w + "x" + h);
+            GameNative.implOnSurfaceChanged(surface, w, h);
+        }
     }
 
     public void onLowMemory() {
@@ -1092,6 +1109,15 @@ public final class GameThread {
 
             /* JADX INFO: renamed from: invoke, reason: avoid collision after fix types in other method */
             public final void invoke2() {
+                synchronized (nativeStartupLock) {
+                    if (!nativeActivityCreatedDelivered) {
+                        Log.i(TAG, "[!!] surface arrived before native activity, deferring");
+                        pendingSurface = surface;
+                        pendingSurfaceW = width;
+                        pendingSurfaceH = height;
+                        return;
+                    }
+                }
                 GameNative.implOnSurfaceChanged(surface, width, height);
             }
         });
@@ -1129,6 +1155,7 @@ public final class GameThread {
 
             /* JADX INFO: renamed from: invoke, reason: avoid collision after fix types in other method */
             public final void invoke2() {
+                synchronized (nativeStartupLock) { pendingSurface = null; }
                 GameNative.implOnSurfaceDestroyed();
             }
         });

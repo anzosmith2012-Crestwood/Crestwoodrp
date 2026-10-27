@@ -3,6 +3,7 @@
 #include <syscall.h>
 
 #include "main.h"
+#include <unistd.h>
 #include "game/game.h"
 #include "net/netgame.h"
 #include "gui/gui.h"
@@ -133,11 +134,7 @@ void handler(int signum, siginfo_t *info, void* contextPtr)
 {
 	ucontext* context = (ucontext_t*)contextPtr;
 
-	if (act_old.sa_sigaction)
-	{
-		act_old.sa_sigaction(signum, info, contextPtr);
-	}
-
+	// on journalise AVANT de chainer : le handler systeme termine le processus
 	if(info->si_signo == SIGSEGV)
 	{
 		FLog("SIGSEGV | Fault address: 0x%x", info->si_addr);
@@ -147,6 +144,11 @@ void handler(int signum, siginfo_t *info, void* contextPtr)
 		CStackTrace::printBacktrace();
 	}
 
+	if (act_old.sa_sigaction)
+	{
+		act_old.sa_sigaction(signum, info, contextPtr);
+	}
+
 	return;
 }
 
@@ -154,11 +156,7 @@ void handler1(int signum, siginfo_t *info, void* contextPtr)
 {
 	ucontext* context = (ucontext_t*)contextPtr;
 
-	if (act1_old.sa_sigaction)
-	{
-		act1_old.sa_sigaction(signum, info, contextPtr);
-	}
-
+	// on journalise AVANT de chainer : le handler systeme termine le processus
 	if(info->si_signo == SIGABRT)
 	{
 		FLog("SIGABRT | Fault address: 0x%x", info->si_addr);
@@ -168,6 +166,11 @@ void handler1(int signum, siginfo_t *info, void* contextPtr)
 		CStackTrace::printBacktrace();
 	}
 
+	if (act1_old.sa_sigaction)
+	{
+		act1_old.sa_sigaction(signum, info, contextPtr);
+	}
+
 	return;
 }
 
@@ -175,11 +178,7 @@ void handler2(int signum, siginfo_t *info, void* contextPtr)
 {
 	ucontext* context = (ucontext_t*)contextPtr;
 
-	if (act2_old.sa_sigaction)
-	{
-		act2_old.sa_sigaction(signum, info, contextPtr);
-	}
-
+	// on journalise AVANT de chainer : le handler systeme termine le processus
 	if(info->si_signo == SIGFPE)
 	{
 		FLog("SIGFPE | Fault address: 0x%x", info->si_addr);
@@ -189,6 +188,11 @@ void handler2(int signum, siginfo_t *info, void* contextPtr)
 		CStackTrace::printBacktrace();
 	}
 
+	if (act2_old.sa_sigaction)
+	{
+		act2_old.sa_sigaction(signum, info, contextPtr);
+	}
+
 	return;
 }
 
@@ -196,11 +200,7 @@ void handler3(int signum, siginfo_t *info, void* contextPtr)
 {
 	ucontext* context = (ucontext_t*)contextPtr;
 
-	if (act3_old.sa_sigaction)
-	{
-		act3_old.sa_sigaction(signum, info, contextPtr);
-	}
-
+	// on journalise AVANT de chainer : le handler systeme termine le processus
 	if(info->si_signo == SIGBUS)
 	{
 		FLog("SIGBUS | Fault address: 0x%x", info->si_addr);
@@ -208,6 +208,11 @@ void handler3(int signum, siginfo_t *info, void* contextPtr)
 		PRINT_CRASH_STATES(context);
 
 		CStackTrace::printBacktrace();
+	}
+
+	if (act3_old.sa_sigaction)
+	{
+		act3_old.sa_sigaction(signum, info, contextPtr);
 	}
 
 	return;
@@ -285,7 +290,19 @@ static void PushHudState()
 	const CVector hudPos = vehicle ? vehicle->GetPosition() : localPed->m_pPed->GetPosition();
 	const CVector hudCamFwd = hudCamera.GetForwardVector();
 	const float hudHeading = vehicle ? vehicle->GetHeading() : localPed->m_pPed->GetHeading();
-	pJavaWrapper->UpdateHudState(localPed->GetHealth(), localPed->GetArmour(), 100.0f, 100.0f, energy, dead, running, exhausted,
+	{
+				// Argent : envoye au HUD a chaque changement (et toutes les 5 s, au cas ou le HUD a ete recharge)
+				static int lastHudMoney = -2147483647;
+				static uint32_t lastHudMoneyMs = 0;
+				const int money = pGame->GetLocalMoney();
+				const uint32_t nowMs = GetTickCount();
+				if (money != lastHudMoney || nowMs - lastHudMoneyMs > 5000) {
+					lastHudMoney = money;
+					lastHudMoneyMs = nowMs;
+					pJavaWrapper->UpdateHudMoney(money);
+				}
+			}
+			pJavaWrapper->UpdateHudState(localPed->GetHealth(), localPed->GetArmour(), 100.0f, 100.0f, energy, dead, running, exhausted,
 		inVehicle, vehicleSpeed, vehicleHealth, handbrake, hudPos.x, hudPos.y, hudCamFwd.x, hudCamFwd.y, hudHeading);
 }
 
@@ -472,6 +489,18 @@ void InitGui()
 	Plugin::OnSampLoad();
 
 	std::string font_path = string_format("%sSAMP/fonts/%s", g_pszStorage, FONT_NAME);
+	// [Crestwood] meme data que le 64 bits : pas de SAMP/fonts/, la police est dans <data>/fonts/
+	// (sans fichier, ImGui::AddFontFromFileTTF declenche un assert -> SIGABRT)
+	if (access(font_path.c_str(), R_OK) != 0)
+	{
+		std::string alt = string_format("%sfonts/%s", g_pszStorage, FONT_NAME);
+		if (access(alt.c_str(), R_OK) == 0)
+		{
+			FLog("Police %s introuvable, utilisation de %s", font_path.c_str(), alt.c_str());
+			font_path = alt;
+		}
+		else FLog("[FATAL]: police introuvable (%s et %s)", font_path.c_str(), alt.c_str());
+	}
 	pUI = new UI(ImVec2(RsGlobal->maximumWidth, RsGlobal->maximumHeight), font_path.c_str());
 	pUI->initialize();
 	pUI->performLayout();
@@ -573,11 +602,32 @@ void FLog(const char* fmt, ...)
 	const char* pszStorage = g_pszStorage;
 
 
+	// Avant NvUtilInit, g_pszStorage est nul : on ecrit quand meme dans le dossier data
+	// (sinon un plantage au demarrage du 32 bits ne laisse aucune trace).
+	static bool usingFallback = false;
+	if (pszStorage != nullptr && usingFallback && flLog != nullptr)
+	{
+		fclose(flLog);
+		flLog = nullptr;
+		usingFallback = false;
+	}
 	if (flLog == nullptr && pszStorage != nullptr)
 	{
-		sprintf(buffer, "%s/samp_log.txt", pszStorage);
-		//LOGI("buffer: %s", buffer);
+		snprintf(buffer, sizeof(buffer), "%s/samp_log.txt", pszStorage);
 		flLog = fopen(buffer, "a");
+	}
+	if (flLog == nullptr && pszStorage == nullptr && !usingFallback)
+	{
+		static const char* kFallbacks[] = {
+			"/storage/emulated/0/data/samp_log.txt",
+			"/sdcard/data/samp_log.txt",
+			"/storage/emulated/0/Android/data/com.crestwood.rp/files/samp_log.txt",
+		};
+		for (const char* f : kFallbacks)
+		{
+			flLog = fopen(f, "a");
+			if (flLog) { usingFallback = true; fprintf(flLog, "\n===== nouvelle session (32 bits) =====\n"); break; }
+		}
 	}
 
 	memset(buffer, 0, sizeof(buffer));

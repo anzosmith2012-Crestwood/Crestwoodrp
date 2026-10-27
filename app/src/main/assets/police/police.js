@@ -32,7 +32,7 @@
     return labelMap[k] || EXTRA_LABELS[k] || k;
   }
   function chargeLabel(c) { return CHARGE_LABELS[c[0]] || c[1]; }
-  const KIND = { c: ["Inculpation", ""], f: ["Amende", "f"], a: ["Arrestation", "a"], l: ["Permis", "l"] };
+  const KIND = { c: ["Inculpation", ""], f: ["Amende", "f"], a: ["Arrestation", "a"], l: ["Permis", "l"], w: ["Recherche", "a"], s: ["Saisie", "f"] };
   const JAIL_MAX = 60;
 
   const $ = (id) => document.getElementById(id);
@@ -44,7 +44,7 @@
   }
   function parse(raw) { try { return JSON.parse(raw || "{}") || {}; } catch (_) { return {}; } }
   function nice(name) { return String(name || "").replace(/_/g, " "); }
-  function money(n) { return (Number(n) || 0).toLocaleString("fr-FR") + " $"; }
+  function money(n) { return (Number(n) || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA"; }
   function dateFr(ts) {
     const d = new Date((Number(ts) || 0) * 1000);
     if (!Number(ts) || isNaN(d.getTime())) return "—";
@@ -308,6 +308,8 @@
     if (d.v === "papers" && ui.mode !== "papers") ui.mode = "papers";
     if (d.v === "search" && ui.mode !== "search") ui.mode = "search";
     if (!state.cf && ui.mode === "search") ui.mode = "";
+    // ouverture depuis le menu d'interaction (appui long) : mode demande directement
+    if (d.mode === "charge" || d.mode === "fine" || (d.mode === "arrest" && state.cf)) ui.mode = state.jd ? d.mode : "";
   }
 
   function resetViews() { state.idv = null; state.papers = null; state.search = null; ui.mode = ""; ui.pickCharges = []; ui.pickFine = 0; ui.after = false; }

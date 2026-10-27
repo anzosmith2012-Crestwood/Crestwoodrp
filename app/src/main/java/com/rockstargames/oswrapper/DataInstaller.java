@@ -46,6 +46,14 @@ public final class DataInstaller {
     private static final String MANIFEST_URL =
             "https://crest-api-l5qrupbr.manus.space/api/manifest?v=20260818-data2";
     private static final boolean USE_STATIC_ARCHIVE_SOURCE = true;
+    /**
+     * API de telechargement Crestwood (dossier data-api/ du projet : Worker Cloudflare + R2, ou serveur VPS).
+     * Colle ici l'adresse de ton API une fois deployee, par ex. :
+     *   "https://crestwood-data.TON-COMPTE.workers.dev/api/manifest"
+     * Le manifeste donne la version, l'URL du zip, son SHA-256 (verifie avant extraction) et ses tailles.
+     * Vide, ou API injoignable : repli automatique sur le zip statique GitHub (STATIC_DOWNLOAD_URL).
+     */
+    private static final String DATA_API_URL = "";
     private static final String STATIC_DOWNLOAD_URL = "https://github.com/enguessan379-cmd/Crestwood/releases/download/Samp/files.zip";
     private static final String STATIC_VERSION = "static-github-data-lite-1";
     private static final int CONNECT_TIMEOUT_MS = 45_000;
@@ -224,7 +232,7 @@ public final class DataInstaller {
     public static boolean isReady() { return success; }
     public static boolean isInstalling() { return installing; }
     public static String getErrorMessage() { return errorMessage; }
-    public static String getRemoteDataUrl() { return MANIFEST_URL; }
+    public static String getRemoteDataUrl() { return DATA_API_URL.isEmpty() ? STATIC_DOWNLOAD_URL : DATA_API_URL; }
 
     public static File getTargetDirectory(Context context) {
         @SuppressWarnings("deprecation")
@@ -861,6 +869,17 @@ public final class DataInstaller {
     }
 
     private static UpdateManifest fetchManifest() throws Exception {
+        // 1) API de telechargement Crestwood (si configuree)
+        if (!DATA_API_URL.isEmpty()) {
+            try {
+                UpdateManifest fromApi = fetchJsonManifest(DATA_API_URL);
+                Log.i(TAG, "Manifeste de l'API : version " + fromApi.version + ", " + fromApi.compressedBytes + " octets");
+                return fromApi;
+            } catch (Exception apiError) {
+                Log.w(TAG, "API de data indisponible (" + apiError.getMessage() + ") ; repli sur le zip GitHub");
+            }
+        }
+        // 2) zip statique (GitHub)
         if (USE_STATIC_ARCHIVE_SOURCE) {
             HttpURLConnection connection = null;
             try {
@@ -876,9 +895,14 @@ public final class DataInstaller {
                 if (connection != null) connection.disconnect();
             }
         }
+        return fetchJsonManifest(MANIFEST_URL);
+    }
+
+    /** Manifeste JSON : {"version","downloadUrl","sha256","compressedBytes","extractedBytes"} */
+    private static UpdateManifest fetchJsonManifest(String manifestUrl) throws Exception {
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(MANIFEST_URL).openConnection();
+            connection = (HttpURLConnection) new URL(manifestUrl).openConnection();
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);
             connection.setRequestProperty("Accept", "application/json");

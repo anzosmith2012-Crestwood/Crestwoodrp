@@ -49,6 +49,8 @@ public:
 	void ClothesPanelState(const std::string& json);
 	void ClothesPanelClose();
 
+	void UpdateHudMoney(int money);
+
 	void UpdateHudState(float health, float armour, float thirst, float hunger, float energy,
 		bool dead, bool running, bool exhausted, bool inVehicle, float speed, float vehHealth, bool handbrake,
 		float posX, float posY, float camFx, float camFy, float heading);
@@ -68,6 +70,7 @@ public:
 	jmethodID s_showEditObject;
 	jmethodID s_hideEditObject;
 	jmethodID s_updateHudState;
+	jmethodID s_updateHudMoney = nullptr;
 	jmethodID s_clothesOpen = nullptr;
 	jmethodID s_clothesState = nullptr;
 	jmethodID s_clothesClose = nullptr;

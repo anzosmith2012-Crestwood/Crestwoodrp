@@ -3,6 +3,7 @@
 #include "../net/netgame.h"
 #include "gui.h"
 #include "CharacterCreator.h"
+#include "../game/PlayerTap.h"
 #include "../playertags.h"
 #include "../net/playerbubblepool.h"
 #include "../CDebugInfo.h"
@@ -150,6 +151,9 @@ void UI::drawList()
 
     // bulles de discussion au-dessus des joueurs
     if (pNetGame && pNetGame->GetPlayerBubblePool()) pNetGame->GetPlayerBubblePool()->Render(renderer());
+
+    // appui long sur un joueur : anneau de progression + ouverture du menu d'interaction
+    PlayerTap::Render(renderer());
 
     draw(renderer());
 

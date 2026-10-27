@@ -438,6 +438,18 @@ void MainLoop()
 			const CVector hudPos = vehicle ? vehicle->GetPosition() : localPed->m_pPed->GetPosition();
 			const CVector hudCamFwd = hudCamera.GetForwardVector();
 			const float hudHeading = vehicle ? vehicle->GetHeading() : localPed->m_pPed->GetHeading();
+			{
+				// Argent : envoye au HUD a chaque changement (et toutes les 5 s, au cas ou le HUD a ete recharge)
+				static int lastHudMoney = -2147483647;
+				static uint32_t lastHudMoneyMs = 0;
+				const int money = pGame->GetLocalMoney();
+				const uint32_t nowMs = GetTickCount();
+				if (money != lastHudMoney || nowMs - lastHudMoneyMs > 5000) {
+					lastHudMoney = money;
+					lastHudMoneyMs = nowMs;
+					pJavaWrapper->UpdateHudMoney(money);
+				}
+			}
 			pJavaWrapper->UpdateHudState(localPed->GetHealth(), localPed->GetArmour(), 100.0f, 100.0f, energy, dead, running, exhausted, inVehicle, vehicleSpeed, vehicleHealth, handbrake,
 										 hudPos.x, hudPos.y, hudCamFwd.x, hudCamFwd.y, hudHeading);
 

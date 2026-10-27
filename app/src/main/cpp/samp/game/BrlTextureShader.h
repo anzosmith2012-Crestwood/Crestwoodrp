@@ -66,4 +66,11 @@ public:
 
     // Reaplica as regras a todas as entidades (chamar no MainLoop).
     static void Process();
+
+    // Vetements par joueur : les materiaux RW d'un modele sont PARTAGES par tous les peds
+    // de ce modele. On pose donc les textures d'un joueur juste avant de dessiner SON ped
+    // et on remet les originales juste apres (hook CPed::Render). Sinon tout le monde
+    // avec le meme skin portait les vetements du joueur local.
+    static void BeginPedRender(void* gtaPed);
+    static void EndPedRender();
 };

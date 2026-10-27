@@ -56,7 +56,7 @@ function showToast(message, type) {
 }
 
 function formatMoney(v) {
-    return "$ " + Number(v).toLocaleString("pt-BR");
+    return Number(v).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA";
 }
 
 function escapeHtml(s) {

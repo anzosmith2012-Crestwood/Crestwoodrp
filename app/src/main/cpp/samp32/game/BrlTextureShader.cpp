@@ -369,13 +369,9 @@ bool BrlTextureShader::SetPlayerTexture(uint16_t playerId, const std::string& so
 
 bool BrlTextureShader::SetLocalPlayerTexture(const std::string& sourceTexture, const std::string& replacementTexture)
 {
-	if (!SetPlayerTexture(kLocalPlayerShaderId, sourceTexture, replacementTexture)) return false;
-	if (CPlayerPed* ped = FindLocalPed(); ped && ped->m_pPed && ped->m_pPed->m_pRwObject) {
-		ShaderRule rule{sourceTexture, replacementTexture, static_cast<uint16_t>(ped->m_pPed->m_nModelIndex)};
-		ApplyContext context{static_cast<uint16_t>(ped->m_pPed->m_nModelIndex), &rule};
-		ForEachAtomic(ped->m_pPed->m_pRwObject, ApplyAtomicCallback, &context);
-	}
-	return true;
+	// Pas d'application directe sur les materiaux (partages entre tous les peds du meme
+	// modele) : la regle est posee au rendu de NOTRE ped seulement (BeginPedRender).
+	return SetPlayerTexture(kLocalPlayerShaderId, sourceTexture, replacementTexture);
 }
 
 void BrlTextureShader::ResetLocalPlayer()
@@ -580,25 +576,12 @@ void BrlTextureShader::Process()
 	if (now - lastProcess < kProcessIntervalMs) return;
 	lastProcess = now;
 
-	if (!pNetGame) {
-		if (pGame && pGame->FindPlayerPed()) {
-			ApplyToPed(kLocalPlayerShaderId, pGame->FindPlayerPed());
-		}
-		return;
-	}
+	if (!pNetGame) return;
 
 	CPlayerPool* playerPool = pNetGame->GetPlayerPool();
 	if (playerPool) {
-		if (CLocalPlayer* localPlayer = playerPool->GetLocalPlayer()) {
-			ApplyToPed(kLocalPlayerShaderId, localPlayer->GetPlayerPed());
-		}
-
-		for (uint16_t playerId = 0; playerId < MAX_PLAYERS; ++playerId) {
-			CRemotePlayer* remotePlayer = playerPool->GetAt(playerId);
-			if (remotePlayer) {
-				ApplyToPed(playerId, remotePlayer->GetPlayerPed());
-			}
-		}
+		// Joueurs : appliques au rendu (BeginPedRender), pas ici (materiaux partages).
+		(void) playerPool;
 	}
 
 	if (CVehiclePool* vehiclePool = pNetGame->GetVehiclePool()) {
@@ -613,5 +596,115 @@ void BrlTextureShader::Process()
 			CObject* object = objectPool->GetAt(objectId);
 			if (object) ApplyToObject(objectId, object);
 		}
+	}
+}
+
+
+// ============================================================
+// Application au rendu, ped par ped
+// ============================================================
+namespace {
+	struct PedSwap {
+		RpMaterial* material;
+		RwTexture* original;
+	};
+	std::vector<PedSwap> g_pedSwaps;
+	std::vector<size_t> g_pedSwapMarks;
+
+	struct PedRenderContext {
+		const std::vector<ShaderRule>* lists[2]{};
+		uint16_t modelId{};
+	};
+
+	RpAtomic* PedRenderAtomicCallback(RpAtomic* atomic, void* data)
+	{
+		auto* ctx = static_cast<PedRenderContext*>(data);
+		if (!atomic || !ctx || *(uint8_t*) atomic != rpATOMIC) return atomic;
+
+		RpGeometry* geometry = atomic->geometry;
+		if (!geometry || geometry->matList.numMaterials <= 0 || !geometry->matList.materials) return atomic;
+
+		for (int i = 0; i < geometry->matList.numMaterials; ++i) {
+			RpMaterial* material = geometry->matList.materials[i];
+			if (!material) continue;
+			bool done = false;
+			for (const auto* list : ctx->lists) {
+				if (!list || done) continue;
+				for (const ShaderRule& rule : *list) {
+					if (rule.modelId != kAnyShaderModelId && rule.modelId != ctx->modelId) continue;
+					if (!MaterialMatches(material, ctx->modelId, i, rule.sourceTexture)) continue;
+					RwTexture* replacement = ResolveTexture(rule.replacementTexture);
+					if (replacement && replacement != material->texture) {
+						g_pedSwaps.push_back({material, material->texture});
+						material->texture = replacement;
+					}
+					done = true;
+					break;
+				}
+			}
+		}
+		return atomic;
+	}
+
+	// Id SA-MP du ped dessine : 0xFFFF = joueur local, -1 = PNJ / inconnu.
+	int PlayerIdForPed(void* gtaPed)
+	{
+		if (!gtaPed) return -1;
+		if (pNetGame && pNetGame->GetPlayerPool()) {
+			CPlayerPool* pool = pNetGame->GetPlayerPool();
+			if (CLocalPlayer* local = pool->GetLocalPlayer()) {
+				CPlayerPed* ped = local->GetPlayerPed();
+				if (ped && (void*) ped->m_pPed == gtaPed) return kLocalPlayerShaderId;
+			}
+			for (uint16_t id = 0; id < MAX_PLAYERS; ++id) {
+				CRemotePlayer* remote = pool->GetAt(static_cast<PLAYERID>(id));
+				if (!remote) continue;
+				CPlayerPed* ped = remote->GetPlayerPed();
+				if (ped && (void*) ped->m_pPed == gtaPed) return id;
+			}
+			return -1;
+		}
+		if (pGame) {
+			CPlayerPed* ped = pGame->FindPlayerPed();
+			if (ped && (void*) ped->m_pPed == gtaPed) return kLocalPlayerShaderId;
+		}
+		return -1;
+	}
+}
+
+void BrlTextureShader::BeginPedRender(void* gtaPed)
+{
+	g_pedSwapMarks.push_back(g_pedSwaps.size());
+
+	const int playerId = PlayerIdForPed(gtaPed);
+	if (playerId < 0) return;
+
+	auto* ped = static_cast<CPedGTA*>(gtaPed);
+	if (!ped->m_pRwObject) return;
+
+	CPlayerPed* playerPed = FindPlayerPed(static_cast<uint16_t>(playerId));
+	const uint8_t weapon = playerPed ? playerPed->GetCurrentWeapon() : 0;
+
+	std::lock_guard lock(g_shaderMutex);
+	PedRenderContext ctx;
+	ctx.modelId = static_cast<uint16_t>(ped->m_nModelIndex);
+	auto it = g_rules.find({BrlShaderTargetType::Player, static_cast<uint16_t>(playerId), 0});
+	if (it != g_rules.end()) ctx.lists[0] = &it->second;
+	auto wit = g_rules.find({BrlShaderTargetType::Weapon, static_cast<uint16_t>(playerId), weapon});
+	if (wit != g_rules.end()) ctx.lists[1] = &wit->second;
+	if (!ctx.lists[0] && !ctx.lists[1]) return;
+
+	ForEachAtomic(ped->m_pRwObject, PedRenderAtomicCallback, &ctx);
+}
+
+void BrlTextureShader::EndPedRender()
+{
+	if (g_pedSwapMarks.empty()) return;
+	const size_t mark = g_pedSwapMarks.back();
+	g_pedSwapMarks.pop_back();
+	while (g_pedSwaps.size() > mark) {
+		const PedSwap& swap = g_pedSwaps.back();
+		swap.material->texture = swap.original;
+		g_pedSwaps.pop_back();
 	}
 }

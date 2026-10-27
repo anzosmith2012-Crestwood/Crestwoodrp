@@ -54,6 +54,9 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
 	 s_showEditObject = env->GetMethodID(clas, "showEditObject", "()V");
 	 s_hideEditObject = env->GetMethodID(clas, "hideEditObject", "()V");
 	 s_updateHudState = env->GetMethodID(clas, "updateHudState", "(FFFFFZZZZFFZFFFFF)V");
+	 if (env->ExceptionCheck()) env->ExceptionClear();
+	 s_updateHudMoney = env->GetMethodID(clas, "updateHudMoney", "(I)V");
+	 if (env->ExceptionCheck()) { env->ExceptionClear(); s_updateHudMoney = nullptr; }
 
 	 s_clothesOpen = env->GetMethodID(clas, "clothesOpen", "(Ljava/lang/String;)V");
 	 s_clothesState = env->GetMethodID(clas, "clothesState", "(Ljava/lang/String;)V");
@@ -103,6 +106,17 @@ void CJavaWrapper::HideLoadingScreen()
     if (!p) return;
     p->CallVoidMethod(activity, s_hideLoadingScreen);
     EXCEPTION_CHECK(p);
+}
+
+// Argent en poche -> HUD HTML (avant, le HUD restait a 0 FCFA : rien ne lui envoyait l'argent)
+void CJavaWrapper::UpdateHudMoney(int money)
+{
+	if (!javaVM || !activity || !s_updateHudMoney) return;
+	JNIEnv* env = nullptr;
+	javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+	if (!env) return;
+	env->CallVoidMethod(activity, s_updateHudMoney, (jint) money);
+	if (env->ExceptionCheck()) env->ExceptionClear();
 }
 
 void CJavaWrapper::UpdateHudState(float health, float armour, float thirst, float hunger, float energy,

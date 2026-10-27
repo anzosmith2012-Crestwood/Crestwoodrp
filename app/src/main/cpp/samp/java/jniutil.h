@@ -22,6 +22,7 @@ public:
     void SetPauseState(bool pause);
     void ShowLoadingScreen();
     void HideLoadingScreen();
+    void UpdateHudMoney(int money);
     void UpdateHudState(float health, float armour, float thirst, float hunger, float energy,
                         bool dead, bool running, bool exhausted, bool inVehicle,
                         float speed, float vehicleHealth, bool handbrake,
@@ -58,6 +59,7 @@ public:
 	 jmethodID s_showEditObject;
 	 jmethodID s_hideEditObject;
     jmethodID s_updateHudState;
+    jmethodID s_updateHudMoney = nullptr;
     jmethodID s_clothesOpen = nullptr;
     jmethodID s_clothesState = nullptr;
     jmethodID s_clothesClose = nullptr;
