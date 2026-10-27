@@ -51,11 +51,11 @@ public final class DataInstaller {
      * Colle ici l'adresse de ton API une fois deployee, par ex. :
      *   "https://crestwood-data.TON-COMPTE.workers.dev/api/manifest"
      * Le manifeste donne la version, l'URL du zip, son SHA-256 (verifie avant extraction) et ses tailles.
-     * Vide, ou API injoignable : repli automatique sur le zip statique GitHub (STATIC_DOWNLOAD_URL).
+     * Vide, ou API injoignable : repli automatique sur le zip statique archive.org (STATIC_DOWNLOAD_URL).
      */
     private static final String DATA_API_URL = "";
-    private static final String STATIC_DOWNLOAD_URL = "https://github.com/enguessan379-cmd/Crestwood/releases/download/Samp/files.zip";
-    private static final String STATIC_VERSION = "static-github-data-lite-1";
+    private static final String STATIC_DOWNLOAD_URL = "https://archive.org/download/data_20261027/data.zip";
+    private static final String STATIC_VERSION = "static-archive-data-20261027";
     private static final int CONNECT_TIMEOUT_MS = 45_000;
     private static final int READ_TIMEOUT_MS = 180_000;
     private static final long RETRY_DELAY_MS = 2_000L;
