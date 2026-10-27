@@ -133,7 +133,8 @@ CPlayerPed::CPlayerPed(int iNum, int iSkin, float fX, float fY, float fZ, float 
 
 CPlayerPed::~CPlayerPed()
 {
-    auto modelId = m_pPed->m_nModelIndex;
+    // lu AVANT les verifications mais sans deplacer un pointeur nul (m_pPed peut deja etre null)
+    const auto modelId = m_pPed ? m_pPed->m_nModelIndex : 0;
 	FLog("Destroying PlayerPed(%d)", m_bytePlayerNumber);
 
 	memset(&RemotePlayerKeys[m_bytePlayerNumber], 0, sizeof(PAD_KEYS));

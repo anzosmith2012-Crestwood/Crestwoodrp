@@ -77,7 +77,12 @@ static void CrestwoodProcessFallGuard(CPlayerPed* pPlayerPed)
 	if (vz < -0.02f || vz > 0.02f) { s_iFallGuardHits = 0; return; }   // vraie chute en cours : on laisse faire
 	if (++s_iFallGuardHits < 3) return;                                 // ~0,75 s immobile en pose de chute
 	s_iFallGuardHits = 0;
-	tm.FlushImmediately();
+	// AVANT : tm.FlushImmediately() (CTaskManager) supprimait TOUTES les taches du ped local sans remettre la
+	// tache par defaut -> CCam::Process_FollowPed_SA (libGame+0x4579f8) lisait une tache nulle et plantait
+	// quelques instants apres (3 crashs sur 3 dans le logcat, toujours apres ce message).
+	// MAINTENANT : commande script native CLEAR_CHAR_TASKS_IMMEDIATELY (0x0792), qui reinitialise les taches
+	// ET remet la tache par defaut du joueur (marche / course).
+	if (pPlayerPed->m_dwGTAId) ScriptCommand(&clear_char_tasks_immediately, pPlayerPed->m_dwGTAId);
 	FLog("[Crestwood] pose de chute bloquee apres spawn/teleport : taches du ped reinitialisees");
 }
 

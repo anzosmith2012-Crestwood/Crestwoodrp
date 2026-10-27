@@ -1305,10 +1305,14 @@ void ScrSetPlayerPos(RPCParameters* rpcParams)
 
     pLocalPlayer->DisableSurf();
 
-    if(pLocalPlayer->GetPlayerPed()->m_pPed->IsInVehicle())
-        pLocalPlayer->GetPlayerPed()->RemoveFromVehicleAndPutAt(vecPos.x, vecPos.y, vecPos.z);
+    // Garde : teleport pendant un respawn / une mort -> ped ou entite GTA pas encore (ou plus) valide
+    CPlayerPed* pLocalPed = pLocalPlayer->GetPlayerPed();
+    if (!pLocalPed || !pLocalPed->m_pPed) return;
+
+    if(pLocalPed->m_pPed->IsInVehicle())
+        pLocalPed->RemoveFromVehicleAndPutAt(vecPos.x, vecPos.y, vecPos.z);
     else
-        pLocalPlayer->GetPlayerPed()->m_pPed->SetPosn(vecPos.x, vecPos.y, vecPos.z);
+        pLocalPed->m_pPed->SetPosn(vecPos.x, vecPos.y, vecPos.z);
 	CrestwoodArmFallGuard(4000);
 }
 // 0.3.7

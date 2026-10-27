@@ -169,5 +169,6 @@ const SCRIPT_COMMAND task_pick_up_object					= { 0x070A, "iifffiissi" };
 const SCRIPT_COMMAND toggle_actor_cellphone					= { 0x0729, "ii" }; // actor handle, start
 const SCRIPT_COMMAND is_actor_colliding_with_car			= { 0x0547, "ii" }; // actor handle, vehicle handle
 const SCRIPT_COMMAND clear_char_tasks 						= { 0x0687, "i" };
+const SCRIPT_COMMAND clear_char_tasks_immediately 		= { 0x0792, "i" }; // actor handle
 const SCRIPT_COMMAND enter_passenger_driveby   			= { 0x0713, "iiiffffiii" };
 const SCRIPT_COMMAND force_car_lights = { 0x067F, "ii" };
