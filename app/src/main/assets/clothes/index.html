@@ -443,8 +443,12 @@
   };
 
   // ---- Boutons ----
+  var genderLockUntil = 0;   // le jeu recree le modele 3D : pas de clics en rafale
   function setGender(g) {
     if (state.gender === g) return;
+    var nowMs = Date.now();
+    if (nowMs < genderLockUntil) { toast('Changement en cours…'); return; }
+    genderLockUntil = nowMs + 1400;
     state.gender = g;
     renderGender();
     try { native.setGender(g); } catch (e) {}

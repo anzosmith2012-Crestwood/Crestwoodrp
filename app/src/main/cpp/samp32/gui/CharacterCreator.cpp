@@ -231,6 +231,15 @@ namespace {
 
 	// Campos do modal
 	int g_gender = 0; // 0 = masculino, 1 = feminino
+
+	// Changement de corps (editeur HTML) en deux temps, pour ne pas detruire/recreer le modele du ped
+	// et lui reposer les textures dans la meme image (plantage vu apres SetModelIndex(7) : _rwFrameSyncDirty / CRealTimeShadow).
+	//   phase 1 : on change le modele (anti-rebond de 900 ms entre deux changements, le dernier clic gagne)
+	//   phase 2 : ~350 ms plus tard, quand le nouveau clump est stable, on pose la peau / les vetements
+	int      g_pendingGender        = -1;
+	uint32_t g_lastGenderSwitchTick = 0;
+	uint32_t g_applyAtTick          = 0;
+	int      g_applyRetries         = 0;
 	char g_nameBuf[64] = "";
 	char g_lastNameBuf[64] = "";
 	int g_day = 0;
@@ -375,7 +384,7 @@ namespace {
 	// Troca o modelo do ped local para o do gênero escolhido (preview ao vivo).
 	// 163 = masculino (bmyboun), 9 = feminino (bfori) — os skins suportados
 	// pelo sistema de clothes.
-	void PreviewGender(int gender, bool dressed = false)
+	void PreviewGender(int gender, bool dressed = false, bool deferApply = false)
 	{
 		ClothesCustomization::Reset(gender);
 		if (dressed) {
@@ -396,7 +405,8 @@ namespace {
 				ped->SetModelIndex(target);
 			}
 		}
-		ClothesCustomization::ApplyCurrent();
+		// deferApply : l'appelant pose la peau plus tard (voir RenderHtmlEditor, phase 2).
+		if (!deferApply) ClothesCustomization::ApplyCurrent();
 	}
 
 	// Boutons de genre : ligne 1 HOMME / HOMME 2 / HOMME 3, ligne 2 FEMME / FEMME 2 (SkinBodies.h).
@@ -915,6 +925,9 @@ namespace {
 	void HtmlOpen()
 	{
 		g_htmlShown = true;
+		g_pendingGender = -1;
+		g_applyAtTick = 0;
+		g_applyRetries = 0;
 		{
 			std::lock_guard<std::mutex> lock(g_htmlMutex);
 			g_htmlQueue.clear();
@@ -949,13 +962,8 @@ namespace {
 				if (ClothesCustomization::SetOption(c.key, c.value)) dirty = true;
 			}
 			else if (c.type == CharacterCreator::kHtmlSetGender) {
-				const uint16_t model = LocalModelId();
-				const int gender = SkinBodies::IsValidGender(c.value) ? c.value : 0;   // voir SkinBodies.h (0..4)
-				if (SkinBodies::IsCivilBody(model) && g_gender != gender) {
-					g_gender = gender;
-					PreviewGender(gender, true);
-					dirty = true;
-				}
+				// Pas de changement de modele ici : on memorise (le dernier clic gagne), traite apres la boucle.
+				g_pendingGender = SkinBodies::IsValidGender(c.value) ? c.value : 0;   // voir SkinBodies.h (0..4)
 			}
 			else if (c.type == CharacterCreator::kHtmlSave) {
 				SendEditorSave();
@@ -974,6 +982,48 @@ namespace {
 				return;
 			}
 		}
+
+		const uint32_t nowTick = GetTickCount();
+
+		// Phase 1 : changement du modele 3D.
+		if (g_pendingGender >= 0 && g_applyAtTick == 0 && nowTick - g_lastGenderSwitchTick >= 900) {
+			const int gender = g_pendingGender;
+			g_pendingGender = -1;
+			if (LocalPedStable() && SkinBodies::IsCivilBody(LocalModelId()) && g_gender != gender) {
+				g_gender = gender;
+				g_lastGenderSwitchTick = nowTick;
+				PreviewGender(gender, true, true);   // modele seulement, la peau est posee en phase 2
+				g_applyAtTick = nowTick + 350;
+				g_applyRetries = 0;
+			}
+			else {
+				dirty = true;   // refus : la page se resynchronise sur le corps reel
+			}
+		}
+
+		// Phase 2 : le nouveau clump est stable -> peau + vetements.
+		if (g_applyAtTick != 0 && nowTick >= g_applyAtTick) {
+			if (!LocalPedStable() && g_applyRetries < 20) {
+				++g_applyRetries;
+				g_applyAtTick = nowTick + 150;
+			}
+			else {
+				g_applyAtTick = 0;
+				const uint16_t target = SkinBodies::ModelOfGender(g_gender);
+				const uint16_t actual = LocalModelId();
+				CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
+				RwObject* clump = (ped && ped->m_pPed) ? ped->m_pPed->m_pRwObject : nullptr;
+				// Diagnostic : textures reellement presentes sur le modele charge (body.torso1 ... = corps AVZ installe).
+				Log("[clothes] corps %d : modele attendu %u, reel %u | %s", g_gender, (unsigned) target, (unsigned) actual,
+					BrlTextureShader::DebugRwObjectTextures(clump, 10).c_str());
+				if (actual != target && SkinBodies::IsCivilBody(actual)) {
+					g_gender = SkinBodies::GenderOfModel(actual);   // le moteur n'a pas pu charger ce corps
+				}
+				ClothesCustomization::ApplyCurrent();
+				dirty = true;
+			}
+		}
+
 		if (dirty) HtmlPushState();
 	}
 }
