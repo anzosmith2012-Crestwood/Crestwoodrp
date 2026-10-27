@@ -1,3 +1,4 @@
+#include <utility>
 #include "BrlTextureShader.h"
 
 #include <algorithm>
@@ -78,11 +79,20 @@ namespace {
 		return value;
 	}
 
+	// Nom de materiau compare sans casse et avec '.' == '_' : les corps du pack AVZ
+	// (Femme 2 / Homme 3) nomment leurs parties "body.torso1", le catalogue "body_torso1".
+	std::string MaterialKey(std::string value)
+	{
+		value = NormalizeName(std::move(value));
+		std::replace(value.begin(), value.end(), '.', '_');
+		return value;
+	}
+
 	bool TextureMatches(RwTexture* texture, const std::string& sourceTexture)
 	{
 		if (sourceTexture.empty() || sourceTexture == "*") return true;
 		if (!texture) return false;
-		return NormalizeName(texture->name) == NormalizeName(sourceTexture);
+		return MaterialKey(texture->name) == MaterialKey(sourceTexture);
 	}
 
 	bool MaterialMatches(RpMaterial* material, uint16_t, int, const std::string& sourceTexture)
@@ -90,10 +100,10 @@ namespace {
 		if (!material) return false;
 		if (sourceTexture.empty() || sourceTexture == "*") return true;
 
-		const std::string normalizedSource = NormalizeName(sourceTexture);
+		const std::string normalizedSource = MaterialKey(sourceTexture);
 
 		if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) {
-			if (NormalizeName(it->second) == normalizedSource) return true;
+			if (MaterialKey(it->second) == normalizedSource) return true;
 		}
 
 		if (TextureMatches(material->texture, sourceTexture)) return true;

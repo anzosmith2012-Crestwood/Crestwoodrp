@@ -2,6 +2,7 @@
 #include "SkinRegistry.h"
 #include "ClothesCatalog.h"
 #include "ClothesAvz.h"
+#include "SkinBodies.h"
 
 #include <algorithm>
 #include <array>
@@ -403,13 +404,20 @@ namespace {
 	uint16_t g_ctxModel = 0;
 	std::unordered_map<uint16_t, std::unordered_map<std::string, std::string>> g_remoteApplied;
 
-	uint16_t CurrentLocalModelId()
+	// Vrai skin du ped (7, 12, 163...).
+	uint16_t RealLocalModelId()
 	{
 		if (g_ctxModel != 0) return g_ctxModel;
 		if (!pGame) return 0;
 		CPlayerPed* ped = pGame->FindPlayerPed();
 		if (!ped || !ped->m_pPed) return 0;
 		return static_cast<uint16_t>(ped->m_pPed->m_nModelIndex);
+	}
+
+	// Skin dont on utilise le catalogue : Homme 3 (7) -> 163, Femme 2 (12) -> 9 (SkinBodies.h).
+	uint16_t CurrentLocalModelId()
+	{
+		return SkinBodies::ClothesBase(RealLocalModelId());
 	}
 
 	bool CurrentLocalPedReady()
@@ -952,8 +960,11 @@ namespace {
 		if (g_look.topStyle > 0) {
 			g_look.topColor = ClampU8(g_look.topColor, 1, ClothesCatalog::kTop[g_look.topStyle - 1].variants);
 		}
-		g_look.bottomStyle = ClampU8(g_look.bottomStyle, 1, ClothesCatalog::Count(ClothesCatalog::kBottom));
-		g_look.bottomColor = ClampU8(g_look.bottomColor, 1, ClothesCatalog::kBottom[g_look.bottomStyle - 1].variants);
+		// bas 0 = sous-vetement (le corps nu du modele porte deja un calecon)
+		g_look.bottomStyle = ClampU8(g_look.bottomStyle, 0, ClothesCatalog::Count(ClothesCatalog::kBottom));
+		if (g_look.bottomStyle > 0) {
+			g_look.bottomColor = ClampU8(g_look.bottomColor, 1, ClothesCatalog::kBottom[g_look.bottomStyle - 1].variants);
+		}
 		g_look.shoesStyle = ClampU8(g_look.shoesStyle, 0, ClothesCatalog::Count(ClothesCatalog::kShoes));
 		if (g_look.shoesStyle > 0) {
 			g_look.shoesColor = ClampU8(g_look.shoesColor, 1, ClothesCatalog::kShoes[g_look.shoesStyle - 1].variants);
@@ -1197,13 +1208,14 @@ void ClothesCustomization::Reset(int gender)
 	g_look.eyebrowStyle = 0;
 	g_look.eyebrowColor = 1;
 	if (gender == 2) {
-		// Homme Crestwood (skin 289, vetements Clothes.zip) : habille d'office
-		g_look.topStyle = 1;
-		g_look.bottomStyle = 2;
-		g_look.shoesStyle = 2;
+		// Homme Crestwood (skin 289 / zero, vetements Clothes.zip) : demarre en sous-vetement
+		g_look.topStyle = 0;
+		g_look.bottomStyle = 0;
+		g_look.shoesStyle = 0;
 		g_look.beardStyle = 0;
+		g_look.eyebrowStyle = 0;
 	}
-	else if (gender == 1) {
+	else if (SkinBodies::IsFemaleGender(gender)) {   // Femme (9) / Femme 2 (12)
 		g_look.beardStyle = 0;
 		g_look.makeupStyle = 0;
 		g_look.makeupColor = 1;
@@ -1226,8 +1238,7 @@ void ClothesCustomization::ClearLocal()
 
 bool ClothesCustomization::IsSupportedSkin(uint16_t modelId)
 {
-	return modelId == 9 || modelId == 163 || modelId == 246 || modelId == 280 ||
-		modelId == ClothesCatalog::kCustomMaleSkinId;
+	return SkinBodies::IsCivilBody(modelId) || modelId == 246 || modelId == 280;
 }
 
 bool ClothesCustomization::IsSupportedLocalSkin()
@@ -1368,20 +1379,21 @@ void ClothesCustomization::RenderPanel()
 	ImGui::BeginChild("clothes_scroll", ImVec2(0.0f, 0.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
 	// Nom du skin affiché en jeu (registre SkinRegistry.h)
-	const SkinRegistry::Entry* skinInfo = SkinRegistry::Find(modelId);
+	const uint16_t realModelId = RealLocalModelId();
+	const SkinRegistry::Entry* skinInfo = SkinRegistry::Find(realModelId);
 	{
 		char fallback[16]{};
 		ImGui::TextColored(ImVec4(0.0f, 0.85f, 0.45f, 1.0f), "SKIN : %s (ID %d)",
-			SkinRegistry::Name(modelId, fallback, sizeof(fallback)), static_cast<int>(modelId));
+			SkinRegistry::Name(realModelId, fallback, sizeof(fallback)), static_cast<int>(realModelId));
 		ImGui::Separator();
 	}
 
 	if (!supportedSkin) {
 		if (skinInfo) {
-			ImGui::TextWrapped("Skin fixe : la personnalisation de la peau et des vêtements n'est disponible que pour les skins de base (9, 163, 246, 280 et 289).");
+			ImGui::TextWrapped("Skin fixe : la personnalisation de la peau et des vêtements n'est disponible que pour les skins de base (7, 9, 12, 163, 246, 280 et 289).");
 		}
 		else {
-			ImGui::TextWrapped("Skin ID %d absent du registre. Ajoutez-le dans SkinRegistry.h, data/skins.dat et skins.inc.", static_cast<int>(modelId));
+			ImGui::TextWrapped("Skin ID %d absent du registre. Ajoutez-le dans SkinRegistry.h, data/skins.dat et skins.inc.", static_cast<int>(realModelId));
 		}
 	}
 	else if (customSkin) {
@@ -1401,10 +1413,12 @@ void ClothesCustomization::RenderPanel()
 			DrawSelector("Couleur du haut", g_look.topColor, 1, CC::kTop[g_look.topStyle - 1].variants);
 			DrawNameLine("Couleur du haut", CC::kTop[g_look.topStyle - 1].variantNames[g_look.topColor - 1]);
 		}
-		DrawSelectorResettingColor("Bas", g_look.bottomStyle, g_look.bottomColor, 1, CC::Count(CC::kBottom));
-		DrawNameLine("Bas", CC::kBottom[g_look.bottomStyle - 1].name);
-		DrawSelector("Couleur du bas", g_look.bottomColor, 1, CC::kBottom[g_look.bottomStyle - 1].variants);
-		DrawNameLine("Couleur du bas", CC::kBottom[g_look.bottomStyle - 1].variantNames[g_look.bottomColor - 1]);
+		DrawSelectorResettingColor("Bas", g_look.bottomStyle, g_look.bottomColor, 0, CC::Count(CC::kBottom));
+		DrawNameLine("Bas", g_look.bottomStyle > 0 ? CC::kBottom[g_look.bottomStyle - 1].name : "Sous-vêtement");
+		if (g_look.bottomStyle > 0) {
+			DrawSelector("Couleur du bas", g_look.bottomColor, 1, CC::kBottom[g_look.bottomStyle - 1].variants);
+			DrawNameLine("Couleur du bas", CC::kBottom[g_look.bottomStyle - 1].variantNames[g_look.bottomColor - 1]);
+		}
 		DrawSelectorResettingColor("Chaussures", g_look.shoesStyle, g_look.shoesColor, 0, CC::Count(CC::kShoes));
 		DrawNameLine("Chaussures", g_look.shoesStyle > 0 ? CC::kShoes[g_look.shoesStyle - 1].name : "Pieds nus");
 		if (g_look.shoesStyle > 0) {
@@ -1649,8 +1663,10 @@ namespace {
 			if (g_look.topStyle > 0) {
 				f.push_back({ "topColor", "Couleur du haut", "haut", &g_look.topColor, 1, CC::kTop[g_look.topStyle - 1].variants, nullptr });
 			}
-			f.push_back({ "bottomStyle", "Bas", "bas", &g_look.bottomStyle, 1, CC::Count(CC::kBottom), &g_look.bottomColor });
-			f.push_back({ "bottomColor", "Couleur du bas", "bas", &g_look.bottomColor, 1, CC::kBottom[g_look.bottomStyle - 1].variants, nullptr });
+			f.push_back({ "bottomStyle", "Bas", "bas", &g_look.bottomStyle, 0, CC::Count(CC::kBottom), &g_look.bottomColor });
+			if (g_look.bottomStyle > 0) {
+				f.push_back({ "bottomColor", "Couleur du bas", "bas", &g_look.bottomColor, 1, CC::kBottom[g_look.bottomStyle - 1].variants, nullptr });
+			}
 			f.push_back({ "shoesStyle", "Chaussures", "chaussures", &g_look.shoesStyle, 0, CC::Count(CC::kShoes), &g_look.shoesColor });
 			if (g_look.shoesStyle > 0) {
 				f.push_back({ "shoesColor", "Couleur des chaussures", "chaussures", &g_look.shoesColor, 1, CC::kShoes[g_look.shoesStyle - 1].variants, nullptr });
@@ -1707,9 +1723,11 @@ std::string ClothesCustomization::BuildOptionsJson()
 	CollectOptionFields(fields);
 
 	const uint16_t modelId = CurrentLocalModelId();
-	std::string json = "{\"model\":" + std::to_string(static_cast<int>(modelId));
-	json += ",\"gender\":" + std::string(modelId == 9 || modelId == 246 ? "1" : (modelId == ClothesCatalog::kCustomMaleSkinId ? "2" : "0"));
-	json += ",\"canSwitchGender\":" + std::string(modelId == 9 || modelId == 163 || modelId == ClothesCatalog::kCustomMaleSkinId ? "true" : "false");
+	const uint16_t realModelId = RealLocalModelId();
+	std::string json = "{\"model\":" + std::to_string(static_cast<int>(realModelId));
+	// genre : 0 Homme, 1 Femme, 2 Homme 2 (289), 3 Femme 2 (12), 4 Homme 3 (7) - voir SkinBodies.h
+	json += ",\"gender\":" + std::to_string(realModelId == 246 ? 1 : SkinBodies::GenderOfModel(realModelId));
+	json += ",\"canSwitchGender\":" + std::string(SkinBodies::IsCivilBody(realModelId) ? "true" : "false");
 	json += ",\"supported\":" + std::string(IsSupportedSkin(modelId) ? "true" : "false");
 	json += ",\"fields\":[";
 	for (size_t i = 0; i < fields.size(); ++i) {

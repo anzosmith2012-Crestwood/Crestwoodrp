@@ -119,6 +119,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private Runnable facWatchdog;
     // Menu RP HTML (assets/rp/index.html) : accueil, animations, factures, annonces, urgences, personnage ("@rp", 9690-9692)
     private boolean rpOpen;
+    // Dialogue de PNJ (assets/npc/index.html) : location de BMX a l'aeroport... ("@npc", 9710 ouvrir / 9712 fermer)
+    private boolean npcOpen;
+    private boolean npcReady;
+    private String pendingNpcJson;
     private volatile boolean rpReady;
     // Telephone (assets/phone/index.html + net.js) : evenements serveur "@phone" 9700, actions /phoneact
     private volatile boolean phoneReady;
@@ -242,6 +246,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 handleJobDialog(dialogId, content);
                 return;
             }
+        }
+        // PNJ : ids 9710 (ouvrir) / 9712 (fermer), titre "@npc", contenu JSON (nom, texte, choix).
+        if (dialogId == 9710 || dialogId == 9712) {
+            handleNpcDialog(dialogId, content);
+            return;
         }
         // Telephone : id 9700, titre "@phone", contenu JSON {"ev":...} (appels, SMS, Wave, urgences)
         if (dialogId == 9700) {
@@ -745,6 +754,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
         hudWebView.addJavascriptInterface(new SampRpBridge(), "SampRp");
+        hudWebView.addJavascriptInterface(new SampNpcBridge(), "SampNpc");
         hudWebView.addJavascriptInterface(new SampPhoneBridge(), "SampPhone");
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
         hudWebView.addJavascriptInterface(new SampHudBridge(), "SampHud");
@@ -1869,6 +1879,98 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
+    // ---- Dialogue de PNJ (page assets/npc/index.html) ----
+    // La camera du jeu est deja sur le visage du PNJ (serveur) : la page est transparente,
+    // seule la bulle de dialogue en bas de l'ecran est dessinee.
+    private void handleNpcDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9712) closeNpcPage(false);
+            else openNpcPage(json);
+        });
+    }
+
+    private void openNpcPage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        String curUrl = hudWebView.getUrl();
+        if (npcOpen && curUrl != null && curUrl.endsWith("npc/index.html")) {
+            if (npcReady) hudWebView.evaluateJavascript("window.NpcApp && NpcApp.open(" + JSONObject.quote(json) + ")", null);
+            else pendingNpcJson = json;
+            return;
+        }
+        Log.i(TAG, "[npc] ouverture du dialogue");
+        npcOpen = true;
+        npcReady = false;
+        pendingNpcJson = json;
+        configOpen = true;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        hudWebView.loadUrl("file:///android_asset/npc/index.html");
+        // Securite : si la page ne s'affiche pas, on rend la main au joueur (sinon il resterait fige).
+        authHandler.postDelayed(() -> {
+            if (npcOpen && !npcReady) {
+                Log.e(TAG, "[npc] la page ne s'est pas affichee a temps -> fermeture");
+                closeNpcPage(true);
+            }
+        }, 5000);
+    }
+
+    private void closeNpcPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = npcOpen;
+            npcOpen = false;
+            npcReady = false;
+            pendingNpcJson = null;
+            String curUrl = hudWebView.getUrl();
+            if (curUrl != null && curUrl.endsWith("npc/index.html")) {
+                configOpen = false;
+                hudWebView.setFullscreenPage(false);
+                hudWebView.setPhonePage(false);
+                hudWebView.setVisibility(View.VISIBLE);
+                hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            }
+            if (notifyServer && wasOpen) sendHudCommand("/npcact close");
+        });
+    }
+
+    private final class SampNpcBridge {
+        // JS -> serveur : /npcact <choix>. Le serveur re-verifie tout (distance, argent...).
+        @JavascriptInterface public void choose(String id) {
+            String c = id == null ? "" : id.replaceAll("[^a-z0-9_]", "");
+            if (c.isEmpty() || c.length() > 16) c = "cancel";
+            final String cmd = "/npcact " + c;
+            runOnUiThread(() -> {
+                // la page se ferme tout de suite ; le serveur rend la camera et peut en rouvrir une autre
+                npcOpen = false;
+                npcReady = false;
+                String curUrl = hudWebView == null ? null : hudWebView.getUrl();
+                if (hudWebView != null && curUrl != null && curUrl.endsWith("npc/index.html")) {
+                    configOpen = false;
+                    hudWebView.setFullscreenPage(false);
+                    hudWebView.loadUrl("file:///android_asset/hud/index.html");
+                }
+                sendHudCommand(cmd);
+            });
+        }
+
+        @JavascriptInterface public void close() {
+            closeNpcPage(true);
+        }
+
+        @JavascriptInterface public void ready() {
+            npcReady = true;
+            final String pend = pendingNpcJson;
+            pendingNpcJson = null;
+            runOnUiThread(() -> {
+                if (pend != null && hudWebView != null) hudWebView.evaluateJavascript("window.NpcApp && NpcApp.open(" + JSONObject.quote(pend) + ")", null);
+            });
+        }
+    }
+
     private final class SampRpBridge {
         // JS -> serveur : /rpact <action> [argument]. Liste blanche d'actions ; le serveur re-verifie tout
         // (distance, argent, faction, service...).
@@ -2581,7 +2683,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         // JS -> moteur : 0 homme / 1 femme
         @JavascriptInterface public void setGender(int gender) {
-            sendClothesCommand(1, "", (gender == 1 || gender == 2) ? gender : 0);   // 0 homme, 1 femme, 2 homme Crestwood (289)
+            sendClothesCommand(1, "", (gender >= 0 && gender <= 4) ? gender : 0);   // 0 homme, 1 femme, 2 homme 2 (289), 3 femme 2 (12), 4 homme 3 (7)
         }
 
         @JavascriptInterface public void save() {

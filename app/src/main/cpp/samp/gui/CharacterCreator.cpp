@@ -1,4 +1,5 @@
 #include "CharacterCreator.h"
+#include "SkinBodies.h"
 
 #include <algorithm>
 #include <array>
@@ -389,13 +390,38 @@ namespace {
 			// Retire les textures posees sur l'ancien modele AVANT de le remplacer
 			// (sinon le shader garde des pointeurs vers des materiaux liberes).
 			BrlTextureShader::ResetLocalPlayer();
-			const uint32_t target = gender == 1 ? 9 : (gender == 2 ? 289 : 163);   // 2 = Homme Crestwood (skin 289, vetements Clothes.zip)
+			const uint32_t target = SkinBodies::ModelOfGender(gender);   // 0 Homme 163, 1 Femme 9, 2 Homme 2 289, 3 Femme 2 12, 4 Homme 3 7
 			// Ne recree le modele que s'il change vraiment (HOMME deja actif = rien a faire).
 			if (ped->m_pPed->m_nModelIndex != target) {
 				ped->SetModelIndex(target);
 			}
 		}
 		ClothesCustomization::ApplyCurrent();
+	}
+
+	// Boutons de genre : ligne 1 HOMME / HOMME 2 / HOMME 3, ligne 2 FEMME / FEMME 2 (SkinBodies.h).
+	// dressed = editeur de vetements (on garde le personnage habille).
+	void GenderButtons(float width, float height, bool dressed)
+	{
+		struct Btn { const char* label; int gender; };
+		static constexpr Btn kRows[2][3] = {
+			{ { "HOMME", 0 }, { "HOMME 2", 2 }, { "HOMME 3", 4 } },
+			{ { "FEMME", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },
+		};
+		const float w = (width - 2.0f * ImGui::GetStyle().ItemSpacing.x) / 3.0f;
+		for (int row = 0; row < 2; ++row) {
+			for (int col = 0; col < 3; ++col) {
+				const Btn& b = kRows[row][col];
+				if (!b.label) continue;
+				if (col > 0) ImGui::SameLine();
+				ImGui::PushStyleColor(ImGuiCol_Button, g_gender == b.gender ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
+				if (ImGui::Button(b.label, ImVec2(w, height))) {
+					if (!dressed || g_gender != b.gender) { g_gender = b.gender; PreviewGender(b.gender, dressed); }
+				}
+				ImGui::PopStyleColor(2);
+			}
+		}
 	}
 
 	// Modèle 3D actuel du ped local (0 si indisponible).
@@ -430,7 +456,7 @@ namespace {
 		SetPedVisible(true);
 
 		uint16_t model = LocalModelId();
-		const bool supported = (model == 9 || model == 163 || model == 246 || model == 280 || model == 289);
+		const bool supported = SkinBodies::IsCivilBody(model) || model == 246 || model == 280;
 		if (!supported) {
 			// Modèle non géré (ex. skin par défaut) : on passe en homme habillé.
 			g_gender = 0;
@@ -438,7 +464,7 @@ namespace {
 			model = LocalModelId();
 		}
 		else {
-			g_gender = (model == 9) ? 1 : (model == 289 ? 2 : 0);
+			g_gender = SkinBodies::GenderOfModel(model);
 			ClothesCustomization::ApplyCurrent(); // ré-applique l'apparence en cours
 		}
 
@@ -752,20 +778,7 @@ namespace {
 			const float fullW = panelW - 18.0f;
 
 			ImGui::TextColored(ImVec4(0.48f, 0.53f, 0.50f, 1.0f), "GENRE");
-			ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 0 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
-			if (ImGui::Button("HOMME", ImVec2(fullW * 0.315f, 43.0f))) { g_gender = 0; PreviewGender(0); }
-			ImGui::PopStyleColor(2);
-			ImGui::SameLine();
-			ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 2 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
-			if (ImGui::Button("HOMME 2", ImVec2(fullW * 0.315f, 43.0f))) { g_gender = 2; PreviewGender(2); }
-			ImGui::PopStyleColor(2);
-			ImGui::SameLine();
-			ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 1 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
-			if (ImGui::Button("FEMME", ImVec2(fullW * 0.315f, 43.0f))) { g_gender = 1; PreviewGender(1); }
-			ImGui::PopStyleColor(2);
+			GenderButtons(fullW, 43.0f, false);
 			ImGui::Spacing();
 
 			std::string nameLabel = g_nameBuf[0] ? g_nameBuf : "Saisissez votre prénom";
@@ -827,20 +840,9 @@ namespace {
 			ImGui::TextColored(ImVec4(0.45f, 0.50f, 0.48f, 1.0f), g_testMode ? "Les changements sont visibles en direct. Appuyez sur ENREGISTRER pour les garder." : "Choisissez l'apparence qui vous représente.");
 			ImGui::Spacing();
 			const uint16_t editModel = LocalModelId();
-			if (g_testMode && (editModel == 9 || editModel == 163 || editModel == 289)) {
+			if (g_testMode && SkinBodies::IsCivilBody(editModel)) {
 				// Changement homme / femme (les skins de police ne sont pas concernés).
-				const float halfW = (panelW - 18.0f) * 0.315f;
-				ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 0 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
-				if (ImGui::Button("HOMME", ImVec2(halfW, 38.0f))) { if (g_gender != 0) { g_gender = 0; PreviewGender(0, true); } }
-				ImGui::PopStyleColor();
-				ImGui::SameLine();
-				ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 2 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
-				if (ImGui::Button("HOMME 2", ImVec2(halfW, 38.0f))) { if (g_gender != 2) { g_gender = 2; PreviewGender(2, true); } }
-				ImGui::PopStyleColor();
-				ImGui::SameLine();
-				ImGui::PushStyleColor(ImGuiCol_Button, g_gender == 1 ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
-				if (ImGui::Button("FEMME", ImVec2(halfW, 38.0f))) { if (g_gender != 1) { g_gender = 1; PreviewGender(1, true); } }
-				ImGui::PopStyleColor();
+				GenderButtons(panelW - 18.0f, 38.0f, true);
 				ImGui::Spacing();
 			}
 			ImGui::BeginChild("create_scroll", ImVec2(0.0f, 0.0f), false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
@@ -948,8 +950,8 @@ namespace {
 			}
 			else if (c.type == CharacterCreator::kHtmlSetGender) {
 				const uint16_t model = LocalModelId();
-				const int gender = (c.value == 1 || c.value == 2) ? c.value : 0;   // 0 homme, 1 femme, 2 homme Crestwood (289)
-				if ((model == 9 || model == 163 || model == 289) && g_gender != gender) {
+				const int gender = SkinBodies::IsValidGender(c.value) ? c.value : 0;   // voir SkinBodies.h (0..4)
+				if (SkinBodies::IsCivilBody(model) && g_gender != gender) {
 					g_gender = gender;
 					PreviewGender(gender, true);
 					dirty = true;

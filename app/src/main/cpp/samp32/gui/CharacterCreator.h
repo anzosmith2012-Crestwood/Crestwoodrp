@@ -54,7 +54,7 @@ public:
     // Commandes du panneau HTML des vetements (assets/clothes/index.html), recues du thread Java.
     // Memorisees puis executees dans Render() (thread du jeu).
     static constexpr int kHtmlSetOption = 0; // key + value
-    static constexpr int kHtmlSetGender = 1; // value : 0 homme / 1 femme / 2 homme Crestwood (289)
+    static constexpr int kHtmlSetGender = 1; // value : 0 homme / 1 femme / 2 homme 2 (289) / 3 femme 2 (12) / 4 homme 3 (7) - SkinBodies.h
     static constexpr int kHtmlSave      = 2; // ENREGISTRER
     static constexpr int kHtmlCancel    = 3; // ANNULER
     static constexpr int kHtmlUnavailable = 4; // la page HTML n'a pas pu s'afficher : repli sur le panneau ImGui

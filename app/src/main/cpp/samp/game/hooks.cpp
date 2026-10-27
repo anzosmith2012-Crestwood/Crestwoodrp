@@ -1921,41 +1921,13 @@ void RLEDecompress_hook(uint8_t* pDest, size_t uiDestSize, const uint8_t* pSrc, 
 //   1) ecriture au-dela du buffer destination (CTouchInterface::CreateAll)  -> borne par pEnd ;
 //   2) LECTURE au-dela de la fin des donnees compressees (UpdateTextureStreaming, apres DoInitStuff)
 //      quand la taille destination est plus grande que ce que contiennent les donnees (ex. chaine de
-//      mipmaps incomplete). On ne connait pas la taille source : on verifie donc par mincore() que les
-//      pages lues sont bien mappees, et on arrete proprement (reste de la texture mis a zero) sinon.
+//      mipmaps incomplete). On ne connait pas la taille source : on verifie donc (MemProbe.h) que les
+//      pages lues sont LISIBLES (mincore ne voyait pas les pages de garde PROT_NONE de Scudo), et on arrete proprement (reste de la texture mis a zero) sinon.
 // Android <= 10 (jemalloc) lisait/ecrasait la memoire voisine sans planter.
 // Resultat identique a l'original pour des donnees valides. Ne rappelle pas l'original (Redirect) :
 // arguments 32 bits comme dans la signature (Phjpkhjj).
 // ---------------------------------------------------------------------------------------------
-namespace {
-    // Garde de lecture de la source : memorise la fin de la zone deja verifiee comme mappee.
-    struct RleSrcGuard {
-        uintptr_t verifiedEnd = 0;
-
-        static bool PageMapped(uintptr_t page) {
-            unsigned char vec = 0;
-            return mincore(reinterpret_cast<void*>(page), 1, &vec) == 0;
-        }
-
-        // true si [p, p+len) est entierement lisible.
-        bool Ensure(const uint8_t* p, size_t len) {
-            const uintptr_t pageSize = (uintptr_t)getpagesize();
-            const uintptr_t need = (uintptr_t)p + len;
-            if (need <= verifiedEnd) return true;
-
-            uintptr_t page = (uintptr_t)p & ~(pageSize - 1);
-            if (verifiedEnd > page) page = verifiedEnd; // verifiedEnd est toujours aligne sur une page
-            const uintptr_t endPage = (need + pageSize - 1) & ~(pageSize - 1);
-
-            while (page < endPage) {
-                if (!PageMapped(page)) return false;
-                page += pageSize;
-                verifiedEnd = page;
-            }
-            return true;
-        }
-    };
-}
+#include "MemProbe.h"   // test de lecture fiable (pages de garde Scudo, Android 11+)
 
 void RLEDecompress_safe(uint8_t* pDest, uint32_t uiDestSize, const uint8_t* pSrc, uint32_t uiSegSize, uint32_t uiEscape)
 {
@@ -1964,7 +1936,7 @@ void RLEDecompress_safe(uint8_t* pDest, uint32_t uiDestSize, const uint8_t* pSrc
     uint8_t* const pEnd = pDest + uiDestSize;
     bool overflow = false;
     bool srcExhausted = false;
-    RleSrcGuard guard;
+    MemProbe::ReadGuard guard;
 
     while (pDest < pEnd) {
         if (!guard.Ensure(pSrc, 2)) { srcExhausted = true; break; }

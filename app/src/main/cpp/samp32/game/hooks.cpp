@@ -1728,32 +1728,11 @@ void (*RLEDecompress)(uint8_t* pDest, size_t uiDestSize, uint8_t const* pSrc, si
 // [Crestwood] meme decompression RLE bornee que le client 64 bits (crash Android 11+ / allocateur Scudo
 // a la creation des widgets tactiles et des textures). L'ancienne version se fiait a la taille du
 // DERNIER OS_FileRead, qui ne correspond pas toujours au buffer source : lecture hors memoire ou
-// texture vide. Ici chaque lecture de la source est verifiee page par page (mincore).
+// texture vide. Ici chaque lecture de la source est verifiee page par page (MemProbe.h : mincore ne voyait
+// pas les pages de garde PROT_NONE de Scudo et laissait planter).
 #include <sys/mman.h>
 #include <unistd.h>
-namespace {
-    struct RleSrcGuard32 {
-        uintptr_t verifiedEnd = 0;
-        static bool PageMapped(uintptr_t page) {
-            unsigned char vec = 0;
-            return mincore(reinterpret_cast<void*>(page), 1, &vec) == 0;
-        }
-        bool Ensure(const uint8_t* p, size_t len) {
-            const uintptr_t pageSize = (uintptr_t)getpagesize();
-            const uintptr_t need = (uintptr_t)p + len;
-            if (need <= verifiedEnd) return true;
-            uintptr_t page = (uintptr_t)p & ~(pageSize - 1);
-            if (verifiedEnd > page) page = verifiedEnd;
-            const uintptr_t endPage = (need + pageSize - 1) & ~(pageSize - 1);
-            while (page < endPage) {
-                if (!PageMapped(page)) return false;
-                page += pageSize;
-                verifiedEnd = page;
-            }
-            return true;
-        }
-    };
-}
+#include "MemProbe.h"   // test de lecture fiable (pages de garde Scudo, Android 11+)
 
 void RLEDecompress_hook(uint8_t* pDest, size_t uiDestSize, const uint8_t* pSrc, size_t uiSegSize, uint32_t uiEscape)
 {
@@ -1762,7 +1741,7 @@ void RLEDecompress_hook(uint8_t* pDest, size_t uiDestSize, const uint8_t* pSrc, 
     uint8_t* const pEnd = pDest + uiDestSize;
     bool overflow = false;
     bool srcExhausted = false;
-    RleSrcGuard32 guard;
+    MemProbe::ReadGuard guard;
 
     while (pDest < pEnd) {
         if (!guard.Ensure(pSrc, 2)) { srcExhausted = true; break; }

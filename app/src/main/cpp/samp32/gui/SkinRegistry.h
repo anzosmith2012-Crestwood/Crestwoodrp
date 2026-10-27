@@ -24,7 +24,9 @@ namespace SkinRegistry
     };
 
     static const Entry kEntries[] = {
+        { 7, "male01", "Homme 3 (corps AVZ)", Gender::Male, Category::Base, true },
         { 9, "bfori", "Femme (base création)", Gender::Female, Category::Base, true },
+        { 12, "bfyri", "Femme 2 (corps AVZ)", Gender::Female, Category::Base, true },
         { 10, "bfost", "Femme âgée", Gender::Female, Category::Civil, false },
         { 31, "dwfolc", "Habitante du désert", Gender::Female, Category::Civil, false },
         { 38, "hfori", "Femme latina chic", Gender::Female, Category::Civil, false },
@@ -80,7 +82,7 @@ namespace SkinRegistry
         { 285, "swat", "Policière SWAT", Gender::Female, Category::Police, false },
         { 286, "fbi", "Agente fédérale", Gender::Female, Category::Police, false },
         { 288, "dsher", "Pilote hélico police", Gender::Male, Category::Police, false },
-        { 289, "cwskin", "Homme Crestwood (clothes)", Gender::Male, Category::Custom, true },
+        { 289, "zero", "Homme 2 (Crestwood clothes)", Gender::Male, Category::Custom, true },
     };
 
     static const size_t kCount = sizeof(kEntries) / sizeof(kEntries[0]);
