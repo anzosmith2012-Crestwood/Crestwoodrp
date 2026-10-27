@@ -110,6 +110,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile boolean facReady;
     private volatile String pendingFacJson;
     private Runnable facWatchdog;
+    // Panneau des gangs HTML (assets/gang/index.html) : classement, territoires, membres ("@gang", 9720-9722)
+    private boolean gangOpen;
+    private volatile boolean gangReady;
+    private volatile String pendingGangJson;
+    private Runnable gangWatchdog;
     // Menu RP HTML (assets/rp/index.html) : accueil, animations, factures, annonces, urgences, personnage ("@rp", 9690-9692)
     private boolean rpOpen;
     // Dialogue de PNJ (assets/npc/index.html) : location de BMX a l'aeroport... ("@npc", 9710 ouvrir / 9712 fermer)
@@ -263,6 +268,14 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             final String capRp = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
             if (capRp.startsWith("@rp") || looksJson(content)) {
                 handleRpDialog(dialogId, content);
+                return;
+            }
+        }
+        // Panneau des gangs : ids 9720 (ouvrir), 9721 (mise a jour), 9722 (fermer), titre "@gang", contenu JSON.
+        if (dialogId >= 9720 && dialogId <= 9722) {
+            final String capGang = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capGang.startsWith("@gang") || looksJson(content)) {
+                handleGangDialog(dialogId, content);
                 return;
             }
         }
@@ -622,6 +635,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                     pendingFacJson = null;
                     view.evaluateJavascript("window.FacApp && FacApp.openFromNative(" + JSONObject.quote(facJsonPending) + ")", null);
                 }
+                String gangJsonPending = pendingGangJson;
+                if (gangJsonPending != null && url != null && url.endsWith("gang/index.html")) {
+                    pendingGangJson = null;
+                    view.evaluateJavascript("window.GangApp && GangApp.openFromNative(" + JSONObject.quote(gangJsonPending) + ")", null);
+                }
                 String govJsonPending = pendingGovJson;
                 if (govJsonPending != null && url != null && url.endsWith("gov/index.html")) {
                     pendingGovJson = null;
@@ -685,6 +703,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudWebView.addJavascriptInterface(new SampUiBridge(), "SampUi");
         hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
+        hudWebView.addJavascriptInterface(new SampGangBridge(), "SampGang");
         hudWebView.addJavascriptInterface(new SampRpBridge(), "SampRp");
         hudWebView.addJavascriptInterface(new SampNpcBridge(), "SampNpc");
         hudWebView.addJavascriptInterface(new SampPhoneBridge(), "SampPhone");
@@ -1453,6 +1472,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         uiReady = false;
         govOpen = false;
         facOpen = false;
+        gangOpen = false;
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
@@ -1542,6 +1562,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         govOpen = true;
         govReady = false;
         facOpen = false;
+        gangOpen = false;
         uiOpen = false;
         shopOpen = false;
         jobOpen = false;
@@ -1776,6 +1797,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         rpOpen = true;
         rpReady = false;
         facOpen = false;
+        gangOpen = false;
         govOpen = false;
         uiOpen = false;
         shopOpen = false;
@@ -2016,6 +2038,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         Log.i(TAG, "[faction] ouverture du panneau de faction");
         facOpen = true;
         facReady = false;
+        gangOpen = false;
         govOpen = false;
         uiOpen = false;
         shopOpen = false;
@@ -2107,6 +2130,129 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             facReady = true;
             runOnUiThread(() -> { if (facWatchdog != null) { authHandler.removeCallbacks(facWatchdog); facWatchdog = null; } });
             Log.i(TAG, "[faction] page affichee");
+        }
+    }
+
+    // ---- Gangs + guerre des territoires (page assets/gang/index.html) ----
+    private void handleGangDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9722) {
+                closeGangPage(false);
+            } else if (dialogId == 9720) {
+                openGangPage(json);
+            } else if (gangOpen) {
+                hudWebView.evaluateJavascript("window.GangApp && GangApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openGangPage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        String curUrl = hudWebView.getUrl();
+        if (gangOpen && gangReady && curUrl != null && curUrl.endsWith("gang/index.html")) {
+            hudWebView.evaluateJavascript("window.GangApp && GangApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        if (gangOpen && !gangReady && curUrl != null && curUrl.endsWith("gang/index.html")) {
+            pendingGangJson = json; // la page charge encore
+            return;
+        }
+        Log.i(TAG, "[gang] ouverture du panneau des gangs");
+        gangOpen = true;
+        gangReady = false;
+        facOpen = false;
+        govOpen = false;
+        uiOpen = false;
+        shopOpen = false;
+        jobOpen = false;
+        lockerOpen = false;
+        policeOpen = false;
+        configOpen = true;
+        invOpen = false;
+        bankOpen = false;
+        pharmacyOpen = false;
+        pendingGangJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        hudWebView.loadUrl("file:///android_asset/gang/index.html");
+        if (gangWatchdog != null) authHandler.removeCallbacks(gangWatchdog);
+        gangWatchdog = () -> {
+            if (gangOpen && !gangReady) {
+                Log.e(TAG, "[gang] la page ne s'est pas affichee a temps -> fermeture de secours");
+                closeGangPage(true);
+            }
+        };
+        authHandler.postDelayed(gangWatchdog, 5000);
+    }
+
+    private void closeGangPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = gangOpen;
+            if (gangWatchdog != null) { authHandler.removeCallbacks(gangWatchdog); gangWatchdog = null; }
+            gangOpen = false;
+            gangReady = false;
+            pendingGangJson = null;
+            String curUrl = hudWebView.getUrl();
+            // une autre page a pu s'ouvrir entre-temps : on ne la ferme pas
+            if (!wasOpen && (curUrl == null || !curUrl.endsWith("gang/index.html"))) return;
+            configOpen = false;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen) sendChatInput("/gangact close");
+        });
+    }
+
+    private final class SampGangBridge {
+        // JS -> serveur : /gangact <action> [argument]. Liste blanche ; le serveur re-verifie gang, grade et position.
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                String arg;
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                switch (t) {
+                    case "refresh": case "quit":
+                        arg = "";
+                        break;
+                    case "gps": case "attack": case "hq": case "invite":
+                        arg = o.optString("arg", "").replaceAll("[^0-9]", "");
+                        if (arg.length() > 4) arg = arg.substring(0, 4);
+                        break;
+                    case "promote": case "demote": case "kick":
+                        arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9_\\[\\].$@=()]", "");
+                        if (arg.length() > 24) arg = arg.substring(0, 24);
+                        if (arg.isEmpty()) return;
+                        break;
+                    default:
+                        return;
+                }
+                sendHudCommand("/gangact " + t + (arg.isEmpty() ? "" : " " + arg));
+            } catch (Exception e) {
+                Log.e(TAG, "gang action", e);
+            }
+        }
+
+        @JavascriptInterface public void close() {
+            closeGangPage(true);
+        }
+
+        @JavascriptInterface public void ready() {
+            gangReady = true;
+            final String pend = pendingGangJson;
+            runOnUiThread(() -> {
+                if (gangWatchdog != null) { authHandler.removeCallbacks(gangWatchdog); gangWatchdog = null; }
+                if (pend != null && hudWebView != null) {
+                    pendingGangJson = null;
+                    hudWebView.evaluateJavascript("window.GangApp && GangApp.openFromNative(" + JSONObject.quote(pend) + ")", null);
+                }
+            });
+            Log.i(TAG, "[gang] page affichee");
         }
     }
 
@@ -2676,6 +2822,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             uiOpen = false;
             govOpen = false;
             facOpen = false;
+            gangOpen = false;
             rpOpen = false;
             reportOpen = false;
             configOpen = false;
@@ -2729,6 +2876,10 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
         if (govOpen) {
             closeGovPage(true);
+            return;
+        }
+        if (gangOpen) {
+            closeGangPage(true);
             return;
         }
         if (facOpen) {

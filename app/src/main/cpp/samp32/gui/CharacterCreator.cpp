@@ -1014,7 +1014,7 @@ namespace {
 				CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
 				RwObject* clump = (ped && ped->m_pPed) ? ped->m_pPed->m_pRwObject : nullptr;
 				// Diagnostic : textures reellement presentes sur le modele charge (body.torso1 ... = corps AVZ installe).
-				Log("[clothes] corps %d : modele attendu %u, reel %u | %s", g_gender, (unsigned) target, (unsigned) actual,
+				FLog("[clothes] corps %d : modele attendu %u, reel %u | %s", g_gender, (unsigned) target, (unsigned) actual,
 					BrlTextureShader::DebugRwObjectTextures(clump, 10).c_str());
 				if (actual != target && SkinBodies::IsCivilBody(actual)) {
 					g_gender = SkinBodies::GenderOfModel(actual);   // le moteur n'a pas pu charger ce corps
