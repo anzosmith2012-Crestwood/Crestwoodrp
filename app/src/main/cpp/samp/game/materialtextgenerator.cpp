@@ -11,9 +11,6 @@ MaterialTextGenerator::MaterialTextGenerator()
 {
 	m_camera = 0;
 	m_frame = 0;
-	m_zBuffer = 0;
-	m_zWidth = 0;
-	m_zHeight = 0;
 
 	SetUpScene();
 }
@@ -25,9 +22,6 @@ void MaterialTextGenerator::SetUpScene()
 
 	if (!m_camera) return;
 	if (!m_frame) return;
-
-	// Le tampon de profondeur (obligatoire pour RwCameraClear) est cree dans Generate(), a la taille exacte
-	// du frameBuffer : un zBuffer 512x512 avec un frameBuffer 256x128 est incoherent pour RenderWare.
 
     _rwObjectHasFrameSetFrame(m_camera, m_frame);
     RwCameraSetFarClipPlane(m_camera, 300.0f);
@@ -41,13 +35,10 @@ void MaterialTextGenerator::SetUpScene()
 void MaterialTextGenerator::Render(const char* text, const ImVec2& size, int font_size, bool bold,
 								   const ImColor& font_color, const ImColor& background_color, int text_align)
 {
-	if (pUI && text) {
+	if (pUI) {
 		ImGui::NewFrame();
 
-		// BUG corrige : "auto info = cp2utf(text).c_str()" gardait un pointeur sur un std::string temporaire
-		// deja detruit (lecture de memoire liberee dans drawText). La chaine doit vivre jusqu'a la fin.
-		const std::string infoStr = Encoding::cp2utf(text);
-		const char* info = infoStr.c_str();
+		auto info = Encoding::cp2utf(text).c_str();
 
 		pUI->renderer()->drawRect(ImVec2(0.0f, 0.0f), size, background_color, true);
 		ImVec2 text_size = pUI->renderer()->calculateTextSize(info, font_size);
@@ -89,62 +80,31 @@ const ImColor fix_color(uint32_t color)
 
 RwTexture* MaterialTextGenerator::Generate(const char* text, int size, int font_size, bool bold, uint32_t font_color, uint32_t background_color, int alignment)
 {
-	if (!m_camera || !text) return nullptr; // scene non initialisee : pas de crash moteur
-	if (font_size < 1) font_size = 1;       // ImGui : une police de taille 0 declenche une assertion
-
 	int width, height;
 	GetMaterialSize(size, &width, &height);
-	Log("MaterialTextGenerator::Generate %dx%d", width, height);
-
-	// zBuffer de la meme taille que le frameBuffer (recree seulement si la taille change)
-	if (!m_zBuffer || m_zWidth != width || m_zHeight != height)
-	{
-		m_camera->zBuffer = nullptr;
-		if (m_zBuffer) { RwRasterDestroy(m_zBuffer); m_zBuffer = nullptr; }
-		m_zBuffer = RwRasterCreate(width, height, 0, rwRASTERTYPEZBUFFER);
-		m_zWidth = width;
-		m_zHeight = height;
-	}
-	if (!m_zBuffer)
-	{
-		Log("MaterialTextGenerator::Generate : zBuffer %dx%d impossible a creer", width, height);
-		return nullptr;
-	}
-	m_camera->zBuffer = m_zBuffer;
-
+    Log("MaterialTextGenerator::Generate");
 	RwRaster* raster = RwRasterCreate(width, height, 32, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
-	if (!raster)
-	{
-		Log("MaterialTextGenerator::Generate : raster %dx%d impossible a creer", width, height);
-		return nullptr;
-	}
-	RwTexture* bufferTexture = RwTextureCreate(raster);
-	if (!bufferTexture)
-	{
-		RwRasterDestroy(raster); // pas de fuite si la texture n'a pas pu etre creee
-		return nullptr;
-	}
+    Log("MaterialTextGenerator::Generate1");
+    RwTexture* bufferTexture = RwTextureCreate(raster);
+    Log("MaterialTextGenerator::Generate2");
 
-	m_camera->frameBuffer = raster;
-	CVisibilityPlugins::SetRenderWareCamera(m_camera);
-	RwCameraClear(m_camera, reinterpret_cast<RwRGBA *>(&background_color), 3);
-
-	if (!RwCameraBeginUpdate((RwCamera*)m_camera))
+	if (raster && bufferTexture)
 	{
-		Log("MaterialTextGenerator::Generate : RwCameraBeginUpdate a echoue");
-		m_camera->frameBuffer = nullptr;
-		RwTextureDestroy(bufferTexture); // detruit aussi le raster
-		if (Scene.m_pRwCamera) CVisibilityPlugins::SetRenderWareCamera(Scene.m_pRwCamera);
-		return nullptr;
+        Log("MaterialTextGenerator::Generate3");
+        m_camera->frameBuffer = raster;
+        Log("MaterialTextGenerator::Generate4");
+        CVisibilityPlugins::SetRenderWareCamera(m_camera);
+        Log("MaterialTextGenerator::Generate5");
+		// RwCameraClear
+        RwCameraClear(m_camera, reinterpret_cast<RwRGBA *>(&background_color), 3);
+        Log("MaterialTextGenerator::Generate6");
+		RwCameraBeginUpdate((RwCamera*)m_camera);
+		DefinedState();
+        Log("MaterialTextGenerator::Generate7");
+		Render(text, ImVec2(width, height), font_size, bold, fix_color(font_color), fix_color(background_color), alignment);
+        Log("MaterialTextGenerator::Generate8");
+		RwCameraEndUpdate((RwCamera*)m_camera);
 	}
-	DefinedState();
-	Render(text, ImVec2((float)width, (float)height), font_size, bold, fix_color(font_color), fix_color(background_color), alignment);
-	RwCameraEndUpdate((RwCamera*)m_camera);
-
-	// Le raster appartient desormais a la texture : la camera ne doit plus le referencer (pointeur pendant
-	// des que la texture est detruite). On rend aussi au jeu SA sa vraie camera de visibilite.
-	m_camera->frameBuffer = nullptr;
-	if (Scene.m_pRwCamera) CVisibilityPlugins::SetRenderWareCamera(Scene.m_pRwCamera);
 
 	return bufferTexture;
 }
@@ -157,9 +117,6 @@ void MaterialTextGenerator::GetMaterialSize(int size, int* x, int* y)
 	};
 
 	int del = (size / 10) - 1;
-	// Le serveur envoie un octet quelconque : sans borne, sizes[del] lisait hors du tableau (14 entrees).
-	if (del < 0) del = 0;
-	if (del > 13) del = 13;
 	*x = sizes[del][0];
 	*y = sizes[del][1];
 }

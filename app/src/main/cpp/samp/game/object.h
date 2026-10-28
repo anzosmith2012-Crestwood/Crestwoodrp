@@ -33,7 +33,7 @@ public:
 	void AttachToVehicle(CVehicle* pVehicle);
 	void AttachToObject(CObject* pObject);
 
-	int  ProcessMaterialText(); // retourne le nombre de textes generes (budget par frame)
+	void ProcessMaterialText();
 
 	bool AttachedToMovingEntity();
 

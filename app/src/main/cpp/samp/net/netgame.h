@@ -25,7 +25,7 @@ typedef unsigned short OBJECTID;
 #define MAX_PLAYER_NAME			24
 #define MAX_GANG_ZONES			1024
 #define MAX_PICKUPS				4096
-#define MAX_OBJECTS				1000
+#define MAX_OBJECTS				2000   // 0.3.DL : jusqu'a 2000 objets (avant 1000 : depassement de tableau)
 #define MAX_MAP_ICONS			100
 #define MAX_TEXT_LABELS			2048
 #define MAX_TEXT_DRAWS			3072

@@ -118,6 +118,7 @@ CPlayerPed::CPlayerPed(int iNum, int iSkin, float fX, float fY, float fZ, float 
 
 CPlayerPed::~CPlayerPed()
 {
+    auto modelId = m_pPed->m_nModelIndex;
     Log("Destroying PlayerPed(%d)", m_bytePlayerNumber);
 
     memset(&RemotePlayerKeys[m_bytePlayerNumber], 0, sizeof(PAD_KEYS));
@@ -138,12 +139,8 @@ CPlayerPed::~CPlayerPed()
             RemoveFromVehicleAndPutAt(100.0f, 100.0f, 20.0f);
         }
 
-        // ANCIEN CODE SUPPRIME : *(uint32_t*)(m_pPed->m_pPlayerData + 76) = 0;
-        // m_pPlayerData est un CPlayerPedData* : "+ 76" avancait de 76 x 0xD8 octets (16 Ko) et ecrivait
-        // un zero dans le tas a chaque joueur detruit (teleport = streaming de joueurs = crash moteur juste
-        // apres "Destroying PlayerPed"). Le client 32 bits n'a pas cette ligne.
-        if (m_pPed->m_pPlayerData)
-            m_pPed->m_pPlayerData->m_nPlayerGroup = 0;
+        *(uint32_t*)(m_pPed->m_pPlayerData + 76) = 0;
+        m_pPed->m_pPlayerData->m_nPlayerGroup = 0;
         // CPlayerPed::Destructor
         //((void (*)(CPedGTA*))(*(void**)(m_pPed->entity.vtable + 0x4)))(m_pPed);
 

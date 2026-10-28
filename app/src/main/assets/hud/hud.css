@@ -265,7 +265,7 @@
   border-radius: 14px;
   background: rgba(2, 5, 9, 0.48);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  
+  backdrop-filter: blur(3px);
 }
 
 .vehicle-status-strip .status-item {
@@ -376,7 +376,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.055),
     inset 0 0 18px rgba(42, 108, 154, 0.055),
     0 5px 17px rgba(0, 0, 0, 0.30) !important;
-  
+  backdrop-filter: blur(8px) !important;
 }
 
 .hud-info-panel .info-pill.time { grid-column: 1; grid-row: 1; }
@@ -524,7 +524,7 @@
   border-radius: 9px !important;
   background: linear-gradient(180deg, rgba(39,45,55,.72), rgba(19,24,32,.68)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 5px 18px rgba(0,0,0,.18) !important;
-  
+  backdrop-filter: blur(8px);
 }
 
 .hud-info-panel .info-pill img,
@@ -588,7 +588,7 @@
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  
+  backdrop-filter: none !important;
   text-align: center !important;
   animation: capitalNotifyIn .22s ease-out both;
 }
@@ -853,7 +853,7 @@
 }
 
 .capital-flow-layer[hidden] { display: none !important; }
-.capital-flow-backdrop { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0 /*cw*/; background: rgba(1,4,8,.68);  }
+.capital-flow-backdrop { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0 /*cw*/; background: rgba(1,4,8,.68); backdrop-filter: blur(5px); }
 .capital-flow-card { position: relative; width: 530px; width: min(530px, 90vw) /*cw*/; max-height: 720px; max-height: min(720px, 88vh) /*cw*/; overflow: auto; padding: 30px; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; background: radial-gradient(circle at 80% 0, rgba(72,214,159,.1), transparent 38%), linear-gradient(155deg, rgba(26,31,42,.98), rgba(12,16,24,.98)); box-shadow: 0 26px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); color: #f7f9fc; }
 .capital-flow-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.06); color: #aeb7c5; font-size: 24px; }
 .flow-heading { display: flex; align-items: center; gap: 14px; padding-right: 34px; }
@@ -3999,8 +3999,8 @@ body.phone-camera-mode .id-camera-frame span { display: none; }
   border-radius: 999px;
   border: 1px solid rgba(0, 224, 128, 0.55);
   background: linear-gradient(135deg, rgba(10, 22, 17, 0.86), rgba(4, 10, 8, 0.78));
-  
-  
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05) inset, 0 0 10px rgba(0, 220, 120, 0.22);
   color: #f2fff8;
   pointer-events: auto;

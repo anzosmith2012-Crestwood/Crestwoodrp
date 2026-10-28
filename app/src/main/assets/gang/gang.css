@@ -39,7 +39,7 @@ body { background: radial-gradient(ellipse at 50% 40%, rgba(4, 8, 14, 0.55), rgb
 .glass {
   position: relative; min-height: 0; border-radius: 18px; border: 1px solid var(--line);
   background: linear-gradient(160deg, rgba(14, 22, 34, 0.9), var(--panel));
-   
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
 }
 

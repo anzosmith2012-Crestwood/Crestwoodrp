@@ -14,8 +14,41 @@ extern MaterialTextGenerator* pMaterialTextGenerator;
 
 CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance, uint8_t bAttached)
 {
+	// Crestwood : TOUT est initialise avant le moindre "return". Avant, si le jeu ne pouvait pas creer
+	// l'objet (modele absent, pool plein...), les tableaux de textures / textes restaient pleins de
+	// valeurs aleatoires : Process(), ProcessMaterialText() ou le destructeur les utilisaient et le
+	// jeu se fermait quelques minutes plus tard (en s'approchant ou en s'eloignant d'un mapping).
+	m_pEntity = nullptr;
+	m_dwGTAId = 0;
+	m_byteMoving = 0;
+	m_fMoveSpeed = 0.0f;
+	m_bNeedRotate = false;
+	m_iModel = iModel;
+	m_MaterialTextIndex = 0;
+	m_fDistanceToTargetPoint = 0.0f;
+	m_dwMoveTick = 0;
+	m_vecRotation.x = vecRot.x; m_vecRotation.y = vecRot.y; m_vecRotation.z = vecRot.z;
+	for (int i = 0; i < 16; i++)
+	{
+		m_MaterialTexture[i] = 0;
+		m_MaterialTextTexture[i] = 0;
+		m_dwMaterialColor[i] = 0;
+		m_iMaterialType[i] = 0;
+		m_szMaterialText[i] = nullptr;
+		m_iMaterialSize[i] = 0;
+		m_iMaterialFontSize[i] = 0;
+		m_dwMaterialFontColor[i] = 0;
+		m_dwMaterialBackColor[i] = 0;
+		m_iMaterialTextAlign[i] = 0;
+	}
+	m_bHasMaterial = false;
+	m_bHasMaterialText = false;
+	m_bForceRender = false;
+
     if(!CModelInfo::GetModelInfo(iModel))
         iModel = 18631; // ????????
+    if(!CModelInfo::GetModelInfo(iModel))
+        return;           // modele inconnu des donnees du telephone : pas d'objet (au lieu d'un plantage)
 
 	m_AttachedVehicleID = INVALID_VEHICLE_ID;
 	m_AttachedObjectID = INVALID_OBJECT_ID;
@@ -88,9 +121,12 @@ CObject::~CObject()
 
 	for (int i = 0; i < 16; i++)
 	{
+		// texture de texte generee pour cet objet : liberee (sinon fuite a chaque rechargement d'un mapping)
+		if (m_MaterialTextTexture[i]) {
+			RwTextureDestroy(reinterpret_cast<RwTexture *>(m_MaterialTextTexture[i]));
+			m_MaterialTextTexture[i] = 0;
+		}
 		if (m_szMaterialText[i] != nullptr) {
-			// BUG corrige : memoire allouee avec new char[2048] -> delete[] (delete simple = comportement indefini,
-			// corruption du tas / abort de l'allocateur Scudo)
 			delete[] m_szMaterialText[i];
 			m_szMaterialText[i] = nullptr;
 		}
@@ -99,6 +135,7 @@ CObject::~CObject()
 
 void CObject::Process(float fElapsedTime)
 {
+	if (!m_pEntity) return;
 	if (m_AttachedVehicleID != INVALID_VEHICLE_ID)
 	{
 		if (pNetGame)
@@ -269,6 +306,7 @@ constexpr float DegreesToRadians(float angleInDegrees) {
 
 void CObject::InstantRotate(float x, float y, float z)
 {
+	if (!m_pEntity) return;
     if(!m_pEntity)return;
     x = DegreesToRadians(x);
     y = DegreesToRadians(y);
@@ -288,6 +326,7 @@ void CObject::InstantRotate(float x, float y, float z)
 // 0.3.7
 void CObject::GetRotation(float* pfX, float* pfY, float* pfZ)
 {
+	if (!m_pEntity) { *pfX = *pfY = *pfZ = 0.0f; return; }
     if (!m_pEntity) return;
 
     m_pEntity->m_matrix->ConvertToEulerAngles(pfX, pfY, pfZ, 21);
@@ -330,6 +369,7 @@ void CObject::RotateMatrix(CVector vecRot)
 // 0.3.7
 void CObject::ApplyMoveSpeed()
 {
+	if (!m_pEntity) return;
 	if (m_pEntity)
 	{
 		float fTimeStep = *(float*)(g_libGTASA + 0x96B504);
@@ -376,7 +416,7 @@ void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* t
 void CObject::SetMaterialText(int index, char* text, int materialSize, char* fontname, int fontSize, bool bold,
 	uint32_t dwFontColor, uint32_t dwBackColor, int textAlignment)
 {
-	if (index < 0 || index >= 16 || !text) return;
+	if (index >= 16) return;
 
 	if (m_MaterialTextTexture[index]) {
         RwTextureDestroy(reinterpret_cast<RwTexture *>(m_MaterialTextTexture[index]));
@@ -394,44 +434,40 @@ void CObject::SetMaterialText(int index, char* text, int materialSize, char* fon
 	}
 
 	m_szMaterialText[index] = new char[2048];
-	strncpy(m_szMaterialText[index], text, 2047);
-	m_szMaterialText[index][2047] = '\0';
+	strcpy(m_szMaterialText[index], text);
 
 	m_iMaterialSize[index] = materialSize;
-	// Reduction de 25 % appliquee UNE seule fois ici. Avant, ProcessMaterialText() refaisait "*= 0.75f" a chaque
-	// tentative : si Generate() echouait, la taille de police tombait a 0 en quelques frames (assertion ImGui).
-	m_iMaterialFontSize[index] = (int)(fontSize * 0.75f);
-	if (m_iMaterialFontSize[index] < 1) m_iMaterialFontSize[index] = 1;
+	m_iMaterialFontSize[index] = fontSize;
 	m_dwMaterialFontColor[index] = dwFontColor;
 	m_dwMaterialBackColor[index] = dwBackColor;
 	m_iMaterialTextAlign[index] = textAlignment;
 }
 
-int CObject::ProcessMaterialText()
+void CObject::ProcessMaterialText()
 {
-	int generated = 0;
-	if (!pMaterialTextGenerator) return 0;
-
+	if (!m_pEntity || !pMaterialTextGenerator) return;
 	for (int i = 0; i < 16; i++)
 	{
-		if (m_iMaterialType[i] == MATERIAL_TYPE_TEXT && m_MaterialTextTexture[i] == 0 && m_szMaterialText[i] != nullptr)
+		if (m_iMaterialType[i] == MATERIAL_TYPE_TEXT && m_MaterialTextTexture[i] == 0)
 		{
+			if (!m_szMaterialText[i]) { m_iMaterialType[i] = 0; continue; }
+			m_iMaterialFontSize[i]*=0.75f;
 			m_MaterialTextTexture[i] = reinterpret_cast<uintptr_t>(pMaterialTextGenerator->Generate(
                     m_szMaterialText[i], m_iMaterialSize[i], m_iMaterialFontSize[i],
                     false, m_dwMaterialFontColor[i], m_dwMaterialBackColor[i],
                     m_iMaterialTextAlign[i]));
-			if (m_MaterialTextTexture[i]) m_bHasMaterialText = true;
-			generated++;
-			// Un seul texte par objet et par appel : chaque Generate() cree un raster + un rendu ImGui hors ecran.
-			break;
+			// Crestwood : echec de generation -> on n'essaie plus (avant : nouvel essai a CHAQUE image,
+			// police reduite a chaque fois et fuite de memoire graphique -> fermeture du jeu au bout de quelques minutes)
+			if (!m_MaterialTextTexture[i]) { m_iMaterialType[i] = 0; continue; }
+			m_bHasMaterialText = true;
 		}
 	}
-	return generated;
 }
 
 // 0.3.7
 void CObject::MoveTo(float fX, float fY, float fZ, float fSpeed, float fRotX, float fRotY, float fRotZ)
 {
+	if (!m_pEntity) return;
 	RwMatrix mat;
     mat = m_pEntity->GetMatrix().ToRwMatrix();
 
@@ -503,6 +539,7 @@ void CObject::MoveTo(float fX, float fY, float fZ, float fSpeed, float fRotX, fl
 // 0.3.7
 void CObject::StopMoving()
 {
+	if (!m_pEntity) return;
 	CVector vec = { 0.0f, 0.0f, 0.0f };
 	m_pEntity->SetVelocity(vec);
 	m_pEntity->SetTurnSpeed(vec);

@@ -2796,7 +2796,7 @@ bool IsGameEntityArePlaceable(CEntityGTA *pEntity)
 
 RpAtomic* ObjectMaterialCallBack(RpAtomic* rpAtomic, CObject* pObject)
 {
-    if(!pObject || !rpAtomic || !rpAtomic->geometry) return rpAtomic;
+    if(!pObject) return rpAtomic;
     int iTotalEntries = rpAtomic->geometry->matList.numMaterials;
     if (iTotalEntries > 16) iTotalEntries = 16; // fix fucking bug :|
     for (int i = 0; i < iTotalEntries; i++)
@@ -2814,7 +2814,7 @@ RpAtomic* ObjectMaterialCallBack(RpAtomic* rpAtomic, CObject* pObject)
 
 RpAtomic* ObjectMaterialTextCallBack(RpAtomic* rpAtomic, CObject* pObject)
 {
-    if(!pObject || !rpAtomic || !rpAtomic->geometry || rpAtomic->object.object.type != 1) return rpAtomic;
+    if(!pObject->m_MaterialTextTexture || rpAtomic->object.object.type != 1) return rpAtomic;
 
     int iTotalEntries = rpAtomic->geometry->matList.numMaterials;
     if (iTotalEntries > 16) iTotalEntries = 16; // fix fucking bug :|
