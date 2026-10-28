@@ -98,11 +98,14 @@ OBJECTID CObjectPool::FindIDFromGtaPtr(CPhysical* pGtaObject)
 
 void CObjectPool::ProcessMaterialText()
 {
-	for (OBJECTID ObjectID = 0; ObjectID < MAX_OBJECTS; ObjectID++)
-	{
-		if (m_pObjects[ObjectID] && m_bObjectSlotState[ObjectID] == true)
-		{
-			m_pObjects[ObjectID]->ProcessMaterialText();
-		}
-	}
+    // Budget : au plus 2 textes generes par frame. Quand un mapping arrive (jusqu'a 40 objets avec texte),
+    // tout generer dans la meme frame saturait la memoire GPU / bloquait le thread de rendu.
+    int budget = 2;
+    for (OBJECTID ObjectID = 0; ObjectID < MAX_OBJECTS && budget > 0; ObjectID++)
+    {
+        if (m_pObjects[ObjectID] && m_bObjectSlotState[ObjectID] == true)
+        {
+            budget -= m_pObjects[ObjectID]->ProcessMaterialText();
+        }
+    }
 } 

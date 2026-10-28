@@ -33,4 +33,9 @@ private:
 
     RwCamera* m_camera;
 	RwFrame* m_frame;
+
+	// zBuffer de la MEME taille que le frameBuffer courant (RenderWare l'exige) ; recree si la taille change
+	RwRaster* m_zBuffer;
+	int m_zWidth;
+	int m_zHeight;
 };

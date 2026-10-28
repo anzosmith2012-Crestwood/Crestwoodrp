@@ -89,7 +89,9 @@ CObject::~CObject()
 	for (int i = 0; i < 16; i++)
 	{
 		if (m_szMaterialText[i] != nullptr) {
-			delete m_szMaterialText[i];
+			// BUG corrige : memoire allouee avec new char[2048] -> delete[] (delete simple = comportement indefini,
+			// corruption du tas / abort de l'allocateur Scudo)
+			delete[] m_szMaterialText[i];
 			m_szMaterialText[i] = nullptr;
 		}
 	}
@@ -374,7 +376,7 @@ void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* t
 void CObject::SetMaterialText(int index, char* text, int materialSize, char* fontname, int fontSize, bool bold,
 	uint32_t dwFontColor, uint32_t dwBackColor, int textAlignment)
 {
-	if (index >= 16) return;
+	if (index < 0 || index >= 16 || !text) return;
 
 	if (m_MaterialTextTexture[index]) {
         RwTextureDestroy(reinterpret_cast<RwTexture *>(m_MaterialTextTexture[index]));
@@ -392,29 +394,39 @@ void CObject::SetMaterialText(int index, char* text, int materialSize, char* fon
 	}
 
 	m_szMaterialText[index] = new char[2048];
-	strcpy(m_szMaterialText[index], text);
+	strncpy(m_szMaterialText[index], text, 2047);
+	m_szMaterialText[index][2047] = '\0';
 
 	m_iMaterialSize[index] = materialSize;
-	m_iMaterialFontSize[index] = fontSize;
+	// Reduction de 25 % appliquee UNE seule fois ici. Avant, ProcessMaterialText() refaisait "*= 0.75f" a chaque
+	// tentative : si Generate() echouait, la taille de police tombait a 0 en quelques frames (assertion ImGui).
+	m_iMaterialFontSize[index] = (int)(fontSize * 0.75f);
+	if (m_iMaterialFontSize[index] < 1) m_iMaterialFontSize[index] = 1;
 	m_dwMaterialFontColor[index] = dwFontColor;
 	m_dwMaterialBackColor[index] = dwBackColor;
 	m_iMaterialTextAlign[index] = textAlignment;
 }
 
-void CObject::ProcessMaterialText()
+int CObject::ProcessMaterialText()
 {
+	int generated = 0;
+	if (!pMaterialTextGenerator) return 0;
+
 	for (int i = 0; i < 16; i++)
 	{
-		if (m_iMaterialType[i] == MATERIAL_TYPE_TEXT && m_MaterialTextTexture[i] == 0)
+		if (m_iMaterialType[i] == MATERIAL_TYPE_TEXT && m_MaterialTextTexture[i] == 0 && m_szMaterialText[i] != nullptr)
 		{
-			m_iMaterialFontSize[i]*=0.75f;
 			m_MaterialTextTexture[i] = reinterpret_cast<uintptr_t>(pMaterialTextGenerator->Generate(
                     m_szMaterialText[i], m_iMaterialSize[i], m_iMaterialFontSize[i],
                     false, m_dwMaterialFontColor[i], m_dwMaterialBackColor[i],
                     m_iMaterialTextAlign[i]));
-			m_bHasMaterialText = true;
+			if (m_MaterialTextTexture[i]) m_bHasMaterialText = true;
+			generated++;
+			// Un seul texte par objet et par appel : chaque Generate() cree un raster + un rendu ImGui hors ecran.
+			break;
 		}
 	}
+	return generated;
 }
 
 // 0.3.7
