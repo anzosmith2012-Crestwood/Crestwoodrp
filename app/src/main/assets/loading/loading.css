@@ -19,7 +19,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--abyss
 
 /* ---------- Fond ---------- */
 .screen{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;height:100%;
-  padding: 10px 14px 58px 14px; padding: max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(58px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)) /*cw*/}
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(58px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .bg,.tint,.vignette{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
 .bg{z-index:-3;background:url("scenes/crestwood-loading.webp") center/cover no-repeat var(--abyss);
   transform:scale(1.04);animation:drift 26s ease-in-out infinite alternate}
@@ -37,7 +37,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--abyss
 .card[data-state=error]{--a0:#b8283d;--a1:#ff5d73;--a2:#ff9fac;--glow:rgba(255,93,115,.5);--soft:rgba(255,93,115,.14);--ring:rgba(255,93,115,.24);--edge:rgba(255,93,115,.55);--done:#4a1420}
 
 /* ---------- Carte en verre ---------- */
-.card{display:grid;grid-template-columns:minmax(150px,31%) 1fr;width: 880px; width: min(880px,100%) /*cw*/;max-height:100%;
+.card{display:grid;grid-template-columns:minmax(150px,31%) 1fr;width:min(880px,100%);max-height:100%;
   border:1px solid var(--line);border-radius:20px;overflow:hidden;
   background:linear-gradient(150deg,rgba(8,22,46,.82),rgba(4,12,26,.88));
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -47,22 +47,22 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--abyss
 .brand{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   padding:18px 14px;text-align:center;border-right:1px solid var(--line);
   background:radial-gradient(circle at 50% 38%,rgba(40,110,230,.28),transparent 68%),linear-gradient(180deg,rgba(10,28,58,.5),rgba(4,12,26,.6))}
-.crest{width: 17vh; width: clamp(48px,17vh,80px) /*cw*/;height:auto;filter:drop-shadow(0 0 18px rgba(58,160,255,.45)) drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.crest{width:clamp(48px,17vh,80px);height:auto;filter:drop-shadow(0 0 18px rgba(58,160,255,.45)) drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 .wordmark{display:flex;flex-direction:column;align-items:center;gap:2px}
-.brand-name{font-size: 4.4vh; font-size: clamp(15px,4.4vh,21px) /*cw*/;font-weight:800;letter-spacing:.24em;text-indent:.24em;color:#fff;text-shadow:0 0 22px rgba(58,160,255,.55)}
-.brand-sub{font-size: 2.8vh; font-size: clamp(10px,2.8vh,12px) /*cw*/;font-weight:600;letter-spacing:.5em;text-indent:.5em;color:var(--azure)}
+.brand-name{font-size:clamp(15px,4.4vh,21px);font-weight:800;letter-spacing:.24em;text-indent:.24em;color:#fff;text-shadow:0 0 22px rgba(58,160,255,.55)}
+.brand-sub{font-size:clamp(10px,2.8vh,12px);font-weight:600;letter-spacing:.5em;text-indent:.5em;color:var(--azure)}
 .brand-note{margin:6px 0 0;max-width:20ch;font-size:10.5px;line-height:1.5;color:var(--muted)}
 
 /* ---------- Colonne avancement ---------- */
-.main{min-width:0;overflow-y:auto;padding: 3.6vh 3vw; padding: clamp(12px,3.6vh,26px) clamp(16px,3vw,32px) /*cw*/}
-.head{margin-bottom: 2.4vh; margin-bottom: clamp(8px,2.4vh,14px) /*cw*/}
+.main{min-width:0;overflow-y:auto;padding:clamp(12px,3.6vh,26px) clamp(16px,3vw,32px)}
+.head{margin-bottom:clamp(8px,2.4vh,14px)}
 .chip{display:inline-block;margin:0 0 6px;padding:3px 10px;border:1px solid var(--edge);border-radius:999px;
   background:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--a2)}
-h1{margin:0;font-size: 5.4vh; font-size: clamp(18px,5.4vh,27px) /*cw*/;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:#fff}
+h1{margin:0;font-size:clamp(18px,5.4vh,27px);line-height:1.15;font-weight:700;letter-spacing:-.01em;color:#fff}
 .message{margin:5px 0 0;min-height:1.4em;font-size:12px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 
 /* ---------- Étapes : une ligne qui relie les 4 pastilles ---------- */
-.steps{display:flex;margin: 0 0 2.6vh; margin: 0 0 clamp(10px,2.6vh,16px) /*cw*/;padding:0;list-style:none}
+.steps{display:flex;margin:0 0 clamp(10px,2.6vh,16px);padding:0;list-style:none}
 .steps li{position:relative;display:flex;flex:1;flex-direction:column;align-items:center;gap:4px;min-width:0;
   font-size:10px;color:#5f84a8;transition:color .3s}
 .steps li::before{content:"";position:absolute;top:10px;right:50%;width:100%;height:2px;background:rgba(96,170,255,.16);transition:background .3s}
@@ -80,7 +80,7 @@ h1{margin:0;font-size: 5.4vh; font-size: clamp(18px,5.4vh,27px) /*cw*/;line-heig
 /* ---------- Barre de progression ---------- */
 .progress-top,.progress-bottom{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .progress-top{margin-bottom:7px}
-.progress-top strong{font-size: 7vh; font-size: clamp(22px,7vh,34px) /*cw*/;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 24px var(--glow)}
+.progress-top strong{font-size:clamp(22px,7vh,34px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 24px var(--glow)}
 .progress-top span{font-size:11px;color:var(--muted);text-align:right}
 .track{position:relative;height:10px;overflow:hidden;border-radius:999px;background:rgba(6,20,44,.9);
   border:1px solid rgba(96,170,255,.25);box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
@@ -100,7 +100,7 @@ h1{margin:0;font-size: 5.4vh; font-size: clamp(18px,5.4vh,27px) /*cw*/;line-heig
 @keyframes sweep{to{transform:translateX(120%)}}
 
 /* ---------- Message d'état ---------- */
-.status{display:flex;align-items:flex-start;gap:10px;margin-top: 2.2vh; margin-top: clamp(8px,2.2vh,14px) /*cw*/;padding-top: 2.2vh; padding-top: clamp(8px,2.2vh,12px) /*cw*/;border-top:1px solid rgba(96,170,255,.14)}
+.status{display:flex;align-items:flex-start;gap:10px;margin-top:clamp(8px,2.2vh,14px);padding-top:clamp(8px,2.2vh,12px);border-top:1px solid rgba(96,170,255,.14)}
 .status-dot{flex:0 0 auto;width:8px;height:8px;margin-top:4px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 3px var(--ring),0 0 12px var(--glow);animation:pulse 1.8s ease-in-out infinite}
 .card[data-state=ready] .status-dot,.card[data-state=error] .status-dot{animation:none}
 .status p{margin:0}
@@ -118,8 +118,8 @@ h1{margin:0;font-size: 5.4vh; font-size: clamp(18px,5.4vh,27px) /*cw*/;line-heig
 .btn:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 
 /* ---------- Lecteur de musique ---------- */
-.player{position:fixed;right: 18px; right: max(18px,env(safe-area-inset-right)) /*cw*/;bottom: 12px; bottom: max(12px,env(safe-area-inset-bottom)) /*cw*/;z-index:5;
-  display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width: 360px; max-width: min(360px,48vw) /*cw*/;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.player{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;
+  display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:min(360px,48vw);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .track-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;letter-spacing:.3px;color:rgba(220,236,255,.85)}
 .player-controls{display:flex;align-items:center;gap:10px}
 .pbtn{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;opacity:.92}

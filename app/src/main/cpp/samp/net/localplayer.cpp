@@ -43,49 +43,6 @@ bool IsLongTimeDead()
     return false;
 }
 
-
-// ------------------------------------------------------------
-// Crestwood : garde "pose de chute bloquee" apres un spawn ou une teleportation.
-// Le spawn lache le ped ~0,5 m au-dessus du sol ; si le serveur le teleporte ou le
-// gele a ce moment-la, la tache de chute reste active alors que le ped ne bouge plus
-// ("il embrasse l'air") : le joueur parait fige meme degele. Pendant quelques secondes
-// apres chaque spawn / SetPlayerPos, si le ped est en pose de chute SANS vitesse
-// verticale, on reinitialise ses taches pour que le jeu le remette debout.
-// ------------------------------------------------------------
-static uint32_t s_dwFallGuardUntil = 0;
-static uint32_t s_dwFallGuardLastCheck = 0;
-static int s_iFallGuardHits = 0;
-
-void CrestwoodArmFallGuard(uint32_t dwMs)
-{
-	s_dwFallGuardUntil = GetTickCount() + dwMs;
-	s_iFallGuardHits = 0;
-}
-
-static void CrestwoodProcessFallGuard(CPlayerPed* pPlayerPed)
-{
-	if (!s_dwFallGuardUntil) return;
-	uint32_t now = GetTickCount();
-	if (now > s_dwFallGuardUntil) { s_dwFallGuardUntil = 0; s_iFallGuardHits = 0; return; }
-	if (now - s_dwFallGuardLastCheck < 250) return;
-	s_dwFallGuardLastCheck = now;
-	if (!pPlayerPed || !pPlayerPed->m_pPed || !pPlayerPed->m_pPed->IsAdded()) return;
-	if (pPlayerPed->IsInVehicle()) return;
-	CPedGTA* ped = pPlayerPed->m_pPed;
-	if (!ped->m_pIntelligence) return;
-	CTaskManager& tm = ped->m_pIntelligence->m_TaskMgr;
-	bool falling = tm.FindActiveTaskByType(TASK_SIMPLE_FALL) || tm.FindActiveTaskByType(TASK_COMPLEX_FALL_AND_GET_UP)
-		|| tm.FindActiveTaskByType(TASK_SIMPLE_IN_AIR) || tm.FindActiveTaskByType(TASK_COMPLEX_IN_AIR_AND_LAND)
-		|| tm.FindActiveTaskByType(TASK_COMPLEX_STUCK_IN_AIR);
-	if (!falling) { s_iFallGuardHits = 0; return; }
-	float vz = ped->GetMoveSpeed().z;
-	if (vz < -0.02f || vz > 0.02f) { s_iFallGuardHits = 0; return; }   // vraie chute en cours : on laisse faire
-	if (++s_iFallGuardHits < 3) return;                                 // ~0,75 s immobile en pose de chute
-	s_iFallGuardHits = 0;
-	tm.FlushImmediately();
-	Log("[Crestwood] pose de chute bloquee apres spawn/teleport : taches du ped reinitialisees");
-}
-
 CLocalPlayer::CLocalPlayer()
 {
     Log("CLocalPlayer::CLocalPlayer()");
@@ -176,7 +133,6 @@ bool CLocalPlayer::Process()
 		wKeys = m_pPlayerPed->GetKeys(&lrAnalog, &udAnalog, false);
 
 		uint32_t dwThisTick = GetTickCount();
-		CrestwoodProcessFallGuard(m_pPlayerPed);
 
 		if(m_pPlayerPed->GetDanceStyle() != -1) 
 		{
@@ -674,7 +630,6 @@ bool CLocalPlayer::Spawn()
 	}
 
 	m_pPlayerPed->RestartIfWastedAt(&m_SpawnInfo.vecPos, m_SpawnInfo.fRotation);
-	CrestwoodArmFallGuard(6000);
 	m_pPlayerPed->SetModelIndex(m_SpawnInfo.iSkin);
 	m_pPlayerPed->ClearWeapons();
 	m_pPlayerPed->ResetDamageEntity();

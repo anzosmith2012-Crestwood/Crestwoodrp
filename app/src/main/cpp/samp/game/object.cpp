@@ -14,128 +14,14 @@ extern MaterialTextGenerator* pMaterialTextGenerator;
 
 CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance, uint8_t bAttached)
 {
-	// Crestwood : TOUT est initialise avant le moindre "return". Avant, si le jeu ne pouvait pas creer
-	// l'objet (modele absent, pool plein...), les tableaux de textures / textes restaient pleins de
-	// valeurs aleatoires : Process(), ProcessMaterialText() ou le destructeur les utilisaient et le
-	// jeu se fermait quelques minutes plus tard (en s'approchant ou en s'eloignant d'un mapping).
-	m_pEntity = nullptr;
-	m_dwGTAId = 0;
-	m_byteMoving = 0;
-	m_fMoveSpeed = 0.0f;
-	m_bNeedRotate = false;
-	m_iModel = iModel;
-	m_MaterialTextIndex = 0;
-	m_fDistanceToTargetPoint = 0.0f;
-	m_dwMoveTick = 0;
-	m_vecRotation.x = vecRot.x; m_vecRotation.y = vecRot.y; m_vecRotation.z = vecRot.z;
-	for (int i = 0; i < 16; i++)
-	{
-		m_MaterialTexture[i] = 0;
-		m_MaterialTextTexture[i] = 0;
-		m_dwMaterialColor[i] = 0;
-		m_iMaterialType[i] = 0;
-		m_szMaterialText[i] = nullptr;
-		m_iMaterialSize[i] = 0;
-		m_iMaterialFontSize[i] = 0;
-		m_dwMaterialFontColor[i] = 0;
-		m_dwMaterialBackColor[i] = 0;
-		m_iMaterialTextAlign[i] = 0;
-	}
-	m_bHasMaterial = false;
-	m_bHasMaterialText = false;
-	m_bForceRender = false;
 
-    if(!CModelInfo::GetModelInfo(iModel))
-        iModel = 18631; // ????????
-    if(!CModelInfo::GetModelInfo(iModel))
-        return;           // modele inconnu des donnees du telephone : pas d'objet (au lieu d'un plantage)
-
-	m_AttachedVehicleID = INVALID_VEHICLE_ID;
-	m_AttachedObjectID = INVALID_OBJECT_ID;
-	m_bAttachedToPed = bAttached;
-
-	m_pEntity = 0;
-	m_dwGTAId = 0;
-
-	m_vecAttachedPos.x = 0.0f;
-	m_vecAttachedPos.y = 0.0f;
-	m_vecAttachedPos.z = 0.0f;
-	m_vecAttachedRot.x = 0.0f;
-	m_vecAttachedRot.y = 0.0f;
-	m_vecAttachedRot.z = 0.0f;
-	m_bSyncRotation = true;
-
-	ScriptCommand(&create_object, iModel, vecPos.x, vecPos.y, vecPos.z, &m_dwGTAId);
-    if(!m_dwGTAId) return;
-
-    ScriptCommand(&put_object_at, m_dwGTAId, vecPos.x, vecPos.y, vecPos.z);
-
-	m_pEntity = GamePool_Object_GetAt(m_dwGTAId);
-
-    if(!m_pEntity) return;
-
-    m_byteMoving = 0;
-    m_fMoveSpeed = 0.0f;
-    m_bNeedRotate = false;
-
-    m_iModel = iModel;
-
-    /*m_Matrix = m_pEntity->GetMatrix().ToRwMatrix();
-    m_Matrix.pos.x = vecPos.x;
-    m_Matrix.pos.y = vecPos.y;
-    m_Matrix.pos.z = vecPos.z;
-    m_pEntity->SetMatrix((CMatrix&)m_Matrix);*/
-    InstantRotate(vecRot.x, vecRot.y ,vecRot.z);
-
-	for (int i = 0; i < 16; i++)
-	{
-		m_MaterialTexture[i] = 0;
-		m_MaterialTextTexture[i] = 0;
-		m_dwMaterialColor[i] = 0;
-		m_iMaterialType[i] = 0;
-
-		/* material text */
-		m_szMaterialText[i] = nullptr;
-		m_iMaterialSize[i] = 0;
-		m_iMaterialFontSize[i] = 0;
-		m_dwMaterialFontColor[i] = 0;
-		m_dwMaterialBackColor[i] = 0;
-		m_iMaterialTextAlign[i] = 0;
-	}
-	m_bHasMaterial = false;
-	m_bHasMaterialText = false;
-
-	m_bAttachedToPed = bAttached;
-
-	m_bForceRender = false;
 }
-
 CObject::~CObject()
 {
-    if(m_pEntity)
-    {
-        int iModelIndex = m_pEntity->m_nModelIndex;
-        ScriptCommand(&destroy_object, m_dwGTAId);
-        CStreaming::RemoveModelIfNoRefs(iModelIndex);
-    }
 
-	for (int i = 0; i < 16; i++)
-	{
-		// texture de texte generee pour cet objet : liberee (sinon fuite a chaque rechargement d'un mapping)
-		if (m_MaterialTextTexture[i]) {
-			RwTextureDestroy(reinterpret_cast<RwTexture *>(m_MaterialTextTexture[i]));
-			m_MaterialTextTexture[i] = 0;
-		}
-		if (m_szMaterialText[i] != nullptr) {
-			delete[] m_szMaterialText[i];
-			m_szMaterialText[i] = nullptr;
-		}
-	}
 }
-
 void CObject::Process(float fElapsedTime)
-{
-	if (!m_pEntity) return;
+{/*
 	if (m_AttachedVehicleID != INVALID_VEHICLE_ID)
 	{
 		if (pNetGame)
@@ -284,6 +170,7 @@ void CObject::Process(float fElapsedTime)
 
         m_pEntity->Add();
 	}
+ */
 }
 
 // 0.3.7
@@ -306,7 +193,6 @@ constexpr float DegreesToRadians(float angleInDegrees) {
 
 void CObject::InstantRotate(float x, float y, float z)
 {
-	if (!m_pEntity) return;
     if(!m_pEntity)return;
     x = DegreesToRadians(x);
     y = DegreesToRadians(y);
@@ -326,7 +212,6 @@ void CObject::InstantRotate(float x, float y, float z)
 // 0.3.7
 void CObject::GetRotation(float* pfX, float* pfY, float* pfZ)
 {
-	if (!m_pEntity) { *pfX = *pfY = *pfZ = 0.0f; return; }
     if (!m_pEntity) return;
 
     m_pEntity->m_matrix->ConvertToEulerAngles(pfX, pfY, pfZ, 21);
@@ -369,10 +254,9 @@ void CObject::RotateMatrix(CVector vecRot)
 // 0.3.7
 void CObject::ApplyMoveSpeed()
 {
-	if (!m_pEntity) return;
 	if (m_pEntity)
 	{
-		float fTimeStep = *(float*)(g_libGTASA + (VER_x32 ? 0x96B504 : 0xA1A364));
+		float fTimeStep = *(float*)(g_libGTASA + 0xA1A364);
 
 		RwMatrix mat;
         mat = m_pEntity->GetMatrix().ToRwMatrix();
@@ -445,20 +329,15 @@ void CObject::SetMaterialText(int index, char* text, int materialSize, char* fon
 
 void CObject::ProcessMaterialText()
 {
-	if (!m_pEntity || !pMaterialTextGenerator) return;
 	for (int i = 0; i < 16; i++)
 	{
 		if (m_iMaterialType[i] == MATERIAL_TYPE_TEXT && m_MaterialTextTexture[i] == 0)
 		{
-			if (!m_szMaterialText[i]) { m_iMaterialType[i] = 0; continue; }
 			m_iMaterialFontSize[i]*=0.75f;
 			m_MaterialTextTexture[i] = reinterpret_cast<uintptr_t>(pMaterialTextGenerator->Generate(
                     m_szMaterialText[i], m_iMaterialSize[i], m_iMaterialFontSize[i],
                     false, m_dwMaterialFontColor[i], m_dwMaterialBackColor[i],
                     m_iMaterialTextAlign[i]));
-			// Crestwood : echec de generation -> on n'essaie plus (avant : nouvel essai a CHAQUE image,
-			// police reduite a chaque fois et fuite de memoire graphique -> fermeture du jeu au bout de quelques minutes)
-			if (!m_MaterialTextTexture[i]) { m_iMaterialType[i] = 0; continue; }
 			m_bHasMaterialText = true;
 		}
 	}
@@ -467,7 +346,6 @@ void CObject::ProcessMaterialText()
 // 0.3.7
 void CObject::MoveTo(float fX, float fY, float fZ, float fSpeed, float fRotX, float fRotY, float fRotZ)
 {
-	if (!m_pEntity) return;
 	RwMatrix mat;
     mat = m_pEntity->GetMatrix().ToRwMatrix();
 
@@ -539,7 +417,6 @@ void CObject::MoveTo(float fX, float fY, float fZ, float fSpeed, float fRotX, fl
 // 0.3.7
 void CObject::StopMoving()
 {
-	if (!m_pEntity) return;
 	CVector vec = { 0.0f, 0.0f, 0.0f };
 	m_pEntity->SetVelocity(vec);
 	m_pEntity->SetTurnSpeed(vec);
@@ -550,69 +427,17 @@ void CObject::StopMoving()
 // 0.3.7
 void CObject::SetAttachedObject(uint16_t ObjectID, CVector* vecPos, CVector* vecRot, bool bSyncRotation)
 {
-	if (ObjectID == INVALID_OBJECT_ID)
-	{
-		m_AttachedObjectID = INVALID_OBJECT_ID;
-		m_vecAttachedPos.x = 0.0f;
-		m_vecAttachedPos.y = 0.0f;
-		m_vecAttachedPos.z = 0.0f;
-		m_vecAttachedRot.x = 0.0f;
-		m_vecAttachedRot.y = 0.0f;
-		m_vecAttachedRot.z = 0.0f;
-		m_bSyncRotation = false;
-	}
-	else
-	{
-		m_AttachedObjectID = ObjectID;
-		m_vecAttachedPos.x = vecPos->x;
-		m_vecAttachedPos.y = vecPos->y;
-		m_vecAttachedPos.z = vecPos->z;
-		m_vecAttachedRot.x = vecRot->x;
-		m_vecAttachedRot.y = vecRot->y;
-		m_vecAttachedRot.z = vecRot->z;
-		m_bSyncRotation = bSyncRotation;
-	}
+
 }
 // 0.3.7
 void CObject::SetAttachedVehicle(uint16_t VehicleID, CVector* vecPos, CVector* vecRot)
 {
-	if (VehicleID == INVALID_VEHICLE_ID)
-	{
-		m_AttachedVehicleID = INVALID_VEHICLE_ID;
-		m_vecAttachedPos.x = 0.0f;
-		m_vecAttachedPos.y = 0.0f;
-		m_vecAttachedPos.z = 0.0f;
-		m_vecAttachedRot.x = 0.0f;
-		m_vecAttachedRot.y = 0.0f;
-		m_vecAttachedRot.z = 0.0f;
-	}
-	else
-	{
-		m_AttachedVehicleID = VehicleID;
-		m_vecAttachedPos.x = vecPos->x;
-		m_vecAttachedPos.y = vecPos->y;
-		m_vecAttachedPos.z = vecPos->z;
-		m_vecAttachedRot.x = vecRot->x;
-		m_vecAttachedRot.y = vecRot->y;
-		m_vecAttachedRot.z = vecRot->z;
-	}
+
 } 
 // 0.3.7
 void CObject::AttachToVehicle(CVehicle* pVehicle)
 {
-    if (GamePool_Object_GetAt(m_dwGTAId)) {
-        if (!ScriptCommand(&is_object_attached, m_dwGTAId)) {
-            ScriptCommand(&attach_object_to_car,
-                          m_dwGTAId,
-                          pVehicle->m_dwGTAId,
-                          m_vecAttachedPos.x,
-                          m_vecAttachedPos.y,
-                          m_vecAttachedPos.z,
-                          m_vecAttachedRot.x,
-                          m_vecAttachedRot.y,
-                          m_vecAttachedRot.z);
-        }
-    }
+
 }
 // 0.3.7
 void CObject::AttachToObject(CObject* pObject)
@@ -634,28 +459,7 @@ void CObject::AttachToObject(CObject* pObject)
 
 bool CObject::AttachedToMovingEntity()
 {
-	if(m_AttachedObjectID == INVALID_OBJECT_ID)
-	{
-		if(m_AttachedVehicleID != INVALID_VEHICLE_ID)
-			return true;
 
-		return (m_byteMoving & 1);
-	}
-	else
-	{
-		if(m_AttachedObjectID >= 0 && m_AttachedObjectID < MAX_OBJECTS)
-		{
-			if(pNetGame)
-			{
-				CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-				if(pObjectPool)
-				{
-					CObject *pObject = pObjectPool->GetAt(m_AttachedObjectID);
-					if(pObject) return (pObject->m_byteMoving & 1);
-				}
-			}
-		}
-	}
 
 	return false;
 }

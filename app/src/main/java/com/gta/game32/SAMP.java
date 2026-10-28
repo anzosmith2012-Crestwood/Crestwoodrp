@@ -122,11 +122,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile boolean gangReady;
     private volatile String pendingGangJson;
     private Runnable gangWatchdog;
-    // Service de faction (assets/service/index.html) : "@svc", 9750-9752
-    private boolean svcOpen;
-    private volatile boolean svcReady;
-    private volatile String pendingSvcJson;
-    private Runnable svcWatchdog;
     // Peche (assets/fish/index.html) : "@fish", 9740-9742
     private boolean fishOpen;
     private volatile boolean fishReady;
@@ -298,14 +293,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             final String capFish = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
             if (capFish.startsWith("@fish") || looksJson(content)) {
                 handleFishDialog(dialogId, content);
-                return;
-            }
-        }
-        // Service de faction : ids 9750 (ouvrir), 9751 (mise a jour), 9752 (fermer), titre "@svc", contenu JSON.
-        if (dialogId >= 9750 && dialogId <= 9752) {
-            final String capSvc = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            if (capSvc.startsWith("@svc") || looksJson(content)) {
-                handleSvcDialog(dialogId, content);
                 return;
             }
         }
@@ -697,42 +684,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (!value.isEmpty()) sendChatInput(value);
     }
 
-    /**
-     * Les pages HTML (HUD, connexion, panneaux) ont besoin d'une WebView recente. Sur les vieux
-     * telephones (souvent 32 bits) "Android System WebView" n'est parfois jamais mis a jour :
-     * on l'ecrit dans le journal et on previent le joueur.
-     */
-    private void checkWebViewVersion() {
-        try {
-            android.content.pm.PackageInfo wv = android.webkit.WebView.getCurrentWebViewPackage();
-            String name = wv != null ? wv.packageName + " " + wv.versionName : "inconnue";
-            Log.i(TAG, "[webview] version : " + name);
-            CrashLog.log("WebView : " + name);
-            int major = 0;
-            if (wv != null && wv.versionName != null) {
-                String v = wv.versionName;
-                int dot = v.indexOf('.');
-                try { major = Integer.parseInt(dot > 0 ? v.substring(0, dot) : v); } catch (NumberFormatException ignored) { }
-            }
-            if (major > 0 && major < 80) {
-                Toast.makeText(this, "WebView trop ancienne (" + major + ") : mets a jour \"Android System WebView\" sur le Play Store pour voir toutes les interfaces.", Toast.LENGTH_LONG).show();
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "[webview] version illisible : " + t);
-        }
-    }
-
     private void initializeHudWebView() {
         // [32] pas de layout game.xml : la WebView du HUD est creee ici, plein ecran, au-dessus du jeu
         hudWebView = new HudWebView(this);
         addContentView(hudWebView, new FrameLayout.LayoutParams(-1, -1));
         hudWebView.setBackgroundColor(Color.TRANSPARENT);
         hudWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        checkWebViewVersion();
         hudWebView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {
                 Log.i("HUD-JS", m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
-                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) CrashLog.log("[JS] " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
                 return true;
             }
         });
@@ -783,11 +743,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     pendingFishJson = null;
                     view.evaluateJavascript("window.FishApp && FishApp.openFromNative(" + JSONObject.quote(fishJsonPending) + ")", null);
                 }
-                String svcJsonPending = pendingSvcJson;
-                if (svcJsonPending != null && url != null && url.endsWith("service/index.html")) {
-                    pendingSvcJson = null;
-                    view.evaluateJavascript("window.SvcApp && SvcApp.openFromNative(" + JSONObject.quote(svcJsonPending) + ")", null);
-                }
                 String gangJsonPending = pendingGangJson;
                 if (gangJsonPending != null && url != null && url.endsWith("gang/index.html")) {
                     pendingGangJson = null;
@@ -821,11 +776,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     view.evaluateJavascript("window.LockerApp && LockerApp.openFromNative(" + JSONObject.quote(lockerJson) + ")", null);
                 }
                 String authJson = pendingAuthJson;
-                if (url != null && url.endsWith("login/index.html") && authOpen) {
-                    // page chargee = affichee : le garde-fou ne doit plus la fermer
-                    authReady = true;
-                    cancelAuthWatchdog();
-                }
                 if (authJson != null && url != null && url.endsWith("login/index.html")) {
                     pendingAuthJson = null;
                     view.evaluateJavascript("window.DXAuth && DXAuth.openFromNative(" + JSONObject.quote(authJson) + ")", null);
@@ -862,7 +812,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
         hudWebView.addJavascriptInterface(new SampGangBridge(), "SampGang");
-        hudWebView.addJavascriptInterface(new SampSvcBridge(), "SampSvc");
         hudWebView.addJavascriptInterface(new SampFishBridge(), "SampFish");
         hudWebView.addJavascriptInterface(new SampHouseBridge(), "SampHouse");
         hudWebView.addJavascriptInterface(new SampRpBridge(), "SampRp");
@@ -2114,14 +2063,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                         arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}']", " ").replaceAll("\\s+", " ").trim();
                         if (arg.length() > 100) arg = arg.substring(0, 100);
                         break;
-                    case "run":
-                        // Centre de commandes : "<commande> [arguments]" ; le serveur n'execute que sa liste blanche
-                        arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}'/]", " ").replaceAll("\\s+", " ").trim();
-                        if (arg.length() > 110) arg = arg.substring(0, 110);
-                        if (arg.isEmpty()) return;
-                        // la page RP se ferme : le resultat s'affiche dans le chat ou dans la page ouverte par la commande
-                        runOnUiThread(() -> closeRpPage(false));
-                        break;
                     case "go":
                         arg = o.optString("arg", "").replaceAll("[^a-z]", "");
                         if (arg.length() > 8) arg = arg.substring(0, 8);
@@ -2528,138 +2469,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
     }
 
-    // ---- Service de faction (page assets/service/index.html) ----
-    private void handleSvcDialog(final int dialogId, final String rawJson) {
-        final String json = extractJson(rawJson);
-        runOnUiThread(() -> {
-            if (hudWebView == null || isFinishing()) return;
-            if (dialogId == 9752) {
-                closeSvcPage(false);
-            } else if (dialogId == 9750) {
-                openSvcPage(json);
-            } else if (svcOpen) {
-                hudWebView.evaluateJavascript("window.SvcApp && SvcApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
-            }
-        });
-    }
-
-    private void openSvcPage(String json) {
-        if (hudWebView == null || authOpen || adminOpen) return;
-        String curUrl = hudWebView.getUrl();
-        if (svcOpen && svcReady && curUrl != null && curUrl.endsWith("service/index.html")) {
-            hudWebView.evaluateJavascript("window.SvcApp && SvcApp.openFromNative(" + JSONObject.quote(json) + ")", null);
-            return;
-        }
-        if (svcOpen && !svcReady && curUrl != null && curUrl.endsWith("service/index.html")) {
-            pendingSvcJson = json;
-            return;
-        }
-        Log.i(TAG, "[svc] ouverture de la page");
-        svcOpen = true;
-        svcReady = false;
-        facOpen = false;
-        gangOpen = false;
-        govOpen = false;
-        uiOpen = false;
-        shopOpen = false;
-        jobOpen = false;
-        lockerOpen = false;
-        policeOpen = false;
-        configOpen = true;
-        invOpen = false;
-        bankOpen = false;
-        pharmacyOpen = false;
-        pendingSvcJson = json;
-        hudWebView.setWheelOpen(false);
-        hudWebView.setPhonePage(false);
-        hudWebView.setFullscreenPage(true);
-        hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/service/index.html");
-        if (svcWatchdog != null) authHandler.removeCallbacks(svcWatchdog);
-        svcWatchdog = () -> {
-            if (svcOpen && !svcReady) {
-                Log.e(TAG, "[svc] la page ne s'est pas affichee a temps -> fermeture de secours");
-                closeSvcPage(true);
-            }
-        };
-        authHandler.postDelayed(svcWatchdog, 5000);
-    }
-
-    private void closeSvcPage(final boolean notifyServer) {
-        runOnUiThread(() -> {
-            if (hudWebView == null) return;
-            boolean wasOpen = svcOpen;
-            if (svcWatchdog != null) { authHandler.removeCallbacks(svcWatchdog); svcWatchdog = null; }
-            svcOpen = false;
-            svcReady = false;
-            pendingSvcJson = null;
-            String curUrl = hudWebView.getUrl();
-            if (!wasOpen && (curUrl == null || !curUrl.endsWith("service/index.html"))) return;
-            configOpen = false;
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setPhonePage(false);
-            hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
-            if (notifyServer && wasOpen) sendChatInput("/svcact close");
-        });
-    }
-
-    private final class SampSvcBridge {
-        // JS -> serveur : /svcact <action> [argument]. Liste blanche ; le serveur re-verifie tout.
-        @JavascriptInterface public void action(String type, String json) {
-            try {
-                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
-                String arg;
-                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
-                switch (t) {
-                    case "refresh": case "duty": case "meter": case "live": case "accept": case "refuse": case "kit":
-                        arg = "";
-                        break;
-                    case "gps": case "heal": case "exam": case "repair": case "flip": case "fare": case "guest": case "buy": case "ctake": case "ccancel":
-                        arg = o.optString("arg", "").replaceAll("[^0-9]", "");
-                        if (arg.length() > 9) arg = arg.substring(0, 9);
-                        break;
-                    case "paint": case "offer": case "contract":
-                        arg = o.optString("arg", "").replaceAll("[^0-9 ]", "").replaceAll("\\s+", " ").trim();
-                        if (arg.length() > 30) arg = arg.substring(0, 30);
-                        break;
-                    case "go":
-                        arg = o.optString("arg", "").replaceAll("[^a-z]", "");
-                        if (arg.length() > 10) arg = arg.substring(0, 10);
-                        // la page cible (faction, factures, urgences) va remplacer celle-ci
-                        runOnUiThread(() -> { svcOpen = false; svcReady = false; });
-                        break;
-                    case "radio": case "flash": case "alert":
-                        arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}']", " ").replaceAll("\\s+", " ").trim();
-                        if (arg.length() > 100) arg = arg.substring(0, 100);
-                        break;
-                    default:
-                        return;
-                }
-                sendHudCommand("/svcact " + t + (arg.isEmpty() ? "" : " " + arg));
-            } catch (Exception e) {
-                Log.e(TAG, "svc action", e);
-            }
-        }
-
-        @JavascriptInterface public void close() {
-            closeSvcPage(true);
-        }
-
-        @JavascriptInterface public void ready() {
-            svcReady = true;
-            final String pend = pendingSvcJson;
-            runOnUiThread(() -> {
-                if (svcWatchdog != null) { authHandler.removeCallbacks(svcWatchdog); svcWatchdog = null; }
-                if (pend != null && hudWebView != null) {
-                    pendingSvcJson = null;
-                    hudWebView.evaluateJavascript("window.SvcApp && SvcApp.openFromNative(" + JSONObject.quote(pend) + ")", null);
-                }
-            });
-            Log.i(TAG, "[svc] page affichee");
-        }
-    }
-
     // ---- Gangs + guerre des territoires (page assets/gang/index.html) ----
     private void handleGangDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
@@ -3010,11 +2819,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         // (le serveur peut la rouvrir : voir Auth_OnRequestClass).
         cancelAuthWatchdog();
         authWatchdog = () -> {
-            String cur = hudWebView != null ? hudWebView.getUrl() : null;
-            if (authOpen && !authReady && cur != null && cur.endsWith("login/index.html") && hudWebView.getProgress() >= 100) {
-                authReady = true;      // page bien chargee, seul le signal JS a manque
-                return;
-            }
             if (authOpen && !authReady) {
                 Log.e(TAG, "[auth] la page ne s'est pas affichee a temps -> fermeture de secours");
                 Toast.makeText(SAMP.this, "Ecran de connexion indisponible, reessaie.", Toast.LENGTH_SHORT).show();
@@ -3022,15 +2826,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 requestAuthOpenLater(2000);
             }
         };
-        authHandler.postDelayed(authWatchdog, 15000);
+        authHandler.postDelayed(authWatchdog, 6000);
     }
 
     /** Si la page de connexion n'est pas ouverte, demande au serveur (/authact open) de l'envoyer ; 5 essais max. */
     private void requestAuthOpenLater(long delayMs) {
         authHandler.postDelayed(() -> {
-            if (authOpen || authOpenAttempts >= 20 || isFinishing()) return;
+            if (authOpen || authOpenAttempts >= 5 || isFinishing()) return;
             authOpenAttempts++;
-            Log.i(TAG, "[auth] ecran de connexion absent -> demande au serveur (essai " + authOpenAttempts + "/20)");
+            Log.i(TAG, "[auth] ecran de connexion absent -> demande au serveur (essai " + authOpenAttempts + "/5)");
             sendHudCommand("/authact open");
             requestAuthOpenLater(4000);
         }, delayMs);
@@ -3355,7 +3159,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             govOpen = false;
             facOpen = false;
             gangOpen = false;
-            svcOpen = false;
             fishOpen = false;
             houseOpen = false;
             rpOpen = false;
@@ -3419,10 +3222,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (fishOpen) {
             closeFishPage(true);
-            return;
-        }
-        if (svcOpen) {
-            closeSvcPage(true);
             return;
         }
         if (gangOpen) {

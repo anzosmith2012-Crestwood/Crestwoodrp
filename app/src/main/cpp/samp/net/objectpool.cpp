@@ -26,20 +26,12 @@ CObjectPool::~CObjectPool()
 
 bool CObjectPool::New(OBJECTID ObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance)
 {
-	if (ObjectID >= MAX_OBJECTS) return false;   // id hors limites : ignore (sinon ecriture hors du tableau)
     if (m_pObjects[ObjectID] != nullptr) {
         Delete(ObjectID);
     }
 
     m_pObjects[ObjectID] = pGame->NewObject(iModel, vecPos, vecRot, fDrawDistance);
     if (!m_pObjects[ObjectID]) return false;
-	if (!m_pObjects[ObjectID]->m_pEntity) {
-		// le jeu n'a pas pu creer l'objet (modele absent ou pool plein) : on ne garde pas une coquille vide
-		delete m_pObjects[ObjectID];
-		m_pObjects[ObjectID] = nullptr;
-		m_bObjectSlotState[ObjectID] = false;
-		return false;
-	}
 
     m_bObjectSlotState[ObjectID] = true;
     return true;

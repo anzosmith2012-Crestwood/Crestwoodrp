@@ -2,8 +2,8 @@
 .server-feed {
   position: absolute;
   top: calc(env(safe-area-inset-top) + 36px);
-  left: 190px; left: max(190px, calc(env(safe-area-inset-left) + 190px)) /*cw*/;
-  width: 34vw; width: min(34vw, 380px) /*cw*/;
+  left: max(190px, calc(env(safe-area-inset-left) + 190px));
+  width: min(34vw, 380px);
   display: flex;
   flex-direction: column;
   gap: 4px;

@@ -13,18 +13,18 @@
 <style>
   .view { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1.4vw; }
   .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; padding: 2vh 1.4vw; text-align: center; overflow: hidden; }
-  .hero::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0 /*cw*/; border-radius: 18px; background: radial-gradient(circle at 50% 35%, rgba(128, 128, 128, 0.22), transparent 62%); background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 22%, transparent), transparent 62%) /*cw*/; pointer-events: none; }
-  .house-art { position: relative; width: 30vh; width: clamp(90px, 30vh, 150px) /*cw*/; aspect-ratio: 1; height: 30vh; /*cw*/ }
+  .hero::before { content: ""; position: absolute; inset: 0; border-radius: 18px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 22%, transparent), transparent 62%); pointer-events: none; }
+  .house-art { position: relative; width: clamp(90px, 30vh, 150px); aspect-ratio: 1; }
   .house-art svg { width: 100%; height: 100%; }
-  .hero h2 { position: relative; font-size: 4.4vh; font-size: clamp(17px, 4.4vh, 24px) /*cw*/; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+  .hero h2 { position: relative; font-size: clamp(17px, 4.4vh, 24px); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
   .hero .sub { position: relative; font-size: 12px; color: var(--muted); }
-  .hero .price { position: relative; font-size: 5.2vh; font-size: clamp(20px, 5.2vh, 28px) /*cw*/; font-weight: 900; color: var(--gold); }
+  .hero .price { position: relative; font-size: clamp(20px, 5.2vh, 28px); font-weight: 900; color: var(--gold); }
   .hero .chips { position: relative; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .side { display: flex; flex-direction: column; gap: 1.2vh; padding: 1.8vh 1.4vw; }
   .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .fact { padding: 1vh 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); }
   .fact small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-  .fact b { display: block; margin-top: 3px; font-size: 3vh; font-size: clamp(13px, 3vh, 16px) /*cw*/; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fact b { display: block; margin-top: 3px; font-size: clamp(13px, 3vh, 16px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .safe { display: flex; flex-direction: column; gap: 8px; padding: 1.2vh 12px; border-radius: 14px; border: 1px solid rgba(245, 196, 81, 0.35); background: linear-gradient(90deg, rgba(245, 196, 81, 0.1), rgba(255, 255, 255, 0.02)); }
   .safe .row { display: flex; gap: 8px; align-items: center; }

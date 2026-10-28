@@ -2,10 +2,10 @@
    serveurs RP mobiles. Pilote par objectives.js (serveur -> "@obj", dialogue 9650). */
 .hud-root .obj-tracker {
   position: absolute;
-  top: calc(18px + 92px); top: calc(max(18px, env(safe-area-inset-top)) + 92px) /*cw*/;
-  right: 14px; right: max(14px, env(safe-area-inset-right)) /*cw*/;
+  top: calc(max(18px, env(safe-area-inset-top)) + 92px);
+  right: max(14px, env(safe-area-inset-right));
   z-index: 6;
-  max-width: 330px; max-width: min(330px, 42vw) /*cw*/;
+  max-width: min(330px, 42vw);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -82,7 +82,7 @@
   white-space: nowrap;
   transition: color .2s ease;
 }
-.hud-root .obj-list li span { max-width: 290px; max-width: min(290px, 37vw) /*cw*/; overflow: hidden; text-overflow: ellipsis; }
+.hud-root .obj-list li span { max-width: min(290px, 37vw); overflow: hidden; text-overflow: ellipsis; }
 .hud-root .obj-list li i {
   position: relative;
   z-index: 1;
@@ -111,7 +111,7 @@
 .hud-root.obj-on .first-steps-panel { display: none !important; }
 
 @media (max-height: 380px) {
-  .hud-root .obj-tracker { top: calc(10px + 84px); top: calc(max(10px, env(safe-area-inset-top)) + 84px) /*cw*/; }
+  .hud-root .obj-tracker { top: calc(max(10px, env(safe-area-inset-top)) + 84px); }
   .hud-root .obj-head strong { font-size: 13.5px; }
   .hud-root .obj-list li { font-size: 10.5px; }
 }

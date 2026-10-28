@@ -16,7 +16,7 @@
   .lake { display: flex; flex-direction: column; overflow: hidden; }
   .water { position: relative; flex: 1; min-height: 0; border-radius: 18px 18px 0 0; overflow: hidden;
     background: linear-gradient(180deg, #0a2236 0%, #0b2f4a 45%, #072033 100%); }
-  .water::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0 /*cw*/; opacity: .5;
+  .water::before { content: ""; position: absolute; inset: 0; opacity: .5;
     background: repeating-linear-gradient(170deg, rgba(255,255,255,.05) 0 2px, transparent 2px 22px); animation: waves 6s linear infinite; }
   @keyframes waves { to { background-position: 0 44px; } }
   .sky { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(180deg, rgba(245, 196, 81, .18), transparent); }
@@ -34,7 +34,7 @@
   @keyframes ripple { from { opacity: .9; transform: translate(-50%, -50%) scale(.4); } to { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
   .lake.idle .line, .lake.idle .bobber { opacity: .25; }
   .status { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; padding: 0 12px; }
-  .status h2 { font-size: 4.4vh; font-size: clamp(16px, 4.4vh, 24px) /*cw*/; font-weight: 900; letter-spacing: .04em; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .status h2 { font-size: clamp(16px, 4.4vh, 24px); font-weight: 900; letter-spacing: .04em; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
   .status p { margin-top: 4px; font-size: 12.5px; color: #cfe4f5; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .lake.bite .status h2 { color: var(--green); }
   .gauge { position: relative; height: 20px; margin: 1.4vh 14px 0; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--line); overflow: hidden; }
@@ -54,7 +54,7 @@
   .r0 { --c: #9fd3ff; } .r1 { --c: #00e080; } .r2 { --c: #f5c451; } .r3 { --c: #ff6bd5; }
   .total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 1vh; border-top: 1px solid var(--line); }
   .total div small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .total div b { font-size: 4vh; font-size: clamp(16px, 4vh, 20px) /*cw*/; font-weight: 900; color: var(--gold); }
+  .total div b { font-size: clamp(16px, 4vh, 20px); font-weight: 900; color: var(--gold); }
   .stats { display: flex; gap: 8px; }
   .stats div { flex: 1; padding: .8vh 10px; border-radius: 12px; background: rgba(255,255,255,.04); }
   .stats small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }

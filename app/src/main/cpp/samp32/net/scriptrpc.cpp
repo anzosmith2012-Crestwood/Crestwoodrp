@@ -1052,7 +1052,6 @@ void ScrAttachObjectToPlayer(RPCParameters* rpcParams)
 	else
 	{
 		CRemotePlayer* pRemotePlayer = pPlayerPool->GetAt(PlayerID);
-		if (!pRemotePlayer || !pRemotePlayer->GetPlayerPed()) return;
 		ScriptCommand(&attach_object_to_actor,
 			pObject->m_dwGTAId,
 			pRemotePlayer->GetPlayerPed()->m_dwGTAId,
@@ -1286,7 +1285,6 @@ void ScrSetPlayerName(RPCParameters* rpcParams)
 	}
 }
 // 0.3.7
-void CrestwoodArmFallGuard(uint32_t dwMs);
 void ScrSetPlayerPos(RPCParameters* rpcParams)
 {
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
@@ -1309,7 +1307,6 @@ void ScrSetPlayerPos(RPCParameters* rpcParams)
         pLocalPlayer->GetPlayerPed()->RemoveFromVehicleAndPutAt(vecPos.x, vecPos.y, vecPos.z);
     else
         pLocalPlayer->GetPlayerPed()->m_pPed->SetPosn(vecPos.x, vecPos.y, vecPos.z);
-	CrestwoodArmFallGuard(4000);
 }
 // 0.3.7
 void ScrSetPlayerPosFindZ(RPCParameters* rpcParams)
@@ -1332,7 +1329,6 @@ void ScrSetPlayerPosFindZ(RPCParameters* rpcParams)
 	vecPos.z = pGame->FindGroundZForCoord(vecPos.x, vecPos.y, vecPos.z) + 1.5f;
     pLocalPlayer->DisableSurf();
 	pLocalPlayer->GetPlayerPed()->m_pPed->SetPosn(vecPos.x, vecPos.y, vecPos.z);
-	CrestwoodArmFallGuard(4000);
 }
 // 0.3.7
 void ScrPutPlayerInVehicle(RPCParameters* rpcParams)
