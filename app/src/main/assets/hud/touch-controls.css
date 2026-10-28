@@ -1,0 +1,150 @@
+/* Boutons tactiles de conduite Crestwood : remplacent les boutons natifs du moteur.
+   Visibles uniquement au volant (classe .vehicle-hud-active posée par hud.js) ou dans l'éditeur de HUD. */
+.tc-group {
+  position: absolute;
+  z-index: 6;
+  display: none;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  --tc-size: clamp(58px, 9.4vh, 84px);
+}
+.vehicle-hud-active .tc-group,
+.hud-editing .tc-group { display: flex; }
+
+.tc-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 80ms ease, background 80ms ease, border-color 80ms ease, box-shadow 80ms ease;
+}
+.tc-btn svg {
+  width: 52%;
+  height: 52%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.tc-btn svg .fill { fill: #fff; stroke-width: 1.4; }
+.tc-btn.tc-down { transform: scale(0.93); }
+
+/* Carrés vitre sombre + chevrons blancs (gauche / droite / nitro / sortir) */
+.tc-square {
+  width: var(--tc-size);
+  height: var(--tc-size);
+  border-radius: 22%;
+  background: rgba(10, 14, 24, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.tc-square.tc-down {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.8);
+}
+.tc-small { width: calc(var(--tc-size) * 0.86); height: calc(var(--tc-size) * 0.86); }
+.tc-small svg { width: 56%; height: 56%; stroke-width: 2.2; }
+
+.tc-steer {
+  left: max(18px, calc(env(safe-area-inset-left) + 18px));
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 18px));
+  gap: calc(var(--tc-size) * 0.22);
+}
+
+.tc-extra {
+  right: max(18px, calc(env(safe-area-inset-right) + 18px));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--tc-size) * 2.55);
+  gap: calc(var(--tc-size) * 0.16);
+}
+
+/* Pédales */
+.tc-pedals {
+  right: max(18px, calc(env(safe-area-inset-right) + 18px));
+  bottom: max(14px, calc(env(safe-area-inset-bottom) + 14px));
+  align-items: flex-end;
+  gap: calc(var(--tc-size) * 0.18);
+}
+.tc-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.tc-slot small {
+  font: 700 clamp(8px, 1.5vh, 11px)/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+.tc-slot-hb { align-self: flex-start; margin-bottom: calc(var(--tc-size) * 0.9); }
+.tc-slot-accel small { color: #ff5a4f; }
+.tc-slot-brake small { color: #ff5a4f; }
+
+.tc-round {
+  width: calc(var(--tc-size) * 0.86);
+  height: calc(var(--tc-size) * 0.86);
+  border-radius: 50%;
+  background: rgba(10, 14, 24, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.tc-round.tc-down { background: rgba(255, 255, 255, 0.3); border-color: rgba(255, 255, 255, 0.8); }
+.tc-round svg { width: 62%; height: 62%; stroke-width: 2; }
+
+.tc-pedal {
+  border-radius: 18%;
+  background: linear-gradient(180deg, #f1f1f1 0%, #cfcfcf 100%);
+  box-shadow: 0 3px 0 #8f8f8f, 0 6px 14px rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+.tc-pedal.tc-down {
+  transform: translateY(2px) scale(0.97);
+  background: linear-gradient(180deg, #ffffff 0%, #e2e2e2 100%);
+  box-shadow: 0 1px 0 #8f8f8f, 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+.tc-brake {
+  width: calc(var(--tc-size) * 1.72);
+  height: calc(var(--tc-size) * 0.92);
+}
+.tc-brake::before {
+  content: "";
+  width: 58%;
+  height: 46%;
+  background: repeating-linear-gradient(180deg, #7d7d7d 0 3px, transparent 3px 33%);
+  border-radius: 2px;
+}
+.tc-accel {
+  width: calc(var(--tc-size) * 0.98);
+  height: calc(var(--tc-size) * 1.78);
+}
+.tc-dots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22% 26%;
+  width: 56%;
+}
+.tc-dots i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #7d7d7d;
+}
+
+/* Éditeur de HUD : on voit tout, rien ne se déclenche */
+.hud-editing .tc-group { opacity: 0.9; }
+@media (prefers-reduced-motion: reduce) { .tc-btn { transition: none; } }

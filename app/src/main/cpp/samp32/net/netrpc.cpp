@@ -301,6 +301,9 @@ void Chat(RPCParameters *rpcParams)
 		CRemotePlayer *pRemotePlayer = pPlayerPool->GetAt(playerId);
 		if (pRemotePlayer) {
 			pRemotePlayer->Say(szMessage);
+			// bulle de discussion au-dessus du joueur qui ecrit (comme le client 64 bits)
+			if (pNetGame->GetPlayerBubblePool() && szMessage[0] != '\0')
+				pNetGame->GetPlayerBubblePool()->NewChat(playerId, szMessage, pRemotePlayer->GetPlayerColor(), false);
 		}
 	}
 }

@@ -1902,7 +1902,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     private void openNpcPage(String json) {
-        if (hudWebView == null || authOpen || adminOpen) return;
+        if (hudWebView == null) return;
+        if (authOpen || adminOpen) {
+            // Le serveur a deja fige le joueur pour ce dialogue : on lui rend la main au lieu de rester silencieux.
+            sendHudCommand("/npcact close");
+            return;
+        }
         String curUrl = hudWebView.getUrl();
         if (npcOpen && curUrl != null && curUrl.endsWith("npc/index.html")) {
             if (npcReady) hudWebView.evaluateJavascript("window.NpcApp && NpcApp.open(" + JSONObject.quote(json) + ")", null);

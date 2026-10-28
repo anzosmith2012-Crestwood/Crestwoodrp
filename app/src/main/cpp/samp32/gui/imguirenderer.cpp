@@ -19,6 +19,11 @@ void ImGuiRenderer::drawRect(const ImVec2& a, const ImVec2& b, const ImColor& co
 		m_drawList->AddRect(a, b, color, 0.0f, 15, thickness);
 }
 
+void ImGuiRenderer::drawRectRounded(const ImVec2& a, const ImVec2& b, const ImColor& color, float radius)
+{
+	m_drawList->AddRectFilled(a, b, color, radius);
+}
+
 void ImGuiRenderer::drawRectFilledMulticolor(const ImVec2& a, const ImVec2& b,
 	const ImColor& col_upr_left, const ImColor& col_upr_right,
 	const ImColor& col_bot_right, const ImColor& col_bot_left)

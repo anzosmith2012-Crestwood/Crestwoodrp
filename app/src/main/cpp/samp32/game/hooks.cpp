@@ -1230,8 +1230,40 @@ void InstallHuaweiCrashFixHooks()
 	//CHook::InstallPLT(g_libGTASA + 0x677B6C, (uintptr_t)rqSetAlphaTest_hook, (uintptr_t*)&rqSetAlphaTest);
 }
 
+// Garde CPlayerInfo::Process (meme correctif que le client 64 bits) : le moteur appelle une methode virtuelle
+// sur la tache active du joueur sans verifier le nul ; sans tache active (apres un SetPlayerPos / ClearAnim
+// cote serveur, un respawn...) le jeu plante. On saute simplement cette frame.
+#include <dlfcn.h>
+static void (*CPlayerInfo__Process)(void* thiz, int playerId) = nullptr;
+static const void* (*CTaskManager__GetSimplestActiveTask)(const void* taskMgr) = nullptr;
+static void CPlayerInfo__Process_hook(void* thiz, int playerId)
+{
+	if (thiz) {
+		CPedGTA* ped = *(CPedGTA**)thiz;   // CPlayerInfo::m_pPed est le premier champ
+		if (!ped) return;
+		CPedIntelligence* intel = ped->m_pIntelligence;
+		if (!intel) return;
+		if (CTaskManager__GetSimplestActiveTask && !CTaskManager__GetSimplestActiveTask(&intel->m_TaskMgr)) return;
+	}
+	CPlayerInfo__Process(thiz, playerId);
+}
+static void InstallPlayerInfoGuard()
+{
+	void* h = dlopen("libGTASA.so", RTLD_NOW | RTLD_NOLOAD);
+	if (!h) return;
+	void* proc = dlsym(h, "_ZN11CPlayerInfo7ProcessEi");
+	CTaskManager__GetSimplestActiveTask = (const void*(*)(const void*))dlsym(h, "_ZNK12CTaskManager21GetSimplestActiveTaskEv");
+	if (proc && CTaskManager__GetSimplestActiveTask)
+		CHook::InlineHook((uintptr_t)proc, (uintptr_t)&CPlayerInfo__Process_hook, (uintptr_t*)&CPlayerInfo__Process);
+}
+
 void InstallCrashFixHooks()
 {
+	// ne s'installe qu'une fois (un 2e appel relirait le slot GOT deja remplace -> recursion infinie)
+	static bool s_installed = false;
+	if (s_installed) return;
+	s_installed = true;
+
 	// some crashfixes
 	CHook::InstallPLT(g_libGTASA + 0x66F5AC, (uintptr_t)CCustomRoadsignMgr_RenderRoadsignAtomic_hook, (uintptr_t*)&CCustomRoadsignMgr_RenderRoadsignAtomic);
 	CHook::InstallPLT(g_libGTASA + 0x67332C, (uintptr_t)_RwTextureDestroy_hook, (uintptr_t*)&_RwTextureDestroy);
@@ -1320,6 +1352,7 @@ void InstallSAMPHooks()
 
     //InstallHuaweiCrashFixHooks();
 	InstallCrashFixHooks();
+	InstallPlayerInfoGuard();
 	InstallWeaponFireHooks();
 	HookCPad();
 }
