@@ -4,9 +4,6 @@
 #include "../gui/gui.h"
 #include "../vendor/armhook/patch.h"
 #include "World.h"
-#include <atomic>
-#include <chrono>
-#include <cmath>
 
 extern UI* pUI;
 extern CGame* pGame;
@@ -14,33 +11,6 @@ extern CNetGame* pNetGame;
 
 extern uint8_t byteCurPlayer;
 extern uintptr_t dwCurPlayerActor;
-
-// [Crestwood] touches virtuelles du HUD HTML (boutons de conduite personnalises)
-// index : 1 gauche, 2 droite, 3 accelerer, 4 frein, 5 frein a main, 6 nitro, 7 sortir du vehicule (traite dans main.cpp)
-std::atomic<bool> g_vkey[8] = {};
-std::atomic<bool> g_bCustomControls{false};
-
-// direction progressive : un appui tout droit braquerait a fond instantanement, on monte/descend en ~0,2 s
-static int16_t ApplyVirtualSteer(int16_t orig)
-{
-	static float cur = 0.0f;
-	static auto last = std::chrono::steady_clock::now();
-	const auto now = std::chrono::steady_clock::now();
-	float dt = std::chrono::duration<float>(now - last).count();
-	last = now;
-	if (dt > 0.1f) dt = 0.1f;
-
-	float target = 0.0f;
-	if (g_vkey[1].load()) target -= 128.0f;
-	if (g_vkey[2].load()) target += 128.0f;
-
-	float step = dt * (target == 0.0f ? 1100.0f : 700.0f);
-	if (cur < target) cur = std::fmin(cur + step, target);
-	else if (cur > target) cur = std::fmax(cur - step, target);
-
-	if (std::fabs(cur) > std::fabs((float)orig)) return (int16_t)cur;
-	return orig;
-}
 
 PAD_KEYS LocalPlayerKeys;
 PAD_KEYS RemotePlayerKeys[PLAYER_PED_SLOTS];
@@ -274,7 +244,7 @@ int16_t CPad__GetSteeringLeftRight_hook(uintptr_t thiz)
 	else
 	{
 		// local player
-		LocalPlayerKeys.wKeyLR = ApplyVirtualSteer(CPad__GetSteeringLeftRight(thiz));
+		LocalPlayerKeys.wKeyLR = CPad__GetSteeringLeftRight(thiz);
 		return LocalPlayerKeys.wKeyLR;
 	}
 }
@@ -315,7 +285,6 @@ uint16_t CPad__GetAccelerate_hook(uintptr_t thiz)
 
 		// local player
 		uint16_t wAccelerate = CPad__GetAccelerate(thiz);
-		if (g_vkey[3].load()) wAccelerate = 0xFF;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_SPRINT] = wAccelerate;
 		if (wAccelerate == 0xFF)
 		{
@@ -355,7 +324,6 @@ uint16_t CPad__GetBrake_hook(uintptr_t thiz)
 
 		// local player
 		uint16_t wBrake = CPad__GetBrake(thiz);
-		if (g_vkey[4].load()) wBrake = 0xFF;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = wBrake;
         if (wBrake == 0xFF)
         {
@@ -387,7 +355,6 @@ uint32_t CPad__GetHandBrake_hook(uintptr_t thiz)
 	{
 		// local player
 		uint32_t handBrake = CPad__GetHandBrake(thiz);
-		if (g_vkey[5].load()) handBrake = 0xFF;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = handBrake;
 		return handBrake;
 	}
@@ -575,9 +542,7 @@ int CPad__GetNitroFired_hook(uintptr_t thiz)
     }
     else
     {
-        int nitro = CPad__GetNitroFired(thiz);
-        if (g_vkey[6].load()) nitro = 1;
-        LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = nitro;
+        LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = CPad__GetNitroFired(thiz);
         return LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE];
     }
 }

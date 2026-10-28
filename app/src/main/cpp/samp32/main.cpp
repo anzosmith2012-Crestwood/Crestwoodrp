@@ -25,7 +25,6 @@
 #include "crashlytics.h"
 
 #include <mutex>
-#include <atomic>
 #include <string>
 #include <vector>
 #include <chrono>
@@ -229,9 +228,6 @@ bool g_bHtmlHud = false;
 static std::mutex g_hudCmdMutex;
 static std::vector<std::string> g_hudCmdQueue;
 static bool g_hudOpenChat = false;
-extern std::atomic<bool> g_vkey[8];            // pad.cpp : touches virtuelles du HUD HTML
-extern std::atomic<bool> g_bCustomControls;
-static std::atomic<bool> g_vkExitRequest{false};
 
 static void FlushHudCommands()
 {
@@ -244,11 +240,6 @@ static void FlushHudCommands()
 		g_hudOpenChat = false;
 	}
 	if (openChat && pUI && pUI->keyboard() && pUI->chat()) pUI->keyboard()->show(pUI->chat());
-	// bouton "sortir" du HUD HTML (execute ici : thread du jeu)
-	if (g_vkExitRequest.exchange(false) && pGame) {
-		CPlayerPed* exitPed = pGame->FindPlayerPed();
-		if (exitPed && exitPed->IsInVehicle()) exitPed->ExitCurrentVehicle();
-	}
 	if (!pNetGame) return;
 	for (const std::string& c : cmds) {
 		if (c.empty()) continue;
@@ -413,18 +404,6 @@ extern "C" {
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
 	{
 		g_bHudVoiceTalk.store(talk == JNI_TRUE);
-	}
-	// [Crestwood] boutons de conduite du HUD HTML : 1 gauche, 2 droite, 3 accelerer, 4 frein, 5 frein a main, 6 nitro, 7 sortir
-	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVirtualKey(JNIEnv *pEnv, jobject thiz, jint key, jboolean down)
-	{
-		if (key < 1 || key > 7) return;
-		if (key == 7) { if (down == JNI_TRUE) g_vkExitRequest.store(true); return; }
-		g_vkey[key].store(down == JNI_TRUE);
-	}
-	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setCustomControls(JNIEnv *pEnv, jobject thiz, jboolean enabled)
-	{
-		g_bCustomControls.store(enabled == JNI_TRUE);
-		if (enabled != JNI_TRUE) for (int i = 1; i < 8; i++) g_vkey[i].store(false);
 	}
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_openChatNative(JNIEnv *pEnv, jobject thiz)
 	{

@@ -499,11 +499,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         } catch (UnsatisfiedLinkError e6) {
             Log.e(TAG, "setHtmlHud indisponible : " + e6.getMessage());
         }
-        try {
-            setCustomControls(true);
-        } catch (UnsatisfiedLinkError e7) {
-            Log.e(TAG, "setCustomControls indisponible : " + e7.getMessage());
-        }
     }
 
     private native void initializeSAMP();
@@ -515,10 +510,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private native void openChatNative();
     // [32] le HUD HTML remplace le HUD de GTA (radar, vie, argent) : le moteur ne le dessine plus
     private native void setHtmlHud(boolean enabled);
-    // [Crestwood] boutons de conduite du HUD HTML : le moteur cache ses boutons natifs et lit ces touches virtuelles
-    // key : 1 gauche, 2 droite, 3 accelerer, 4 frein, 5 frein a main, 6 nitro, 7 sortir du vehicule
-    private native void setVirtualKey(int key, boolean down);
-    private native void setCustomControls(boolean enabled);
     private native void onInputEnd(byte[] str);
     public native void onEventBackPressed();
     // Les vetements (CharacterCreator) n'existent que dans le client 64 bits : appels proteges.
@@ -3764,22 +3755,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private void dispatchVehicleControl(String payload) {
-        // [32] boutons de conduite du HUD HTML -> touches virtuelles lues par les hooks CPad du moteur
-        try {
-            JSONObject data = new JSONObject(payload == null ? "{}" : payload);
-            String control = data.optString("control", "");
-            boolean pressed = data.optBoolean("pressed", false);
-            int key;
-            if ("left".equals(control)) key = 1;
-            else if ("right".equals(control)) key = 2;
-            else if ("accelerate".equals(control)) key = 3;
-            else if ("brake".equals(control)) key = 4;
-            else if ("handbrake".equals(control)) key = 5;
-            else if ("nitro".equals(control)) key = 6;
-            else if ("exit".equals(control)) key = 7;
-            else return;
-            setVirtualKey(key, pressed);
-        } catch (Throwable ignored) { }
+        // [32] commandes tactiles du vehicule : gerees par les boutons natifs du moteur 2.10
     }
 
     @Override

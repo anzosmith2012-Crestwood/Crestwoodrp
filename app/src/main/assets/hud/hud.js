@@ -303,12 +303,7 @@
       direction: "",
       street: ""
     }, "*");
-    const wasVehicleHud = root?.classList.contains("vehicle-hud-active");
     root?.classList.toggle("vehicle-hud-active", state.inVehicle);
-    if (wasVehicleHud !== state.inVehicle) {
-      window.setTimeout(syncTouchBounds, 0);
-      window.setTimeout(syncTouchBounds, 150);
-    }
   }
 
   vehicleSpeedometerFrame?.addEventListener("load", renderDrivingHud);
@@ -561,7 +556,6 @@
     add("weapon", document.querySelector(".weapon-panel"));
     add("steps", firstStepsPanel);
     add("minimap", document.querySelector(".minimap-frame"));
-    document.querySelectorAll("[data-tc]").forEach((el, i) => add(`tc${i}`, el));
     if (state.chatOpen) add("chat", chatComposer);
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));

@@ -11,8 +11,6 @@
 #include "TouchInterface.h"
 #include "WidgetButton.h"
 
-#include <atomic>
-extern std::atomic<bool> g_bCustomControls;   // [Crestwood] boutons de conduite du HUD HTML actifs (pad.cpp)
 extern CNetGame *pNetGame;
 extern CGame *pGame;
 
@@ -32,10 +30,6 @@ WidgetIDs GetWidgetTypeFromWidget(CWidgetGta* pWidget)
         if(m_pWidgets[WidgetIDs::WIDGET_ACCELERATE] && pWidget == m_pWidgets[WidgetIDs::WIDGET_ACCELERATE]) return WidgetIDs::WIDGET_ACCELERATE;
         if(m_pWidgets[WidgetIDs::WIDGET_ENTER_CAR] && pWidget == m_pWidgets[WidgetIDs::WIDGET_ENTER_CAR]) return WidgetIDs::WIDGET_ENTER_CAR;
         if(m_pWidgets[WidgetIDs::WIDGET_BRAKE] && pWidget == m_pWidgets[WidgetIDs::WIDGET_BRAKE]) return WidgetIDs::WIDGET_BRAKE;
-        if(m_pWidgets[WidgetIDs::WIDGET_HANDBRAKE] && pWidget == m_pWidgets[WidgetIDs::WIDGET_HANDBRAKE]) return WidgetIDs::WIDGET_HANDBRAKE;
-        if(m_pWidgets[WidgetIDs::WIDGET_VEHICLE_STEER_LEFT] && pWidget == m_pWidgets[WidgetIDs::WIDGET_VEHICLE_STEER_LEFT]) return WidgetIDs::WIDGET_VEHICLE_STEER_LEFT;
-        if(m_pWidgets[WidgetIDs::WIDGET_VEHICLE_STEER_RIGHT] && pWidget == m_pWidgets[WidgetIDs::WIDGET_VEHICLE_STEER_RIGHT]) return WidgetIDs::WIDGET_VEHICLE_STEER_RIGHT;
-        if(m_pWidgets[WidgetIDs::WIDGET_NITRO] && pWidget == m_pWidgets[WidgetIDs::WIDGET_NITRO]) return WidgetIDs::WIDGET_NITRO;
     }
 
     return static_cast<WidgetIDs>(-1);
@@ -51,10 +45,6 @@ void SetWidgetFromName(const char* name, CWidgetGta* pWidget)
     if(!strcmp("accelerate", name)) SetWidgetFromId(WidgetIDs::WIDGET_ACCELERATE, pWidget);
     if(!strcmp("hud_car", name)) SetWidgetFromId(WidgetIDs::WIDGET_ENTER_CAR, pWidget);
     if(!strcmp("brake", name)) SetWidgetFromId(WidgetIDs::WIDGET_BRAKE, pWidget);
-    if(!strcmp("handbrake", name)) SetWidgetFromId(WidgetIDs::WIDGET_HANDBRAKE, pWidget);
-    if(!strcmp("left", name)) SetWidgetFromId(WidgetIDs::WIDGET_VEHICLE_STEER_LEFT, pWidget);
-    if(!strcmp("right", name)) SetWidgetFromId(WidgetIDs::WIDGET_VEHICLE_STEER_RIGHT, pWidget);
-    if(!strcmp("nitro", name)) SetWidgetFromId(WidgetIDs::WIDGET_NITRO, pWidget);
 }
 
 eWidgetState ProcessFixedWidget(CWidgetGta* pWidget)
@@ -76,18 +66,11 @@ eWidgetState ProcessFixedWidget(CWidgetGta* pWidget)
             break;
         case WidgetIDs::WIDGET_ACCELERATE:
         case WidgetIDs::WIDGET_BRAKE:
-            if(g_bCustomControls.load()) return STATE_FIXED;   // remplaces par les boutons du HUD HTML
             if(!pPlayerPed->IsInVehicle() &&
                !pPlayerPed->IsInJetpackMode())
             {
                 return STATE_FIXED;
             }
-            break;
-        case WidgetIDs::WIDGET_HANDBRAKE:
-        case WidgetIDs::WIDGET_VEHICLE_STEER_LEFT:
-        case WidgetIDs::WIDGET_VEHICLE_STEER_RIGHT:
-        case WidgetIDs::WIDGET_NITRO:
-            if(g_bCustomControls.load() && pPlayerPed->IsInVehicle()) return STATE_FIXED;
             break;
         case WidgetIDs::WIDGET_ENTER_CAR:
             if(pPlayerPed->IsInJetpackMode()) return STATE_NONE;
