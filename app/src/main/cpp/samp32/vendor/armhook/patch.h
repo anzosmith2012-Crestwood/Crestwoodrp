@@ -189,7 +189,7 @@ public:
 
         auto res = (uintptr_t)dlsym(lib, sym);
         if(res == 0) {
-            Log("[ERROR]: Failed to search for libraries: %s", sym);
+            FLog("[ERROR]: Failed to search for libraries: %s", sym);
             exit(0);
             return 0;
         }
@@ -226,7 +226,7 @@ public:
         if (it == addr_map.end()) {
             addr = (uintptr_t)dlsym(lib, sym);
             if (addr == 0) {
-                Log("[ERROR]: Function not found: %s", sym);
+                FLog("[ERROR]: Function not found: %s", sym);
                 exit(0);
             }
             addr_map[sym] = addr;

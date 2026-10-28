@@ -2861,6 +2861,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             configOpen = false;
             pendingAuthJson = null;
             hudWebView.hideKeyboard();
+            hudWebView.setInteractive(false);   // anti-figeage : ne laisse aucun etat tactile de la page de connexion
+            hudWebView.setTouchBounds(null);
+            hudWebView.setWheelOpen(false);
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
