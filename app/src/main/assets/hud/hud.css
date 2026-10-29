@@ -747,7 +747,7 @@
 
 .first-steps-title { min-width: 0; display: grid; gap: 3px; }
 .first-steps-title strong { overflow: hidden; color: #f7fbff; font-family: Impact, "Arial Narrow", sans-serif; font-size: clamp(15px, 1.18vw, 18px); font-weight: 700; letter-spacing: .025em; line-height: 1; white-space: nowrap; text-overflow: ellipsis; }
-.first-steps-title small { color: #00dbc9; font-size: 7px; font-weight: 850; letter-spacing: .09em; white-space: nowrap; }
+.first-steps-title small { overflow: hidden; color: #00dbc9; font-size: 7px; font-weight: 850; letter-spacing: .09em; white-space: nowrap; text-overflow: ellipsis; }
 .first-steps-count { min-width: 48px; display: grid; justify-items: center; gap: 1px; }
 .first-steps-count strong { color: #00e6d3; font-family: Impact, "Arial Narrow", sans-serif; font-size: 22px; font-weight: 700; letter-spacing: .03em; line-height: 1; text-shadow: 0 0 8px rgba(0,230,211,.28); }
 .first-steps-count small { color: rgba(255,255,255,.48); font-size: 6px; font-weight: 800; letter-spacing: .08em; }
@@ -1289,7 +1289,11 @@
 
 @media (orientation: landscape) and (max-height: 560px) {
   .hud-info-panel { width: min(390px, 46vw) !important; }
-  .first-steps-panel { top: 82px; right: 14px; width: 226px; transform: scale(.82); transform-origin: right top; }
+  .first-steps-panel { top: 44px; width: 250px; transform: scale(.7); transform-origin: left top; }
+  .first-steps-toggle { grid-template-columns: 36px minmax(0, 1fr) auto 16px; gap: 6px; padding: 8px 9px; }
+  .first-steps-title strong { font-size: 13px; letter-spacing: .01em; }
+  .first-steps-count { min-width: 38px; }
+  .first-steps-count strong { font-size: 19px; }
   .game-notification-stack { bottom: 42px !important; transform: translateX(-50%) scale(.85) !important; }
   .capital-flow-card { max-height: 90vh; padding: 22px; transform: scale(.88); }
   .phone-product { grid-template-columns: 90px 1fr; }

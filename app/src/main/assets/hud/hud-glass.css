@@ -110,7 +110,7 @@
   text-align: left !important;
 }
 
-/* ----------------------- Statuts (bas gauche) ---------------------------- */
+/* ----------------------- Statuts (bas droite) ---------------------------- */
 .hud-root .literal-status-bars { gap: 6px; }
 
 .hud-root .literal-life-box {
@@ -464,14 +464,121 @@
 }
 
 /* ------------------------------------------------------------------
-   Jauges de statut (vie, faim, soif, energie, gilet) : a droite, sous le panneau d'infos.
-   (En vehicule elles restent dans le compteur de vitesse.)
-   Pour ajuster : top = distance depuis le haut, right = distance depuis le bord droit.
+   Jauges de statut (vie, faim, soif, energie, gilet) : EN BAS A DROITE.
+   (En vehicule elles restent dans le compteur de vitesse : hud.js les masque.)
+   Pour ajuster : bottom = distance depuis le bas, right = distance depuis le bord droit.
    ------------------------------------------------------------------ */
 .hud-root .literal-status-bars {
   left: auto !important;
-  bottom: auto !important;
+  top: auto !important;
   right: max(14px, env(safe-area-inset-right)) !important;
-  top: calc(70px + env(safe-area-inset-top)) !important;
-  transform-origin: top right !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  transform-origin: bottom right !important;
+}
+
+
+/* ==========================================================================
+   Amelioration du style du HUD (finitions : degrades, reliefs, couleurs)
+   Rien de lourd pour le GPU : pas de backdrop-filter, uniquement des degrades.
+   ========================================================================== */
+
+:root {
+  --hud-accent: #00f5e1;
+  --hud-gold: #ffcc1a;
+  --hud-money: #9dffb8;
+}
+
+/* ----- Pastilles du haut (lieu, heure, pieces) : verre degrade + liseré ----- */
+.hud-root .hud-info-panel .info-pill.location,
+.hud-root .hud-info-panel .info-pill.time,
+.hud-root .hud-info-panel .info-pill.coin {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(24, 30, 38, 0.5), rgba(8, 10, 14, 0.38)) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 3px 8px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* liseré lumineux en bas de chaque pastille */
+.hud-root .hud-info-panel .info-pill.location::after,
+.hud-root .hud-info-panel .info-pill.time::after,
+.hud-root .hud-info-panel .info-pill.coin::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--hud-accent), transparent);
+  opacity: 0.75;
+}
+.hud-root .hud-info-panel .info-pill.coin::after {
+  background: linear-gradient(90deg, transparent, var(--hud-gold), transparent);
+}
+
+.hud-root .hud-info-panel .info-pill .capital-pill-icon svg { stroke: #fff; }
+
+/* Banque / argent : texte net, argent en vert doux, banque en blanc cassé */
+.hud-root .hud-info-panel .info-pill.account strong {
+  color: rgba(255, 255, 255, 0.88) !important;
+  text-shadow: var(--glass-text-shadow) !important;
+}
+.hud-root .hud-info-panel .info-pill.money strong {
+  color: var(--hud-money) !important;
+  letter-spacing: 0.02em !important;
+  text-shadow: var(--glass-text-shadow), 0 0 8px rgba(120, 255, 170, 0.22) !important;
+}
+
+/* ----- Jauges de statut : carrés plus nets, reflet, barre plus lisible ----- */
+.hud-root .literal-status-bars { gap: 5px; }
+
+.hud-root .literal-life-box {
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+  background-color: rgba(6, 8, 12, 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+    0 3px 7px rgba(0, 0, 0, 0.42);
+}
+
+.hud-root .literal-life-box .literal-life-bar {
+  border-radius: 7px;
+  opacity: 0.86;
+}
+
+/* reflet de verre sur la moitié haute */
+.hud-root .literal-life-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 48%);
+  pointer-events: none;
+}
+
+.hud-root .literal-life-box .literal-image-box img {
+  filter: var(--glass-icon-shadow) drop-shadow(0 0 3px rgba(0, 0, 0, 0.45));
+}
+
+/* ----- Cadre de la minimap : liseré blanc plus fin + ombre douce ----- */
+.hud-root .minimap-frame {
+  border-width: 2px !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* ----- Boutons rapides (réglages, chat, tenues, téléphone) : même verre ----- */
+.hud-root .corner-action,
+.hud-root .chat-action,
+.hud-root .clothes-test-action {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 60%),
+    rgba(14, 18, 24, 0.4);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
 }

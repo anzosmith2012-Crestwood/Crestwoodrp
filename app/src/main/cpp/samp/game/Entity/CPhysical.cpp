@@ -55,12 +55,8 @@ CPhysical::CPhysical() : CEntityGTA()
 }
 
 CPhysical::~CPhysical() {
-    if (m_pShadowData) {
-        if (g_realTimeShadowMan.m_bInitialised) {
-            g_realTimeShadowMan.ReturnRealTimeShadow(m_pShadowData);
-        }
-        m_pShadowData = nullptr;
-    }
+    // Le nettoyage de m_pShadowData est géré par le moteur du jeu (libGTASA).
+    // g_realTimeShadowMan n'est pas défini dans ce projet : ne pas l'utiliser ici.
 }
 
 bool CPhysical::IsAdded()
