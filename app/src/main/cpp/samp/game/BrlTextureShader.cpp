@@ -229,28 +229,29 @@ namespace {
 		}
 	}
 
-	bool SetRule(const ShaderKey& key, const std::string& sourceTexture, const std::string& replacementTexture, uint16_t modelId)
-	{
-		if (sourceTexture.empty() || replacementTexture.empty()) return false;
-		if (!ResolveTexture(replacementTexture)) {
-			Log("[BrlShader] replacement texture '%s' is pending; add it to the mobile texture cache.", replacementTexture.c_str());
-		}
-
-		std::lock_guard lock(g_shaderMutex);
-		auto& rules = g_rules[key];
-		auto it = std::find_if(rules.begin(), rules.end(), [&](const ShaderRule& rule) {
-			return NormalizeName(rule.sourceTexture) == NormalizeName(sourceTexture) && rule.modelId == modelId;
-		});
-
-		if (it != rules.end()) {
-			it->replacementTexture = replacementTexture;
-		}
-		else {
-			rules.push_back({sourceTexture, replacementTexture, modelId});
-		}
-
-		return true;
+bool SetRule(const ShaderKey& key, const std::string& sourceTexture, const std::string& replacementTexture, uint16_t modelId)
+{
+	if (sourceTexture.empty() || replacementTexture.empty()) return false;
+	if (!ResolveTexture(replacementTexture)) {
+		Log("[BrlShader] replacement texture '%s' not found; skipping rule.", replacementTexture.c_str());
+		return false;
 	}
+
+	std::lock_guard lock(g_shaderMutex);
+	auto& rules = g_rules[key];
+	auto it = std::find_if(rules.begin(), rules.end(), [&](const ShaderRule& rule) {
+		return NormalizeName(rule.sourceTexture) == NormalizeName(sourceTexture) && rule.modelId == modelId;
+	});
+
+	if (it != rules.end()) {
+		it->replacementTexture = replacementTexture;
+	}
+	else {
+		rules.push_back({sourceTexture, replacementTexture, modelId});
+	}
+
+	return true;
+}
 
 	bool ClearRuleGroup(const ShaderKey& key)
 	{

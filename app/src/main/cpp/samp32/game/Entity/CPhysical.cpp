@@ -59,10 +59,12 @@ CPhysical::CPhysical() : CEntityGTA()
 }
 
 CPhysical::~CPhysical() {
-//    if (m_pShadowData)
-//        g_realTimeShadowMan.ReturnRealTimeShadow(m_pShadowData);
-
-    //m_pCollisionList.Flush();
+    if (m_pShadowData) {
+        if (g_realTimeShadowMan.m_bInitialised) {
+            g_realTimeShadowMan.ReturnRealTimeShadow(m_pShadowData);
+        }
+        m_pShadowData = nullptr;
+    }
 }
 
 bool CPhysical::IsAdded()

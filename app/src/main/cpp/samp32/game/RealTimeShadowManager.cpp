@@ -8,6 +8,7 @@
 #include "RealTimeShadow.h"
 
 void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow *shdw) {
+    if (!shdw) return;
     if (shdw->m_pOwner) {
         shdw->m_pOwner->m_pShadowData = nullptr;
         shdw->m_pOwner = nullptr;

@@ -233,7 +233,8 @@ namespace {
 	{
 		if (sourceTexture.empty() || replacementTexture.empty()) return false;
 		if (!ResolveTexture(replacementTexture)) {
-			FLog("[BrlShader] replacement texture '%s' is pending; add it to the mobile texture cache.", replacementTexture.c_str());
+			FLog("[BrlShader] replacement texture '%s' not found; skipping rule.", replacementTexture.c_str());
+			return false;
 		}
 
 		std::lock_guard lock(g_shaderMutex);

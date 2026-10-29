@@ -254,7 +254,7 @@ PlayerBubbleStruct *CPlayerBubblePool::NewChat(PLAYERID playerId, const char *te
     uint32_t len = (uint32_t)BubbleUtf8Split(utf).size();
     uint32_t duration = std::min<uint32_t>(9000, std::max<uint32_t>(3500, 2500 + len * 70));
 
-    b->fDistance = 35.0f;
+    b->fDistance = 70.0f;
     b->uiExpireTime = GetTickCount() + duration;
     b->dwLineCount = lines;
     b->uiColor = color;
@@ -344,6 +344,8 @@ void CPlayerBubblePool::Draw(ImGuiRenderer* renderer)
         if (Out.z < 1.0f) continue;   // derriere la camera : on passe au joueur suivant
 
         std::string text(b->szText);
+
+        if (text.empty() || text.find_first_not_of(" \t\n\r") == std::string::npos) continue;
 
         if (!b->bChat)
         {

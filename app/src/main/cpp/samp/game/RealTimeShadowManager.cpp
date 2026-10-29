@@ -45,6 +45,7 @@ void CRealTimeShadowManager::Exit() { // AKA `Shutdown`
 }
 
 void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow *shdw) {
+    if (!shdw) return;
     if (shdw->m_pOwner) {
         shdw->m_pOwner->m_pShadowData = nullptr;
     }
