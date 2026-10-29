@@ -14,7 +14,7 @@
     "Bannir (durée), débannir, véhicules, météo, heure, armes, jetpack", "Ban hors ligne, créer / supprimer des factions, points de gang, commandes",
     "Rôles du staff (en dessous de son niveau)", "Argent liquide et banque", "Redémarrage, fin de saison des gangs", "Tous les droits"];
   const GANG_RANKS = ["Recrue", "Soldat", "Lieutenant", "Chef"];
-  const state = { lvl: 0, role: "Joueur", me: -1, count: 0, players: [], lockers: [], chat: [], sel: null, tab: "players", filter: "",
+  const state = { lvl: 0, role: "Joueur", me: -1, count: 0, players: [], lockers: [], cshops: [], chat: [], sel: null, tab: "players", filter: "",
     reports: [], repView: -1, thread: null, repFilter: "all", myName: "",
     fac: [], gangs: [], gangOnline: [], season: 1, bans: [], banNow: 0, log: [], logNow: 0 };
   const REP_CATS = ["Question", "Bug", "Signalement", "Remboursement", "Autre"];
@@ -530,6 +530,37 @@ function renderFactions() {
       });
       c.appendChild(list);
     }));
+
+    // Magasins de vêtements : un repère blanc de loin, la main d'interaction de tout près (ouvre les vêtements)
+    box.appendChild(serverCard("Magasins de vêtements", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Place-toi à l'endroit voulu (à pied). Un joueur proche voit un repère blanc ; tout près, la main d'interaction apparaît : un appui ouvre les vêtements."));
+      const addShop = el("button", "adm-btn primary", "Créer un magasin ici");
+      addShop.type = "button";
+      addShop.style.marginTop = "6px";
+      addShop.addEventListener("click", () => send("cshopadd", 0, ""));
+      c.appendChild(addShop);
+      const shopList = el("div", "adm-lockers");
+      if (!state.cshops.length) shopList.appendChild(el("div", "adm-empty", "Aucun magasin de vêtements pour le moment."));
+      state.cshops.forEach((s) => {
+        const row = el("div", "adm-locker");
+        const info = el("div", "adm-locker-info");
+        info.appendChild(el("b", "", "Magasin de vêtements #" + s.i));
+        info.appendChild(el("small", "", "X " + s.px + " · Y " + s.py + " · Z " + s.pz));
+        row.appendChild(info);
+        const go = el("button", "adm-btn", "Y aller");
+        go.type = "button";
+        go.addEventListener("click", () => send("cshopgoto", s.i, ""));
+        const del = el("button", "adm-btn danger", "Supprimer");
+        del.type = "button";
+        del.addEventListener("click", () => {
+          openModal({ title: "Supprimer le magasin #" + s.i + " ?", text: "Il disparaît pour tous les joueurs." }, { fn: () => send("cshopdel", s.i, "") });
+        });
+        row.appendChild(go);
+        row.appendChild(del);
+        shopList.appendChild(row);
+      });
+      c.appendChild(shopList);
+    }));
   }
 
   function setTab(name) {
@@ -543,6 +574,7 @@ function renderFactions() {
     $("tabReports").classList.toggle("hidden", name !== "reports");
     if (name === "staff") scrollChat();
     if (name === "reports") { renderReports(); scrollRep(); }
+    if (name === "factions") send("cshoplist", 0, "");   // liste des magasins de vêtements (réponse : {"x":"cshop"})
   }
 
   function apply(data, fromOpen) {
@@ -571,8 +603,10 @@ function renderFactions() {
     else if (d.x === "gang") { state.gangs = Array.isArray(d.gangs) ? d.gangs : []; state.gangOnline = Array.isArray(d.online) ? d.online : []; state.season = Number(d.season) || 1; }
     else if (d.x === "ban") { state.bans = Array.isArray(d.bans) ? d.bans : []; state.banNow = Number(d.now) || Math.floor(Date.now() / 1000); }
     else if (d.x === "log") { state.log = Array.isArray(d.log) ? d.log : []; state.logNow = Number(d.now) || 0; }
+    else if (d.x === "cshop") state.cshops = Array.isArray(d.shops) ? d.shops : [];
     else return;
     if (d.x === "fac" || d.x === "gang") { renderList(); renderDetail(); renderFactions(); }
+    if (d.x === "cshop") renderFactions();
     if (d.x === "ban") renderServer();
     if (d.x === "log") renderStaff();
   }

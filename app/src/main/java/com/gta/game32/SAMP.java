@@ -134,6 +134,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private Runnable houseWatchdog;
     // Menu RP HTML (assets/rp/index.html) : accueil, animations, factures, annonces, urgences, personnage ("@rp", 9690-9692)
     private boolean rpOpen;
+    private long rpClosedAtMs;   // anti-boucle : un "ouvrir" serveur juste apres une fermeture par le joueur est ignore
     // Dialogue de PNJ (assets/npc/index.html) : location de BMX a l'aeroport... ("@npc", 9710 ouvrir / 9712 fermer)
     private boolean npcOpen;
     private boolean npcReady;
@@ -1871,6 +1872,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             if (dialogId == 9692) {
                 closeRpPage(false);
             } else if (dialogId == 9690) {
+                // anti-figeage : si le joueur vient de fermer la page RP, on ignore une reouverture automatique du serveur
+                if (!rpOpen && System.currentTimeMillis() - rpClosedAtMs < 2000) {
+                    Log.i(TAG, "[rp] reouverture serveur ignoree (page fermee par le joueur)");
+                    return;
+                }
                 openRpPage(json);
             } else if (rpOpen) {
                 hudWebView.evaluateJavascript("window.RpApp && RpApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
@@ -1924,6 +1930,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         runOnUiThread(() -> {
             if (hudWebView == null) return;
             boolean wasOpen = rpOpen;
+            rpClosedAtMs = System.currentTimeMillis();
             if (rpWatchdog != null) { authHandler.removeCallbacks(rpWatchdog); rpWatchdog = null; }
             rpOpen = false;
             rpReady = false;

@@ -74,6 +74,7 @@
     shop: "Boutique",
     job: "Contrat",
     locker: "Vestiaire",
+    clothshop: "Vêtements",
     enter: "Entrer",
     exit: "Sortir",
     player: "Joueur",
