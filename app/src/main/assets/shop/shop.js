@@ -16,6 +16,7 @@
     iphone_noir:    { name: "iPhone Titane Noir", cat: "Téléphonie",  desc: "Smartphone haut de gamme, finition titane noir." },
     enceinte_jbl:   { name: "Enceinte JBL",       cat: "Accessoires", desc: "Enceinte Bluetooth portable et étanche." },
     apple_watch:    { name: "Apple Watch",        cat: "Accessoires", desc: "Montre connectée avec bracelet noir." },
+    carte_sim:      { name: "Carte SIM",          cat: "Téléphonie",  desc: "La puce qui donne un numéro à ton téléphone. Sans elle : pas de numéro." },
     gilet_tactique: { name: "Gilet tactique",     cat: "Équipement",  desc: "Gilet pare-balles avec porte-chargeurs. Donne 100 d'armure." },
     liasse_billets: { name: "Liasse de billets",  cat: "Divers",      desc: "Une liasse de billets." }
   };

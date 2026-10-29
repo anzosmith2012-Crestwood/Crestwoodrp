@@ -14,6 +14,7 @@
     iphone_noir:    { name: "iPhone Titane Noir",  tag: "Téléphone",  usable: false, desc: "Un smartphone haut de gamme, finition titane noir." },
     enceinte_jbl:   { name: "Enceinte JBL",        tag: "Accessoire", usable: false, desc: "Enceinte Bluetooth portable et étanche." },
     apple_watch:    { name: "Apple Watch",         tag: "Accessoire", usable: false, desc: "Montre connectée avec bracelet noir." },
+    carte_sim:      { name: "Carte SIM",           tag: "Téléphone",  usable: false, desc: "La puce de ton téléphone : sans elle, pas de numéro (ni appels, ni SMS, ni Wave)." },
     liasse_billets: { name: "Liasse de billets",   tag: "Argent",     usable: true,  useLabel: "Encaisser", desc: "Une liasse de billets. L'encaisser ajoute 1 000 FCFA en liquide." },
     gilet_tactique: { name: "Gilet tactique",      tag: "Équipement", usable: true,  useLabel: "Équiper",   desc: "Gilet pare-balles avec porte-chargeurs. Donne 100 d'armure." },
     vody:           { name: "Vody Vodka Energy",   tag: "Boisson",    usable: true,  useLabel: "Boire",     desc: "Canette de vodka énergisante (18 %). À consommer avec modération." },

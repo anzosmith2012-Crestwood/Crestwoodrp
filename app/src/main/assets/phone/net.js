@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   const B = window.SampPhone || null;
-  const ST = { num: "", me: "", has: 1, unread: 0, cash: 0, bank: 0, contacts: [], convs: [], recents: [], conv: { num: "", msgs: [] }, waveLog: [], taxi: null };
+  const ST = { num: "", me: "", own: 1, has: 1, unread: 0, cash: 0, bank: 0, contacts: [], convs: [], recents: [], conv: { num: "", msgs: [] }, waveLog: [], taxi: null };
   const SVC_NUM = { "17": ["police", "Police secours"], "15": ["medic", "SAMU · Médecins"], "18": ["mech", "Dépannage · Mécano"] };
 
   function send(type, o) {
@@ -30,6 +30,25 @@
     const y = new Date(now); y.setDate(now.getDate() - 1);
     if (d.toDateString() === y.toDateString()) return "Hier";
     return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+  }
+
+  /* ---------------- Verrou : pas d'iPhone = pas de téléphone ---------------- */
+  // Le serveur (dialogue @phone, ev "sync") confirme que l'iPhone est dans le sac.
+  // Tant qu'il n'a pas répondu la page reste invisible ; sans iPhone (own = 0) ou sans réponse, elle se ferme.
+  let phoneConfirmed = false, lockTimer = 0;
+  function revealPhone() {
+    phoneConfirmed = true;
+    clearTimeout(lockTimer);
+    document.documentElement.style.visibility = "";
+  }
+  function closePhone() {
+    clearTimeout(lockTimer);
+    document.documentElement.style.visibility = "hidden";
+    if (B && typeof B.action === "function") { try { B.action("close", "{}"); } catch (_) {} }
+  }
+  if (B && typeof B.ready === "function") {
+    document.documentElement.style.visibility = "hidden";
+    lockTimer = setTimeout(() => { if (!phoneConfirmed) closePhone(); }, 4000);
   }
 
   // WhatsApp utilise directement le numéro du personnage (pas d'inscription factice)
@@ -78,7 +97,7 @@
     el = document.createElement("div");
     el.id = "pnNoPhone";
     el.style.cssText = "position:absolute;left:14px;right:14px;top:52px;z-index:150;padding:12px 14px;border-radius:16px;background:rgba(30,30,32,.94);color:#fff;font-size:13px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.45)";
-    el.innerHTML = "<b style='display:block;font-size:14px;margin-bottom:2px'>Aucune carte SIM</b>Achète un iPhone au 24/7 pour appeler, envoyer des messages et utiliser Wave.";
+    el.innerHTML = "<b style='display:block;font-size:14px;margin-bottom:2px'>Aucune carte SIM</b>Achète une carte SIM (puce) au 24/7 pour avoir un numéro, appeler, envoyer des messages et utiliser Wave.";
     el.onclick = () => el.remove();
     const sc = document.getElementById("screen") || document.body;
     sc.appendChild(el);
@@ -152,6 +171,7 @@
   window.phoneStartCall = function (name, number) {
     const n = digits(number);
     if (!n) return;
+    if (!ST.has) { toast("Pas de carte SIM"); return; }
     if (SVC_NUM[n]) { phoneDialed = ""; phoneRender(); emergencyPrompt(n); return; }
     if (n === ST.num) { toast("C'est ton propre numéro"); return; }
     phoneCallActive = { name: label(n), number: fmt(n), raw: n, seconds: 0, status: "ringing" };
@@ -375,6 +395,7 @@
     el.querySelectorAll("[data-n]").forEach((s) => (s.onclick = () => { el.querySelector("#wvNum").value = fmt(s.dataset.n); }));
     el.querySelector("#wvGo").onclick = () => {
       const n = digits(el.querySelector("#wvNum").value), a = Math.floor(Number(el.querySelector("#wvAmt").value) || 0);
+      if (!ST.has) { toast("Pas de carte SIM"); return; }
       if (n.length < 2) { toast("Numéro invalide"); return; }
       if (a < 1) { toast("Montant invalide"); return; }
       if (a > ST.bank) { toast("Solde insuffisant"); return; }
@@ -389,6 +410,9 @@
     if (!d || !d.ev) return;
     switch (d.ev) {
       case "sync":
+        ST.own = (d.own === undefined || Number(d.own)) ? 1 : 0;
+        if (!ST.own) { closePhone(); return; }
+        revealPhone();
         ST.num = d.num || ""; ST.me = d.me || ""; ST.has = Number(d.has) ? 1 : 0; ST.unread = Number(d.unread) || 0;
         ST.cash = Number(d.cash) || 0; ST.bank = Number(d.bank) || 0;
         ST.contacts = Array.isArray(d.contacts) ? d.contacts : [];
