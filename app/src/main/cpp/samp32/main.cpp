@@ -549,8 +549,8 @@ jint JNI_OnLoad(JavaVM* vm, void* reserved)
 	uintptr_t libc = CUtil::FindLib("libc.so");
 
 	FLog("libGTASA.so: 0x%x", libgtasa);
-	FLog("libsamp.so: 0x%x", libsamp);
-	FLog("libc.so: 0x%x", libc);
+	FLog("libsamp.so: 0x%llx", (unsigned long long)libsamp);
+	FLog("libc.so: 0x%llx", (unsigned long long)libc);
 
 	char str[100];
 

@@ -633,6 +633,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+        ws.setAppCacheEnabled(false);
 
         hudWebView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {

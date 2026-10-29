@@ -1549,6 +1549,26 @@ stFile* NvFOpen(const char *r1)
         f = fopen(path, "rb");
     }
 
+    // Fichiers de reglages (gta_sa.set, Adjustable.cfg, ...) : le moteur les demande dans
+    // Android/data/<package>/files/, mais ils sont dans le dossier data (g_pszStorage).
+    // On retombe donc sur le meme nom de fichier dans le dossier data.
+    if(!f && strstr(r1, "/Android/data/"))
+    {
+        const char* base = strrchr(r1, '/');
+        if(base && base[1])
+        {
+            char alt[255];
+            snprintf(alt, sizeof(alt), "%s%s", g_pszStorage, base + 1);
+            f = fopen(alt, "rb");
+            if(!f && ResolvePathNoCase(alt, sizeof(alt))) f = fopen(alt, "rb");
+            if(f)
+            {
+                Log("Fichier de reglages trouve dans data : %s -> %s", base + 1, alt);
+                snprintf(path, sizeof(path), "%s", alt);
+            }
+        }
+    }
+
     // Le moteur 2.11 lit toujours data/script/mainv1.scv apres mainv1.scm, sans verifier que
     // l'ouverture a reussi (CTheScripts::Init -> CFileMgr::ReadBytes sur un handle nul = SIGSEGV).
     // Format lu par le moteur : [uint64 nb_entrees][uint64 taille_chaine][chaine][entrees...].

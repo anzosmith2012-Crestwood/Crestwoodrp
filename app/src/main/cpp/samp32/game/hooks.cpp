@@ -1528,6 +1528,26 @@ stFile* NvFOpen(const char* r0, const char* r1, int r2, int r3)
         f = fopen(path, "rb");
     }
 
+    // Fichiers de reglages (gta_sa.set, Adjustable.cfg, ...) : le moteur les demande dans
+    // Android/data/<package>/files/, mais ils sont dans le dossier data (g_pszStorage).
+    // On retombe donc sur le meme nom de fichier dans le dossier data.
+    if(!f && strstr(r1, "/Android/data/"))
+    {
+        const char* base = strrchr(r1, '/');
+        if(base && base[1])
+        {
+            char alt[255];
+            snprintf(alt, sizeof(alt), "%s%s", g_pszStorage, base + 1);
+            f = fopen(alt, "rb");
+            if(!f && ResolvePathNoCase(alt, sizeof(alt))) f = fopen(alt, "rb");
+            if(f)
+            {
+                FLog("Fichier de reglages trouve dans data : %s -> %s", base + 1, alt);
+                snprintf(path, sizeof(path), "%s", alt);
+            }
+        }
+    }
+
     if(f)
     {
         st->isFileExist = true;

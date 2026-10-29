@@ -530,9 +530,9 @@ jint JNI_OnLoad(JavaVM* vm, void* reserved)
 	uintptr_t libmultiplayer = CUtil::FindLib("libsamp.so");
 	uintptr_t libc = CUtil::FindLib("libc.so");
 
-	Log("libGame.so: 0x%x", libGame);
-	Log("libsamp.so: 0x%x", libmultiplayer);
-	Log("libc.so: 0x%x", libc);
+	Log("libGame.so: 0x%llx", (unsigned long long)libGame);
+	Log("libsamp.so: 0x%llx", (unsigned long long)libmultiplayer);
+	Log("libc.so: 0x%llx", (unsigned long long)libc);
 
 	char str[100];
 

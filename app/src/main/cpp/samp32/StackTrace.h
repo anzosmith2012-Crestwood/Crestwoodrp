@@ -21,16 +21,37 @@
     FLog("1: libGTASA.so + 0x%X", context->uc_mcontext.arm_pc - g_libGTASA); \
     FLog("2: libGTASA.so + 0x%X", context->uc_mcontext.arm_lr - g_libGTASA); \
     FLog("1: libsamp.so + 0x%X", context->uc_mcontext.arm_pc - g_libSAMP); \
-    FLog("2: libsamp.so + 0x%X", context->uc_mcontext.arm_lr - g_libSAMP);
+    FLog("2: libsamp.so + 0x%X", context->uc_mcontext.arm_lr - g_libSAMP); \
+    LogCrashAddr("pc", (uintptr_t)(context->uc_mcontext.arm_pc)); \
+    LogCrashAddr("lr", (uintptr_t)(context->uc_mcontext.arm_lr));
 #else
 #define PRINT_CRASH_STATES(context) \
     FLog("1: libGTASA.so + 0x%llx", context->uc_mcontext.pc - g_libGTASA); \
     FLog("2: libGTASA.so + 0x%llx", context->uc_mcontext.regs[30] - g_libGTASA); \
     FLog("1: libsamp.so + 0x%llx", context->uc_mcontext.pc - g_libSAMP); \
-    FLog("2: libsamp.so + 0x%llx", context->uc_mcontext.regs[30] - g_libSAMP);
+    FLog("2: libsamp.so + 0x%llx", context->uc_mcontext.regs[30] - g_libSAMP); \
+    LogCrashAddr("pc", (uintptr_t)(context->uc_mcontext.pc)); \
+    LogCrashAddr("lr", (uintptr_t)(context->uc_mcontext.regs[30]));
 #endif
 
 void FLog(const char* fmt, ...);
+
+// Identifie la bibliothèque qui contient une adresse (le crash peut être hors de libGame/libsamp :
+// pilote GPU, WebView, libc...). Utilise dladdr pour donner le nom du .so et l'offset dedans.
+static inline void LogCrashAddr(const char* tag, uintptr_t addr)
+{
+    Dl_info info;
+    if (addr && dladdr(reinterpret_cast<void*>(addr), &info) && info.dli_fname)
+    {
+        FLog("%s %p -> %s + 0x%llx %s", tag, reinterpret_cast<void*>(addr), info.dli_fname,
+            (unsigned long long)(addr - reinterpret_cast<uintptr_t>(info.dli_fbase)),
+            info.dli_sname ? info.dli_sname : "");
+    }
+    else
+    {
+        FLog("%s %p -> module inconnu", tag, reinterpret_cast<void*>(addr));
+    }
+}
 extern int g_iLastRenderedObject;
 class CStackTrace
 {
