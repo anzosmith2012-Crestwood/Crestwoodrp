@@ -34,8 +34,8 @@ public class HudWebView extends WebView {
     @SuppressLint("SetJavaScriptEnabled")
     private void configure() {
         setClickable(true);
-        setFocusable(false);
-        setFocusableInTouchMode(false);
+        setFocusable(true);
+        setFocusableInTouchMode(true);
     }
 
     public void setWheelOpen(boolean value) { wheelOpen = value; }

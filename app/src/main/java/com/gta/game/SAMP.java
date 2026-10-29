@@ -623,6 +623,18 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         if (hudWebView == null) return;
         hudWebView.setBackgroundColor(Color.TRANSPARENT);
         hudWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+
+        // Configuration WebView indispensable pour le rendu des pages HTML (login, HUD, etc.)
+        WebSettings ws = hudWebView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccessFromFileURLs(true);
+        ws.setAllowUniversalAccessFromFileURLs(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+        ws.setAppCacheEnabled(false);
+
         hudWebView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {
                 Log.i("HUD-JS", m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
