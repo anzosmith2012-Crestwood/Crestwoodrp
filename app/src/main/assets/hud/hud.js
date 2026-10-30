@@ -700,7 +700,8 @@
     if (typeof data === "string") {
       try { data = JSON.parse(data); } catch (_) { data = null; }
     }
-    const show = !!(data && Number(data.show) === 1);
+    // Magasins de vetements : la main est dessinee dans le monde 3D par le moteur (WorldMarkers)
+    const show = !!(data && Number(data.show) === 1) && String(data.id || "") !== "clothes";
     if (show) {
       const id = String(data.id || "");
       const label = INTERACT_LABELS[id] || String(data.label || "Interagir");

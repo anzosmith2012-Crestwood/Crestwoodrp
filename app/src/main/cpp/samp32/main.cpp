@@ -328,7 +328,7 @@ void DoInitStuff()
 		// n'est plus affichee, le HUD HTML a ses propres boutons. Le chat natif est masque des que le HUD HTML
 		// est actif (voir MainLoop), sinon il reste visible pour ne pas perdre le chat si le HUD ne charge pas.
 		pUI->chat()->setVisible(!g_bHtmlHud);
-		pUI->buttonpanel()->setVisible(false);
+		pUI->buttonpanel()->setVisible(true);   // [Crestwood] barre de touches SA-MP native reactivee
 
 		pGame->Initialize();
 		pGame->SetMaxStats();
@@ -508,7 +508,8 @@ void MainLoop()
 	// (certaines actions du client les reaffichaient).
 	if (g_bHtmlHud && pUI) {
 		if (pUI->chat() && pUI->chat()->visible()) pUI->chat()->setVisible(false);
-		if (pUI->buttonpanel() && pUI->buttonpanel()->visible()) pUI->buttonpanel()->setVisible(false);
+		// [Crestwood] la barre de touches SA-MP native reste visible (boutons natifs reactives)
+		if (pUI->buttonpanel() && !pUI->buttonpanel()->visible()) pUI->buttonpanel()->setVisible(true);
 	}
 
 	FlushHudCommands();

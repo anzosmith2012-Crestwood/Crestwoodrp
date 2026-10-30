@@ -159,6 +159,33 @@ namespace {
 		}
 	}
 
+
+    bool g_previewCamera = false;
+    float g_previewYaw = 0.0f, g_previewFacing = 0.0f;
+    float g_previewFocus = 0.9f, g_previewDistance = 2.8f;
+    int g_previewRotation = 0;
+    void PreviewCameraUpdate() {
+        CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
+        if (!g_previewCamera || !ped || !ped->m_pPed || ped->IsInVehicle()) return;
+        const auto pos = ped->m_pPed->GetPosition();
+        const float height = pos.z - 0.9f + g_previewFocus;
+        CCamera::SetPosition(pos.x + std::sin(g_previewYaw) * g_previewDistance,
+                             pos.y + std::cos(g_previewYaw) * g_previewDistance,
+                             height + 0.12f, 0.0f, 0.0f, 0.0f);
+        CCamera::LookAtPoint(pos.x, pos.y, height, 2);
+        ped->SetTargetRotation(std::fmod(g_previewFacing + g_previewRotation + 360.0f, 360.0f));
+    }
+    void PreviewCameraStart() {
+        CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
+        if (!ped || !ped->m_pPed || ped->IsInVehicle()) return;
+        const auto delta = CCamera::GetActiveCamera().Source - ped->m_pPed->GetPosition();
+        g_previewYaw = delta.Magnitude2D() < 0.1f ? 0.0f : std::atan2(delta.x, delta.y);
+        g_previewFacing = -g_previewYaw * 57.295776f;
+        g_previewRotation = 0; g_previewFocus = 0.9f; g_previewDistance = 2.8f;
+        g_previewCamera = true;
+        PreviewCameraUpdate();
+    }
+
 	void FacePlayerToCamera()
 	{
 		CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
@@ -415,8 +442,8 @@ namespace {
 	{
 		struct Btn { const char* label; int gender; };
 		static constexpr Btn kRows[2][3] = {
-			{ { "HOMME", 0 }, { "HOMME 2", 2 }, { "HOMME 3", 4 } },
-			{ { "FEMME", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },
+			{ { "HOMME 1", 0 }, { "HOMME 2", 4 }, { nullptr, -1 } },   // 1 = skin 163, 2 = skin 7 (corps Utgawa)
+			{ { "FEMME 1", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },   // 1 = skin 9,   2 = skin 12 (corps Utgawa)
 		};
 		const float w = (width - 2.0f * ImGui::GetStyle().ItemSpacing.x) / 3.0f;
 		for (int row = 0; row < 2; ++row) {
@@ -925,6 +952,7 @@ namespace {
 	void HtmlOpen()
 	{
 		g_htmlShown = true;
+        PreviewCameraStart();
 		g_pendingGender = -1;
 		g_applyAtTick = 0;
 		g_applyRetries = 0;
@@ -961,6 +989,12 @@ namespace {
 			if (c.type == CharacterCreator::kHtmlSetOption) {
 				if (ClothesCustomization::SetOption(c.key, c.value)) dirty = true;
 			}
+            else if (c.type == 5) {
+                if (c.key == "rotate") g_previewRotation = std::clamp(c.value, 0, 360);
+                else if (c.key == "focus") g_previewFocus = std::clamp(c.value, 0, 100) * 0.018f;
+                else if (c.key == "zoom") g_previewDistance = std::clamp(c.value, 100, 450) * 0.01f;
+                PreviewCameraUpdate();
+            }
 			else if (c.type == CharacterCreator::kHtmlSetGender) {
 				// Pas de changement de modele ici : on memorise (le dernier clic gagne), traite apres la boucle.
 				g_pendingGender = SkinBodies::IsValidGender(c.value) ? c.value : 0;   // voir SkinBodies.h (0..4)
@@ -1134,6 +1168,7 @@ void CharacterCreator::ApplyLook(const std::string& json)
 
 void CharacterCreator::CloseAll()
 {
+    if (g_previewCamera) { g_previewCamera = false; CCamera::SetBehindPlayer(); }
 	g_autoSpawnTick = 0;
 	g_autoSpawnPending = false;
 	g_testMode = false;
@@ -1284,7 +1319,7 @@ void CharacterCreator::Render()
 	if (now - g_lastFaceCameraTick > 300) {
 		g_lastFaceCameraTick = now;
 		SetPedVisible(!g_pedHidden);
-		FacePlayerToCamera();
+		if (g_previewCamera) PreviewCameraUpdate(); else FacePlayerToCamera();
 		if (!g_testMode) FallGuard(); // en mode test, le joueur reste là où il est
 
 		// Setup da seleção na thread do JOGO: roda 1x no primeiro tick depois

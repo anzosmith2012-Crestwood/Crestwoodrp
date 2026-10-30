@@ -827,7 +827,29 @@ void CStreaming::RetryLoadFile(int32 chIdx) {
     CHook::CallFunction<void>(g_libGTASA + 0x3B0674, chIdx);
 }
 
+
+// [Crestwood] Memoire de streaming. Par defaut GTA mobile ne reserve que 50 Mo (15 Mo si IsLowSpecDevice) :
+// le jeu jette alors les modeles en permanence et les objets du mapping DISPARAISSENT (surtout sur les
+// telephones "faibles"). On fixe un budget de 512 Mo (ou 1/4 de la RAM du telephone si elle est petite),
+// jamais moins de 160 Mo, et on le reimpose avant chaque liberation de memoire (MakeSpaceFor).
+#include <unistd.h>
+static size_t Crestwood_StreamingBudget()
+{
+    static size_t s_budget = 0;
+    if (!s_budget) {
+        const long pages = sysconf(_SC_PHYS_PAGES), psize = sysconf(_SC_PAGESIZE);
+        size_t ram = (pages > 0 && psize > 0) ? (size_t)pages * (size_t)psize : (size_t)2048 * 1024 * 1024;
+        size_t b = ram / 4;
+        if (b > (size_t)512 * 1024 * 1024) b = (size_t)512 * 1024 * 1024;
+        if (b < (size_t)160 * 1024 * 1024) b = (size_t)160 * 1024 * 1024;
+        s_budget = b;
+    }
+    return s_budget;
+}
+size_t CStreaming_CrestwoodBudget() { return Crestwood_StreamingBudget(); }
+
 void CStreaming::MakeSpaceFor(size_t memoryToCleanInBytes) {
+    if (ms_memoryAvailable < Crestwood_StreamingBudget()) ms_memoryAvailable = Crestwood_StreamingBudget();
     auto lastmemused = ms_memoryUsed;
     while (ms_memoryUsed >= ms_memoryAvailable - memoryToCleanInBytes) {
         lastmemused = ms_memoryUsed;

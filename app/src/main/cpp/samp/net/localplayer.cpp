@@ -1,4 +1,5 @@
-﻿#include "../main.h"
+﻿#include "../game/CombatButtons.h"
+#include "../main.h"
 #include "../game/game.h"
 #include "netgame.h"
 #include "localplayer.h"
@@ -233,8 +234,8 @@ bool CLocalPlayer::Process()
 
 			g_bLockEnterVehicleWidget = false;
 
-            ProcessDriveByExitHead();
-            
+            // [Crestwood] ProcessDriveByExitHead() n'est plus appele a chaque image : pour le conducteur il
+            // envoyait "drive-by desactive" en boucle (plus aucun tir possible au volant).
 
             CVehicleGTA* pGtaVehicle = m_pPlayerPed->GetGtaVehicle();
 			m_nLastVehicle = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pGtaVehicle);
@@ -367,7 +368,7 @@ bool CLocalPlayer::Process()
 
 			//GTA_CONTROLSET *controls = GameGetInternalKeys();
 
-			if(!m_bPassengerDriveByMode && LocalPlayerKeys.bKeys[KEY_CTRL_BACK]) {
+			if(!m_bPassengerDriveByMode && (LocalPlayerKeys.bKeys[KEY_CTRL_BACK] || CombatButtons::WantsPassengerDriveBy())) {
 				// NOT IN DRIVEBY MODE AND HORN HELD
 				if(m_pPlayerPed->GetCurrentWeapon() == WEAPON_MICRO_UZI || m_pPlayerPed->GetCurrentWeapon() == WEAPON_MP5 || m_pPlayerPed->GetCurrentWeapon() == WEAPON_TEC9) {
 					if(m_pPlayerPed->StartPassengerDriveByMode()) {

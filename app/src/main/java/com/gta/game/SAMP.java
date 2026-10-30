@@ -3267,6 +3267,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     private final class SampClothesBridge {
+        @JavascriptInterface public void camera(String action, int value) {
+            if (!clothesPageOpen) return;
+            if (!"rotate".equals(action) && !"focus".equals(action) && !"zoom".equals(action)) return;
+            sendClothesCommand(5, action, value);
+        }
+
         // JS -> moteur : change une option ("topStyle", "topColor", ...)
         @JavascriptInterface public void setOption(String key, int value) {
             if (key == null || !key.matches("[A-Za-z]{1,24}")) return;

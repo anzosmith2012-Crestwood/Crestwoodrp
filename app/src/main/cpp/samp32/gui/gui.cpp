@@ -7,6 +7,7 @@
 #include "CharacterCreator.h"
 #include "../game/PlayerTap.h"
 #include "../game/WorldMarkers.h"
+#include "../game/CombatButtons.h"
 #include "vendor/str_obfuscator/str_obfuscator.hpp"
 // voice
 #include "../voice_new/Plugin.h"
@@ -149,6 +150,8 @@ void UI::drawList()
 
 	// marqueurs 3D flottants (t-shirt des magasins de vetements, epingles des garages)
 	WorldMarkers::Render(renderer());
+    // boutons natifs VISER (visee permanente) / TIRER (drive-by passager)
+    CombatButtons::Render(renderer());
 
 	draw(renderer());
 

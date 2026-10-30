@@ -106,24 +106,17 @@ void Channel::Push(const uint32_t packetNumber, const uint8_t* const dataPtr, co
                                           SV::kFrameSizeInSamples, true); length == static_cast<int>(SV::kFrameSizeInSamples))
         {
             BASS_StreamPutData(this->handle, this->decBuffer.data(), SV::kFrameSizeInBytes);
-
-            // put frame into playback buffer
-            speex_echo_playback(Record::speexEchoState, this->decBuffer.data());
+            // [Crestwood] plus d'anti-echo alimente voix par voix : avec 2 personnes qui parlent il se
+            // dereglait et produisait un bruit assourdissant. Le paquet courant est joue juste apres.
         }
-
-        goto gohere;
     }
 
     if(const int length = opus_decode(this->decoder, dataPtr, dataSize, this->decBuffer.data(),
                                       SV::kFrameSizeInSamples, false); length == static_cast<int>(SV::kFrameSizeInSamples))
     {
         BASS_StreamPutData(this->handle, this->decBuffer.data(), SV::kFrameSizeInBytes);
-
-        // put frame into playback buffer
-        speex_echo_playback(Record::speexEchoState, this->decBuffer.data());
     }
 
-    gohere:
     const auto channelStatus = BASS_ChannelIsActive(this->handle);
     const auto bufferSize = BASS_ChannelGetData(this->handle, nullptr, BASS_DATA_AVAILABLE);
 

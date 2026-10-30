@@ -86,7 +86,8 @@ static void HudPad_SetControlExt(int control, bool pressed)
         case 14: if (pressed) HudPad_Pulse(HPP_WEAP_PREV); break;
         case 15: if (pressed) bNeedEnterVehicle = true; break;
         case 20:
-            g_HudCustomControls.store(pressed);
+            // [Crestwood] controles personnalises DESACTIVES : les boutons natifs SA / SA-MP restent actifs.
+            g_HudCustomControls.store(false);
             if (!pressed) { g_HudPadMask.store(0); HudPad_SetStick(0, 0, false); }
             break;
         default: break;
@@ -810,7 +811,7 @@ uint32_t CPad__GetCarGunFired_hook(uintptr_t thiz)
     }
     else
     {
-        LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = CPad__GetCarGunFired(thiz);
+        LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = CPad__GetCarGunFired(thiz) || (g_HudPadMask.load() & HP_FIRE);
         return LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE];
     }
 }
@@ -1184,6 +1185,8 @@ void HookCPad()
     CHook::InlineHook("_ZN4CPad16GetExitTargetingEv", &CPad__GetExitTargeting_hook, &CPad__GetExitTargeting);
     CHook::InlineHook("_ZN4CPad14WeaponJustDownEP4CPedbb", &CPad__WeaponJustDown_hook, &CPad__WeaponJustDown);
     CHook::InlineHook("_ZN4CPad14GetMeleeAttackEv", &CPad__GetMeleeAttack_hook, &CPad__GetMeleeAttack);
+    // [Crestwood] tir en vehicule (drive-by passager / conducteur) : bouton TIRER natif (game/CombatButtons.cpp)
+    CHook::InlineHook("_ZN4CPad14GetCarGunFiredEv", &CPad__GetCarGunFired_hook, &CPad__GetCarGunFired);
     // bouton HUD "monter / descendre" + passager (le widget natif ENTER_CAR est masque)
     CHook::InlineHook("_ZN4CPad19ExitVehicleJustDownEbP8CVehiclebRK7CVector", &CPad__ExitVehicleJustDown_hook, &CPad__ExitVehicleJustDown);
     //CHook::InstallPLT(g_libGTASA + 0x66F304, (uintptr_t)CPad__CycleWeaponLeftJustDown_hook, (uintptr_t*)&CPad__CycleWeaponLeftJustDown);
