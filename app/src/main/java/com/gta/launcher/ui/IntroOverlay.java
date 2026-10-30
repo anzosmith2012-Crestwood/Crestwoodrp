@@ -85,7 +85,7 @@ public final class IntroOverlay {
 
         image = new ImageView(activity);
         image.setImageResource(R.drawable.crestwood_intro);
-        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setAlpha(0f);
         image.setScaleX(1.0f);
         image.setScaleY(1.0f);

@@ -2022,6 +2022,37 @@ void CWidgetButtonSprint_Destructor_hook(void* thiz)
         g_pSprintButton = nullptr;
     CWidgetButtonSprint_Destructor(thiz);
 }
+// Boutons tactiles natifs de conduite : le HUD HTML a ses propres boutons (pedales, fleches, klaxon...)
+// qui simulent un appui a l'emplacement de ces widgets (SAMP.dispatchVehicleControl).
+// On ne les desactive donc PAS (leur zone tactile doit rester active) : on supprime seulement leur dessin.
+// WIDGET_ENTER_CAR et WIDGET_CAM_TOGGLE restent visibles (descendre du vehicule / camera).
+WidgetIDs GetWidgetTypeFromWidget(CWidgetGta* pWidget);
+
+static bool IsHiddenNativeVehicleWidget(void* thiz)
+{
+    if (!pNetGame || !thiz || !CTouchInterface::m_pWidgets) return false;
+    switch (GetWidgetTypeFromWidget((CWidgetGta*)thiz))
+    {
+        case WidgetIDs::WIDGET_ACCELERATE:
+        case WidgetIDs::WIDGET_BRAKE:
+        case WidgetIDs::WIDGET_HANDBRAKE:
+        case WidgetIDs::WIDGET_VEHICLE_STEER_LEFT:
+        case WidgetIDs::WIDGET_VEHICLE_STEER_RIGHT:
+        case WidgetIDs::WIDGET_HORN:
+        case WidgetIDs::WIDGET_NITRO:
+        case WidgetIDs::WIDGET_CAR_SHOOT:
+        case WidgetIDs::WIDGET_VEHICLE_SHOOT_LEFT:
+        case WidgetIDs::WIDGET_VEHICLE_SHOOT_RIGHT:
+        case WidgetIDs::WIDGET_HYDRAULICS:
+        case WidgetIDs::WIDGET_AUTO_HYDRAULICS:
+        case WidgetIDs::WIDGET_ROCKET:
+        case WidgetIDs::WIDGET_VEHICLE_BOMB:
+            return true;
+        default:
+            return false;
+    }
+}
+
 void CWidgetButton_Draw_hook(void* thiz)
 {
     if (thiz == g_pSprintButton)
@@ -2035,6 +2066,7 @@ void CWidgetButton_Draw_hook(void* thiz)
             }
         }
     }
+    if (IsHiddenNativeVehicleWidget(thiz)) return;
     CWidgetButton_Draw(thiz);
 }
 void CWidgetButtonSprint_Update_hook(void* thiz)
@@ -2178,6 +2210,7 @@ void InstallCrashFixHooks()
     //CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x6778A8:0x84D188), (uintptr_t)rxOpenGLDefaultAllInOneRenderCB_hook, (uintptr_t*)&rxOpenGLDefaultAllInOneRenderCB);
     //CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x677CAC:0x84D988), (uintptr_t)CustomPipeRenderCB_hook, (uintptr_t*)&CustomPipeRenderCB);
     CHook::InlineHook("_ZN9EmuShader6SelectEb", &EmuShader_Select_hook, &EmuShader_Select);
+    CHook::InlineHook("_ZN13CWidgetButton4DrawEv", &CWidgetButton_Draw_hook, &CWidgetButton_Draw);
 
     CHook::InlineHook("_ZN12CAnimManager19UncompressAnimationEP19CAnimBlendHierarchy", &CAnimManager_UncompressAnimation_hook,&CAnimManager_UncompressAnimation);
 
