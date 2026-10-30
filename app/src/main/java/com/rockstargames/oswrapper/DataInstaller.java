@@ -63,7 +63,11 @@ public final class DataInstaller {
      * A CHAQUE NOUVEAU MODPACK : change STATIC_DOWNLOAD_URL et STATIC_VERSION (ex. "static-archive-data-20261105"),
      * et tous les joueurs recoivent la mise a jour au prochain lancement.
      */
-    private static final boolean REQUIRE_CURRENT_DATA_VERSION = true;
+    // [FIX] false : si une data est deja presente dans /storage/emulated/0/data, on ne la retelecharge JAMAIS
+    // (avant, le marqueur "existing-data" ecrit au 1er lancement etait juge "different de la version actuelle"
+    // au lancement suivant, ce qui forcait un nouveau telechargement meme avec la data complete en place).
+    // Pour forcer une mise a jour de tous les joueurs un jour : repasser a true ET changer STATIC_VERSION.
+    private static final boolean REQUIRE_CURRENT_DATA_VERSION = false;
     private static final int CONNECT_TIMEOUT_MS = 45_000;
     private static final int READ_TIMEOUT_MS = 180_000;
     private static final long RETRY_DELAY_MS = 2_000L;
@@ -1260,6 +1264,8 @@ public final class DataInstaller {
         if (!DATA_API_URL.isEmpty()) return false;     // API : la version n'est connue qu'apres le manifeste
         if (!marker.isFile()) return false;           // pas encore installee : le flux normal s'en charge
         String value = safeReadMarker(marker);
+        // [FIX] "existing-data" = data deja presente adoptee par le launcher : jamais consideree comme perimee.
+        if (value.isEmpty() || value.equals("existing-data")) return false;
         return !(value.equals(STATIC_VERSION) || value.startsWith(STATIC_VERSION + ":"));
     }
 
