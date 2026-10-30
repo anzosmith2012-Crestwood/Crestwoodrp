@@ -508,6 +508,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private native void initializeSAMP();
     private native void openChatInput();
     private native void sendChatInput(String input);
+    /** [Crestwood] touches du HUD -> touches SA-MP (1 gauche 2 droite 3 accel 4 frein 5 frein a main 6 klaxon 7 sprint 8 saut 9 accroupi 10 monter/descendre, 0 = tout relacher) */
+    private native void setVehicleControl(int control, boolean pressed);
     // [Crestwood] vocal SampVoice : true tant que le bouton micro du HUD est maintenu
     private native void setVoiceTalk(boolean talk);
     private native void openClothesTest();
@@ -642,6 +644,20 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             }
         });
         hudWebView.setWebViewClient(new WebViewClient() {
+            // Si le processus de rendu de la WebView meurt (page lourde, manque de memoire), on evite
+            // de fermer toute l'application : on recharge simplement le HUD.
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                Log.e(TAG, "[webview] processus de rendu perdu (crash=" + (detail != null && detail.didCrash()) + ")");
+                runOnUiThread(() -> {
+                    rpOpen = false; rpReady = false; reportOpen = false; reportReady = false; configOpen = false;
+                    if (hudWebView != null) {
+                        hudWebView.setFullscreenPage(false);
+                        hudWebView.setPhonePage(false);
+                        hudWebView.loadUrl("file:///android_asset/hud/index.html");
+                    }
+                });
+                return true;
+            }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 Log.e(TAG, "[webview] erreur " + (request != null ? request.getUrl() : "?")
                         + " : " + (error != null ? error.getDescription() : "?"));
@@ -3719,32 +3735,30 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         @JavascriptInterface public void phoneCameraDone(boolean saved) { closePhoneCamera(); }
     }
 
-    private static final float HORN_SVG_X = 1320f;
-    private static final float HORN_SVG_Y = 372f;
-
     private void dispatchVehicleControl(String payload) {
         try {
             JSONObject data = new JSONObject(payload == null ? "{}" : payload);
             String control = data.optString("control", "");
             boolean pressed = data.optBoolean("pressed", false);
-            int pointerId;
-            float svgX;
-            float svgY;
-            if ("left".equals(control)) { pointerId = 201; svgX = 104f; svgY = 610f; }
-            else if ("right".equals(control)) { pointerId = 202; svgX = 220f; svgY = 610f; }
-            else if ("brake".equals(control)) { pointerId = 203; svgX = 1300f; svgY = 610f; }
-            else if ("accelerate".equals(control)) { pointerId = 204; svgX = 1428f; svgY = 610f; }
-            else if ("handbrake".equals(control)) { pointerId = 205; svgX = 1320f; svgY = 494f; }
-            // Klaxon : position du widget natif WIDGET_HORN (estimation, à ajuster si le klaxon ne répond pas)
-            else if ("horn".equals(control)) { pointerId = 206; svgX = HORN_SVG_X; svgY = HORN_SVG_Y; }
-            else return;
-            View game = findViewById(R.id.viewGame);
-            if (game == null || game.getWidth() <= 0 || game.getHeight() <= 0) return;
-            float x = svgX * game.getWidth() / 1520f;
-            float y = svgY * game.getHeight() / 720f;
-            if (pressed) GameThread.INSTANCE.onTouchStart(pointerId, x, y);
-            else GameThread.INSTANCE.onTouchEnd(pointerId, x, y);
-        } catch (Exception ignored) { }
+            int id;
+            switch (control) {
+                case "left": id = 1; break;
+                case "right": id = 2; break;
+                case "accelerate": id = 3; break;
+                case "brake": id = 4; break;
+                case "handbrake": id = 5; break;
+                case "horn": id = 6; break;
+                case "sprint": id = 7; break;
+                case "jump": id = 8; break;
+                case "crouch": id = 9; break;
+                case "enter": id = 10; break;
+                case "release": id = 0; break;
+                default: return;
+            }
+            setVehicleControl(id, pressed);
+        } catch (Throwable t) {
+            Log.e(TAG, "dispatchVehicleControl", t);
+        }
     }
 
     @Override

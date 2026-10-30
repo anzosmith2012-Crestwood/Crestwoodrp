@@ -79,7 +79,7 @@
     let wasActive = root.classList.contains("vehicle-hud-active");
     new MutationObserver(() => {
       const now = root.classList.contains("vehicle-hud-active");
-      if (wasActive && !now) releaseAll();
+      if (wasActive !== now) releaseAll();   // monte ou descend : on lâche toutes les touches
       wasActive = now;
     }).observe(root, { attributes: true, attributeFilter: ["class"] });
   }

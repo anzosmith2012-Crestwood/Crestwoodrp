@@ -123,6 +123,18 @@
   background: #6f6f6f;
 }
 
+/* Boutons à pied : visibles hors véhicule, colonne sur le bord droit */
+.tc-foot {
+  display: flex;
+  right: max(18px, calc(env(safe-area-inset-right) + 18px));
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--tc-size) * 2.4);
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--tc-size) * 0.14);
+}
+.vehicle-hud-active .tc-foot { display: none; }
+.hud-editing .tc-foot { display: flex; }
+
 /* Éditeur de HUD : on voit tout, rien ne se déclenche */
 .hud-editing .tc-group { opacity: 0.9; }
 @media (prefers-reduced-motion: reduce) { .tc-btn { transition: none; } }

@@ -507,6 +507,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private native void sendChatBytes(byte[] input);
     // [Crestwood] vocal SampVoice : true tant que le bouton micro du HUD est maintenu
     private native void setVoiceTalk(boolean talk);
+    /** [Crestwood] touches du HUD -> touches SA-MP (1 gauche 2 droite 3 accel 4 frein 5 frein a main 6 klaxon 7 sprint 8 saut 9 accroupi 10 monter/descendre, 0 = tout relacher) */
+    private native void setVehicleControl(int control, boolean pressed);
     // [32] ouvre la saisie du chat SA-MP natif
     private native void openChatNative();
     // [32] le HUD HTML remplace le HUD de GTA (radar, vie, argent) : le moteur ne le dessine plus
@@ -710,6 +712,18 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
         });
         hudWebView.setWebViewClient(new WebViewClient() {
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                Log.e(TAG, "[webview] processus de rendu perdu (crash=" + (detail != null && detail.didCrash()) + ")");
+                runOnUiThread(() -> {
+                    rpOpen = false; rpReady = false; reportOpen = false; reportReady = false; configOpen = false;
+                    if (hudWebView != null) {
+                        hudWebView.setFullscreenPage(false);
+                        hudWebView.setPhonePage(false);
+                        hudWebView.loadUrl("file:///android_asset/hud/index.html");
+                    }
+                });
+                return true;
+            }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 Log.e(TAG, "[webview] erreur " + (request != null ? request.getUrl() : "?")
                         + " : " + (error != null ? error.getDescription() : "?"));
@@ -3777,7 +3791,31 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private void dispatchVehicleControl(String payload) {
-        // [32] commandes tactiles du vehicule : gerees par les boutons natifs du moteur 2.10
+        try {
+            JSONObject data = new JSONObject(payload == null ? "{}" : payload);
+            String control = data.optString("control", "");
+            boolean pressed = data.optBoolean("pressed", false);
+            int id;
+            switch (control) {
+                case "left": id = 1; break;
+                case "right": id = 2; break;
+                case "accelerate": id = 3; break;
+                case "brake": id = 4; break;
+                case "handbrake": id = 5; break;
+                case "horn": id = 6; break;
+                case "sprint": id = 7; break;
+                case "jump": id = 8; break;
+                case "crouch": id = 9; break;
+                case "enter": id = 10; break;
+                case "release": id = 0; break;
+                default: return;
+            }
+            setVehicleControl(id, pressed);
+        } catch (UnsatisfiedLinkError e) {
+            Log.e(TAG, "setVehicleControl indisponible : " + e.getMessage());
+        } catch (Throwable t) {
+            Log.e(TAG, "dispatchVehicleControl", t);
+        }
     }
 
     @Override

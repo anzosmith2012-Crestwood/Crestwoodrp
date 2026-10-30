@@ -29,6 +29,7 @@
 #include "voice/Plugin.h"
 #include <atomic>
 std::atomic<bool> g_bHudVoiceTalk{false};
+void HudPad_SetControl(int control, bool pressed);   // game/pad.cpp
 
 #include "vendor/armhook/patch.h"
 #include "vendor/obfuscate/str_obfuscator.hpp"
@@ -364,6 +365,12 @@ extern "C" {
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
 		{
 			g_bHudVoiceTalk.store(talk == JNI_TRUE);
+		}
+
+		// [Crestwood] touches de conduite / a pied du HUD HTML -> touches SA-MP (voir game/pad.cpp)
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setVehicleControl(JNIEnv *pEnv, jobject thiz, jint control, jboolean pressed)
+		{
+			HudPad_SetControl((int)control, pressed == JNI_TRUE);
 		}
 
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_openChatInput(JNIEnv *pEnv, jobject thiz)

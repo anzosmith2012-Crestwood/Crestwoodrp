@@ -13,6 +13,51 @@ extern uint8_t byteCurPlayer;
 extern uintptr_t dwCurPlayerActor;
 
 PAD_KEYS LocalPlayerKeys;
+
+// [Crestwood] Touches du HUD HTML branchees directement sur les touches SA-MP (voir client 64 bits).
+#include <atomic>
+enum : uint32_t {
+    HP_LEFT = 1u << 0, HP_RIGHT = 1u << 1, HP_ACCEL = 1u << 2, HP_BRAKE = 1u << 3,
+    HP_HANDBRAKE = 1u << 4, HP_HORN = 1u << 5, HP_SPRINT = 1u << 6
+};
+enum : uint32_t { HPP_JUMP = 1u << 0, HPP_CROUCH = 1u << 1, HPP_ENTER = 1u << 2 };
+std::atomic<uint32_t> g_HudPadMask{0};
+static std::atomic<uint32_t> g_HudPadPulse{0};
+static std::atomic<uint32_t> g_HudPadPulseAt{0};
+
+void HudPad_SetControl(int control, bool pressed)
+{
+    uint32_t held = 0, pulse = 0;
+    switch (control) {
+        case 1: held = HP_LEFT; break;
+        case 2: held = HP_RIGHT; break;
+        case 3: held = HP_ACCEL; break;
+        case 4: held = HP_BRAKE; break;
+        case 5: held = HP_HANDBRAKE; break;
+        case 6: held = HP_HORN; break;
+        case 7: held = HP_SPRINT; break;
+        case 8: pulse = HPP_JUMP; break;
+        case 9: pulse = HPP_CROUCH; break;
+        case 10: pulse = HPP_ENTER; break;
+        case 0: g_HudPadMask.store(0); g_HudPadPulse.store(0); return;
+        default: return;
+    }
+    if (held) {
+        if (pressed) g_HudPadMask.fetch_or(held);
+        else g_HudPadMask.fetch_and(~held);
+    } else if (pulse && pressed) {
+        g_HudPadPulseAt.store(GetTickCount());
+        g_HudPadPulse.fetch_or(pulse);
+    }
+}
+
+static bool HudPad_TakePulse(uint32_t bit)
+{
+    uint32_t cur = g_HudPadPulse.load();
+    if (!(cur & bit)) return false;
+    if (GetTickCount() - g_HudPadPulseAt.load() > 400) { g_HudPadPulse.fetch_and(~bit); return false; }
+    return (g_HudPadPulse.fetch_and(~bit) & bit) != 0;
+}
 PAD_KEYS RemotePlayerKeys[PLAYER_PED_SLOTS];
 
 uint16_t(*CPad__GetPedWalkLeftRight)(uintptr_t thiz);
@@ -68,8 +113,10 @@ uint32_t CPad__GetSprint_hook(uintptr_t thiz, uint32_t unk)
 	}
 	else
 	{
-		LocalPlayerKeys.bKeys[ePadKeys::KEY_SPRINT] = CPad__GetSprint(thiz, unk);
-		return LocalPlayerKeys.bKeys[ePadKeys::KEY_SPRINT];
+		uint32_t sprint = CPad__GetSprint(thiz, unk);
+        if (g_HudPadMask.load() & HP_SPRINT) sprint = 1;
+        LocalPlayerKeys.bKeys[ePadKeys::KEY_SPRINT] = sprint;
+        return sprint;
 	}
 }
 
@@ -90,8 +137,10 @@ uint32_t CPad__JumpJustDown_hook(uintptr_t thiz)
 	}
 	else
 	{
-		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = CPad__JumpJustDown(thiz);
-		return LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP];
+		uint32_t jump = CPad__JumpJustDown(thiz);
+        if (HudPad_TakePulse(HPP_JUMP)) jump = 1;
+        LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = jump;
+        return jump;
 	}
 }
 
@@ -176,7 +225,9 @@ uint32_t CPad__DuckJustDown_hook(uintptr_t thiz, int unk)
 	}
 	else
 	{
-		return CPad__DuckJustDown(thiz, unk);
+		uint32_t duck = CPad__DuckJustDown(thiz, unk);
+        if (HudPad_TakePulse(HPP_CROUCH)) duck = 1;
+        return duck;
 	}
 }
 
@@ -244,8 +295,12 @@ int16_t CPad__GetSteeringLeftRight_hook(uintptr_t thiz)
 	else
 	{
 		// local player
-		LocalPlayerKeys.wKeyLR = CPad__GetSteeringLeftRight(thiz);
-		return LocalPlayerKeys.wKeyLR;
+		int16_t steer = CPad__GetSteeringLeftRight(thiz);
+        uint32_t hp = g_HudPadMask.load();
+        if ((hp & HP_LEFT) && !(hp & HP_RIGHT)) steer = -128;
+        else if ((hp & HP_RIGHT) && !(hp & HP_LEFT)) steer = 128;
+        LocalPlayerKeys.wKeyLR = (uint16_t)steer;
+        return LocalPlayerKeys.wKeyLR;
 	}
 }
 
@@ -285,6 +340,7 @@ uint16_t CPad__GetAccelerate_hook(uintptr_t thiz)
 
 		// local player
 		uint16_t wAccelerate = CPad__GetAccelerate(thiz);
+        if (g_HudPadMask.load() & HP_ACCEL) wAccelerate = 0xFF;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_SPRINT] = wAccelerate;
 		if (wAccelerate == 0xFF)
 		{
@@ -324,6 +380,7 @@ uint16_t CPad__GetBrake_hook(uintptr_t thiz)
 
 		// local player
 		uint16_t wBrake = CPad__GetBrake(thiz);
+        if (g_HudPadMask.load() & HP_BRAKE) wBrake = 0xFF;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = wBrake;
         if (wBrake == 0xFF)
         {
@@ -355,6 +412,7 @@ uint32_t CPad__GetHandBrake_hook(uintptr_t thiz)
 	{
 		// local player
 		uint32_t handBrake = CPad__GetHandBrake(thiz);
+        if (g_HudPadMask.load() & HP_HANDBRAKE) handBrake = 0xFF;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = handBrake;
 		return handBrake;
 	}
@@ -373,8 +431,9 @@ uint32_t CPad__GetHorn_hook(uintptr_t thiz)
 		// local player
 		uint32_t horn = CPad__GetHorn(thiz);
 		//Log("horn: %d", horn);
-		LocalPlayerKeys.bKeys[ePadKeys::KEY_CROUCH] = CPad__GetHorn(thiz);
-		return LocalPlayerKeys.bKeys[ePadKeys::KEY_CROUCH];
+		bool hornOn = (horn != 0) || (g_HudPadMask.load() & HP_HORN);
+		LocalPlayerKeys.bKeys[ePadKeys::KEY_CROUCH] = hornOn;
+		return hornOn;
 	}
 }
 
