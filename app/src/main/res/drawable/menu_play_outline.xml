@@ -1,5 +1,28 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#D7181B20" />
-    <corners android:radius="14dp" />
-    <stroke android:width="2dp" android:color="#1E3A5F" />
-</shape>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bouton JOUER : verre clair, plus lumineux quand on appuie -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <gradient android:angle="90" android:startColor="#66FFFFFF" android:endColor="#8CFFFFFF" />
+            <corners android:radius="26dp" />
+            <stroke android:width="1.5dp" android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient android:angle="90" android:startColor="#1FFFFFFF" android:endColor="#47FFFFFF" />
+                    <corners android:radius="26dp" />
+                    <stroke android:width="1.5dp" android:color="#CCFFFFFF" />
+                </shape>
+            </item>
+            <!-- reflet en haut du bouton -->
+            <item android:left="14dp" android:right="14dp" android:top="2dp" android:gravity="top" android:height="1dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="#66FFFFFF" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

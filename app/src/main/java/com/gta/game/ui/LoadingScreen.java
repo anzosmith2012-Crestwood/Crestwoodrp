@@ -39,7 +39,7 @@ public class LoadingScreen {
         loadingWebView = mainLayout.findViewById(R.id.loadingWebView);
         if (loadingWebView == null) return;
         // sans ca la WebView peint un fond BLANC tant que la page n'est pas affichee (l'"ecran blanc" du 32 bits)
-        loadingWebView.setBackgroundColor(0xFF07111F);
+        loadingWebView.setBackgroundColor(0xFF050506);
         loadingWebView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 // La data peut etre deja prete avant la fin du chargement de la page : on remet l'etat "connexion".

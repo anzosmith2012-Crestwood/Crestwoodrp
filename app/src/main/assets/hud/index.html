@@ -13,15 +13,36 @@
     <link rel="stylesheet" href="objectives.css" />
     <link rel="stylesheet" href="hud-noglow.css" />
     <link rel="stylesheet" href="touch-controls.css" />
+    <link rel="stylesheet" href="hud-ring.css" />
     <script src="gps/gps-route.js" defer></script>
     <script src="minimap.js" defer></script>
     <script src="objectives.js" defer></script>
     <script src="hud.js" defer></script>
     <script src="touch-controls.js" defer></script>
+    <script src="hud-ring.js" defer></script>
   </head>
   <body>
     <main class="hud-root" aria-label="HUD Crestwood">
       <div class="minimap-frame" role="button" tabindex="-1" aria-label="Ouvrir la carte"><canvas class="minimap-canvas"></canvas><i></i><i></i><i></i><i></i></div>
+
+      <!-- Jauges en fondu autour de la minimap (hud-ring.js) : data-status = meme mise a jour que les anciennes jauges -->
+      <svg class="mm-ring" id="mmRing" aria-hidden="true">
+        <defs>
+          <filter id="mmGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g class="mm-arc health" data-status="health"><path class="trk"/><path class="val" pathLength="100"/></g>
+        <g class="mm-arc armour" data-status="armour"><path class="trk"/><path class="val" pathLength="100"/></g>
+        <g class="mm-arc thirst" data-status="thirst"><path class="trk"/><path class="val" pathLength="100"/></g>
+        <g class="mm-arc hunger" data-status="hunger"><path class="trk"/><path class="val" pathLength="100"/></g>
+        <g class="mm-arc energy" data-status="energy"><path class="trk"/><path class="val" pathLength="100"/></g>
+      </svg>
+      <div class="mm-ring-icons" id="mmRingIcons" aria-hidden="true">
+        <img data-ring-icon="health" src="original-speedometer/assets/images/heart.svg" alt="" />
+        <img data-ring-icon="armour" src="original-speedometer/assets/images/shield.svg" alt="" />
+        <img data-ring-icon="thirst" src="original-speedometer/assets/images/water.svg" alt="" />
+        <img data-ring-icon="hunger" src="original-speedometer/assets/images/food.svg" alt="" />
+        <img data-ring-icon="energy" src="original-speedometer/assets/images/stress.svg" alt="" />
+      </div>
 
       <!-- Objectifs de mission (metiers, missions...) : pilote par le serveur ("@obj", dialogue 9650) -->
       <section class="obj-tracker" id="objTracker" aria-live="polite" aria-label="Objectifs" hidden>
@@ -84,6 +105,12 @@
             </span>
             <strong data-info="money">0 FCFA</strong>
           </div>
+          <!-- Arme en main : silhouette + munitions (chargeur / reserve), juste sous l'argent. Affichee seulement
+               avec une arme a feu. Toucher = arme suivante, maintenir = arme precedente (hud-ring.js). -->
+          <button class="info-pill weapon-ammo mm-weapon no-ammo" id="mmWeapon" type="button" aria-label="Arme (toucher : suivante, maintenir : précédente)">
+            <img class="mm-weapon-icon" alt="" hidden />
+            <span class="mm-weapon-ammo"><b data-mm-clip>0</b><i>/</i><span data-mm-reserve>0</span></span>
+          </button>
         </div>
 
         <div class="weapon-panel" aria-label="Arme actuelle">
@@ -109,13 +136,15 @@
         <button class="chat-action" type="button" aria-label="Ouvrir le chat">
           <img src="assets/chat-icon.png" alt="" />
         </button>
-        <button class="clothes-test-action" type="button" aria-label="Vêtements" title="Vêtements">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.2l1.7 4 2.3-.9V20h10V9.3l2.3.9 1.7-4-5.5-2.7c-.4 1.3-1.8 2.2-3.5 2.2S8.9 4.8 8.5 3.5z"/></svg>
-          <small>TENUE</small>
-        </button>
         <button class="clothes-test-action rp-action" type="button" aria-label="Menu RP" title="Menu RP">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 3v13h12V5H6Zm2 2h3.5v3.5H8V7Zm4.5 0H16v3.5h-3.5V7ZM8 11.5h3.5V15H8v-3.5Zm4.5 0H16V15h-3.5v-3.5ZM11 19.2h2v1h-2z"/></svg>
           <small>RP</small>
+        </button>
+        <!-- Au volant : direction au joystick ou aux fleches (touch-controls.js) -->
+        <button class="clothes-test-action tc-steer-mode" id="tcSteerMode" type="button" aria-label="Direction : joystick ou flèches" title="Direction">
+          <svg class="tc-ico-stick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle class="fill" cx="12" cy="12" r="3.6"/></svg>
+          <svg class="tc-ico-arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6 4 12l5.5 6M14.5 6 20 12l-5.5 6"/></svg>
+          <small data-steer-label>DIRECTION</small>
         </button>
       </div>
 
@@ -142,8 +171,25 @@
         <img src="assets/vehicle-unlocked.png" alt="" />
       </button>
 
-      <!-- Boutons tactiles de conduite (visibles uniquement au volant) -->
-      <div class="tc-group tc-steer" aria-label="Direction">
+      <!-- ================================================================
+           Controles tactiles Crestwood v2 (remplacent les boutons natifs de SA)
+           touch-controls.js -> AndroidHUD.padStick / vehicle:control -> game/pad.cpp
+           ================================================================ -->
+
+      <!-- Joystick flottant : marche a pied, direction au volant -->
+      <div class="tc-touch-zone tc-stick-zone" id="tcStickZone" aria-label="Joystick de déplacement">
+        <div class="tc-stick" id="tcStick" aria-hidden="true">
+          <span class="tc-stick-sprint"><b>SPRINT</b></span>
+          <span class="tc-stick-base">
+            <i class="tc-tick t-up"></i><i class="tc-tick t-right"></i><i class="tc-tick t-down"></i><i class="tc-tick t-left"></i>
+          </span>
+          <span class="tc-stick-dir"></span>
+          <span class="tc-stick-knob"></span>
+        </div>
+      </div>
+
+      <!-- Flèches de direction (mode "flèches" au volant) -->
+      <div class="tc-group tc-steer hud-movable" data-hud-key="tcSteer" aria-label="Direction">
         <button class="tc-btn tc-square" type="button" data-tc-key="left" aria-label="Gauche">
           <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
@@ -152,36 +198,67 @@
         </button>
       </div>
 
-      <div class="tc-group tc-extra" aria-label="Actions véhicule">
-        <button class="tc-btn tc-glyph" type="button" data-tc-key="horn" aria-label="Klaxon">
+      <div class="tc-group tc-extra hud-movable" data-hud-key="tcExtra" aria-label="Actions véhicule">
+        <button class="tc-btn tc-round tc-round-sm tc-glyph" type="button" data-tc-key="horn" aria-label="Klaxon">
           <svg viewBox="0 0 24 24"><circle class="fill" cx="4.5" cy="12" r="2.6"/><path class="fill" d="M8 9.6h4.2L19.5 5v14l-7.300-4.600H8z"/></svg>
         </button>
-        <button class="tc-btn tc-glyph" type="button" data-tc-action="engine" aria-label="Moteur">
+        <button class="tc-btn tc-round tc-round-sm tc-glyph" type="button" data-tc-action="engine" aria-label="Moteur">
           <svg viewBox="0 0 24 24"><path class="fill" d="M3 14.500l1.800-5.200A3 3 0 0 1 7.600 7.300h8.800a3 3 0 0 1 2.800 2L21 14.500V19a1 1 0 0 1-1 1h-2.200a1 1 0 0 1-1-1v-1.300H7.200V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 10.200l-1.100 3.300h12.200L17 10.200z" fill-rule="evenodd"/></svg>
         </button>
-        <button class="tc-btn tc-glyph" type="button" data-tc-key="handbrake" aria-label="Frein à main">
+        <button class="tc-btn tc-round tc-round-sm tc-glyph" type="button" data-tc-key="handbrake" aria-label="Frein à main">
           <svg viewBox="0 0 24 24"><path class="fill" d="M2 17.500h20V21H2z"/><path class="fill" d="M19.800 3.600l1.900 1.800-11.600 9.500-2.600.5.200-2.600z"/></svg>
         </button>
       </div>
 
-      <div class="tc-group tc-pedals" aria-label="Pédales">
-        <button class="tc-btn tc-pedal tc-brake" type="button" data-tc-key="brake" aria-label="Frein"><span class="tc-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
-        <button class="tc-btn tc-pedal tc-accel" type="button" data-tc-key="accelerate" aria-label="Accélérateur"><span class="tc-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+      <div class="tc-group tc-pedals hud-movable" data-hud-key="tcPedals" aria-label="Pédales">
+        <button class="tc-btn tc-pedal tc-brake" type="button" data-tc-key="brake" aria-label="Frein"><span class="tc-pedal-grip"></span><span class="tc-pedal-label">FREIN</span></button>
+        <button class="tc-btn tc-pedal tc-accel" type="button" data-tc-key="accelerate" aria-label="Accélérateur"><span class="tc-pedal-grip"></span><span class="tc-pedal-label">GAZ</span></button>
       </div>
 
-      <!-- Boutons tactiles a pied (masques au volant) : branches directement sur les touches SA-MP -->
-      <div class="tc-group tc-foot" aria-label="Actions à pied">
-        <button class="tc-btn tc-square tc-small" type="button" data-tc-key="enter" aria-label="Monter / descendre du véhicule">
-          <svg viewBox="0 0 24 24"><path d="M4 14.500l1.600-4.600A2.500 2.500 0 0 1 8 8.200h8a2.500 2.500 0 0 1 2.400 1.700L20 14.500V18h-2.500v-1.500h-11V18H4z"/><circle cx="7.800" cy="13.200" r="0.9" class="fill"/><circle cx="16.200" cy="13.200" r="0.9" class="fill"/></svg>
+      <!-- Au volant : descendre + tirer (drive-by) -->
+      <div class="tc-group tc-veh-actions hud-movable" data-hud-key="tcVehActions" aria-label="Sortir / tirer">
+        <button class="tc-btn tc-round tc-round-sm" type="button" data-tc-key="enter" aria-label="Descendre du véhicule">
+          <svg viewBox="0 0 24 24"><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="M11 12h10M17.500 8.500L21 12l-3.500 3.500"/></svg>
         </button>
-        <button class="tc-btn tc-square tc-small" type="button" data-tc-key="jump" aria-label="Sauter">
-          <svg viewBox="0 0 24 24"><path d="M12 19V6M6.500 11.500L12 6l5.500 5.500"/></svg>
+        <button class="tc-btn tc-round tc-round-sm tc-danger" type="button" data-tc-key="fire" aria-label="Tirer">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle class="fill" cx="12" cy="12" r="1.600"/></svg>
         </button>
-        <button class="tc-btn tc-square tc-small" type="button" data-tc-key="crouch" aria-label="S'accroupir">
-          <svg viewBox="0 0 24 24"><path d="M12 5v13M6.500 12.500L12 18l5.500-5.500"/></svg>
+      </div>
+
+      <!-- A pied : tir / visee / saut / accroupi / sprint / armes / vehicule -->
+      <div class="tc-group tc-combat hud-movable" data-hud-key="tcCombat" aria-label="Actions à pied">
+        <button class="tc-btn tc-round tc-fire" type="button" data-tc-key="fire" aria-label="Tirer / frapper">
+          <span class="tc-fire-ring" aria-hidden="true"></span>
+          <img class="tc-fire-weapon" alt="" hidden />
+          <svg class="tc-fire-fist" viewBox="0 0 24 24"><g class="fill"><rect x="5.2" y="4.6" width="10.6" height="3.5" rx="1.75"/><rect x="4.4" y="8.5" width="12.2" height="3.5" rx="1.75"/><rect x="4.4" y="12.4" width="12.2" height="3.5" rx="1.75"/><rect x="5.2" y="16.3" width="10.2" height="3.4" rx="1.7"/><path d="M15.2 5.4h1.6a3.2 3.2 0 0 1 3.2 3.2v7.1a5.6 5.6 0 0 1-5.6 5.6h-1.2l1.4-3.1h.2a2.3 2.3 0 0 0 2.3-2.3V8.6a1.6 1.6 0 0 0-1.6-1.6h-.3z"/><path d="M3 13.4c0-1 .8-1.8 1.8-1.8h5.4a1.9 1.9 0 0 1 0 3.8H6.6v2.2H4.8A1.8 1.8 0 0 1 3 15.8z"/></g></svg>
+          <svg class="tc-fire-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v4.500M12 17v4.500M2.500 12H7M17 12h4.500"/><circle class="fill" cx="12" cy="12" r="1.400"/></svg>
         </button>
-        <button class="tc-btn tc-square tc-small" type="button" data-tc-key="sprint" aria-label="Sprinter">
-          <svg viewBox="0 0 24 24"><path d="M6 12.500l6-6 6 6M6 18.500l6-6 6 6"/></svg>
+        <button class="tc-btn tc-round tc-sat tc-aim" type="button" data-tc-toggle="aim" aria-label="Viser" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.200"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg>
+          <span class="tc-cap">VISER</span>
+        </button>
+        <button class="tc-btn tc-round tc-sat tc-jump" type="button" data-tc-key="jump" aria-label="Sauter">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M12 3.2 20.4 12h-5.1v8.8H8.7V12H3.6z"/></svg>
+          <span class="tc-cap">SAUT</span>
+        </button>
+        <button class="tc-btn tc-round tc-sat tc-crouch" type="button" data-tc-key="crouch" aria-label="S'accroupir">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M12 20.8 3.6 12h5.1V3.2h6.6V12h5.1z"/></svg>
+          <span class="tc-cap">ACCROUPI</span>
+        </button>
+        <button class="tc-btn tc-round tc-sat tc-swap" type="button" data-tc-swap aria-label="Changer d'arme (appui long : arme précédente)">
+          <svg viewBox="0 0 24 24"><path d="M4 9h13.500l-3.500-3.500M20 15H6.500l3.500 3.500"/></svg>
+        </button>
+        <button class="tc-btn tc-round tc-sat tc-sprint" type="button" data-tc-key="sprint" aria-label="Sprinter">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M1.6 17.2c0-1.3.9-2.3 2.2-2.5l4.6-.7 2.9-5.2c.4-.8 1.4-1 2.1-.6l1.3.8-.7 1.5 1.5.8.7-1.4 1.6 1c.6.4 1 1 1.1 1.7l.4 2.4c2.4.4 3.5 1.3 3.5 2.6v.7H1.6z"/><path class="fill" d="M1.6 19.4h20.8v.4c0 .8-.6 1.4-1.4 1.4H3a1.4 1.4 0 0 1-1.4-1.4z" opacity=".75"/></svg>
+          <span class="tc-cap">SPRINT</span>
+        </button>
+        <button class="tc-btn tc-round tc-sat tc-enter" type="button" data-tc-key="enter" aria-label="Monter dans le véhicule (conducteur)">
+          <svg viewBox="0 0 24 24"><path class="fill" fill-rule="evenodd" d="M4.2 10.6 6 6.4a2.2 2.2 0 0 1 2-1.3h8a2.2 2.2 0 0 1 2 1.3l1.8 4.2c1.3.3 2.2 1.4 2.2 2.7v4.4a1 1 0 0 1-1 1h-1.7a1 1 0 0 1-1-1v-1.1H5.7v1.1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.4c0-1.3.9-2.4 2.2-2.7zM8.1 7.1 6.7 10.4h10.6l-1.4-3.3zM5 12.6a1.3 1.3 0 1 0 0 2.6h1.6a1.3 1.3 0 1 0 0-2.6zm12.4 0a1.3 1.3 0 1 0 0 2.6H19a1.3 1.3 0 1 0 0-2.6zm-7.3 1v1.2h3.8v-1.2z"/></svg>
+          <span class="tc-cap">MONTER</span>
+        </button>
+        <button class="tc-btn tc-round tc-sat tc-passenger" type="button" data-tc-key="passenger" aria-label="Monter en passager">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M7.6 3.5a2 2 0 0 1 2.4 1.5l1.9 8.3h5.4a2.2 2.2 0 0 1 2.1 1.6l1.3 4.9a1.5 1.5 0 0 1-2.9.8l-1.1-4.2h-6a2.4 2.4 0 0 1-2.3-1.8L6.1 5.9a2 2 0 0 1 1.5-2.4z"/><path class="fill" d="M4.6 17.5h8.4a1.4 1.4 0 0 1 0 2.8H4.6a1.4 1.4 0 0 1 0-2.8z"/></svg>
+          <span class="tc-cap">PASSAGER</span>
         </button>
       </div>
 
@@ -200,6 +277,8 @@
           <svg data-icon="house" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
           <svg data-icon="fish" viewBox="0 0 24 24"><path d="M2 12c2.5-4 6-6 10-6 3.6 0 6.4 1.7 8 4l2-3v10l-2-3c-1.6 2.3-4.4 4-8 4-4 0-7.5-2-10-6Z"/><circle cx="15" cy="11.5" r=".8"/></svg>
           <svg data-icon="gang" viewBox="0 0 24 24"><path d="M4 17.5 3 7l5 4 4-6 4 6 5-4-1 10.5Z"/><path d="M5 20.5h14"/></svg>
+          <svg data-icon="garage" viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M7 20v-5.5h10V20M7 17.2h10"/></svg>
+          <svg data-icon="clothes" viewBox="0 0 24 24"><path d="M8.5 3.5 3 6.2l1.7 4 2.3-.9V20h10V9.3l2.3.9 1.7-4-5.5-2.7c-.4 1.3-1.8 2.2-3.5 2.2S8.9 4.8 8.5 3.5z"/></svg>
         </span>
         <span class="interact-tap-label" id="interactTapLabel">Interagir</span>
       </button>

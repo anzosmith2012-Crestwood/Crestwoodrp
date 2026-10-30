@@ -25,6 +25,68 @@ std::atomic<uint32_t> g_HudPadMask{0};
 static std::atomic<uint32_t> g_HudPadPulse{0};
 static std::atomic<uint32_t> g_HudPadPulseAt{0};
 
+
+// ---------------------------------------------------------------------------
+// [Crestwood] Controles tactiles v2 (assets/hud/touch-controls.js) :
+//  - joystick analogique : marche a pied + direction / inclinaison au volant
+//  - tir (maintenu), visee (maintenue), arme suivante / precedente, monter passager
+//  - mode "controles Crestwood" (id 20) : les widgets tactiles natifs de SA sont
+//    masques ET desactives (voir Widgets/WidgetGta.cpp, Crestwood_IsReplacedWidget)
+// ---------------------------------------------------------------------------
+enum : uint32_t { HP_FIRE = 1u << 7, HP_AIM = 1u << 8 };
+enum : uint32_t {
+    HPP_FIRE = 1u << 3, HPP_MELEE = 1u << 4, HPP_AIM_ON = 1u << 5, HPP_AIM_OFF = 1u << 6,
+    HPP_WEAP_NEXT = 1u << 7, HPP_WEAP_PREV = 1u << 8
+};
+static std::atomic<int> g_HudStickX{0};
+static std::atomic<int> g_HudStickY{0};
+static std::atomic<bool> g_HudStickOn{false};
+std::atomic<bool> g_HudCustomControls{false};
+extern bool bNeedEnterVehicle;
+
+static void HudPad_Pulse(uint32_t bits)
+{
+    g_HudPadPulseAt.store(GetTickCount());
+    g_HudPadPulse.fetch_or(bits);
+}
+
+// x / y : -128..128 (gauche/haut negatifs, comme les axes du moteur)
+void HudPad_SetStick(int x, int y, bool active)
+{
+    if (x < -128) x = -128; else if (x > 128) x = 128;
+    if (y < -128) y = -128; else if (y > 128) y = 128;
+    g_HudStickX.store(active ? x : 0);
+    g_HudStickY.store(active ? y : 0);
+    g_HudStickOn.store(active);
+}
+
+// id : 11 tir, 12 visee, 13 arme suivante, 14 arme precedente, 15 monter passager,
+//      20 mode controles Crestwood (widgets natifs masques)
+static void HudPad_SetControlExt(int control, bool pressed)
+{
+    switch (control) {
+        case 11:
+            if (pressed) { g_HudPadMask.fetch_or(HP_FIRE); HudPad_Pulse(HPP_FIRE | HPP_MELEE); }
+            else g_HudPadMask.fetch_and(~HP_FIRE);
+            break;
+        case 12:
+            if (pressed) {
+                if (!(g_HudPadMask.fetch_or(HP_AIM) & HP_AIM)) HudPad_Pulse(HPP_AIM_ON);
+            } else {
+                if (g_HudPadMask.fetch_and(~HP_AIM) & HP_AIM) HudPad_Pulse(HPP_AIM_OFF);
+            }
+            break;
+        case 13: if (pressed) HudPad_Pulse(HPP_WEAP_NEXT); break;
+        case 14: if (pressed) HudPad_Pulse(HPP_WEAP_PREV); break;
+        case 15: if (pressed) bNeedEnterVehicle = true; break;
+        case 20:
+            g_HudCustomControls.store(pressed);
+            if (!pressed) { g_HudPadMask.store(0); HudPad_SetStick(0, 0, false); }
+            break;
+        default: break;
+    }
+}
+
 void HudPad_SetControl(int control, bool pressed)
 {
     uint32_t held = 0, pulse = 0;
@@ -39,8 +101,8 @@ void HudPad_SetControl(int control, bool pressed)
         case 8: pulse = HPP_JUMP; break;
         case 9: pulse = HPP_CROUCH; break;
         case 10: pulse = HPP_ENTER; break;
-        case 0: g_HudPadMask.store(0); g_HudPadPulse.store(0); return;
-        default: return;
+        case 0: g_HudPadMask.store(0); g_HudPadPulse.store(0); HudPad_SetStick(0, 0, false); return;
+        default: HudPad_SetControlExt(control, pressed); return;
     }
     if (held) {
         if (pressed) g_HudPadMask.fetch_or(held);
@@ -58,6 +120,7 @@ static bool HudPad_TakePulse(uint32_t bit)
     if (GetTickCount() - g_HudPadPulseAt.load() > 400) { g_HudPadPulse.fetch_and(~bit); return false; }
     return (g_HudPadPulse.fetch_and(~bit) & bit) != 0;
 }
+#define HUDPAD_IS_REMOTE() (CWorld::PlayerInFocus)
 PAD_KEYS RemotePlayerKeys[PLAYER_PED_SLOTS];
 
 uint16_t(*CPad__GetPedWalkLeftRight)(uintptr_t thiz);
@@ -78,6 +141,7 @@ uint16_t CPad__GetPedWalkLeftRight_hook(uintptr_t thiz)
 	{
 		// Local player
 		LocalPlayerKeys.wKeyLR = CPad__GetPedWalkLeftRight(thiz);
+        if (g_HudStickOn.load()) LocalPlayerKeys.wKeyLR = (uint16_t)(int16_t)g_HudStickX.load();
 		return LocalPlayerKeys.wKeyLR;
 	}
 }
@@ -100,6 +164,7 @@ uint16_t CPad__GetPedWalkUpDown_hook(uintptr_t thiz)
 	{
 		// Local player
 		LocalPlayerKeys.wKeyUD = CPad__GetPedWalkUpDown(thiz);
+        if (g_HudStickOn.load()) LocalPlayerKeys.wKeyUD = (uint16_t)(int16_t)g_HudStickY.load();
 		return LocalPlayerKeys.wKeyUD;
 	}
 }
@@ -251,6 +316,7 @@ uint32_t CPad__MeleeAttackJustDown_hook(uintptr_t thiz)
 	else
 	{
 		uint32_t dwResult = CPad__MeleeAttackJustDown(thiz);
+        if (HudPad_TakePulse(HPP_MELEE)) dwResult = 1;
 		//LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = true;
 
 		//if(dwResult == 2) 
@@ -297,6 +363,7 @@ int16_t CPad__GetSteeringLeftRight_hook(uintptr_t thiz)
 		// local player
 		int16_t steer = CPad__GetSteeringLeftRight(thiz);
         uint32_t hp = g_HudPadMask.load();
+        if (g_HudStickOn.load()) steer = (int16_t)g_HudStickX.load();
         if ((hp & HP_LEFT) && !(hp & HP_RIGHT)) steer = -128;
         else if ((hp & HP_RIGHT) && !(hp & HP_LEFT)) steer = 128;
         LocalPlayerKeys.wKeyLR = (uint16_t)steer;
@@ -316,6 +383,7 @@ uint16_t CPad__GetSteeringUpDown_hook(uintptr_t thiz)
 	{
 		// local player
 		LocalPlayerKeys.wKeyUD = CPad__GetSteeringUpDown(thiz);
+        if (g_HudStickOn.load()) LocalPlayerKeys.wKeyUD = (uint16_t)(int16_t)g_HudStickY.load();
 		return LocalPlayerKeys.wKeyUD;
 	}
 }
@@ -480,7 +548,10 @@ uint32_t CPad__ExitVehicleJustDown_hook(uintptr_t thiz, int a2, uintptr_t vehicl
 		}
 	}
 
-	return CPad__ExitVehicleJustDown(thiz, a2, vehicle, a4, vec);
+	uint32_t exitRes = CPad__ExitVehicleJustDown(thiz, a2, vehicle, a4, vec);
+	// [Crestwood] bouton HUD monter/descendre : seulement s'il y a un vehicule concerne
+	if (vehicle && !HUDPAD_IS_REMOTE() && HudPad_TakePulse(HPP_ENTER)) exitRes = 1;
+	return exitRes;
 }
 
 uint32_t(*CPad__GetExitVehicle)(uintptr_t thiz);
@@ -504,6 +575,7 @@ bool CPad__GetEnterTargeting_hook(uintptr_t thiz)
         uint8_t old = CWorld::PlayerInFocus;
         CWorld::PlayerInFocus = byteCurPlayer;
         uintptr_t result = CPad__GetEnterTargeting(thiz);
+        if (HudPad_TakePulse(HPP_AIM_ON)) result = 1;
         LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = result;
         CWorld::PlayerInFocus = old;
         return result;
@@ -519,6 +591,7 @@ uint32_t CPad__CycleWeaponRightJustDown_hook(uintptr_t thiz)
 	}
 	else
 	{
+		if (HudPad_TakePulse(HPP_WEAP_NEXT)) return 1;
 		return CPad__CycleWeaponRightJustDown(thiz);
 	}
 }
@@ -532,12 +605,13 @@ uint32_t CPad__CycleWeaponLeftJustDown_hook(uintptr_t thiz)
 	}
 	else
 	{
+		if (HudPad_TakePulse(HPP_WEAP_PREV)) return 1;
 		return CPad__CycleWeaponLeftJustDown(thiz);
 	}
 }
 
-bool (*CPad__GetWeapon)(uintptr_t thiz, CPedGTA* pPed);
-bool CPad__GetWeapon_hook(uintptr_t thiz, CPedGTA* pPed)
+bool (*CPad__GetWeapon)(uintptr_t thiz, CPedGTA* pPed, bool b);
+bool CPad__GetWeapon_hook(uintptr_t thiz, CPedGTA* pPed, bool b)
 {
 	if (CWorld::PlayerInFocus)
 	{
@@ -545,7 +619,7 @@ bool CPad__GetWeapon_hook(uintptr_t thiz, CPedGTA* pPed)
 	}
 	else
 	{
-		LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = CPad__GetWeapon(thiz, pPed);
+		LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = CPad__GetWeapon(thiz, pPed, b) || (g_HudPadMask.load() & HP_FIRE);
 		return LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE];
 	}
 }
@@ -1012,6 +1086,40 @@ uint32_t CPad__TaskProcess(uintptr_t thiz, uintptr_t ped, int unk, int unk1)
     return result;
 }
 
+
+// [Crestwood] Controles tactiles v2 : tir / visee / armes (joueur local uniquement)
+bool (*CPad__GetTarget)(uintptr_t thiz, bool b);
+bool CPad__GetTarget_hook(uintptr_t thiz, bool b)
+{
+    bool r = CPad__GetTarget(thiz, b);
+    if (!HUDPAD_IS_REMOTE() && (g_HudPadMask.load() & HP_AIM)) r = true;
+    return r;
+}
+
+bool (*CPad__GetExitTargeting)(uintptr_t thiz);
+bool CPad__GetExitTargeting_hook(uintptr_t thiz)
+{
+    bool r = CPad__GetExitTargeting(thiz);
+    if (!HUDPAD_IS_REMOTE() && HudPad_TakePulse(HPP_AIM_OFF)) r = true;
+    return r;
+}
+
+bool (*CPad__WeaponJustDown)(uintptr_t thiz, CPedGTA* pPed, bool b1, bool b2);
+bool CPad__WeaponJustDown_hook(uintptr_t thiz, CPedGTA* pPed, bool b1, bool b2)
+{
+    bool r = CPad__WeaponJustDown(thiz, pPed, b1, b2);
+    if (!HUDPAD_IS_REMOTE() && HudPad_TakePulse(HPP_FIRE)) r = true;
+    return r;
+}
+
+bool (*CPad__GetMeleeAttack)(uintptr_t thiz);
+bool CPad__GetMeleeAttack_hook(uintptr_t thiz)
+{
+    bool r = CPad__GetMeleeAttack(thiz);
+    if (!HUDPAD_IS_REMOTE() && (g_HudPadMask.load() & HP_FIRE)) r = true;
+    return r;
+}
+
 void HookCPad()
 {
 	memset(&LocalPlayerKeys, 0, sizeof(PAD_KEYS));
@@ -1073,6 +1181,15 @@ void HookCPad()
     CHook::InlineHook("_ZN4CPad9GetWeaponEP4CPedb", &CPad__GetWeapon_hook, &CPad__GetWeapon);
     CHook::InlineHook("_ZN7CCamera17IsTargetingActiveEP10CPlayerPed", &CCamera_IsTargetingActive_hook, &CCamera_IsTargetingActive);
     CHook::InlineHook("_ZN4CPad24CycleWeaponRightJustDownEv", &CPad__CycleWeaponRightJustDown_hook, &CPad__CycleWeaponRightJustDown);
+
+    // [Crestwood] controles tactiles v2
+    CHook::InlineHook("_ZN4CPad23CycleWeaponLeftJustDownEv", &CPad__CycleWeaponLeftJustDown_hook, &CPad__CycleWeaponLeftJustDown);
+    CHook::InlineHook("_ZN4CPad9GetTargetEb", &CPad__GetTarget_hook, &CPad__GetTarget);
+    CHook::InlineHook("_ZN4CPad16GetExitTargetingEv", &CPad__GetExitTargeting_hook, &CPad__GetExitTargeting);
+    CHook::InlineHook("_ZN4CPad14WeaponJustDownEP4CPedbb", &CPad__WeaponJustDown_hook, &CPad__WeaponJustDown);
+    CHook::InlineHook("_ZN4CPad14GetMeleeAttackEv", &CPad__GetMeleeAttack_hook, &CPad__GetMeleeAttack);
+    // bouton HUD "monter / descendre" + passager (le widget natif ENTER_CAR est masque)
+    CHook::InlineHook("_ZN4CPad19ExitVehicleJustDownEbP8CVehiclebRK7CVector", &CPad__ExitVehicleJustDown_hook, &CPad__ExitVehicleJustDown);
     //CHook::InstallPLT(g_libGTASA + 0x66F304, (uintptr_t)CPad__CycleWeaponLeftJustDown_hook, (uintptr_t*)&CPad__CycleWeaponLeftJustDown);
 
     // nitro

@@ -30,5 +30,5 @@
     <string name="intro_studio_name">NIGHTCODE STUDIO</string>
     <string name="intro_presents">présente</string>
     <string name="intro_copyright">© 2026 Nightcode Studio. Tous droits réservés.</string>
-    <string name="intro_skip">Appuyer pour passer</string>
+    <string name="intro_skip">Touchez pour passer  ›</string>
 </resources>

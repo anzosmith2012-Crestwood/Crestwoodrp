@@ -7,6 +7,7 @@
 #include "SkinBodies.h"
 
 #include <algorithm>
+#include <atomic>
 #include <array>
 #include <cstdio>
 #include <cstring>
@@ -1806,17 +1807,42 @@ namespace {
 	}
 }
 
+static std::atomic<int> g_utgShopFilter{0};
+
+void ClothesCustomization::SetShopFilter(int shop) { g_utgShopFilter.store((shop >= 1 && shop <= 4) ? shop : 0); }
+int ClothesCustomization::ShopFilter() { return g_utgShopFilter.load(); }
+
+int ClothesCustomization::ShopOfKey(const char* key)
+{
+	if (!key) return 0;
+	auto starts = [key](const char* p) { return std::strncmp(key, p, std::strlen(p)) == 0; };
+	if (starts("southTop") || starts("southBottom") || starts("southShoes")) return 1;   // [SOUTH] collection vetements
+	if (starts("southBackpack") || starts("southMask") || starts("southEar") || starts("southClock")) return 2;   // [SOUTH] collection accessoires
+	if (starts("top") || starts("bottom") || starts("shoes")) return 1;
+	if (starts("hat") || starts("glasse") || starts("mask") || starts("ear") || starts("necklace") ||
+	    starts("clock") || starts("backpack")) return 2;
+	if (starts("hair") || starts("eyebrow") || starts("beard") || starts("makeup")) return 3;
+	if (starts("tattoo")) return 4;
+	return 0;
+}
+
 std::string ClothesCustomization::BuildOptionsJson()
 {
 	std::vector<OptField> fields;
 	CollectOptionFields(fields);
+	const int shop = g_utgShopFilter.load();
+	if (shop != 0) {
+		fields.erase(std::remove_if(fields.begin(), fields.end(),
+			[shop](const OptField& o) { return ShopOfKey(o.key) != shop; }), fields.end());
+	}
 
 	const uint16_t modelId = CurrentLocalModelId();
 	const uint16_t realModelId = RealLocalModelId();
 	std::string json = "{\"model\":" + std::to_string(static_cast<int>(realModelId));
 	// genre : 0 Homme, 1 Femme, 2 Homme 2 (289), 3 Femme 2 (12), 4 Homme 3 (7) - voir SkinBodies.h
 	json += ",\"gender\":" + std::to_string(realModelId == 246 ? 1 : SkinBodies::GenderOfModel(realModelId));
-	json += ",\"canSwitchGender\":" + std::string(SkinBodies::IsCivilBody(realModelId) ? "true" : "false");
+	json += ",\"canSwitchGender\":" + std::string((shop == 0 && SkinBodies::IsCivilBody(realModelId)) ? "true" : "false");
+	json += ",\"shop\":" + std::to_string(shop);
 	json += ",\"supported\":" + std::string(IsSupportedSkin(modelId) ? "true" : "false");
 	json += ",\"fields\":[";
 	for (size_t i = 0; i < fields.size(); ++i) {

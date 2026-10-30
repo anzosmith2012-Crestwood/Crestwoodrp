@@ -6,6 +6,7 @@
 #include "../net/playerbubblepool.h"
 #include "CharacterCreator.h"
 #include "../game/PlayerTap.h"
+#include "../game/WorldMarkers.h"
 #include "vendor/str_obfuscator/str_obfuscator.hpp"
 // voice
 #include "../voice_new/Plugin.h"
@@ -145,6 +146,9 @@ void UI::drawList()
 
 	// appui long sur un joueur : anneau de progression + ouverture du menu d'interaction
 	PlayerTap::Render(renderer());
+
+	// marqueurs 3D flottants (t-shirt des magasins de vetements, epingles des garages)
+	WorldMarkers::Render(renderer());
 
 	draw(renderer());
 

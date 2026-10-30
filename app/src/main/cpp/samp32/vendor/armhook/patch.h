@@ -44,6 +44,8 @@ extern "C" bool MSHookFunction(void* symbol, void* replace, void** result);
 class CHook {
 public:
     static inline void* lib;
+    // [Crestwood] client 32 bits = moteur 2.10 "libGTASA.so" ; libGame.so en secours
+    static inline const char* GameLibName = "libGTASA.so";
 
 public:
 
@@ -65,21 +67,29 @@ public:
     }
 
     static void InitHookStuff() {
-        lib = dlopen("libGame.so", RTLD_LAZY);
+        lib = dlopen("libGTASA.so", RTLD_LAZY);
+        GameLibName = "libGTASA.so";
+        if (!lib) { lib = dlopen("libGame.so", RTLD_LAZY); GameLibName = "libGame.so"; }
     }
 
-    static void UnFuck(uintptr_t ptr, uint64_t len = PAGE_SIZE) {
-#if VER_x32
-        if(mprotect((void*)(ptr & 0xFFFFF000), len, PROT_READ | PROT_WRITE | PROT_EXEC) == 0)
-            return;
+    // [Crestwood] Taille de page REELLE (4 Ko ou 16 Ko : Android 15+ / appareils recents peuvent tourner en 16 Ko).
+    // L'ancien code alignait toujours sur 4 Ko (masque 0xFFF) : sur un noyau 16 Ko, mprotect() echoue (EINVAL)
+    // et les patchs memoire du moteur ne s'appliquent pas. On aligne donc sur la vraie page et on couvre
+    // toute la plage [ptr, ptr + len), meme si elle chevauche deux pages.
+    static uintptr_t RealPageSize() {
+        static uintptr_t s_page = 0;
+        if (!s_page) { long p = sysconf(_SC_PAGESIZE); s_page = (p > 0) ? (uintptr_t)p : 4096; }
+        return s_page;
+    }
 
-        mprotect((void*)(ptr & 0xFFFFF000), len, PROT_READ | PROT_WRITE);
-#else
-        if(mprotect((void*)(ptr & 0xFFFFFFFFFFFFF000), len, PROT_READ | PROT_WRITE | PROT_EXEC) == 0)
+    static void UnFuck(uintptr_t ptr, uint64_t len = 0) {
+        const uintptr_t page = RealPageSize();
+        if (len == 0) len = page;
+        const uintptr_t start = ptr & ~(page - 1);
+        const uintptr_t end = (ptr + (uintptr_t)len + page - 1) & ~(page - 1);
+        if (mprotect((void*)start, end - start, PROT_READ | PROT_WRITE | PROT_EXEC) == 0)
             return;
-
-        mprotect((void*)(ptr & 0xFFFFFFFFFFFFF000), len, PROT_READ | PROT_WRITE);
-#endif
+        mprotect((void*)start, end - start, PROT_READ | PROT_WRITE);
     }
 
     static uintptr_t GetAddrBaseXDL(uintptr_t addr)
@@ -258,7 +268,7 @@ public:
     static void InlineHook(const char* sym, Func func, Orig orig)
     {
         shadowhook_hook_sym_name(
-                "libGame.so",
+                GameLibName,
                 sym,
                 (void *)func,
                 (void **)orig);

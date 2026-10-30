@@ -1203,9 +1203,12 @@ void CharacterCreator::OnServerDialog(int dialogId, const std::string& json)
 		return;
 	}
 	if (dialogId == 9552) {
+		ClothesCustomization::SetShopFilter(0);
 		g_serverCloseRequested.store(true);
 		return;
 	}
+	// [UTGAWA] 9551 : boutique (1..4) ou editeur complet (0)
+	if (dialogId == 9551) ClothesCustomization::SetShopFilter(JsonInt(json, "shop", 0));
 	// 9550 (appliquer) ou 9551 (appliquer puis ouvrir l'editeur) : thread reseau/Java,
 	// on memorise seulement ; Render() applique sur le thread du jeu.
 	{
