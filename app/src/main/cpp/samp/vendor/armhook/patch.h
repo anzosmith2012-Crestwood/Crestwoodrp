@@ -68,18 +68,24 @@ public:
         lib = dlopen("libGame.so", RTLD_LAZY);
     }
 
-    static void UnFuck(uintptr_t ptr, uint64_t len = PAGE_SIZE) {
-#if VER_x32
-        if(mprotect((void*)(ptr & 0xFFFFF000), len, PROT_READ | PROT_WRITE | PROT_EXEC) == 0)
-            return;
+    // [Crestwood] Taille de page REELLE (4 Ko ou 16 Ko : Android 15+ / appareils recents peuvent tourner en 16 Ko).
+    // L'ancien code alignait toujours sur 4 Ko (masque 0xFFF) : sur un noyau 16 Ko, mprotect() echoue (EINVAL)
+    // et les patchs memoire du moteur ne s'appliquent pas. On aligne donc sur la vraie page et on couvre
+    // toute la plage [ptr, ptr + len), meme si elle chevauche deux pages.
+    static uintptr_t RealPageSize() {
+        static uintptr_t s_page = 0;
+        if (!s_page) { long p = sysconf(_SC_PAGESIZE); s_page = (p > 0) ? (uintptr_t)p : 4096; }
+        return s_page;
+    }
 
-        mprotect((void*)(ptr & 0xFFFFF000), len, PROT_READ | PROT_WRITE);
-#else
-        if(mprotect((void*)(ptr & 0xFFFFFFFFFFFFF000), len, PROT_READ | PROT_WRITE | PROT_EXEC) == 0)
+    static void UnFuck(uintptr_t ptr, uint64_t len = 0) {
+        const uintptr_t page = RealPageSize();
+        if (len == 0) len = page;
+        const uintptr_t start = ptr & ~(page - 1);
+        const uintptr_t end = (ptr + (uintptr_t)len + page - 1) & ~(page - 1);
+        if (mprotect((void*)start, end - start, PROT_READ | PROT_WRITE | PROT_EXEC) == 0)
             return;
-
-        mprotect((void*)(ptr & 0xFFFFFFFFFFFFF000), len, PROT_READ | PROT_WRITE);
-#endif
+        mprotect((void*)start, end - start, PROT_READ | PROT_WRITE);
     }
 
     static uintptr_t GetAddrBaseXDL(uintptr_t addr)

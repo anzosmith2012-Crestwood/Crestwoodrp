@@ -2022,11 +2022,12 @@ void CWidgetButtonSprint_Destructor_hook(void* thiz)
         g_pSprintButton = nullptr;
     CWidgetButtonSprint_Destructor(thiz);
 }
-// Boutons tactiles natifs de conduite : le HUD HTML a ses propres boutons (pedales, fleches, klaxon...)
-// qui simulent un appui a l'emplacement de ces widgets (SAMP.dispatchVehicleControl).
-// On ne les desactive donc PAS (leur zone tactile doit rester active) : on supprime seulement leur dessin.
-// WIDGET_ENTER_CAR et WIDGET_CAM_TOGGLE restent visibles (descendre du vehicule / camera).
+// Boutons tactiles natifs de conduite : leur dessin est supprime (le HUD HTML a ses propres boutons).
+// [Crestwood] Controles v2 : quand le HUD envoie "customControls", TOUS les boutons natifs de deplacement,
+// de tir et de conduite sont en plus desactives (Crestwood_IsReplacedWidget, Widgets/WidgetGta.cpp) ;
+// les touches arrivent directement par les hooks CPad (game/pad.cpp). WIDGET_CAM_TOGGLE reste natif.
 WidgetIDs GetWidgetTypeFromWidget(CWidgetGta* pWidget);
+bool Crestwood_IsReplacedWidget(const void* pWidget);   // Widgets/WidgetGta.cpp
 
 static bool IsHiddenNativeVehicleWidget(void* thiz)
 {
@@ -2067,6 +2068,7 @@ void CWidgetButton_Draw_hook(void* thiz)
         }
     }
     if (IsHiddenNativeVehicleWidget(thiz)) return;
+    if (Crestwood_IsReplacedWidget(thiz)) return;
     CWidgetButton_Draw(thiz);
 }
 void CWidgetButtonSprint_Update_hook(void* thiz)

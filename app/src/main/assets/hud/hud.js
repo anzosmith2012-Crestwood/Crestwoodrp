@@ -79,7 +79,9 @@
     exit: "Sortir",
     player: "Joueur",
     house: "Maison",
-    fish: "Pêcher"
+    fish: "Pêcher",
+    garage: "Garage",
+    clothes: "Vêtements"
   };
   const radioFrequencyText = document.querySelector("[data-radio-frequency]");
   const radioFrequencyLayer = document.querySelector(".radio-frequency-layer");
@@ -325,12 +327,19 @@
 
   function updateWeaponDisplay() {
     const weaponid = weaponImageIds.has(state.weaponid) ? state.weaponid : 0;
+    // Controles tactiles : le bouton de tir affiche l'arme et le bouton "viser" n'apparait qu'avec une arme a feu
+    if (root && root.dataset.weapon !== String(state.weaponid)) {
+      root.dataset.weapon = String(state.weaponid);
+      document.dispatchEvent(new CustomEvent("crestwood:weapon", { detail: { weaponid: state.weaponid, icon: weaponid } }));
+    }
     if (weaponIcon) {
       weaponIcon.src = `assets/weapons/GTASA_Weapon${weaponid}.png`;
       weaponIcon.alt = weaponNames[weaponid] || "Arme";
     }
 
     const ammoReserve = Math.max(0, state.ammoTotal - state.ammoClip);
+    // Rond d'arme de la minimap (hud-ring.js)
+    document.dispatchEvent(new CustomEvent("crestwood:ammo", { detail: { weaponid: state.weaponid, icon: weaponid, clip: state.ammoClip, reserve: ammoReserve } }));
     setInfo("ammoClip", String(state.ammoClip));
     setInfo("ammoReserve", String(ammoReserve));
   }
@@ -557,10 +566,13 @@
     add("voice", voiceButton);
     add("interact", interactButton);
     document.querySelectorAll(".tc-btn").forEach((btn, i) => add(`drive${i}`, btn));
+    // Joystick flottant (touch-controls.js) : toute sa zone capte le tactile
+    document.querySelectorAll(".tc-touch-zone").forEach((zone, i) => add(`stick${i}`, zone));
     add("quick", document.querySelector(".quick-actions"));
     add("weapon", document.querySelector(".weapon-panel"));
     add("steps", firstStepsPanel);
     add("minimap", document.querySelector(".minimap-frame"));
+    add("mmWeapon", document.querySelector("#mmWeapon"));
     if (state.chatOpen) add("chat", chatComposer);
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));
@@ -568,6 +580,8 @@
     }
     bridge.setTouchBounds(entries.join(";"));
   }
+  // touch-controls.js recalcule les zones quand ses boutons apparaissent / disparaissent
+  window.crestwoodSyncTouchBounds = syncTouchBounds;
 
   function eventPoint(event) {
     const touch = event.changedTouches && event.changedTouches[0] ? event.changedTouches[0] : null;

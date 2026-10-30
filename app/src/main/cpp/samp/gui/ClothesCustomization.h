@@ -96,6 +96,12 @@ public:
     // A appeler depuis le thread du jeu.
     static std::string BuildOptionsJson();
 
+    // [UTGAWA] boutique ouverte par le serveur ("shop" du dialogue 9551) : 0 = editeur complet,
+    // 1 vetements, 2 accessoires, 3 barbier, 4 tatouage -> BuildOptionsJson ne garde que ces champs.
+    static void SetShopFilter(int shop);
+    static int ShopFilter();
+    static int ShopOfKey(const char* key);
+
     // Change une option par sa cle (ex. "topStyle", "topColor"), borne la valeur, remet la couleur a 1
     // quand le style change, puis applique sur le ped local. Retourne false si la cle est inconnue.
     static bool SetOption(const std::string& key, int value);

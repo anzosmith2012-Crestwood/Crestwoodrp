@@ -3,6 +3,9 @@
 //
 
 #include "Streaming.h"
+#include <cctype>
+#include <cstdio>
+#include <cstring>
 #include "../vendor/armhook/patch.h"
 #include "StreamingInfo.h"
 #include "game/Models/ModelInfo.h"
@@ -243,7 +246,33 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
 
     // free slot found, load the IMG file
     strcpy(ms_files[fileIndex].m_szName, pFileName);
-    ms_files[fileIndex].m_StreamHandle = CdStreamOpen(pFileName);
+    // [Crestwood] Avant d'ouvrir l'archive : on verifie qu'elle existe dans le dossier data (chemin tel quel, puis
+    // en minuscules : certains telephones recents ont un stockage sensible a la casse). Si seul le nom en
+    // minuscules existe, c'est lui qu'on ouvre. Resultat ecrit dans svlog.txt : une archive absente = ses objets
+    // (mappings) ne s'affichent pas.
+    const char* openName = pFileName;
+    char lowerName[64];
+    {
+        extern char* g_pszStorage;
+        char full[512], low[512];
+        snprintf(full, sizeof(full), "%s%s", g_pszStorage ? g_pszStorage : "", pFileName);
+        for (char* c = full; *c; ++c) if (*c == '\\') *c = '/';
+        snprintf(low, sizeof(low), "%s", full);
+        size_t root = g_pszStorage ? strlen(g_pszStorage) : 0;
+        for (char* c = low + root; *c; ++c) *c = (char)tolower((unsigned char)*c);
+        const char* state = "ABSENTE du dossier data";
+        FILE* f = fopen(full, "rb");
+        if (f) state = "presente";
+        else if ((f = fopen(low, "rb")) != nullptr) {
+            state = "presente en minuscules : ouverte sous ce nom";
+            snprintf(lowerName, sizeof(lowerName), "%s", pFileName);
+            for (char* c = lowerName; *c; ++c) *c = (char)tolower((unsigned char)*c);
+            openName = lowerName;
+        }
+        if (f) fclose(f);
+        Log("IMG %s : %s", pFileName, state);
+    }
+    ms_files[fileIndex].m_StreamHandle = CdStreamOpen(openName);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
     return fileIndex;
 }
