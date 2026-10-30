@@ -3903,7 +3903,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 case "records": openInteractionPage("blazer/index.html"); break;
                 // bouton RP du HUD : ouvre la tablette RP (le serveur la remplit)
                 case "rp": runOnUiThread(() -> { openRpPage("{\"v\":\"hub\",\"loading\":1}"); sendHudCommand("/rpact open"); }); break;
-                case "clothes": runOnUiThread(() -> { try { openClothesTest(); } catch (UnsatisfiedLinkError e) { Toast.makeText(SAMP.this, "Vêtements indisponibles sur cette version.", Toast.LENGTH_SHORT).show(); } }); break;
+                // (ancien bouton TENUE / panneau de test supprimé : les vêtements passent uniquement par les boutiques Utgawa)
                 default: Log.d(TAG, "menuAction inconnue: " + action);
             }
         }

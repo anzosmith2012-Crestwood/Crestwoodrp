@@ -3848,7 +3848,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 case "records": openInteractionPage("blazer/index.html"); break;
                 // bouton RP du HUD : ouvre la tablette RP (le serveur la remplit)
                 case "rp": runOnUiThread(() -> { openRpPage("{\"v\":\"hub\",\"loading\":1}"); sendHudCommand("/rpact open"); }); break;
-                case "clothes": runOnUiThread(() -> openClothesTest()); break; // bouton de test : ouvre les vêtements sans serveur
+                // (ancien bouton TENUE / panneau de test supprimé : les vêtements passent uniquement par les boutiques Utgawa)
                 default: Log.d(TAG, "menuAction inconnue: " + action);
             }
         }

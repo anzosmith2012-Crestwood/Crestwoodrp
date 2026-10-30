@@ -20,6 +20,7 @@ import java.util.List;
  */
 public class HudWebView extends WebView {
     private boolean wheelOpen;
+    private boolean touchGrabbed;
     private boolean fullscreenPage;
     private boolean vehicleMode;
     private boolean phonePage;
@@ -36,6 +37,15 @@ public class HudWebView extends WebView {
         setClickable(true);
         setFocusable(true);
         setFocusableInTouchMode(true);
+        // Joystick / boutons du HUD : jamais de "appui long" Android (vibration, surbrillance type lien,
+        // menu de selection) pendant qu'on maintient le doigt.
+        setLongClickable(false);
+        setHapticFeedbackEnabled(false);
+        setSoundEffectsEnabled(false);
+        setOnLongClickListener(v -> true);
+        setOverScrollMode(OVER_SCROLL_NEVER);
+        setVerticalScrollBarEnabled(false);
+        setHorizontalScrollBarEnabled(false);
     }
 
     public void setWheelOpen(boolean value) { wheelOpen = value; }
@@ -104,6 +114,14 @@ public class HudWebView extends WebView {
 
     @Override public boolean onTouchEvent(MotionEvent event) {
         if (fullscreenPage) return super.onTouchEvent(event);
+        // Un geste commence dans une zone du HUD (ex. joystick) : on le garde jusqu'au bout, meme si le doigt
+        // sort du rectangle (avant, le joystick se figeait des que le doigt depassait sa zone).
+        int action = event.getActionMasked();
+        if (touchGrabbed) {
+            super.onTouchEvent(event);
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) touchGrabbed = false;
+            return true;
+        }
         float width = Math.max(1f, getWidth());
         float height = Math.max(1f, getHeight());
         float x = event.getX() / width;
@@ -121,7 +139,10 @@ public class HudWebView extends WebView {
         if (interactive) return super.onTouchEvent(event);
         List<float[]> current = bounds;
         for (float[] r : current) {
-            if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return super.onTouchEvent(event);
+            if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) {
+                if (action == MotionEvent.ACTION_DOWN) touchGrabbed = true;
+                return super.onTouchEvent(event);
+            }
         }
         return false;
     }

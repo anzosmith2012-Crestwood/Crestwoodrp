@@ -156,6 +156,18 @@
     return Math.max(30, w / 2 || 60);
   }
 
+  // etat visuel du joystick, applique en bloc une fois par image
+  const vis = { kx: "0", ky: "0", ang: 0, mag: "0", raf: 0 };
+  function paintStick() {
+    vis.raf = 0;
+    if (!stick) return;
+    stick.style.setProperty("--kx", `${vis.kx}px`);
+    stick.style.setProperty("--ky", `${vis.ky}px`);
+    stick.style.setProperty("--ang", `${vis.ang}deg`);
+    stick.style.setProperty("--mag", vis.mag);
+  }
+  const queuePaint = () => { if (!vis.raf) vis.raf = requestAnimationFrame(paintStick); };
+
   function placeStick(cx, cy) {
     if (!stick || !zone) return;
     const zr = zone.getBoundingClientRect();
@@ -166,9 +178,8 @@
     if (!stick) return;
     stick.style.left = "";
     stick.style.bottom = "";
-    stick.style.setProperty("--kx", "0px");
-    stick.style.setProperty("--ky", "0px");
-    stick.style.setProperty("--mag", "0");
+    vis.kx = "0"; vis.ky = "0"; vis.mag = "0";
+    paintStick();
     stick.classList.remove("tc-active", "tc-sprinting", "tc-near-sprint");
   }
 
@@ -203,13 +214,14 @@
     const lim = Math.min(dist, r);
     const nx = dist > 0 ? dx / dist : 0;
     const ny = dist > 0 ? dy / dist : 0;
-    stick?.style.setProperty("--kx", `${(nx * lim).toFixed(1)}px`);
-    stick?.style.setProperty("--ky", `${(ny * lim).toFixed(1)}px`);
+    vis.kx = (nx * lim).toFixed(1);
+    vis.ky = (ny * lim).toFixed(1);
 
     const norm = lim / r;
-    // arc cyan sur le bord de la base, oriente vers la poussee
-    stick?.style.setProperty("--ang", `${Math.round(Math.atan2(dx, -dy) * 180 / Math.PI)}deg`);
-    stick?.style.setProperty("--mag", norm > DEADZONE ? norm.toFixed(2) : "0");
+    // arc cyan sur le bord de la base, oriente vers la poussee (peint une seule fois par image)
+    vis.ang = Math.round(Math.atan2(dx, -dy) * 180 / Math.PI);
+    vis.mag = norm > DEADZONE ? norm.toFixed(2) : "0";
+    queuePaint();
     const amt = norm <= DEADZONE ? 0 : (norm - DEADZONE) / (1 - DEADZONE);
     st.x = Math.round(nx * amt * 128);
     st.y = Math.round(ny * amt * 128);
@@ -257,6 +269,17 @@
     zone.addEventListener("pointercancel", up);
     zone.addEventListener("lostpointercapture", up);
     zone.addEventListener("contextmenu", (e) => e.preventDefault());
+    // plus de "faux lien" : pas de selection de texte, pas de glisser-deposer, pas d'appui long,
+    // pas de touch -> souris emulee qui donnerait le focus / la surbrillance.
+    ["selectstart", "dragstart", "gesturestart"].forEach((n) => zone.addEventListener(n, (e) => e.preventDefault()));
+    zone.addEventListener("touchstart", (e) => { if (!isEditing()) e.preventDefault(); }, { passive: false });
+    zone.addEventListener("touchmove", (e) => { if (!isEditing()) e.preventDefault(); }, { passive: false });
+    zone.addEventListener("pointerdown", () => {
+      // petit retour tactile au contact + on retire tout focus/selection laisse par la page
+      vibrate(6);
+      try { const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); } catch (_) { /* ignore */ }
+      try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (_) { /* ignore */ }
+    }, true);
   }
 
   // --------------------------------------------- direction : joystick / fleches
