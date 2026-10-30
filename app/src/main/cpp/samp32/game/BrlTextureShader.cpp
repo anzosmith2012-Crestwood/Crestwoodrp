@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "../main.h"
+#include "../java/jniutil.h"
+#include "RW/RenderWare.h"
 #include "game.h"
 #include "playerped.h"
 #include "vehicle.h"
@@ -24,6 +26,7 @@
 #include "../net/objectpool.h"
 
 extern CGame* pGame;
+extern CJavaWrapper* pJavaWrapper;
 extern CNetGame* pNetGame;
 
 namespace {
@@ -111,6 +114,72 @@ namespace {
 		return false;
 	}
 
+
+    // APK assets, decoded lazily on the game thread. No external cache installation.
+    std::unordered_map<std::string, size_t> g_southBytes;
+    size_t g_southTotal = 0;
+    RwTexture* LoadSouthTexture(const std::string& name) {
+        if (!pJavaWrapper || !RwImageCreate || !RwImageAllocatePixels || !RwImageFindRasterFormat ||
+            !RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate) return nullptr;
+        JNIEnv* env = nullptr;
+        if (javaVM->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK || !env) return nullptr;
+        jclass cls = env->GetObjectClass(pJavaWrapper->activity);
+        const auto method = cls ? env->GetMethodID(cls, "loadClothesTexture", "(Ljava/lang/String;)[B") : nullptr;
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        if (!method) { if (cls) env->DeleteLocalRef(cls); return nullptr; }
+        jstring path = env->NewStringUTF(name.c_str());
+        auto bytes = static_cast<jbyteArray>(env->CallObjectMethod(pJavaWrapper->activity, method, path));
+        env->DeleteLocalRef(path); env->DeleteLocalRef(cls);
+        if (env->ExceptionCheck()) { env->ExceptionClear(); if (bytes) env->DeleteLocalRef(bytes); return nullptr; }
+        if (!bytes) return nullptr;
+        const auto len = env->GetArrayLength(bytes);
+        unsigned char header[4]{};
+        if (len < 4) { env->DeleteLocalRef(bytes); return nullptr; }
+        env->GetByteArrayRegion(bytes, 0, 4, reinterpret_cast<jbyte*>(header));
+        const int w = header[0] | (header[1] << 8), h = header[2] | (header[3] << 8);
+        if (w <= 0 || h <= 0 || w > 512 || h > 512 || len != 4 + w * h * 4) {
+            env->DeleteLocalRef(bytes); return nullptr;
+        }
+        // Reclaim old previews, retaining every texture referenced by a live player's rules.
+        if (g_southTotal + w * h * 4 > 64u * 1024u * 1024u) {
+            for (auto it = g_southBytes.begin(); it != g_southBytes.end();) {
+                bool used = false;
+                for (const auto& [key, rules] : g_rules)
+                    for (const auto& rule : rules) if (rule.replacementTexture == it->first) used = true;
+                if (used) { ++it; continue; }
+                auto cached = g_textureCache.find(it->first);
+                if (cached != g_textureCache.end()) {
+                    RwTextureDestroy(cached->second);
+                    g_textureCache.erase(cached);
+                }
+                g_southTotal -= it->second;
+                it = g_southBytes.erase(it);
+            }
+        }
+        RwImage* image = RwImageCreate(w, h, 32);
+        if (!image || !RwImageAllocatePixels(image)) {
+            if (image) RwImageDestroy(image);
+            env->DeleteLocalRef(bytes); return nullptr;
+        }
+        for (int y = 0; y < h; ++y)
+            env->GetByteArrayRegion(bytes, 4 + y * w * 4, w * 4, reinterpret_cast<jbyte*>(image->cpPixels + y * image->stride));
+        env->DeleteLocalRef(bytes);
+        int rw = 0, rh = 0, depth = 0, flags = 0;
+        RwRaster* raster = nullptr;
+        if (RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rw, &rh, &depth, &flags))
+            raster = RwRasterCreate(rw, rh, depth, flags);
+        if (raster && !RwRasterSetFromImage(raster, image)) { RwRasterDestroy(raster); raster = nullptr; }
+        RwImageDestroy(image);
+        if (!raster) return nullptr;
+        RwTexture* texture = RwTextureCreate(raster);
+        if (!texture) { RwRasterDestroy(raster); return nullptr; }
+        RwTextureSetFilterMode(texture, rwFILTERLINEAR);
+        RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);
+        g_southBytes[name] = static_cast<size_t>(w * h * 4);
+        g_southTotal += w * h * 4;
+        return texture;
+    }
+
 	RwTexture* ResolveTexture(const std::string& textureName)
 	{
 		if (textureName.empty()) return nullptr;
@@ -119,6 +188,12 @@ namespace {
 		if (auto it = g_textureCache.find(normalized); it != g_textureCache.end()) {
 			return it->second;
 		}
+
+		if (textureName.rfind("south/", 0) == 0) {
+            RwTexture* loaded = LoadSouthTexture(textureName);
+            if (loaded) g_textureCache[normalized] = loaded;
+            return loaded;
+        }
 
 		RwTexture* texture = TextureDatabaseRuntime::GetTexture(textureName.c_str());
 		if (!texture && normalized != textureName) {
@@ -500,6 +575,11 @@ void BrlTextureShader::ClearAll()
 
 	std::lock_guard lock(g_shaderMutex);
 	g_rules.clear();
+    for (const auto& [name, bytes] : g_southBytes) {
+        const auto it = g_textureCache.find(name);
+        if (it != g_textureCache.end()) RwTextureDestroy(it->second);
+    }
+    g_southBytes.clear(); g_southTotal = 0;
 	g_textureCache.clear();
 	g_originalMaterialTextures.clear();
 	g_originalMaterialNames.clear();

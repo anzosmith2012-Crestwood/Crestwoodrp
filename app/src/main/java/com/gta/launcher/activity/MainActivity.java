@@ -128,7 +128,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void initializeUpdateScreen() {
         updateOverlay = new FrameLayout(this);
-        updateOverlay.setBackgroundColor(Color.rgb(5, 5, 6));
+        updateOverlay.setBackgroundColor(Color.rgb(7, 17, 31));
         updateWebView = new WebView(this);
         updateWebView.setBackgroundColor(Color.TRANSPARENT);
         updateWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);

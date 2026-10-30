@@ -11,8 +11,6 @@
 #include "Textures/TextureDatabaseEntry.h"
 #include "Textures/TextureDatabaseRuntime.h"
 #include "PlayerTap.h"
-#include "WorldMarkers.h"
-#include "CombatButtons.h"
 #define TDBSAFE_LOG FLog
 #include "Textures/TextureDatabaseSafe.h"
 #include "Scene.h"
@@ -478,11 +476,6 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 		return AND_TouchEvent(type, num, posX, posY);
 
 	// Appui long (5 s) sur un joueur -> menu d'interaction (/interaction <id> <x> <y>)
-	// [Crestwood] main d'interaction 3D (magasins de vetements) et boutons natifs VISER / TIRER :
-	// la touche leur est reservee (elle ne va ni au jeu ni a ImGui).
-	if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
-	if (CombatButtons::OnTouch(type, num, posX, posY)) return;
-
 	PlayerTap::OnTouch(type, num, posX, posY);
 
 	if (pUI != nullptr)
@@ -1887,11 +1880,7 @@ void(*CStreaming__Init2)();
 void CStreaming__Init2_hook()
 {
     CStreaming__Init2();
-    // [Crestwood] le jeu lit la memoire de streaming via le GOT, redirige vers CStreaming::ms_memoryAvailable
-    // (game/Streaming.cpp) : ecrire l'ancienne variable (0x685FA0) ne changeait RIEN -> 50 Mo / 15 Mo seulement.
-    extern size_t CStreaming_CrestwoodBudget();   // game/Streaming.cpp
-    CStreaming::ms_memoryAvailable = CStreaming_CrestwoodBudget();
-    *(uint32_t*)(g_libGTASA+(VER_x32 ? 0x00685FA0:0x85EBD8)) = (uint32_t)CStreaming::ms_memoryAvailable;
+    *(uint32_t*)(g_libGTASA+(VER_x32 ? 0x00685FA0:0x85EBD8)) = 536870912;
 }
 
 int(*mpg123_param)(void* mh, int key, long val, int ZERO, double fval);

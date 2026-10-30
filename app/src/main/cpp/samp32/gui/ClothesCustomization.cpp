@@ -1,11 +1,12 @@
 #include "ClothesCustomization.h"
+#include "SouthClothes.h"
+#include "SouthModelLoader.h"
 #include "SkinRegistry.h"
 #include "ClothesCatalog.h"
 #include "ClothesAvz.h"
 #include "SkinBodies.h"
 
 #include <algorithm>
-#include <atomic>
 #include <array>
 #include <cstdio>
 #include <cstring>
@@ -201,7 +202,7 @@ namespace {
 	constexpr int kMaleTattooFrontCount = 25;
 	constexpr int kFemaleMakeupStyleCount = 5;
 	constexpr int kFemaleMakeupColorCount = 26;
-	constexpr const char* kClearTexture = "brl_m7_clear_alpha";
+	constexpr const char* kClearTexture = "south/clear.png";
 
 	void ClampAccessories(bool female);
 	void WantAccessories(std::unordered_map<std::string, std::string>& wanted, bool female);
@@ -711,8 +712,86 @@ namespace {
 			name.rfind("brl_m271_police_", 0) == 0 || name.rfind("brl_f272_police_", 0) == 0;
 	}
 
-	void CommitWantedTextures(const std::unordered_map<std::string, std::string>& wanted)
+
+    int SouthModel() {
+        const auto model = CurrentLocalModelId();
+        return model == 163 ? 7 : model == 9 ? 9 : 0;
+    }
+    uint8_t* SouthValue(const std::string& key) {
+        if (key == "southTop") return &g_look.southTop;
+        if (key == "southBottom") return &g_look.southBottom;
+        if (key == "southShoes") return &g_look.southShoes;
+        if (key == "southBackpack") return &g_look.southBackpack;
+        if (key == "southMask") return &g_look.southMask;
+        if (key == "southEar") return &g_look.southEar;
+        if (key == "southClock") return &g_look.southClock;
+        return nullptr;
+    }
+    const SouthClothes::Group* SouthGroup(const std::string& key) {
+        for (const auto& group : SouthClothes::groups)
+            if (group.model == SouthModel() && key == group.key) return &group;
+        return nullptr;
+    }
+    void SouthParts(const char* list, const auto& callback) {
+        std::string parts = list;
+        size_t start = 0;
+        while (start < parts.size()) {
+            const auto end = parts.find(',', start);
+            std::string part = parts.substr(start, end == std::string::npos ? end : end - start);
+            if (part.rfind("hairs_", 0) == 0) part = part.substr(6);
+            std::replace(part.begin(), part.end(), '.', '_');
+            if (!part.empty()) callback(part);
+            if (end == std::string::npos) break;
+            start = end + 1;
+        }
+    }
+    void ApplySouth(std::unordered_map<std::string, std::string>& wanted) {
+        if (!SouthModel()) return;
+        for (const auto& group : SouthClothes::groups) {
+            if (group.model != SouthModel()) continue;
+            for (int i = 0; i < group.count; ++i)
+                if (!wanted.contains(group.items[i].material)) wanted[group.items[i].material] = kClearTexture;
+        }
+        std::unordered_map<std::string, std::string> body;
+        const bool female = SouthModel() == 9;
+        const auto torso = female ? FemaleMobileTextureName("torso", g_look.skinTone) : MobileTextureName("torso", g_look.skinTone);
+        const auto leg = female ? FemaleMobileTextureName("leg", g_look.skinTone) : MobileTextureName("leg", g_look.skinTone);
+        const auto feet = female ? FemaleMobileTextureName("feet", g_look.skinTone) : MobileTextureName("feet", g_look.skinTone);
+        for (auto material : kTorsoMaterials) body[material] = torso;
+        for (auto material : kLegMaterials) body[material] = leg;
+        for (auto material : kFeetMaterials) body[material] = feet;
+        std::vector<const SouthClothes::Item*> selected;
+        for (const auto& group : SouthClothes::groups) {
+            if (group.model != SouthModel()) continue;
+            const auto id = *SouthValue(group.key);
+            if (!id || id > group.count) continue; // 0 preserves the original saved outfit
+            const auto& item = group.items[id - 1];
+            const std::string texture = std::string("south/") + item.texture;
+            if (!BrlTextureShader::HasTexture(texture)) continue;
+            selected.push_back(&item);
+            // Restore the body covered by the old garment before the new DFS rules.
+            const std::string key = group.key;
+            if (key == "southTop") for (auto m : kTorsoMaterials) wanted[m] = body[m];
+            if (key == "southBottom") for (auto m : kLegMaterials) wanted[m] = body[m];
+            if (key == "southShoes") {
+                for (auto m : kFeetMaterials) wanted[m] = body[m];
+                wanted["body_legleft5"] = leg; wanted["body_legright5"] = leg;
+            }
+            for (int i = 0; i < group.count; ++i) wanted[group.items[i].material] = kClearTexture;
+            SouthParts(item.apply, [&](const std::string& part) {
+                const auto it = body.find(part);
+                if (it != body.end()) wanted[part] = it->second;
+            });
+            wanted[item.material] = texture;
+        }
+        // Union of occluded parts: one accessory cannot reveal skin under another garment.
+        for (const auto* item : selected)
+            SouthParts(item->remove, [&](const std::string& part) { wanted[part] = kClearTexture; });
+    }
+
+	void CommitWantedTextures(std::unordered_map<std::string, std::string> wanted)
 	{
+        ApplySouth(wanted);
 		const bool remote = g_ctxPlayer != 0xFFFF;
 		auto& applied = remote ? g_remoteApplied[g_ctxPlayer] : g_appliedTextures;
 		auto clearTex = [&](const std::string& material) {
@@ -1249,6 +1328,12 @@ bool ClothesCustomization::IsSupportedLocalSkin()
 
 void ClothesCustomization::ApplyCurrent()
 {
+    const uint16_t realModel = RealLocalModelId();
+    if (SkinBodies::IsCivilBody(realModel) && realModel != 289) {
+        std::string error;
+        // Shared model is loaded once per body, on the game thread, for local and remote players.
+        if (!SouthModelLoader::LoadForModel(realModel, error)) return;
+    }
 	const uint16_t modelId = CurrentLocalModelId();
 	if (!IsSupportedSkin(modelId) || !CurrentLocalPedReady()) {
 		return;
@@ -1651,6 +1736,9 @@ namespace {
 	void CollectOptionFields(std::vector<OptField>& f)
 	{
 		const uint16_t modelId = CurrentLocalModelId();
+        for (const auto& group : SouthClothes::groups) {
+            if (group.model == SouthModel()) f.push_back({group.key, group.label, group.tab, SouthValue(group.key), 0, group.count, nullptr});
+        }
 
 		if (modelId == ClothesCatalog::kCustomMaleSkinId) {
 			namespace CC = ClothesCatalog;
@@ -1718,40 +1806,17 @@ namespace {
 	}
 }
 
-static std::atomic<int> g_utgShopFilter{0};
-
-void ClothesCustomization::SetShopFilter(int shop) { g_utgShopFilter.store((shop >= 1 && shop <= 4) ? shop : 0); }
-int ClothesCustomization::ShopFilter() { return g_utgShopFilter.load(); }
-
-int ClothesCustomization::ShopOfKey(const char* key)
-{
-	if (!key) return 0;
-	auto starts = [key](const char* p) { return std::strncmp(key, p, std::strlen(p)) == 0; };
-	if (starts("top") || starts("bottom") || starts("shoes")) return 1;
-	if (starts("hat") || starts("glasse") || starts("mask") || starts("ear") || starts("necklace") ||
-	    starts("clock") || starts("backpack")) return 2;
-	if (starts("hair") || starts("eyebrow") || starts("beard") || starts("makeup")) return 3;
-	if (starts("tattoo")) return 4;
-	return 0;
-}
-
 std::string ClothesCustomization::BuildOptionsJson()
 {
 	std::vector<OptField> fields;
 	CollectOptionFields(fields);
-	const int shop = g_utgShopFilter.load();
-	if (shop != 0) {
-		fields.erase(std::remove_if(fields.begin(), fields.end(),
-			[shop](const OptField& o) { return ShopOfKey(o.key) != shop; }), fields.end());
-	}
 
 	const uint16_t modelId = CurrentLocalModelId();
 	const uint16_t realModelId = RealLocalModelId();
 	std::string json = "{\"model\":" + std::to_string(static_cast<int>(realModelId));
 	// genre : 0 Homme, 1 Femme, 2 Homme 2 (289), 3 Femme 2 (12), 4 Homme 3 (7) - voir SkinBodies.h
 	json += ",\"gender\":" + std::to_string(realModelId == 246 ? 1 : SkinBodies::GenderOfModel(realModelId));
-	json += ",\"canSwitchGender\":" + std::string((shop == 0 && SkinBodies::IsCivilBody(realModelId)) ? "true" : "false");
-	json += ",\"shop\":" + std::to_string(shop);
+	json += ",\"canSwitchGender\":" + std::string(SkinBodies::IsCivilBody(realModelId) ? "true" : "false");
 	json += ",\"supported\":" + std::string(IsSupportedSkin(modelId) ? "true" : "false");
 	json += ",\"fields\":[";
 	for (size_t i = 0; i < fields.size(); ++i) {
@@ -1766,6 +1831,11 @@ std::string ClothesCustomization::BuildOptionsJson()
 		json += ",\"min\":" + std::to_string(o.minV);
 		json += ",\"max\":" + std::to_string(o.maxV);
 		json += ",\"val\":" + std::to_string(static_cast<int>(*o.ref));
+        if (const auto* group = SouthGroup(o.key)) {
+            json += ",\"item\":";
+            const auto id = *o.ref;
+            AppendJsonString(json, id > 0 && id <= group->count ? group->items[id - 1].name : "Visual anterior");
+        }
 		json += '}';
 	}
 	json += "]}";
@@ -1785,6 +1855,13 @@ bool ClothesCustomization::SetOption(const std::string& key, int value)
 			*o.ref = static_cast<uint8_t>(v);
 			if (o.colorRef) *o.colorRef = 1; // nouveau style -> premiere couleur
 		}
+        if (key == "topStyle" || key == "topColor") g_look.southTop = 0;
+        if (key == "bottomStyle" || key == "bottomColor") g_look.southBottom = 0;
+        if (key == "shoesStyle" || key == "shoesColor") g_look.southShoes = 0;
+        if (key == "backpackStyle" || key == "backpackColor") g_look.southBackpack = 0;
+        if (key == "maskStyle" || key == "maskColor") g_look.southMask = 0;
+        if (key == "earStyle" || key == "earColor") g_look.southEar = 0;
+        if (key == "clockStyle" || key == "clockColor") g_look.southClock = 0;
 		ApplyCurrent();
 		return true;
 	}

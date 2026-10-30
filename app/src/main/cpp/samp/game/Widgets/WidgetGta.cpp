@@ -145,92 +145,6 @@ eWidgetState ProcessFixedWidget(CWidgetGta* pWidget)
     return STATE_NONE;
 }
 
-
-// ---------------------------------------------------------------------------
-// [Crestwood] Controles tactiles v2 : quand le HUD HTML active ses propres controles
-// (setVehicleControl id 20 -> g_HudCustomControls), les boutons tactiles natifs de
-// San Andreas (joystick, tir, visee, sprint, saut, conduite...) sont masques ET
-// desactives : ils ne sont plus dessines et ne reagissent plus au toucher.
-// La camera (WIDGET_LOOK / SHOOT_LOOK) et WIDGET_CAM_TOGGLE restent natifs.
-// ---------------------------------------------------------------------------
-#include <atomic>
-#include <dlfcn.h>
-extern std::atomic<bool> g_HudCustomControls;
-
-static CWidgetGta** Crestwood_WidgetArray()
-{
-    static CWidgetGta** s_arr = nullptr;
-    static bool s_tried = false;
-    if (!s_tried) {
-        s_tried = true;
-        const char* libs[] = { VER_x32 ? "libGTASA.so" : "libGame.so", "libGame.so", "libGTASA.so" };
-        for (const char* name : libs) {
-            void* h = dlopen(name, RTLD_NOLOAD | RTLD_LAZY);
-            if (!h) continue;
-            s_arr = (CWidgetGta**)dlsym(h, "_ZN15CTouchInterface10m_pWidgetsE");
-            if (s_arr) break;
-        }
-    }
-    return s_arr;
-}
-
-static int Crestwood_WidgetId(const void* pWidget)
-{
-    CWidgetGta** arr = Crestwood_WidgetArray();
-    if (!arr || !pWidget) return -1;
-    for (int i = 0; i < NUM_WIDGETS; i++) {
-        if (arr[i] == pWidget) return i;
-    }
-    return -1;
-}
-
-bool Crestwood_IsReplacedWidget(const void* pWidget)
-{
-    if (!pWidget || !g_HudCustomControls.load() || !pNetGame) return false;
-    switch (Crestwood_WidgetId(pWidget)) {
-        // a pied
-        case WIDGET_PED_MOVE:
-        case WIDGET_THUMB_CIRCLE:
-        case WIDGET_SPRINT:
-        case WIDGET_BUTTON_SPRINT:
-        case WIDGET_BUTTON_CROUCH:
-        case WIDGET_BUTTON_DIVE:
-        case WIDGET_BUTTON_SWIM:
-        case WIDGET_ENTER_CAR:
-        // armes
-        case WIDGET_ATTACK:
-        case WIDGET_ENTER_TARGETING:
-        case WIDGET_EXIT_TARGETING:
-        case WIDGET_SWAP_WEAPONS:
-        case WIDGET_VC_SHOOT:
-        case WIDGET_VC_SHOOT_ALT:
-        // vehicule
-        case WIDGET_ACCELERATE:
-        case WIDGET_BRAKE:
-        case WIDGET_HANDBRAKE:
-        case WIDGET_VEHICLE_STEER_LEFT:
-        case WIDGET_VEHICLE_STEER_RIGHT:
-        case WIDGET_VEHICLE_STEER_ANALOG:
-        case WIDGET_HORN:
-        case WIDGET_NITRO:
-        case WIDGET_CAR_SHOOT:
-        case WIDGET_VEHICLE_SHOOT_LEFT:
-        case WIDGET_VEHICLE_SHOOT_RIGHT:
-        case WIDGET_HYDRAULICS:
-        case WIDGET_AUTO_HYDRAULICS:
-            return true;
-        default:
-            return false;
-    }
-}
-
-void (*CWidgetRegion__Draw)(void* thiz);
-void CWidgetRegion__Draw_hook(void* thiz)
-{
-    if (Crestwood_IsReplacedWidget(thiz)) return;
-    CWidgetRegion__Draw(thiz);
-}
-
 void CWidgetGta::SetEnabled(bool bEnabled) {
     m_bEnabled = bEnabled;
 }
@@ -250,11 +164,6 @@ uintptr_t CWidget_hook(CWidgetButton* thiz, const char* name, uintptr_t*  a3, in
 void (*CWidget__SetEnabled)(CWidgetGta* pWidget, bool bEnabled);
 void CWidget__SetEnabled_hook(CWidgetGta* pWidget, bool bEnabled)
 {
-    if (Crestwood_IsReplacedWidget(pWidget)) {
-        CWidget__SetEnabled(pWidget, false);
-        pWidget->m_bEnabled = false;
-        return;
-    }
     WidgetIDs widgetType = GetWidgetTypeFromWidget(pWidget);
 
     if(widgetType == WidgetIDs::WIDGET_CAM_TOGGLE) {
@@ -278,10 +187,6 @@ void CWidget__SetEnabled_hook(CWidgetGta* pWidget, bool bEnabled)
 
 void (*CWidgetButton__Update)(CWidgetButton* thiz);
 void CWidgetButton__Update_hook(CWidgetButton* thiz) {
-    if (Crestwood_IsReplacedWidget(thiz)) {
-        ((CWidgetGta*)thiz)->m_bEnabled = false;
-        return;
-    }
     WidgetIDs widgetType = GetWidgetTypeFromWidget(thiz);
 
     if(widgetType == WidgetIDs::WIDGET_CAM_TOGGLE) {
@@ -363,7 +268,6 @@ int CTouchInterface__IsTouched_hook(int iWidgetId, CVector2D *pVecOut, int nFram
 }
 
 void CWidgetGta::InjectHooks() {
-    CHook::InlineHook("_ZN13CWidgetRegion4DrawEv", &CWidgetRegion__Draw_hook, &CWidgetRegion__Draw);
     CHook::InlineHook("_ZN7CWidget6UpdateEv", &CWidgetButton__Update_hook, &CWidgetButton__Update);
     CHook::InlineHook("_ZN7CWidget10SetEnabledEb", &CWidget__SetEnabled_hook, &CWidget__SetEnabled);
     CHook::InlineHook("_ZN15CTouchInterface9IsTouchedENS_9WidgetIDsEP9CVector2Di", &CTouchInterface__IsTouched_hook,

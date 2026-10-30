@@ -30,8 +30,6 @@
 #include <atomic>
 std::atomic<bool> g_bHudVoiceTalk{false};
 void HudPad_SetControl(int control, bool pressed);   // game/pad.cpp
-void HudPad_SetStick(int x, int y, bool active);    // game/pad.cpp
-#include "game/WorldMarkers.h"
 
 #include "vendor/armhook/patch.h"
 #include "vendor/obfuscate/str_obfuscator.hpp"
@@ -232,7 +230,7 @@ void DoInitStuff()
 
 		pUI->splashscreen()->setVisible(false);
 		pUI->chat()->setVisible(false); // chat SA-MP classique desactive (le HUD gere la saisie, l'envoi passe toujours par sendChatInput)
-		pUI->buttonpanel()->setVisible(true);   // [Crestwood] barre de touches SA-MP native reactivee
+		pUI->buttonpanel()->setVisible(false);
 		pUI->voicebutton()->setVisible(false);
 		pUI->spawn()->setVisible(true);
 
@@ -373,19 +371,6 @@ extern "C" {
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setVehicleControl(JNIEnv *pEnv, jobject thiz, jint control, jboolean pressed)
 		{
 			HudPad_SetControl((int)control, pressed == JNI_TRUE);
-		}
-		// [Crestwood] joystick analogique du HUD HTML (-128..128) -> marche / direction (voir game/pad.cpp)
-		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setHudStick(JNIEnv *pEnv, jobject thiz, jint x, jint y, jboolean active)
-		{
-			HudPad_SetStick((int)x, (int)y, active == JNI_TRUE);
-		}
-		// [Crestwood] marqueurs 3D flottants : "type,x,y,z,libelle;..." (voir game/WorldMarkers.h)
-		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setWorldMarkers(JNIEnv *pEnv, jobject thiz, jstring data)
-		{
-			if (!data) { WorldMarkers::Set(nullptr); return; }
-			const char* text = pEnv->GetStringUTFChars(data, nullptr);
-			WorldMarkers::Set(text);
-			if (text) pEnv->ReleaseStringUTFChars(data, text);
 		}
 
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_openChatInput(JNIEnv *pEnv, jobject thiz)

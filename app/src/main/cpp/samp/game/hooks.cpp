@@ -11,8 +11,6 @@
 #include "Textures/TextureDatabaseEntry.h"
 #include "Textures/TextureDatabaseRuntime.h"
 #include "PlayerTap.h"
-#include "WorldMarkers.h"
-#include "CombatButtons.h"
 #define TDBSAFE_LOG Log
 #include "Textures/TextureDatabaseSafe.h"
 #include "Scene.h"
@@ -453,11 +451,6 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
         return AND_TouchEvent(type, num, posX, posY);
 
     // Appui long (5 s) sur un joueur -> menu d'interaction (/interaction <id> <x> <y>)
-    // [Crestwood] main d'interaction 3D (magasins de vetements) et boutons natifs VISER / TIRER :
-    // la touche leur est reservee (elle ne va ni au jeu ni a ImGui).
-    if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
-    if (CombatButtons::OnTouch(type, num, posX, posY)) return;
-
     PlayerTap::OnTouch(type, num, posX, posY);
 
     if (pUI != nullptr)
@@ -2029,19 +2022,14 @@ void CWidgetButtonSprint_Destructor_hook(void* thiz)
         g_pSprintButton = nullptr;
     CWidgetButtonSprint_Destructor(thiz);
 }
-// Boutons tactiles natifs de conduite : leur dessin est supprime (le HUD HTML a ses propres boutons).
-// [Crestwood] Controles v2 : quand le HUD envoie "customControls", TOUS les boutons natifs de deplacement,
-// de tir et de conduite sont en plus desactives (Crestwood_IsReplacedWidget, Widgets/WidgetGta.cpp) ;
-// les touches arrivent directement par les hooks CPad (game/pad.cpp). WIDGET_CAM_TOGGLE reste natif.
-static constexpr bool kCrestwoodNativeButtons = true;
+// Boutons tactiles natifs de conduite : le HUD HTML a ses propres boutons (pedales, fleches, klaxon...)
+// qui simulent un appui a l'emplacement de ces widgets (SAMP.dispatchVehicleControl).
+// On ne les desactive donc PAS (leur zone tactile doit rester active) : on supprime seulement leur dessin.
+// WIDGET_ENTER_CAR et WIDGET_CAM_TOGGLE restent visibles (descendre du vehicule / camera).
 WidgetIDs GetWidgetTypeFromWidget(CWidgetGta* pWidget);
-bool Crestwood_IsReplacedWidget(const void* pWidget);   // Widgets/WidgetGta.cpp
 
 static bool IsHiddenNativeVehicleWidget(void* thiz)
 {
-    // [Crestwood] boutons natifs de conduite / tir en vehicule REACTIVES (les boutons HTML sont desactives) :
-    // plus aucun widget natif n'est masque.
-    if (kCrestwoodNativeButtons) return false;
     if (!pNetGame || !thiz || !CTouchInterface::m_pWidgets) return false;
     switch (GetWidgetTypeFromWidget((CWidgetGta*)thiz))
     {
@@ -2079,7 +2067,6 @@ void CWidgetButton_Draw_hook(void* thiz)
         }
     }
     if (IsHiddenNativeVehicleWidget(thiz)) return;
-    if (Crestwood_IsReplacedWidget(thiz)) return;
     CWidgetButton_Draw(thiz);
 }
 void CWidgetButtonSprint_Update_hook(void* thiz)
@@ -2110,8 +2097,8 @@ void(*CStreaming__Init2)();
 void CStreaming__Init2_hook()
 {
     CStreaming__Init2();
-    extern size_t CStreaming_CrestwoodBudget();   // game/Streaming.cpp
-    CStreaming::ms_memoryAvailable = CStreaming_CrestwoodBudget();
+    auto &msAvailable = CStreaming::ms_memoryAvailable;
+    msAvailable = 0x20000000;
 }
 
 int(*mpg123_param)(void* mh, int key, long val, int ZERO, double fval);

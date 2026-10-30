@@ -4,8 +4,6 @@
 #include "gui.h"
 #include "CharacterCreator.h"
 #include "../game/PlayerTap.h"
-#include "../game/WorldMarkers.h"
-#include "../game/CombatButtons.h"
 #include "../playertags.h"
 #include "../net/playerbubblepool.h"
 #include "../CDebugInfo.h"
@@ -156,11 +154,6 @@ void UI::drawList()
 
     // appui long sur un joueur : anneau de progression + ouverture du menu d'interaction
     PlayerTap::Render(renderer());
-
-    // marqueurs 3D flottants (t-shirt des magasins de vetements, epingles des garages)
-    WorldMarkers::Render(renderer());
-    // boutons natifs VISER (visee permanente) / TIRER (drive-by passager)
-    CombatButtons::Render(renderer());
 
     draw(renderer());
 

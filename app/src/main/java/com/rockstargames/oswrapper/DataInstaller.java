@@ -56,18 +56,6 @@ public final class DataInstaller {
     private static final String DATA_API_URL = "";
     private static final String STATIC_DOWNLOAD_URL = "https://archive.org/download/data_20261027/data.zip";
     private static final String STATIC_VERSION = "static-archive-data-20261027";
-    /**
-     * [Crestwood] Tous les telephones doivent avoir EXACTEMENT la meme data (memes modeles d'objets = memes mappings).
-     * true : une data installee avec une autre version (ancien modpack, data copiee depuis un autre launcher,
-     * marqueur "existing-data"...) est remplacee automatiquement par la version actuelle.
-     * A CHAQUE NOUVEAU MODPACK : change STATIC_DOWNLOAD_URL et STATIC_VERSION (ex. "static-archive-data-20261105"),
-     * et tous les joueurs recoivent la mise a jour au prochain lancement.
-     */
-    // [FIX] false : si une data est deja presente dans /storage/emulated/0/data, on ne la retelecharge JAMAIS
-    // (avant, le marqueur "existing-data" ecrit au 1er lancement etait juge "different de la version actuelle"
-    // au lancement suivant, ce qui forcait un nouveau telechargement meme avec la data complete en place).
-    // Pour forcer une mise a jour de tous les joueurs un jour : repasser a true ET changer STATIC_VERSION.
-    private static final boolean REQUIRE_CURRENT_DATA_VERSION = false;
     private static final int CONNECT_TIMEOUT_MS = 45_000;
     private static final int READ_TIMEOUT_MS = 180_000;
     private static final long RETRY_DELAY_MS = 2_000L;
@@ -285,12 +273,6 @@ public final class DataInstaller {
             if (!target.getParentFile().exists() && !target.getParentFile().mkdirs()) throw new IOException("Impossible de créer le dossier du jeu");
 
             File marker = new File(target, ".gtasa_data_version");
-            // [Crestwood] data d'une autre version (ancien modpack / copie d'un autre launcher) : mise a jour obligatoire
-            final boolean outdated = REQUIRE_CURRENT_DATA_VERSION && isDataOutdated(marker);
-            if (outdated) {
-                Log.w(TAG, "Data presente mais version differente (" + safeReadMarker(marker) + " au lieu de " + STATIC_VERSION + ") : mise a jour");
-                report(0, "Nouvelle version des données du serveur : mise à jour", 0L, 0L);
-            }
 
             // Se a pasta já contém todos os arquivos obrigatórios (copiada manualmente, instalação
             // anterior, outro launcher, etc.), não baixa nada — e nem sequer acessa a rede (funciona
@@ -301,14 +283,14 @@ public final class DataInstaller {
             // re-telechargement de plusieurs Go ; 3) sinon ancienne data complete dans GTA/ (deplacee, pas copiee).
             // Apres un clic sur "Tentar novamente" (repair), seul le controle strict compte.
             java.util.List<String> presentCheck = describeMissing(diskIndex(target), null);
-            boolean present = !outdated && presentCheck.isEmpty();
-            if (!present && !outdated && !forceStrictCheck && isCoreDataPresent(target)) {
+            boolean present = presentCheck.isEmpty();
+            if (!present && !forceStrictCheck && isCoreDataPresent(target)) {
                 Log.w(TAG, "Data presente em " + target + " mas incompleta pelo controle estrito (" + presentCheck.size() +
                         " itens) ; download ignorado. Faltam: " +
                         String.join(", ", presentCheck.subList(0, Math.min(presentCheck.size(), 25))));
                 present = true;
             }
-            if (!present && !outdated) present = adoptExistingData(context, target);
+            if (!present) present = adoptExistingData(context, target);
             if (present) {
                 Log.i(TAG, "Data já presente em " + target + "; pulando download");
                 cleanupLegacyPrivateData(context, target);
@@ -1257,20 +1239,6 @@ public final class DataInstaller {
         StringBuilder value = new StringBuilder(64);
         for (byte item : digest.digest()) value.append(String.format("%02x", item & 0xff));
         return value.toString();
-    }
-
-    /** Version attendue : celle de la source statique (archive.org) quand aucune API n'est configuree. */
-    private static boolean isDataOutdated(File marker) {
-        if (!DATA_API_URL.isEmpty()) return false;     // API : la version n'est connue qu'apres le manifeste
-        if (!marker.isFile()) return false;           // pas encore installee : le flux normal s'en charge
-        String value = safeReadMarker(marker);
-        // [FIX] "existing-data" = data deja presente adoptee par le launcher : jamais consideree comme perimee.
-        if (value.isEmpty() || value.equals("existing-data")) return false;
-        return !(value.equals(STATIC_VERSION) || value.startsWith(STATIC_VERSION + ":"));
-    }
-
-    private static String safeReadMarker(File marker) {
-        try { return readSmallFile(marker).trim(); } catch (Throwable ignored) { return ""; }
     }
 
     private static String readSmallFile(File file) throws IOException {

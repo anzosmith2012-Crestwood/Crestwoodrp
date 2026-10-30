@@ -11,8 +11,6 @@
 //   genre 3 : Femme 2  skin 12  (bfyri)    corps female.dff du pack [AVZ]Customper
 //   genre 4 : Homme 3  skin 7   (male01)   corps male.dff du pack [AVZ]Customper
 //
-// [Crestwood] Noms joueur : Homme 1 = 163, Homme 2 = 7, Femme 1 = 9, Femme 2 = 12 (tous Utgawa).
-// 289 n est plus propose dans le selecteur.
 // Les corps AVZ (Femme 2 / Homme 3) ont les memes materiaux que 9 / 163
 // (fantasy_f_* / fantasy_m_*, body.*) : ils utilisent le meme catalogue et les memes textures.
 // ============================================================

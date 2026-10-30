@@ -1,5 +1,4 @@
-﻿#include "../game/CombatButtons.h"
-#include "../main.h"
+﻿#include "../main.h"
 #include "../game/game.h"
 #include "netgame.h"
 #include "localplayer.h"
@@ -360,7 +359,7 @@ bool CLocalPlayer::Process()
 
 			//GTA_CONTROLSET *controls = GameGetInternalKeys();
 
-			if(!m_bPassengerDriveByMode && (LocalPlayerKeys.bKeys[KEY_CTRL_BACK] || CombatButtons::WantsPassengerDriveBy())) {
+			if(!m_bPassengerDriveByMode && LocalPlayerKeys.bKeys[KEY_CTRL_BACK]) {
 				// NOT IN DRIVEBY MODE AND HORN HELD
 				if(m_pPlayerPed->GetCurrentWeapon() == WEAPON_MICRO_UZI || m_pPlayerPed->GetCurrentWeapon() == WEAPON_MP5 || m_pPlayerPed->GetCurrentWeapon() == WEAPON_TEC9) {
 					if(m_pPlayerPed->StartPassengerDriveByMode()) {

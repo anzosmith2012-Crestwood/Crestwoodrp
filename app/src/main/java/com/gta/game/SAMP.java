@@ -117,11 +117,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private Runnable gangWatchdog;
     // Peche (assets/fish/index.html) : "@fish", 9740-9742
     private boolean fishOpen;
-    // Garage des vehicules (assets/garage/index.html) : "@garage", 9750-9752 ; marqueurs 3D "@marks" 9760
-    private boolean garageOpen;
-    private volatile boolean garageReady;
-    private volatile String pendingGarageJson;
-    private Runnable garageWatchdog;
     private volatile boolean fishReady;
     private volatile String pendingFishJson;
     private Runnable fishWatchdog;
@@ -294,19 +289,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 handleHouseDialog(dialogId, content);
                 return;
             }
-        }
-        // Garage : ids 9750 (ouvrir), 9751 (mise a jour), 9752 (fermer), titre "@garage", contenu JSON.
-        if (dialogId >= 9750 && dialogId <= 9752) {
-            final String capGar = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            if (capGar.startsWith("@garage") || looksJson(content)) {
-                handleGarageDialog(dialogId, content);
-                return;
-            }
-        }
-        // Marqueurs 3D flottants : id 9760, titre "@marks", liste JSON [{"t":1,"x":..,"y":..,"z":..,"n":"..."}]
-        if (dialogId == 9760) {
-            handleWorldMarkers(content);
-            return;
         }
         // Peche : ids 9740 (ouvrir), 9741 (mise a jour), 9742 (fermer), titre "@fish", contenu JSON.
         if (dialogId >= 9740 && dialogId <= 9742) {
@@ -528,11 +510,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private native void sendChatInput(String input);
     /** [Crestwood] touches du HUD -> touches SA-MP (1 gauche 2 droite 3 accel 4 frein 5 frein a main 6 klaxon 7 sprint 8 saut 9 accroupi 10 monter/descendre, 0 = tout relacher) */
     private native void setVehicleControl(int control, boolean pressed);
-    /** [Crestwood] joystick du HUD : x / y de -128 a 128, active = doigt pose sur le joystick */
-    private native void setHudStick(int x, int y, boolean active);
-    /** [Crestwood] marqueurs 3D flottants : "type,x,y,z,libelle;..." (game/WorldMarkers.cpp) */
-    private native void setWorldMarkers(String data);
-    private volatile boolean hudStickUnavailable;
     // [Crestwood] vocal SampVoice : true tant que le bouton micro du HUD est maintenu
     private native void setVoiceTalk(boolean talk);
     private native void openClothesTest();
@@ -722,11 +699,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                     pendingHouseJson = null;
                     view.evaluateJavascript("window.HouseApp && HouseApp.openFromNative(" + JSONObject.quote(houseJsonPending) + ")", null);
                 }
-                String garageJsonPending = pendingGarageJson;
-                if (garageJsonPending != null && url != null && url.endsWith("garage/index.html")) {
-                    pendingGarageJson = null;
-                    view.evaluateJavascript("window.GarageApp && GarageApp.openFromNative(" + JSONObject.quote(garageJsonPending) + ")", null);
-                }
                 String fishJsonPending = pendingFishJson;
                 if (fishJsonPending != null && url != null && url.endsWith("fish/index.html")) {
                     pendingFishJson = null;
@@ -802,7 +774,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
         hudWebView.addJavascriptInterface(new SampGangBridge(), "SampGang");
         hudWebView.addJavascriptInterface(new SampFishBridge(), "SampFish");
-        hudWebView.addJavascriptInterface(new SampGarageBridge(), "SampGarage");
         hudWebView.addJavascriptInterface(new SampHouseBridge(), "SampHouse");
         hudWebView.addJavascriptInterface(new SampRpBridge(), "SampRp");
         hudWebView.addJavascriptInterface(new SampNpcBridge(), "SampNpc");
@@ -2484,152 +2455,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
     }
 
-    // ---- Garage (page assets/garage/index.html) ----
-    private void handleGarageDialog(final int dialogId, final String rawJson) {
-        final String json = extractJson(rawJson);
-        runOnUiThread(() -> {
-            if (hudWebView == null || isFinishing()) return;
-            if (dialogId == 9752) {
-                closeGaragePage(false);
-            } else if (dialogId == 9750) {
-                openGaragePage(json);
-            } else if (garageOpen) {
-                hudWebView.evaluateJavascript("window.GarageApp && GarageApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
-            }
-        });
-    }
-
-    private void openGaragePage(String json) {
-        if (hudWebView == null || authOpen || adminOpen) return;
-        String curUrl = hudWebView.getUrl();
-        if (garageOpen && garageReady && curUrl != null && curUrl.endsWith("garage/index.html")) {
-            hudWebView.evaluateJavascript("window.GarageApp && GarageApp.openFromNative(" + JSONObject.quote(json) + ")", null);
-            return;
-        }
-        if (garageOpen && !garageReady && curUrl != null && curUrl.endsWith("garage/index.html")) {
-            pendingGarageJson = json;
-            return;
-        }
-        Log.i(TAG, "[garage] ouverture de la page");
-        garageOpen = true;
-        garageReady = false;
-        fishOpen = false;
-        facOpen = false;
-        gangOpen = false;
-        govOpen = false;
-        uiOpen = false;
-        shopOpen = false;
-        jobOpen = false;
-        lockerOpen = false;
-        policeOpen = false;
-        configOpen = true;
-        invOpen = false;
-        bankOpen = false;
-        pharmacyOpen = false;
-        pendingGarageJson = json;
-        hudWebView.setWheelOpen(false);
-        hudWebView.setPhonePage(false);
-        hudWebView.setFullscreenPage(true);
-        hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/garage/index.html");
-        if (garageWatchdog != null) authHandler.removeCallbacks(garageWatchdog);
-        garageWatchdog = () -> {
-            if (garageOpen && !garageReady) {
-                Log.e(TAG, "[garage] la page ne s'est pas affichee a temps -> fermeture de secours");
-                closeGaragePage(true);
-            }
-        };
-        authHandler.postDelayed(garageWatchdog, 5000);
-    }
-
-    private void closeGaragePage(final boolean notifyServer) {
-        runOnUiThread(() -> {
-            if (hudWebView == null) return;
-            boolean wasOpen = garageOpen;
-            if (garageWatchdog != null) { authHandler.removeCallbacks(garageWatchdog); garageWatchdog = null; }
-            garageOpen = false;
-            garageReady = false;
-            pendingGarageJson = null;
-            String curUrl = hudWebView.getUrl();
-            if (!wasOpen && (curUrl == null || !curUrl.endsWith("garage/index.html"))) return;
-            configOpen = false;
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setPhonePage(false);
-            hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
-            if (notifyServer && wasOpen) sendChatInput("/garact close");
-        });
-    }
-
-    private final class SampGarageBridge {
-        // JS -> serveur : /garact <action> [argument]. Liste blanche ; le serveur re-verifie tout.
-        @JavascriptInterface public void action(String type, String json) {
-            try {
-                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
-                String arg;
-                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
-                switch (t) {
-                    case "refresh":
-                        arg = "";
-                        break;
-                    case "take": case "store": case "sell": case "gps":
-                        arg = o.optString("arg", "").replaceAll("[^0-9]", "");
-                        if (arg.isEmpty() || arg.length() > 9) return;
-                        break;
-                    default:
-                        return;
-                }
-                sendHudCommand("/garact " + t + (arg.isEmpty() ? "" : " " + arg));
-            } catch (Exception e) {
-                Log.e(TAG, "garage action", e);
-            }
-        }
-
-        @JavascriptInterface public void close() {
-            closeGaragePage(true);
-        }
-
-        @JavascriptInterface public void ready() {
-            garageReady = true;
-            final String pend = pendingGarageJson;
-            runOnUiThread(() -> {
-                if (garageWatchdog != null) { authHandler.removeCallbacks(garageWatchdog); garageWatchdog = null; }
-                if (pend != null && hudWebView != null) {
-                    pendingGarageJson = null;
-                    hudWebView.evaluateJavascript("window.GarageApp && GarageApp.openFromNative(" + JSONObject.quote(pend) + ")", null);
-                }
-            });
-            Log.i(TAG, "[garage] page affichee");
-        }
-    }
-
-    // ---- Marqueurs 3D flottants (dessines par le moteur : game/WorldMarkers.cpp) ----
-    private void handleWorldMarkers(final String rawJson) {
-        try {
-            String raw = rawJson == null ? "[]" : rawJson.trim();
-            int i = raw.indexOf('[');
-            int j = raw.lastIndexOf(']');
-            org.json.JSONArray arr = new org.json.JSONArray(i >= 0 && j > i ? raw.substring(i, j + 1) : "[]");
-            StringBuilder sb = new StringBuilder();
-            for (int k = 0; k < arr.length() && k < 256; k++) {
-                JSONObject m = arr.optJSONObject(k);
-                if (m == null) continue;
-                String label = m.optString("n", "").replaceAll("[,;\\r\\n]", " ");
-                if (label.length() > 30) label = label.substring(0, 30);
-                sb.append(m.optInt("t", 0)).append(',')
-                  .append((float) m.optDouble("x", 0)).append(',')
-                  .append((float) m.optDouble("y", 0)).append(',')
-                  .append((float) m.optDouble("z", 0)).append(',')
-                  .append(label).append(';');
-            }
-            setWorldMarkers(sb.toString());
-        } catch (UnsatisfiedLinkError e) {
-            Log.e(TAG, "setWorldMarkers indisponible : " + e.getMessage());
-        } catch (Exception e) {
-            Log.e(TAG, "marqueurs 3D", e);
-        }
-    }
-
     // ---- Gangs + guerre des territoires (page assets/gang/index.html) ----
     private void handleGangDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
@@ -3184,6 +3009,113 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     // ---- Vetements (page assets/clothes/index.html) ----
     // Appelees par le code natif (CJavaWrapper::ClothesPanelOpen / State / Close).
+
+    /** Native game thread: decode only packaged clothing textures, never arbitrary files. */
+
+    /**
+     * Installe les modèles DFF/TXD intégrés à l'APK dans le stockage privé persistant.
+     * Le moteur natif lit ensuite les fichiers depuis ce dossier; aucun dossier DATA externe
+     * ni permission de stockage partagé n'est nécessaire pour les vêtements.
+     */
+    private void copyPackagedClothesAsset(String assetPath, java.io.File target) throws java.io.IOException {
+        if (target.isFile() && target.length() > 0L) return;
+        java.io.File parent = target.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs())
+            throw new java.io.IOException("Cannot create " + parent);
+        java.io.File temp = new java.io.File(target.getAbsolutePath() + ".tmp");
+        try (java.io.InputStream input = getAssets().open(assetPath);
+             java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
+            byte[] buffer = new byte[65536];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            output.flush();
+            output.getFD().sync();
+        }
+        if (target.exists() && !target.delete()) {
+            temp.delete();
+            throw new java.io.IOException("Cannot replace " + target);
+        }
+        if (!temp.renameTo(target)) {
+            temp.delete();
+            throw new java.io.IOException("Cannot install " + target);
+        }
+    }
+
+    /** Appel natif synchrone : retourne le dossier contenant le DFF et tous les TXD du genre. */
+    public synchronized String prepareClothesModel(String gender) {
+        if (!"male".equals(gender) && !"female".equals(gender)) return null;
+        final String folder = "male".equals(gender) ? "maleskin" : "femaleskin";
+        final String[] textureFiles = "male".equals(gender)
+                ? new String[]{"cs7_backpack.txd", "cs7_beards.txd", "cs7_boot.txd", "cs7_clock.txd", "cs7_ear.txd", "cs7_eyebrown.txd", "cs7_feet.txd", "cs7_glasse.txd", "cs7_hair.txd", "cs7_hat.txd", "cs7_heads.txd", "cs7_leg.txd", "cs7_louisvuitton.txd", "cs7_mask.txd", "cs7_necklace.txd", "cs7_pants.txd", "cs7_slipper.txd", "cs7_tattoo.txd", "cs7_torso.txd", "cs7_tshirts.txd", "cs7_underwear.txd", "cs7_versace.txd", "male.txd"}
+                : new String[]{"cs9_boot.txd", "cs9_ear.txd", "cs9_feet.txd", "cs9_hair.txd", "cs9_heads.txd", "cs9_leg.txd", "cs9_louisvuitton.txd", "cs9_makeup.txd", "cs9_pants.txd", "cs9_tattoo.txd", "cs9_torso.txd", "cs9_tshirts.txd", "cs9_versace.txd", "female.txd"};
+        java.io.File root = new java.io.File(getFilesDir(), "crestwood-clothes-utgawa-v1");
+        java.io.File dir = new java.io.File(root, folder);
+        try {
+            copyPackagedClothesAsset("clothes/utgawa/" + folder + "/" + gender + ".dff",
+                    new java.io.File(dir, gender + ".dff"));
+            copyPackagedClothesAsset("clothes/utgawa/" + folder + "/" + gender + ".txd",
+                    new java.io.File(dir, gender + ".txd"));
+            // Catalogues UTGAWA : copies dans le stockage prive de l'application (aucun dossier DATA externe).
+            java.io.File catalogDir = new java.io.File(root, "xml");
+            copyPackagedClothesAsset("clothes/utgawa/xml/catalogo_" + gender + ".xml",
+                    new java.io.File(catalogDir, "catalogo_" + gender + ".xml"));
+            for (String texture : textureFiles) {
+                copyPackagedClothesAsset("clothes/utgawa/" + folder + "/" + texture,
+                        new java.io.File(dir, texture));
+            }
+            if ("female".equals(gender)) {
+                // Le catalogue feminin reference aussi ces TXD partages du pack CS7.
+                for (String texture : new String[]{"cs7_backpack.txd", "cs7_clock.txd", "cs7_eyebrown.txd", "cs7_louisvuitton.txd", "cs7_mask.txd", "cs7_tattoo.txd"}) {
+                    copyPackagedClothesAsset("clothes/utgawa/maleskin/" + texture, new java.io.File(dir, texture));
+                }
+            }
+            // Les variantes police sont aussi installées en privé, séparément : le loader actuel
+            // ne doit trouver qu'un seul DFF dans le dossier actif de chaque genre.
+            java.io.File policeDir = new java.io.File(root, "police");
+            for (String extension : new String[]{"dff", "txd"}) {
+                String policeName = gender + "_police." + extension;
+                copyPackagedClothesAsset("clothes/utgawa/police/" + policeName,
+                        new java.io.File(policeDir, policeName));
+            }
+            return dir.getAbsolutePath() + java.io.File.separator;
+        } catch (java.io.IOException | RuntimeException error) {
+            Log.e(TAG, "[clothes] Impossible d'extraire les modèles intégrés", error);
+            return null;
+        }
+    }
+
+    public byte[] loadClothesTexture(String path) {
+        if (path == null || !path.startsWith("south/") || path.contains("..") || path.contains("\\")) return null;
+        try (java.io.InputStream input = getAssets().open("clothes/" + path)) {
+            android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(input, null, options);
+            if (bitmap == null) return null;
+            int w = bitmap.getWidth(), h = bitmap.getHeight();
+            if (w > 512 || h > 512) {
+                float scale = 512f / Math.max(w, h);
+                Bitmap resized = Bitmap.createScaledBitmap(bitmap, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
+                if (resized != bitmap) bitmap.recycle();
+                bitmap = resized; w = bitmap.getWidth(); h = bitmap.getHeight();
+            }
+            int[] pixels = new int[w * h];
+            bitmap.getPixels(pixels, 0, w, 0, 0, w, h);
+            bitmap.recycle();
+            byte[] rgba = new byte[4 + pixels.length * 4];
+            rgba[0] = (byte) w; rgba[1] = (byte) (w >> 8);
+            rgba[2] = (byte) h; rgba[3] = (byte) (h >> 8);
+            for (int i = 0, p = 4; i < pixels.length; i++) {
+                int color = pixels[i];
+                rgba[p++] = (byte) (color >> 16); rgba[p++] = (byte) (color >> 8);
+                rgba[p++] = (byte) color; rgba[p++] = (byte) (color >>> 24);
+            }
+            return rgba;
+        } catch (java.io.IOException | RuntimeException e) {
+            Log.e(TAG, "[clothes] Falha ao carregar " + path, e);
+            return null;
+        }
+    }
+
     public void clothesOpen(final String json) {
         runOnUiThread(() -> openClothesPage(json));
     }
@@ -3330,7 +3262,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             facOpen = false;
             gangOpen = false;
             fishOpen = false;
-            garageOpen = false;
             houseOpen = false;
             rpOpen = false;
             reportOpen = false;
@@ -3393,10 +3324,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
         if (fishOpen) {
             closeFishPage(true);
-            return;
-        }
-        if (garageOpen) {
-            closeGaragePage(true);
             return;
         }
         if (gangOpen) {
@@ -3509,20 +3436,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     private final class HudAndroidBridge {
-        /** [Crestwood] joystick du HUD (appel direct, sans JSON : jusqu'a 60 fois / seconde). */
-        @JavascriptInterface
-        public void padStick(int x, int y, boolean active) {
-            if (hudStickUnavailable) return;
-            try {
-                setHudStick(x, y, active);
-            } catch (UnsatisfiedLinkError e) {
-                hudStickUnavailable = true;
-                Log.e(TAG, "setHudStick indisponible : " + e.getMessage());
-            } catch (Throwable t) {
-                Log.e(TAG, "padStick", t);
-            }
-        }
-
         @JavascriptInterface
         public void onHudAction(final String action, final String payload) {
             if ("chat:open".equals(action)) {
@@ -3854,7 +3767,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 case "records": openInteractionPage("blazer/index.html"); break;
                 // bouton RP du HUD : ouvre la tablette RP (le serveur la remplit)
                 case "rp": runOnUiThread(() -> { openRpPage("{\"v\":\"hub\",\"loading\":1}"); sendHudCommand("/rpact open"); }); break;
-                // (ancien bouton TENUE / panneau de test supprimé : les vêtements passent uniquement par les boutiques Utgawa)
+                case "clothes": runOnUiThread(() -> openClothesTest()); break; // bouton de test : ouvre les vêtements sans serveur
                 default: Log.d(TAG, "menuAction inconnue: " + action);
             }
         }
@@ -3876,10 +3789,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             sendHudCommand("/radioact " + action + (value == null || value.isEmpty() ? "" : " " + value));
         }
 
-        /** Fleches de l'arme du HUD : arme precedente / suivante (touches SA-MP natives, voir game/pad.cpp). */
         @JavascriptInterface public void weaponAction(String action) {
-            if ("next".equals(action)) dispatchVehicleControl("{\"control\":\"weaponNext\",\"pressed\":true}");
-            else if ("prev".equals(action)) dispatchVehicleControl("{\"control\":\"weaponPrev\",\"pressed\":true}");
+            Log.d(TAG, "weaponAction=" + action);
         }
 
         @JavascriptInterface public void phoneCallAction(String action, String phone) {
@@ -3954,12 +3865,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 case "jump": id = 8; break;
                 case "crouch": id = 9; break;
                 case "enter": id = 10; break;
-                case "fire": id = 11; break;
-                case "aim": id = 12; break;
-                case "weaponNext": id = 13; break;
-                case "weaponPrev": id = 14; break;
-                case "passenger": id = 15; break;
-                case "customControls": id = 20; break;
                 case "release": id = 0; break;
                 default: return;
             }

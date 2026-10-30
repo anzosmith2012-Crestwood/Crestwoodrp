@@ -48,6 +48,14 @@ struct ClothesLook
     uint8_t policeBelt = 0;
     uint8_t policeVest = 0;
     uint8_t policeHat  = 0;
+    // Lasouth store IDs, appended to preserve existing saved values. 0 = original outfit.
+    uint8_t southTop = 0;
+    uint8_t southBottom = 0;
+    uint8_t southShoes = 0;
+    uint8_t southBackpack = 0;
+    uint8_t southMask = 0;
+    uint8_t southEar = 0;
+    uint8_t southClock = 0;
     // Accessoires du pack AVZ (0 = aucun ; couleur = numero de texture). Voir ClothesAvz.h.
     // Chapeau / lunettes / masque : tete ; boucles / collier / montre : bijoux ; sac a dos : dos.
     // Homme (163) : les 7 ; femme (9) : masque, boucles, montre, sac a dos.
@@ -95,12 +103,6 @@ public:
     // {"model":163,"gender":0,"canSwitchGender":true,"fields":[{"key","label","tab","min","max","val"},...]}
     // A appeler depuis le thread du jeu.
     static std::string BuildOptionsJson();
-
-    // [UTGAWA] boutique ouverte par le serveur ("shop" du dialogue 9551) : 0 = editeur complet,
-    // 1 vetements, 2 accessoires, 3 barbier, 4 tatouage -> BuildOptionsJson ne garde que ces champs.
-    static void SetShopFilter(int shop);
-    static int ShopFilter();
-    static int ShopOfKey(const char* key);
 
     // Change une option par sa cle (ex. "topStyle", "topColor"), borne la valeur, remet la couleur a 1
     // quand le style change, puis applique sur le ped local. Retourne false si la cle est inconnue.

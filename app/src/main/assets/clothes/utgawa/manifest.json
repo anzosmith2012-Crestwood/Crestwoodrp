@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_boot.txd",
+      "size": 7452840,
+      "sha256": "e96e17337e1501e86c8225542cfec88e4d97d150643535aa2c2ca75b1a3df7f3"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_ear.txd",
+      "size": 351152,
+      "sha256": "ad05caf740637a2f473630db49e244e887cb27d484506c45bb44ba076cae494e"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_feet.txd",
+      "size": 263080,
+      "sha256": "462e645790fc1faac04011cf608961fd7ec84bc40d0d956a4e0ae17f3855e1d4"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_hair.txd",
+      "size": 2669720,
+      "sha256": "f90b8c1ab026a2dbda9ff889ad5aa037b160d70d4e5fd4bb1e814c40d235a937"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_heads.txd",
+      "size": 263080,
+      "sha256": "4eeb1ff6ec1838cc2f2229da4013a1ef7517586e1a85e8e9be2fc04415ac7754"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_leg.txd",
+      "size": 263080,
+      "sha256": "246146c47f461e39209ab6884df6620c4020da3e3fc28ec91f0d87b92206f66f"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_louisvuitton.txd",
+      "size": 526120,
+      "sha256": "f0170ea96655616bbea9300432c53b562de4d407f00507d5b2e8301b7f6a131d"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_makeup.txd",
+      "size": 875320,
+      "sha256": "42f60f9a2f29029432766bf7ed16a3a8f4209d1e07f579449dab60cea3b825c9"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_pants.txd",
+      "size": 5085480,
+      "sha256": "8de2ed9379f2f664597bc37015ca196f75d471194b16d5c35e051d17f2981800"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_tattoo.txd",
+      "size": 5426776,
+      "sha256": "bd20795c9ca94c823e5fcb5b02263ea636eefa6d4fad6d5d94f1b6d4c667c45d"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_torso.txd",
+      "size": 263080,
+      "sha256": "bda35b9ea162345721b744355760617f1912e9224ec11b4dadfa6beb4bb86434"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_tshirts.txd",
+      "size": 5699240,
+      "sha256": "8b2fef9fa3a556db5ad86a1e54870a8f2a28b2ec3e1348d0706c7cea87961bd8"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/cs9_versace.txd",
+      "size": 350760,
+      "sha256": "e55ae0bd22ee89ac991963b4dd0e493fe890894325c4098d64a6ffb86c8a29ed"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/female.dff",
+      "size": 5127901,
+      "sha256": "24af8e9e078510bbef15124cf432e350a6697ca64ce419002368785e8a93e958"
+    },
+    {
+      "path": "clothes/utgawa/femaleskin/female.txd",
+      "size": 1293176,
+      "sha256": "2136b93cc4ebc5d904ba15503c9a0e567598e1c398cb59bd38dfd3cb7ba0f75f"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_backpack.txd",
+      "size": 3156216,
+      "sha256": "8548e1a03ebbd31c9ae13ae9b12f579af39226c81f2f2235f2345747ab5239fd"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_beards.txd",
+      "size": 2275768,
+      "sha256": "7bce104e6fd20e81d85acfa54a48a6cf360b70eaaaf1e6b3106cb6c291179e1b"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_boot.txd",
+      "size": 5480040,
+      "sha256": "b8e74fd46b17dd9dfa3357dab9209b5f5a462a0f7f205c461ea744fdd24f30fa"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_clock.txd",
+      "size": 438440,
+      "sha256": "d1e81ccda90c06347e77c4757c426a8282e1ad72bc58c6357d8295c1f93bea76"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_ear.txd",
+      "size": 657640,
+      "sha256": "ef108abedcccc5e3a1c6841a6b1291a48319e6de7bfcc819dbb4543c0d8975db"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_eyebrown.txd",
+      "size": 2013184,
+      "sha256": "ab24d1dacf3747903aae452a33c7103570bb6673dab68c3285984816296a8a8e"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_feet.txd",
+      "size": 263080,
+      "sha256": "96f2f100313f9cbe6bc487e5d803e058a19b0f716f49c422ad9722dd7d8f7462"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_glasse.txd",
+      "size": 570504,
+      "sha256": "0a4c4b6483ef8430decaeaba9c5039c3d2602b794fc67824cb0ecb699bb10701"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_hair.txd",
+      "size": 1925656,
+      "sha256": "4efefcbf192a987a45e8dd3a3c24ce07ba32bb93871808de32b7ec9991ee0de6"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_hat.txd",
+      "size": 1531856,
+      "sha256": "3d5056ca997f14af2a79c728a3357bdb7835c60a3fc189421b4660340aee6834"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_heads.txd",
+      "size": 263080,
+      "sha256": "4eeb1ff6ec1838cc2f2229da4013a1ef7517586e1a85e8e9be2fc04415ac7754"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_leg.txd",
+      "size": 263080,
+      "sha256": "edf858dbcdad3ba2d02bc5d8058b8690a38abe45c8e7320ee62c7c05fddfe3ee"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_louisvuitton.txd",
+      "size": 920224,
+      "sha256": "5ec3205d49f36fc22ffa76b235d48519cd93e677af20fd024a5acf8eea014765"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_mask.txd",
+      "size": 1665808,
+      "sha256": "20d630ed1df9097361c095c06a4f3d3f61dbcb6888301ee3636dbfc1438cb228"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_necklace.txd",
+      "size": 1750600,
+      "sha256": "ade3436084c79d69b42c674bd58798205167a95dfac3b6f64f6b02f80d4f5758"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_pants.txd",
+      "size": 8285800,
+      "sha256": "b0425a382199775a358eebe6e0c03f7b671708875591a2ead8cb9f478c1107c4"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_slipper.txd",
+      "size": 2630440,
+      "sha256": "2ab81fea3549c5d728dfab0965ef2dd6dc6595292758d6769e5fd11d00ad6917"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_tattoo.txd",
+      "size": 7177336,
+      "sha256": "7a6e64595bcf4cd97ea29c119c0cb298d1471181e0a013a4f7eeb30316551fce"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_torso.txd",
+      "size": 263080,
+      "sha256": "d7922740f50f2d4ebec5e9e242c505779c2c4812ed65a9d13530389a655053df"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_tshirts.txd",
+      "size": 5611560,
+      "sha256": "6722ce532ef055aa4923b0ab16610e15b8ae552e6c2b6b6016880f6e03ec1633"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_underwear.txd",
+      "size": 175400,
+      "sha256": "4fa060c10b0f9b7f784920c18142097308e8f149f1f6b10a177fd5a6356dec72"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/cs7_versace.txd",
+      "size": 350760,
+      "sha256": "10afa4a686f4db0a7906e704157765783720f51e15c96a1971257f56625733c4"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/male.dff",
+      "size": 4979053,
+      "sha256": "8367a38c631dafbecb212378a364540c696943820499f8b57a205219bbfba7e5"
+    },
+    {
+      "path": "clothes/utgawa/maleskin/male.txd",
+      "size": 1291460,
+      "sha256": "b419f11df1228a96192791d2e151bdac03dcba5d59c3454972c49be3518f9a76"
+    },
+    {
+      "path": "clothes/utgawa/police/female_police.dff",
+      "size": 4363857,
+      "sha256": "bba7321bcb21ee1d2ea29e6a51b84b08163ac1c85ea78f13c0666164cf2f9b0e"
+    },
+    {
+      "path": "clothes/utgawa/police/female_police.txd",
+      "size": 1295156,
+      "sha256": "4a8a1cf177c50f2170e0c29fd90be980e7ca360eecae1ccb9573887ab4ba53ad"
+    },
+    {
+      "path": "clothes/utgawa/police/male_police.dff",
+      "size": 4912445,
+      "sha256": "5e077cb181ba1e20459bd111cfc2e9d5d16e5af3f4777f0782fa8fc14d338e27"
+    },
+    {
+      "path": "clothes/utgawa/police/male_police.txd",
+      "size": 1289480,
+      "sha256": "8f58c1afa1d936041b7658a004132b4fd03af301f74b1e6ae093ad233fefdcf5"
+    }
+  ],
+  "catalogs": {
+    "male": "xml/catalogo_male.xml",
+    "female": "xml/catalogo_female.xml"
+  },
+  "private_storage": {
+    "root": "files/crestwood-clothes-utgawa-v1/",
+    "catalogs": "xml/catalogo_<gender>.xml",
+    "models": "maleskin/ or femaleskin/"
+  },
+  "integration_notes": "Les catalogues XML sont embarques et extraits en stockage prive. Le branchement natif complet du moteur de rendu UTGAWA (plan des malhas/tex et chargement TXD par slot) reste a implementer et a tester; le systeme South existant est conserve."
+}

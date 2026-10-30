@@ -324,11 +324,8 @@ void DoInitStuff()
 		pAudioStream->Initialize();
 
 		pUI->splashscreen()->setVisible(false);
-		// [Crestwood] meme comportement que le client 64 bits : la barre de touches SA-MP (TAB, ALT, H, Y, N, F, G...)
-		// n'est plus affichee, le HUD HTML a ses propres boutons. Le chat natif est masque des que le HUD HTML
-		// est actif (voir MainLoop), sinon il reste visible pour ne pas perdre le chat si le HUD ne charge pas.
-		pUI->chat()->setVisible(!g_bHtmlHud);
-		pUI->buttonpanel()->setVisible(true);   // [Crestwood] barre de touches SA-MP native reactivee
+		pUI->chat()->setVisible(true);
+		pUI->buttonpanel()->setVisible(true);
 
 		pGame->Initialize();
 		pGame->SetMaxStats();
@@ -377,8 +374,6 @@ void DoInitStuff()
 #include <atomic>
 std::atomic<bool> g_bHudVoiceTalk{false};
 void HudPad_SetControl(int control, bool pressed);   // game/pad.cpp
-void HudPad_SetStick(int x, int y, bool active);    // game/pad.cpp
-#include "game/WorldMarkers.h"
 
 extern "C" {
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
@@ -415,19 +410,6 @@ extern "C" {
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVehicleControl(JNIEnv *pEnv, jobject thiz, jint control, jboolean pressed)
 	{
 		HudPad_SetControl((int)control, pressed == JNI_TRUE);
-	}
-	// [Crestwood] joystick analogique du HUD HTML (-128..128) -> marche / direction (voir game/pad.cpp)
-	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setHudStick(JNIEnv *pEnv, jobject thiz, jint x, jint y, jboolean active)
-	{
-		HudPad_SetStick((int)x, (int)y, active == JNI_TRUE);
-	}
-	// [Crestwood] marqueurs 3D flottants : "type,x,y,z,libelle;..." (voir game/WorldMarkers.h)
-	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setWorldMarkers(JNIEnv *pEnv, jobject thiz, jstring data)
-	{
-		if (!data) { WorldMarkers::Set(nullptr); return; }
-		const char* text = pEnv->GetStringUTFChars(data, nullptr);
-		WorldMarkers::Set(text);
-		if (text) pEnv->ReleaseStringUTFChars(data, text);
 	}
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_openChatNative(JNIEnv *pEnv, jobject thiz)
 	{
@@ -503,14 +485,6 @@ void MainLoop()
 	if (pGame->bIsGameExiting) return;
 
 	DoInitStuff();
-
-	// [Crestwood] HUD HTML actif : chat SA-MP natif et barre de touches natives toujours masques
-	// (certaines actions du client les reaffichaient).
-	if (g_bHtmlHud && pUI) {
-		if (pUI->chat() && pUI->chat()->visible()) pUI->chat()->setVisible(false);
-		// [Crestwood] la barre de touches SA-MP native reste visible (boutons natifs reactives)
-		if (pUI->buttonpanel() && !pUI->buttonpanel()->visible()) pUI->buttonpanel()->setVisible(true);
-	}
 
 	FlushHudCommands();
 	PushHudState();

@@ -375,6 +375,13 @@ namespace {
 		look.clockColor    = static_cast<uint8_t>(JsonInt(json, "clockColor", 1));
 		look.backpackStyle = static_cast<uint8_t>(JsonInt(json, "backpackStyle", 0));
 		look.backpackColor = static_cast<uint8_t>(JsonInt(json, "backpackColor", 1));
+        look.southTop = static_cast<uint8_t>(std::clamp(JsonInt(json, "southTop", 0), 0, 255));
+        look.southBottom = static_cast<uint8_t>(std::clamp(JsonInt(json, "southBottom", 0), 0, 255));
+        look.southShoes = static_cast<uint8_t>(std::clamp(JsonInt(json, "southShoes", 0), 0, 255));
+        look.southBackpack = static_cast<uint8_t>(std::clamp(JsonInt(json, "southBackpack", 0), 0, 255));
+        look.southMask = static_cast<uint8_t>(std::clamp(JsonInt(json, "southMask", 0), 0, 255));
+        look.southEar = static_cast<uint8_t>(std::clamp(JsonInt(json, "southEar", 0), 0, 255));
+        look.southClock = static_cast<uint8_t>(std::clamp(JsonInt(json, "southClock", 0), 0, 255));
 		return look;
 	}
 
@@ -442,8 +449,8 @@ namespace {
 	{
 		struct Btn { const char* label; int gender; };
 		static constexpr Btn kRows[2][3] = {
-			{ { "HOMME 1", 0 }, { "HOMME 2", 4 }, { nullptr, -1 } },   // 1 = skin 163, 2 = skin 7 (corps Utgawa)
-			{ { "FEMME 1", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },   // 1 = skin 9,   2 = skin 12 (corps Utgawa)
+			{ { "HOMME", 0 }, { "HOMME 2", 2 }, { "HOMME 3", 4 } },
+			{ { "FEMME", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },
 		};
 		const float w = (width - 2.0f * ImGui::GetStyle().ItemSpacing.x) / 3.0f;
 		for (int row = 0; row < 2; ++row) {
@@ -524,7 +531,7 @@ namespace {
 	{
 		if (!pNetGame) return false;
 		const ClothesLook& l = ClothesCustomization::Look();
-		const uint8_t v[39] = {
+		const uint8_t v[46] = {
 			l.skinTone, l.face, l.hairStyle, l.hairColor,
 			l.eyebrowStyle, l.eyebrowColor, l.beardStyle, l.beardColor,
 			l.makeupStyle, l.makeupColor, l.topStyle, l.topColor,
@@ -532,11 +539,12 @@ namespace {
 			l.tattooArmLeft, l.tattooArmRight, l.tattooLegLeft, l.tattooLegRight,
 			l.tattooBack, l.tattooFront, l.policeBelt, l.policeVest, l.policeHat,
 			l.hatStyle, l.hatColor, l.glasseStyle, l.glasseColor, l.maskStyle, l.maskColor, l.earStyle, l.earColor,
-			l.necklaceStyle, l.necklaceColor, l.clockStyle, l.clockColor, l.backpackStyle, l.backpackColor
+			l.necklaceStyle, l.necklaceColor, l.clockStyle, l.clockColor, l.backpackStyle, l.backpackColor,
+        l.southTop, l.southBottom, l.southShoes, l.southBackpack, l.southMask, l.southEar, l.southClock
 		};
-		char cmd[256];
+		char cmd[512];
 		int n = std::snprintf(cmd, sizeof(cmd), "/clothact save %u", static_cast<unsigned>(LocalModelId()));
-		for (int i = 0; i < 39 && n > 0 && n < static_cast<int>(sizeof(cmd)) - 5; ++i) {
+		for (int i = 0; i < 46 && n > 0 && n < static_cast<int>(sizeof(cmd)) - 5; ++i) {
 			n += std::snprintf(cmd + n, sizeof(cmd) - n, " %u", static_cast<unsigned>(v[i]));
 		}
 		pNetGame->SendChatCommand(cmd);
@@ -1195,12 +1203,9 @@ void CharacterCreator::OnServerDialog(int dialogId, const std::string& json)
 		return;
 	}
 	if (dialogId == 9552) {
-		ClothesCustomization::SetShopFilter(0);
 		g_serverCloseRequested.store(true);
 		return;
 	}
-	// [UTGAWA] 9551 : boutique (1..4) ou editeur complet (0)
-	if (dialogId == 9551) ClothesCustomization::SetShopFilter(JsonInt(json, "shop", 0));
 	// 9550 (appliquer) ou 9551 (appliquer puis ouvrir l'editeur) : thread reseau/Java,
 	// on memorise seulement ; Render() applique sur le thread du jeu.
 	{

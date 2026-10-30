@@ -3,9 +3,6 @@
 //
 
 #include "Streaming.h"
-#include <cctype>
-#include <cstdio>
-#include <cstring>
 #include "../vendor/armhook/patch.h"
 #include "StreamingInfo.h"
 #include "game/Models/ModelInfo.h"
@@ -246,33 +243,7 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
 
     // free slot found, load the IMG file
     strcpy(ms_files[fileIndex].m_szName, pFileName);
-    // [Crestwood] Avant d'ouvrir l'archive : on verifie qu'elle existe dans le dossier data (chemin tel quel, puis
-    // en minuscules : certains telephones recents ont un stockage sensible a la casse). Si seul le nom en
-    // minuscules existe, c'est lui qu'on ouvre. Resultat ecrit dans svlog.txt : une archive absente = ses objets
-    // (mappings) ne s'affichent pas.
-    const char* openName = pFileName;
-    char lowerName[64];
-    {
-        extern char* g_pszStorage;
-        char full[512], low[512];
-        snprintf(full, sizeof(full), "%s%s", g_pszStorage ? g_pszStorage : "", pFileName);
-        for (char* c = full; *c; ++c) if (*c == '\\') *c = '/';
-        snprintf(low, sizeof(low), "%s", full);
-        size_t root = g_pszStorage ? strlen(g_pszStorage) : 0;
-        for (char* c = low + root; *c; ++c) *c = (char)tolower((unsigned char)*c);
-        const char* state = "ABSENTE du dossier data";
-        FILE* f = fopen(full, "rb");
-        if (f) state = "presente";
-        else if ((f = fopen(low, "rb")) != nullptr) {
-            state = "presente en minuscules : ouverte sous ce nom";
-            snprintf(lowerName, sizeof(lowerName), "%s", pFileName);
-            for (char* c = lowerName; *c; ++c) *c = (char)tolower((unsigned char)*c);
-            openName = lowerName;
-        }
-        if (f) fclose(f);
-        Log("IMG %s : %s", pFileName, state);
-    }
-    ms_files[fileIndex].m_StreamHandle = CdStreamOpen(openName);
+    ms_files[fileIndex].m_StreamHandle = CdStreamOpen(pFileName);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
     return fileIndex;
 }
@@ -827,29 +798,7 @@ void CStreaming::RetryLoadFile(int32 chIdx) {
     CHook::CallFunction<void>(g_libGTASA + 0x3B0674, chIdx);
 }
 
-
-// [Crestwood] Memoire de streaming. Par defaut GTA mobile ne reserve que 50 Mo (15 Mo si IsLowSpecDevice) :
-// le jeu jette alors les modeles en permanence et les objets du mapping DISPARAISSENT (surtout sur les
-// telephones "faibles"). On fixe un budget de 512 Mo (ou 1/4 de la RAM du telephone si elle est petite),
-// jamais moins de 160 Mo, et on le reimpose avant chaque liberation de memoire (MakeSpaceFor).
-#include <unistd.h>
-static size_t Crestwood_StreamingBudget()
-{
-    static size_t s_budget = 0;
-    if (!s_budget) {
-        const long pages = sysconf(_SC_PHYS_PAGES), psize = sysconf(_SC_PAGESIZE);
-        size_t ram = (pages > 0 && psize > 0) ? (size_t)pages * (size_t)psize : (size_t)2048 * 1024 * 1024;
-        size_t b = ram / 4;
-        if (b > (size_t)512 * 1024 * 1024) b = (size_t)512 * 1024 * 1024;
-        if (b < (size_t)160 * 1024 * 1024) b = (size_t)160 * 1024 * 1024;
-        s_budget = b;
-    }
-    return s_budget;
-}
-size_t CStreaming_CrestwoodBudget() { return Crestwood_StreamingBudget(); }
-
 void CStreaming::MakeSpaceFor(size_t memoryToCleanInBytes) {
-    if (ms_memoryAvailable < Crestwood_StreamingBudget()) ms_memoryAvailable = Crestwood_StreamingBudget();
     auto lastmemused = ms_memoryUsed;
     while (ms_memoryUsed >= ms_memoryAvailable - memoryToCleanInBytes) {
         lastmemused = ms_memoryUsed;

@@ -1,0 +1,182 @@
+package utgawa.custom;
+
+import java.io.InputStream;
+import java.util.*;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.*;
+
+/**
+ * Implementação de REFERÊNCIA (Java puro, sem Android) da regra de montagem do visual.
+ * O APK lê o catalogo_<genero>.xml, recebe do servidor a lista de itens (mensagem LOOK) e chama plan():
+ * o resultado diz QUAIS malhas (materiais do DFF) ficam visíveis e com QUAL textura ("txd:textura").
+ * Toda malha que não estiver no resultado deve ser escondida (alpha 0 / não desenhar).
+ *
+ * Uso:
+ *   Catalog male = Catalog.load(getAssets().open("custom/catalogo_male.xml"));
+ *   Map<String,String> vis = male.plan(new int[]{12, 40, 333});
+ *   for (each material m of the ped) m.visible = vis.containsKey(m.name); m.texture = vis.get(m.name);
+ */
+public final class CustomLook {
+
+    public static final class Item {
+        public int id;
+        public String slot, name, label, tex = "", mesh = "", color = "";
+        public int style, value;
+        public List<String> meshes = new ArrayList<>(), apply = new ArrayList<>(), remove = new ArrayList<>(), blockedBy = new ArrayList<>();
+    }
+
+    public static final class Catalog {
+        public String gender, dff, txd;
+        public final Map<String, List<String>> body = new LinkedHashMap<>();       // grupo -> malhas
+        public final List<Map<String, String>> tones = new ArrayList<>();          // tom -> {grupo: tex}
+        public final List<String> toneHead = new ArrayList<>();                    // tom -> tex da cabeça
+        public final Map<Integer, Item> items = new HashMap<>();
+        public int[] defaults = new int[0];
+
+        public static Catalog load(InputStream in) throws Exception {
+            Document d = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(in);
+            Element root = d.getDocumentElement();
+            Catalog c = new Catalog();
+            c.gender = root.getAttribute("genero");
+            c.dff = root.getAttribute("dff");
+            c.txd = root.getAttribute("txd");
+            NodeList gl = root.getElementsByTagName("grupo");
+            for (int i = 0; i < gl.getLength(); i++) {
+                Element g = (Element) gl.item(i);
+                c.body.put(g.getAttribute("nome"), split(g.getAttribute("malhas")));
+            }
+            NodeList tl = root.getElementsByTagName("tom");
+            for (int i = 0; i < tl.getLength(); i++) {
+                Element t = (Element) tl.item(i);
+                Map<String, String> m = new HashMap<>();
+                NodeList pl = t.getElementsByTagName("parte");
+                for (int k = 0; k < pl.getLength(); k++) {
+                    Element p = (Element) pl.item(k);
+                    m.put(p.getAttribute("grupo"), p.getAttribute("tex"));
+                }
+                c.tones.add(m);
+                c.toneHead.add(t.getAttribute("cabeca"));
+            }
+            NodeList il = root.getElementsByTagName("item");
+            for (int i = 0; i < il.getLength(); i++) {
+                Element e = (Element) il.item(i);
+                Item it = new Item();
+                it.id = Integer.parseInt(e.getAttribute("id"));
+                it.slot = e.getAttribute("slot");
+                it.name = e.getAttribute("nome");
+                it.label = e.getAttribute("rotulo");
+                it.tex = e.getAttribute("tex");
+                it.mesh = e.getAttribute("malha");
+                it.meshes = split(e.getAttribute("malhas"));
+                it.color = e.getAttribute("cor");
+                it.style = parseInt(e.getAttribute("estilo"), 1);
+                it.value = parseInt(e.getAttribute("valor"), 0);
+                it.apply = split(text(e, "aplica"));
+                it.remove = split(text(e, "remove"));
+                it.blockedBy = split(text(e, "bloqueadoPor"));
+                c.items.put(it.id, it);
+            }
+            NodeList pd = root.getElementsByTagName("padrao");
+            if (pd.getLength() > 0) {
+                List<String> ids = split(((Element) pd.item(0)).getAttribute("itens"));
+                c.defaults = new int[ids.size()];
+                for (int i = 0; i < ids.size(); i++) c.defaults[i] = Integer.parseInt(ids.get(i));
+            }
+            return c;
+        }
+
+        /** "body_legleft4" -> malhas do grupo; "hairs_fantasy_m_hair1" -> "fantasy_m_hair1" */
+        private List<String> expand(String part) {
+            if (part.startsWith("body_")) {
+                String k = part.substring(5);
+                List<String> m = body.get(k);
+                return m != null ? m : Collections.singletonList("body." + k);
+            }
+            if (part.startsWith("hairs_")) return Collections.singletonList(part.substring(6));
+            return Collections.singletonList(part);
+        }
+
+        /**
+         * Regra de montagem (igual ao sistema original):
+         *  1) corpo inteiro com a textura do tom de pele; 2) cabeça escolhida; 3) barba/sobrancelha/maquiagem na
+         *  malha do rosto escolhido; 4) cabelo na malha do estilo; 5) roupas mostram a sua malha e escondem
+         *  removeParts; 6) tatuagens só se nenhuma roupa visível cobrir (bloqueadoPor); 7) removidas somem.
+         * @return malha -> "txd:textura" ("" = textura original do TXD do personagem). Malha fora do mapa = escondida.
+         */
+        public Map<String, String> plan(int[] itemIds) {
+            Map<String, Item> worn = new LinkedHashMap<>();
+            for (int id : itemIds) {
+                Item it = items.get(id);
+                if (it != null) worn.put(it.slot, it);
+            }
+            int tone = worn.containsKey("tone") ? worn.get("tone").value : 1;
+            int head = worn.containsKey("head") ? worn.get("head").value : 1;
+            tone = Math.max(1, Math.min(tone, Math.max(1, tones.size())));
+            head = Math.max(1, Math.min(head, 5));
+            Set<String> special = new HashSet<>(Arrays.asList("heads", "beards", "eyebrown", "hairs", "makeup"));
+            Map<String, String> tex = new LinkedHashMap<>();
+            Set<String> removed = new HashSet<>();
+            Map<String, String> bodyTex = tones.isEmpty() ? Collections.emptyMap() : tones.get(tone - 1);
+            for (Map.Entry<String, List<String>> g : body.entrySet()) {
+                if (special.contains(g.getKey())) continue;
+                for (String m : g.getValue()) tex.put(m, nz(bodyTex.get(g.getKey())));
+            }
+            List<String> heads = body.getOrDefault("heads", Collections.emptyList());
+            if (!heads.isEmpty())
+                tex.put(heads.get(Math.min(head, heads.size()) - 1), toneHead.isEmpty() ? "" : toneHead.get(Math.min(tone, toneHead.size()) - 1));
+            for (String face : new String[]{"beards", "eyebrown", "makeup"}) {
+                Item it = worn.get(face);
+                List<String> meshes = body.getOrDefault(face, Collections.emptyList());
+                if (it == null || meshes.isEmpty() || it.tex.isEmpty()) continue;
+                tex.put(meshes.get(Math.min(head, meshes.size()) - 1), it.tex);
+            }
+            Item hair = worn.get("hairs");
+            List<String> hm = body.getOrDefault("hairs", Collections.emptyList());
+            if (hair != null && hair.style >= 1 && hair.style <= hm.size()) tex.put(hm.get(hair.style - 1), hair.tex);
+            for (Item it : worn.values()) {
+                if (it.mesh.isEmpty() && it.remove.isEmpty()) continue;   // não é roupa
+                if (!it.mesh.isEmpty()) tex.put(it.mesh, it.tex);
+                for (String r : it.remove) removed.addAll(expand(r));
+            }
+            for (Item it : worn.values()) {
+                if (!it.slot.startsWith("tattoo")) continue;
+                boolean blocked = false;
+                for (String b : it.blockedBy) if (tex.containsKey(b) && !removed.contains(b)) blocked = true;
+                if (blocked) continue;
+                for (String m : it.meshes) tex.put(m, it.tex);
+            }
+            Map<String, String> out = new LinkedHashMap<>();
+            for (Map.Entry<String, String> e : tex.entrySet()) if (!removed.contains(e.getKey())) out.put(e.getKey(), e.getValue());
+            return out;
+        }
+    }
+
+    private static List<String> split(String s) {
+        List<String> out = new ArrayList<>();
+        if (s == null) return out;
+        for (String p : s.trim().split("\\s+")) if (!p.isEmpty()) out.add(p);
+        return out;
+    }
+
+    private static String text(Element e, String tag) {
+        NodeList l = e.getElementsByTagName(tag);
+        return l.getLength() > 0 ? l.item(0).getTextContent() : "";
+    }
+
+    private static int parseInt(String s, int def) {
+        try { return Integer.parseInt(s); } catch (Exception ex) { return def; }
+    }
+
+    private static String nz(String s) { return s == null ? "" : s; }
+
+    /** teste rápido: java utgawa.custom.CustomLook catalogo_male.xml 12 40 333 */
+    public static void main(String[] a) throws Exception {
+        Catalog c = Catalog.load(new java.io.FileInputStream(a[0]));
+        int[] ids;
+        if (a.length > 1) { ids = new int[a.length - 1]; for (int i = 1; i < a.length; i++) ids[i - 1] = Integer.parseInt(a[i]); }
+        else ids = c.defaults;
+        Map<String, String> p = c.plan(ids);
+        System.out.println(p.size() + " malhas visíveis");
+        for (Map.Entry<String, String> e : p.entrySet()) System.out.println("  " + e.getKey() + " = " + e.getValue());
+    }
+}

@@ -413,7 +413,7 @@ void Record::Tick() noexcept
         {
             std::array<opus_int16, SV::kFrameSizeInSamples> encOutBuffer {};
 
-            if (false && Record::speexEchoState && Record::speexPreprocessState)   // [Crestwood] test micro sans anti-echo
+            if (Record::speexEchoState && Record::speexPreprocessState)
             {
                 // perform echo canceling
                 speex_echo_capture(speexEchoState, Record::encBuffer.data(), encOutBuffer.data());
@@ -454,8 +454,15 @@ uint32_t Record::GetFrame(uint8_t* const bufferPtr, const uint32_t bufferSize) n
 
     std::array<opus_int16, SV::kFrameSizeInSamples> encOutBuffer {};
 
-    // [Crestwood] micro envoye tel quel (l'anti-echo Speex mal alimente generait du bruit)
-    std::copy(Record::encBuffer.begin(), Record::encBuffer.end(), encOutBuffer.begin());
+    // perform echo canceling or bypass
+    if (Record::speexEchoState)
+    {
+        speex_echo_capture(Record::speexEchoState, Record::encBuffer.data(), encOutBuffer.data());
+    }
+    else
+    {
+        std::copy(Record::encBuffer.begin(), Record::encBuffer.end(), encOutBuffer.begin());
+    }
 
     //LogVoice("Here?");
 
