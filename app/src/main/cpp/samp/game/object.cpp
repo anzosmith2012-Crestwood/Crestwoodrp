@@ -24,8 +24,8 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
     m_fMoveSpeed = 0.0f;
     m_bNeedRotate = false;
     m_iModel = iModel;
-    m_vecAttachedPos = { 0.0f, 0.0f, 0.0f };
-    m_vecAttachedRot = { 0.0f, 0.0f, 0.0f };
+    m_vecAttachedPos = CVector(0.0f, 0.0f, 0.0f);
+    m_vecAttachedRot = CVector(0.0f, 0.0f, 0.0f);
     m_bSyncRotation = true;
     m_MaterialTextIndex = 0;
     m_bHasMaterial = false;

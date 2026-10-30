@@ -39,6 +39,7 @@ import androidx.core.content.ContextCompat;
 
 import com.gta.game.R;
 import com.gta.game.SAMP;
+import com.gta.launcher.ui.IntroOverlay;
 import com.rockstargames.oswrapper.DataInstaller;
 
 import java.io.File;
@@ -68,6 +69,8 @@ public class MainActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> allFilesAccessLauncher;
     private ActivityResultLauncher<String> legacyStorageAccessLauncher;
     private boolean storageAccessRequestOpen;
+    private IntroOverlay introOverlay;
+    private boolean loadingPageLoaded;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,7 +86,12 @@ public class MainActivity extends AppCompatActivity {
             initializeStorageAccessLaunchers();
             setupClickListeners();
             initializeUpdateScreen();
-            startDataInstallation();
+            // Generique (image + nom du studio + musique) avant l'ecran de chargement et la page JOUER.
+            introOverlay = IntroOverlay.showIfNeeded(this, this::onIntroFinished);
+            if (introOverlay == null) {
+                loadLoadingPage();
+                startDataInstallation();
+            }
         } catch (Exception error) {
             Log.e(TAG, "Falha criando o Launcher", error);
             finish();
@@ -139,7 +147,6 @@ public class MainActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         addContentView(updateOverlay, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        updateWebView.loadUrl(LOADING_URL);
 
         DataInstaller.setListener(new DataInstaller.Listener() {
             @Override public void onProgress(int percent, String phase, long done, long total) {
@@ -175,6 +182,18 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> showRecoverableError(message));
             }
         });
+    }
+
+    private void onIntroFinished() {
+        introOverlay = null;
+        loadLoadingPage();
+        startDataInstallation();
+    }
+
+    private void loadLoadingPage() {
+        if (loadingPageLoaded || updateWebView == null) return;
+        loadingPageLoaded = true;
+        updateWebView.loadUrl(LOADING_URL);
     }
 
     private void initializeStorageAccessLaunchers() {
@@ -384,7 +403,18 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface public void retry() { runOnUiThread(() -> beginDataRepair("Tentative de réparation des données du jeu...")); }
     }
 
+    @Override protected void onPause() {
+        if (introOverlay != null) introOverlay.pause();
+        super.onPause();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (introOverlay != null) introOverlay.resume();
+    }
+
     @Override protected void onDestroy() {
+        if (introOverlay != null) { introOverlay.release(); introOverlay = null; }
         handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
