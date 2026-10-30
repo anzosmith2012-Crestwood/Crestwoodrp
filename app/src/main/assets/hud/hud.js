@@ -304,7 +304,10 @@
       direction: "",
       street: ""
     }, "*");
+    const wasDriving = root?.classList.contains("vehicle-hud-active");
     root?.classList.toggle("vehicle-hud-active", state.inVehicle);
+    // Les boutons de conduite apparaissent/disparaissent : on met à jour les zones tactiles.
+    if (wasDriving !== state.inVehicle) syncTouchBounds();
   }
 
   vehicleSpeedometerFrame?.addEventListener("load", renderDrivingHud);
@@ -553,6 +556,7 @@
     add("animations", animationsButton);
     add("voice", voiceButton);
     add("interact", interactButton);
+    document.querySelectorAll(".tc-btn").forEach((btn, i) => add(`drive${i}`, btn));
     add("quick", document.querySelector(".quick-actions"));
     add("weapon", document.querySelector(".weapon-panel"));
     add("steps", firstStepsPanel);

@@ -3719,6 +3719,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         @JavascriptInterface public void phoneCameraDone(boolean saved) { closePhoneCamera(); }
     }
 
+    private static final float HORN_SVG_X = 1320f;
+    private static final float HORN_SVG_Y = 372f;
+
     private void dispatchVehicleControl(String payload) {
         try {
             JSONObject data = new JSONObject(payload == null ? "{}" : payload);
@@ -3732,6 +3735,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             else if ("brake".equals(control)) { pointerId = 203; svgX = 1300f; svgY = 610f; }
             else if ("accelerate".equals(control)) { pointerId = 204; svgX = 1428f; svgY = 610f; }
             else if ("handbrake".equals(control)) { pointerId = 205; svgX = 1320f; svgY = 494f; }
+            // Klaxon : position du widget natif WIDGET_HORN (estimation, à ajuster si le klaxon ne répond pas)
+            else if ("horn".equals(control)) { pointerId = 206; svgX = HORN_SVG_X; svgY = HORN_SVG_Y; }
             else return;
             View game = findViewById(R.id.viewGame);
             if (game == null || game.getWidth() <= 0 || game.getHeight() <= 0) return;

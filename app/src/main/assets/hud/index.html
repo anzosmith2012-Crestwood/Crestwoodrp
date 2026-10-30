@@ -12,10 +12,12 @@
     <link rel="stylesheet" href="minimap.css" />
     <link rel="stylesheet" href="objectives.css" />
     <link rel="stylesheet" href="hud-noglow.css" />
+    <link rel="stylesheet" href="touch-controls.css" />
     <script src="gps/gps-route.js" defer></script>
     <script src="minimap.js" defer></script>
     <script src="objectives.js" defer></script>
     <script src="hud.js" defer></script>
+    <script src="touch-controls.js" defer></script>
   </head>
   <body>
     <main class="hud-root" aria-label="HUD Crestwood">
@@ -139,6 +141,33 @@
       <button class="vehicle-lock-button hud-movable" type="button" aria-label="Verrouiller le véhicule" data-hud-key="vehicleLock" hidden>
         <img src="assets/vehicle-unlocked.png" alt="" />
       </button>
+
+      <!-- Boutons tactiles de conduite (visibles uniquement au volant) -->
+      <div class="tc-group tc-steer" aria-label="Direction">
+        <button class="tc-btn tc-square" type="button" data-tc-key="left" aria-label="Gauche">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="tc-btn tc-square" type="button" data-tc-key="right" aria-label="Droite">
+          <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="tc-group tc-extra" aria-label="Actions véhicule">
+        <button class="tc-btn tc-glyph" type="button" data-tc-key="horn" aria-label="Klaxon">
+          <svg viewBox="0 0 24 24"><circle class="fill" cx="4.5" cy="12" r="2.6"/><path class="fill" d="M8 9.6h4.2L19.5 5v14l-7.300-4.600H8z"/></svg>
+        </button>
+        <button class="tc-btn tc-glyph" type="button" data-tc-action="engine" aria-label="Moteur">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M3 14.500l1.800-5.200A3 3 0 0 1 7.600 7.300h8.800a3 3 0 0 1 2.800 2L21 14.500V19a1 1 0 0 1-1 1h-2.200a1 1 0 0 1-1-1v-1.300H7.200V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 10.200l-1.100 3.300h12.200L17 10.200z" fill-rule="evenodd"/></svg>
+        </button>
+        <button class="tc-btn tc-glyph" type="button" data-tc-key="handbrake" aria-label="Frein à main">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M2 17.500h20V21H2z"/><path class="fill" d="M19.800 3.600l1.900 1.800-11.600 9.500-2.600.5.200-2.600z"/></svg>
+        </button>
+      </div>
+
+      <div class="tc-group tc-pedals" aria-label="Pédales">
+        <button class="tc-btn tc-pedal tc-brake" type="button" data-tc-key="brake" aria-label="Frein"><span class="tc-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+        <button class="tc-btn tc-pedal tc-accel" type="button" data-tc-key="accelerate" aria-label="Accélérateur"><span class="tc-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+      </div>
 
       <button class="animations-toggle-button hud-movable" type="button" aria-label="Animations" data-hud-key="animations">
         <img src="assets/animations-icon.png" alt="" />

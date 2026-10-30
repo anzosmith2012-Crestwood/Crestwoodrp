@@ -14,14 +14,79 @@ extern MaterialTextGenerator* pMaterialTextGenerator;
 
 CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance, uint8_t bAttached)
 {
+    // Initialisation complete : avant, tous les membres restaient non initialises (objets jamais crees en 64 bits).
+    m_AttachedVehicleID = INVALID_VEHICLE_ID;
+    m_AttachedObjectID = INVALID_OBJECT_ID;
+    m_bAttachedToPed = bAttached;
+    m_pEntity = nullptr;
+    m_dwGTAId = 0;
+    m_byteMoving = 0;
+    m_fMoveSpeed = 0.0f;
+    m_bNeedRotate = false;
+    m_iModel = iModel;
+    m_vecAttachedPos = { 0.0f, 0.0f, 0.0f };
+    m_vecAttachedRot = { 0.0f, 0.0f, 0.0f };
+    m_bSyncRotation = true;
+    m_MaterialTextIndex = 0;
+    m_bHasMaterial = false;
+    m_bHasMaterialText = false;
+    m_bForceRender = false;
+    for (int i = 0; i < 16; i++)
+    {
+        m_MaterialTexture[i] = 0;
+        m_MaterialTextTexture[i] = 0;
+        m_dwMaterialColor[i] = 0;
+        m_iMaterialType[i] = 0;
+        m_szMaterialText[i] = nullptr;
+        m_iMaterialSize[i] = 0;
+        m_iMaterialFontSize[i] = 0;
+        m_dwMaterialFontColor[i] = 0;
+        m_dwMaterialBackColor[i] = 0;
+        m_iMaterialTextAlign[i] = 0;
+    }
 
+    if (!CModelInfo::GetModelInfo(iModel))
+        iModel = 18631;   // modele de repli
+    m_iModel = iModel;
+
+    // Le modele DOIT etre charge avant create_object, sinon crash en approchant de l'objet.
+    if (!CStreaming::TryLoadModel(iModel))
+    {
+        if (iModel == 18631 || !CStreaming::TryLoadModel(18631)) return;
+        iModel = 18631;
+        m_iModel = iModel;
+    }
+
+    ScriptCommand(&create_object, iModel, vecPos.x, vecPos.y, vecPos.z, &m_dwGTAId);
+    if (!m_dwGTAId) return;
+
+    ScriptCommand(&put_object_at, m_dwGTAId, vecPos.x, vecPos.y, vecPos.z);
+
+    m_pEntity = GamePool_Object_GetAt(m_dwGTAId);
+    if (!m_pEntity) { m_dwGTAId = 0; return; }
+
+    InstantRotate(vecRot.x, vecRot.y, vecRot.z);
 }
 CObject::~CObject()
 {
+    for (int i = 0; i < 16; i++)
+    {
+        if (m_szMaterialText[i] != nullptr) {
+            delete[] m_szMaterialText[i];
+            m_szMaterialText[i] = nullptr;
+        }
+    }
 
+    if (m_pEntity && m_dwGTAId && GamePool_Object_GetAt(m_dwGTAId))
+    {
+        ScriptCommand(&destroy_object, m_dwGTAId);
+        CStreaming::RemoveModelIfNoRefs(m_iModel);
+    }
+    m_pEntity = nullptr;
+    m_dwGTAId = 0;
 }
 void CObject::Process(float fElapsedTime)
-{/*
+{
 	if (m_AttachedVehicleID != INVALID_VEHICLE_ID)
 	{
 		if (pNetGame)
@@ -170,7 +235,6 @@ void CObject::Process(float fElapsedTime)
 
         m_pEntity->Add();
 	}
- */
 }
 
 // 0.3.7

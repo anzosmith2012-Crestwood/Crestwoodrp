@@ -77,3 +77,74 @@
   box-shadow: none !important;
   text-shadow: none !important;
 }
+
+/* =========================================================================
+   Bordures nettes : plus de halo, de reflet, de liseré lumineux ni de coins décorés.
+   Chaque cadre garde une simple bordure unie, sans ombre.
+   ========================================================================= */
+
+/* Minimap : cadre uni, sans coins lumineux ni trait lumineux en bas */
+.hud-root .minimap-frame {
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.hud-root .minimap-frame i,
+.hud-root .minimap-frame::before,
+.hud-root .minimap-frame::after {
+  display: none !important;
+  content: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* Pastilles d'infos (lieu, heure, argent, banque) : bordure unie, sans reflet ni liseré */
+.hud-root .hud-info-panel .info-pill,
+.hud-root .hud-info-panel .info-pill.location,
+.hud-root .hud-info-panel .info-pill.time,
+.hud-root .hud-info-panel .info-pill.coin {
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.hud-root .hud-info-panel .info-pill::before,
+.hud-root .hud-info-panel .info-pill::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Cases de statut (vie, faim, soif, énergie, gilet) : cadre simple, sans relief */
+.hud-root .literal-life-box,
+.literal-life-box {
+  box-shadow: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+@keyframes literalLifeLow {
+  0%, 100% { border-color: rgba(255, 255, 255, 0.55); }
+  50%      { border-color: rgba(255, 170, 40, 1); }
+}
+@keyframes literalLifeCritical {
+  0%, 100% { border-color: rgba(255, 255, 255, 0.55); }
+  50%      { border-color: rgba(255, 50, 50, 1); }
+}
+
+/* Boutons du HUD : fond uni, sans reflet ni ombre */
+.hud-root .corner-action,
+.hud-root .chat-action,
+.hud-root .clothes-test-action,
+.hud-root .quick-actions button,
+.hud-root .voice-talk-button,
+.hud-root .radio-talk-button,
+.hud-root .engine-toggle-button,
+.hud-root .vehicle-lock-button,
+.hud-root .animations-toggle-button {
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.hud-root .voice-talk-button .voice-ring { box-shadow: none !important; filter: none !important; }
+
+/* Boutons de conduite */
+.tc-square, .tc-round, .tc-pedal { box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

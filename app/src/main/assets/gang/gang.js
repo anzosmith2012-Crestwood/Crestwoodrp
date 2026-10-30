@@ -218,7 +218,7 @@
     } else {
       el.classList.remove("zone");
       const owned = zones().filter((z) => z.owner).length, wars = zones().filter((z) => z.war).length;
-      el.style.setProperty("--c", "#00e080");
+      el.style.setProperty("--c", "#3b82ff");
       el.innerHTML = `<div class="grow"><h2>Vue d'ensemble</h2><div class="sub">Touche un territoire ou un gang pour voir les détails</div></div>
         <div class="kv"><div><b>${owned}/${zones().length}</b><small>Conquis</small></div><div><b style="color:var(--gold)">${wars}</b><small>En guerre</small></div></div>`;
     }
@@ -258,7 +258,7 @@
     const card = $("crewCard"), list = $("mlist"), form = $("invite");
     $("tabCrew").hidden = false;
     if (!g) {
-      card.style.setProperty("--c", "#00e080");
+      card.style.setProperty("--c", "#3b82ff");
       card.innerHTML = `<h2>Sans gang</h2>
         <p class="help">Tu ne fais partie d'aucun gang. Rends-toi au QG d'un gang et demande à un <code>Lieutenant</code> ou au <code>Chef</code> de t'inviter, puis tape <code>/gangaccepter</code>.</p>
         <div class="row">${gangs().map((x) => `<button class="chip-btn ghost" type="button" data-act="hq" data-g="${x.id}" style="--c:${esc(x.color)}"><span class="ico">${ICON.hq}</span>QG ${esc(x.tag)}</button>`).join("")}</div>`;

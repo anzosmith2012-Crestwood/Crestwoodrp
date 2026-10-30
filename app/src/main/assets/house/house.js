@@ -9,7 +9,7 @@
   const bridge = () => window.SampHouse || null;
   const TYPES = ["—", "Studio", "Appartement", "Maison", "Grande maison", "Villa"];
   const ROOMS = ["", "1 pièce", "2 pièces", "3 pièces", "5 pièces", "6 pièces + jardin"];
-  const COLORS = ["#4da8ff", "#4da8ff", "#3db5ff", "#00e080", "#f5c451", "#b874ff"];
+  const COLORS = ["#4da8ff", "#4da8ff", "#3db5ff", "#3ddc97", "#f5c451", "#b874ff"];
   const ICON = {
     buy: '<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 13v5M9.5 15.5h5"/></svg>',
     enter: '<svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5"/><path d="M10 8l4 4-4 4M3 12h11"/></svg>',

@@ -66,51 +66,34 @@
 
 .tc-extra {
   right: max(18px, calc(env(safe-area-inset-right) + 18px));
-  bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--tc-size) * 2.55);
-  gap: calc(var(--tc-size) * 0.16);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--tc-size) * 2.15);
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--tc-size) * 0.14);
 }
+
+/* Icônes blanches pleines, sans fond (comme sur la capture) */
+.tc-glyph {
+  width: calc(var(--tc-size) * 0.92);
+  height: calc(var(--tc-size) * 0.92);
+  background: transparent;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+.tc-glyph svg { width: 84%; height: 84%; }
+.tc-glyph svg .fill { fill: #fff; stroke: none; }
+.tc-glyph.tc-down { transform: scale(0.88); opacity: 0.8; }
 
 /* Pédales */
 .tc-pedals {
   right: max(18px, calc(env(safe-area-inset-right) + 18px));
   bottom: max(14px, calc(env(safe-area-inset-bottom) + 14px));
   align-items: flex-end;
-  gap: calc(var(--tc-size) * 0.18);
+  gap: calc(var(--tc-size) * 0.3);
 }
-.tc-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-.tc-slot small {
-  font: 700 clamp(8px, 1.5vh, 11px)/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: 0.04em;
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  white-space: nowrap;
-}
-.tc-slot-hb { align-self: flex-start; margin-bottom: calc(var(--tc-size) * 0.9); }
-.tc-slot-accel small { color: #ff5a4f; }
-.tc-slot-brake small { color: #ff5a4f; }
-
-.tc-round {
-  width: calc(var(--tc-size) * 0.86);
-  height: calc(var(--tc-size) * 0.86);
-  border-radius: 50%;
-  background: rgba(10, 14, 24, 0.5);
-  border: 2px solid rgba(255, 255, 255, 0.34);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.tc-round.tc-down { background: rgba(255, 255, 255, 0.3); border-color: rgba(255, 255, 255, 0.8); }
-.tc-round svg { width: 62%; height: 62%; stroke-width: 2; }
-
 .tc-pedal {
-  border-radius: 18%;
-  background: linear-gradient(180deg, #f1f1f1 0%, #cfcfcf 100%);
+  border-radius: 10% 10% 16% 16%;
+  background: linear-gradient(180deg, #f3f3f3 0%, #cdcdcd 100%);
   box-shadow: 0 3px 0 #8f8f8f, 0 6px 14px rgba(0, 0, 0, 0.45);
-  position: relative;
 }
 .tc-pedal.tc-down {
   transform: translateY(2px) scale(0.97);
@@ -118,31 +101,26 @@
   box-shadow: 0 1px 0 #8f8f8f, 0 3px 8px rgba(0, 0, 0, 0.45);
 }
 .tc-brake {
-  width: calc(var(--tc-size) * 1.72);
-  height: calc(var(--tc-size) * 0.92);
-}
-.tc-brake::before {
-  content: "";
-  width: 58%;
-  height: 46%;
-  background: repeating-linear-gradient(180deg, #7d7d7d 0 3px, transparent 3px 33%);
-  border-radius: 2px;
+  width: calc(var(--tc-size) * 1.12);
+  height: calc(var(--tc-size) * 1.55);
 }
 .tc-accel {
-  width: calc(var(--tc-size) * 0.98);
+  width: calc(var(--tc-size) * 1.12);
   height: calc(var(--tc-size) * 1.78);
+  border-radius: 14% 8% 16% 16%;
 }
 .tc-dots {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22% 26%;
-  width: 56%;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16% 16%;
+  width: 64%;
+  pointer-events: none;
 }
 .tc-dots i {
   display: block;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #7d7d7d;
+  background: #6f6f6f;
 }
 
 /* Éditeur de HUD : on voit tout, rien ne se déclenche */

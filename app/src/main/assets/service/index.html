@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-th="green">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -15,7 +15,7 @@
 <style>
   .top .duty { cursor: pointer; }
   .top .duty i { width: 9px; height: 9px; border-radius: 50%; background: #6b7686; box-shadow: 0 0 0 3px rgba(107,118,134,.2); }
-  .top .duty.on { border-color: rgba(0,224,128,.6); }
+  .top .duty.on { border-color: rgba(59,130,255,.6); }
   .top .duty.on i { background: var(--green); box-shadow: 0 0 10px var(--green); }
   .view { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 1.4vw; }
   .col { display: flex; flex-direction: column; min-height: 0; padding: 1.8vh 1.3vw; gap: 1.2vh; }
@@ -38,7 +38,7 @@
   .bar { height: 5px; margin-top: 4px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 999px; background: var(--green); }
   .bar i.low { background: var(--red); } .bar i.mid { background: var(--gold); }
-  .mini { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1px solid rgba(0,224,128,.5); background: rgba(0,224,128,.12); color: #e9fff4; white-space: nowrap; }
+  .mini { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1px solid rgba(59,130,255,.5); background: rgba(59,130,255,.12); color: #e9fff4; white-space: nowrap; }
   .mini.ghost { border-color: var(--line-strong); background: rgba(255,255,255,.06); }
   .mini.red { border-color: rgba(255,77,77,.55); background: rgba(255,77,77,.14); }
   .mini.gold { border-color: rgba(245,196,81,.6); background: rgba(245,196,81,.14); }
@@ -53,7 +53,7 @@
   .item:active { transform: scale(.97); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--muted); }
-  .chip.on { color: #04140c; background: linear-gradient(145deg, var(--green), var(--green-deep)); border-color: transparent; }
+  .chip.on { color: #ffffff; background: linear-gradient(145deg, var(--green), var(--green-deep)); border-color: transparent; }
   .inline { display: flex; gap: 8px; align-items: center; }
   .note { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
   .big { font-size: 6vh; font-size: clamp(20px, 6vh, 34px) /*cw*/; font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -74,6 +74,7 @@
   .offer .foot { font-size: 11px; }
   @media (max-width: 760px) { .view { grid-template-columns: 1fr; } .col.side { display: none; } }
 </style>
+<link rel="stylesheet" href="../common/crestwood-theme.css" />
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

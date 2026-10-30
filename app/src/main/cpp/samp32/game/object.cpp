@@ -32,6 +32,17 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 	m_vecAttachedRot.z = 0.0f;
 	m_bSyncRotation = true;
 
+	// Le modele DOIT etre charge avant create_object, sinon crash en approchant de l'objet.
+	m_byteMoving = 0;
+	m_iModel = iModel;
+	for (int i = 0; i < 16; i++) m_szMaterialText[i] = nullptr;
+	if (!CStreaming::TryLoadModel(iModel))
+	{
+		if (iModel == 18631 || !CStreaming::TryLoadModel(18631)) return;
+		iModel = 18631;
+		m_iModel = iModel;
+	}
+
 	ScriptCommand(&create_object, iModel, vecPos.x, vecPos.y, vecPos.z, &m_dwGTAId);
     if(!m_dwGTAId) return;
 
@@ -79,14 +90,17 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 
 CObject::~CObject()
 {
-    if(m_pEntity)
+    if(m_pEntity && m_dwGTAId && GamePool_Object_GetAt(m_dwGTAId))
+    {
         ScriptCommand(&destroy_object, m_dwGTAId);
-    CStreaming::RemoveModelIfNoRefs(m_pEntity->m_nModelIndex);
+        CStreaming::RemoveModelIfNoRefs(m_iModel);
+    }
+    m_pEntity = nullptr;
 
 	for (int i = 0; i < 16; i++)
 	{
 		if (m_szMaterialText[i] != nullptr) {
-			delete m_szMaterialText[i];
+			delete[] m_szMaterialText[i];
 			m_szMaterialText[i] = nullptr;
 		}
 	}

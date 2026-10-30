@@ -5,7 +5,8 @@
   "use strict";
   const root = document.querySelector(".hud-root");
   const buttons = Array.from(document.querySelectorAll("[data-tc-key]"));
-  if (!buttons.length) return;
+  const tapButtons = Array.from(document.querySelectorAll("[data-tc-action]"));
+  if (!buttons.length && !tapButtons.length) return;
 
   const down = new Map();          // key -> pointerId actuellement sur le bouton
 
@@ -43,6 +44,25 @@
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
     btn.addEventListener("lostpointercapture", up);
+    btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+
+  // Boutons "tap" (pas d'appui maintenu) : moteur
+  tapButtons.forEach((btn) => {
+    btn.addEventListener("pointerdown", (e) => {
+      if (isEditing()) return;
+      e.preventDefault();
+      btn.classList.add("tc-down");
+    });
+    const end = () => btn.classList.remove("tc-down");
+    btn.addEventListener("pointerup", (e) => {
+      end();
+      if (isEditing()) return;
+      if (btn.dataset.tcAction === "engine") {
+        try { window.AndroidHUD?.engineAction?.("toggle"); } catch (_) { /* ignore */ }
+      }
+    });
+    btn.addEventListener("pointercancel", end);
     btn.addEventListener("contextmenu", (e) => e.preventDefault());
   });
 

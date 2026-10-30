@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-th="green">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -32,19 +32,20 @@
   .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
   .list { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; align-content: start; padding: 1.6vh 1.2vw; }
   .card { display: flex; align-items: center; gap: 10px; padding: 1.2vh 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); }
-  .card.mine { border-color: rgba(0, 224, 128, 0.45); background: linear-gradient(90deg, rgba(0, 224, 128, 0.12), rgba(255, 255, 255, 0.03)); }
+  .card.mine { border-color: rgba(59,130,255, 0.45); background: linear-gradient(90deg, rgba(59,130,255, 0.12), rgba(255, 255, 255, 0.03)); }
   .card .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(77, 168, 255, 0.15); }
-  .card.mine .ic { background: rgba(0, 224, 128, 0.18); }
+  .card.mine .ic { background: rgba(59,130,255, 0.18); }
   .card .ic svg { width: 22px; height: 22px; fill: var(--text); }
   .card .t { flex: 1; min-width: 0; }
   .card .t b { display: block; font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .t small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
   .mini { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); }
   .mini svg { width: 16px; height: 16px; fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .mini:active { transform: scale(0.9); background: rgba(0, 224, 128, 0.25); }
+  .mini:active { transform: scale(0.9); background: rgba(59,130,255, 0.25); }
   .wrap-list { display: flex; flex-direction: column; }
   .wrap-list .ph { padding: 1.6vh 1.2vw 0; }
 </style>
+<link rel="stylesheet" href="../common/crestwood-theme.css" />
 </head>
 <body>
 <main class="app" id="app" hidden>

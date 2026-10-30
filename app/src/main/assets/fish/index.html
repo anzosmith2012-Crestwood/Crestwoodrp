@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-th="green">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -30,7 +30,7 @@
   @keyframes bite { 50% { transform: translate(-50%, -10%) rotate(14deg); } }
   .ripple { position: absolute; left: 50%; top: 52%; width: 70px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); transform: translate(-50%, -50%) scale(.4); opacity: 0; }
   .lake.cast .ripple, .lake.bite .ripple { animation: ripple 1.8s ease-out infinite; }
-  .lake.bite .ripple { animation-duration: .5s; border-color: rgba(0, 224, 128, .8); }
+  .lake.bite .ripple { animation-duration: .5s; border-color: rgba(59,130,255, .8); }
   @keyframes ripple { from { opacity: .9; transform: translate(-50%, -50%) scale(.4); } to { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
   .lake.idle .line, .lake.idle .bobber { opacity: .25; }
   .status { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; padding: 0 12px; }
@@ -38,7 +38,7 @@
   .status p { margin-top: 4px; font-size: 12.5px; color: #cfe4f5; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .lake.bite .status h2 { color: var(--green); }
   .gauge { position: relative; height: 20px; margin: 1.4vh 14px 0; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--line); overflow: hidden; }
-  .gauge .zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(0,224,128,.25), rgba(0,224,128,.75), rgba(0,224,128,.25)); }
+  .gauge .zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(59,130,255,.25), rgba(59,130,255,.75), rgba(59,130,255,.25)); }
   .gauge .cursor { position: absolute; top: -2px; bottom: -2px; width: 5px; margin-left: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 8px #fff; }
   .controls { flex: none; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 1.4vh 12px 1.6vh; }
   .big { height: 48px; padding: 0 22px 0 6px; font-size: 14px; }
@@ -51,7 +51,7 @@
   .fish b { display: block; font-size: 13px; font-weight: 800; }
   .fish small { display: block; font-size: 11px; color: var(--muted); }
   .fish .v { font-size: 13px; font-weight: 900; color: var(--gold); }
-  .r0 { --c: #9fd3ff; } .r1 { --c: #00e080; } .r2 { --c: #f5c451; } .r3 { --c: #ff6bd5; }
+  .r0 { --c: #9fd3ff; } .r1 { --c: #3b82ff; } .r2 { --c: #f5c451; } .r3 { --c: #ff6bd5; }
   .total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 1vh; border-top: 1px solid var(--line); }
   .total div small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .total div b { font-size: clamp(16px, 4vh, 20px); font-weight: 900; color: var(--gold); }
@@ -66,6 +66,7 @@
   .catch small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
   @keyframes pop { from { opacity: 0; transform: translate(-50%, -40%) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 </style>
+<link rel="stylesheet" href="../common/crestwood-theme.css" />
 </head>
 <body>
 <main class="app" id="app" hidden>
