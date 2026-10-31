@@ -1,54 +1,48 @@
 <!DOCTYPE html>
-<html lang="fr" data-th="gold">
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Inventaire</title>
-    <link rel="stylesheet" href="inventory.css">
-<link rel="stylesheet" href="../common/crestwood-theme.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inventaire</title>
+<!--
+  Inventaire Crestwood v2 : sac (poids 50 kg), sol (objets jetes a proximite), 5 emplacements rapides,
+  utiliser / donner a un joueur proche / jeter au sol.
+  Serveur -> page : InvApp.openFromNative(json) / InvApp.onUpdateFromNative(json)  (dialogues "@inv" 9530/9531)
+  Page -> serveur : SampInv.action(type, {...}) -> /invact ... (SAMP.java, liste blanche)
+-->
+<link rel="stylesheet" href="inventory.css">
 </head>
 <body>
-<main class="inv" id="inv">
-    <section class="inv-panel">
-        <header class="inv-head">
-            <div class="inv-title">
-                <span class="inv-dot"></span>
-                <div>
-                    <h1>Sac à dos</h1>
-                    <p id="invCount">0 / 20 emplacements</p>
-                </div>
-            </div>
-            <div class="inv-cash" id="invCash">0 FCFA</div>
-            <button class="inv-close" id="invClose" type="button" aria-label="Fermer">✕</button>
-        </header>
+<main class="iv" id="iv">
+  <aside class="iv-left">
+    <div class="iv-me">
+      <div class="iv-av" id="ivAv">?</div>
+      <b id="ivName">—</b>
+      <small id="ivId">#00000</small>
+      <div class="iv-money"><span class="iv-coin">F</span><b id="ivCash">0 FCFA</b></div>
+      <small class="iv-wt">Poids total <b id="ivWtTotal">0 kg</b></small>
+    </div>
+    <div class="iv-quick">
+      <span class="iv-vlabel">Raccourcis</span>
+      <div class="iv-qslots" id="ivQuick"></div>
+    </div>
+  </aside>
 
-        <div class="inv-body">
-            <div class="inv-grid-wrap">
-                <div class="inv-grid" id="invGrid"></div>
-            </div>
+  <section class="iv-center">
+    <header class="iv-tabs">
+      <button type="button" class="iv-tab on" data-tab="bag">Sac</button>
+      <button type="button" class="iv-tab" data-tab="ground">Sol <span class="iv-badge" id="ivGroundN">0</span></button>
+      <div class="iv-weight"><div class="iv-bar"><i id="ivBar"></i></div><b id="ivW">0</b><small id="ivWmax">/50 kg</small></div>
+    </header>
+    <div class="iv-grid" id="ivGrid"></div>
+    <p class="iv-note" id="ivNote"></p>
+  </section>
 
-            <aside class="inv-detail" id="invDetail">
-                <div class="inv-empty" id="invDetailEmpty">Touche un objet pour voir ses détails.</div>
-                <div class="inv-info hidden" id="invInfo">
-                    <div class="inv-preview"><img id="invImg" alt=""></div>
-                    <span class="inv-tag" id="invTag"></span>
-                    <h2 id="invName"></h2>
-                    <p class="inv-desc" id="invDesc"></p>
-                    <div class="inv-qty">
-                        <button type="button" id="qtyMinus" aria-label="Moins">−</button>
-                        <span id="qtyValue">1</span>
-                        <button type="button" id="qtyPlus" aria-label="Plus">+</button>
-                        <small id="qtyOwned"></small>
-                    </div>
-                    <div class="inv-actions">
-                        <button type="button" class="btn-use" id="btnUse">Utiliser</button>
-                        <button type="button" class="btn-drop" id="btnDrop">Jeter</button>
-                    </div>
-                </div>
-            </aside>
-        </div>
-        <div class="inv-toast" id="invToast"></div>
-    </section>
+  <aside class="iv-right">
+    <button class="iv-close" id="ivClose" type="button" aria-label="Fermer">&#10005;</button>
+    <div class="iv-detail" id="ivDetail"></div>
+  </aside>
+  <div class="iv-toast" id="ivToast" role="status"></div>
 </main>
 <script src="inventory.js"></script>
 </body>

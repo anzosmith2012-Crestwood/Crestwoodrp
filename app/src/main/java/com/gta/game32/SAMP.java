@@ -104,6 +104,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     // gardees ici pour etre rejouees quand la page du HUD ou de la carte est rechargee.
     // Interfaces joueur HTML (assets/ui/index.html) : interaction, vehicule, papiers, permis, tenues ("@ui", 9630-9632)
     private boolean uiOpen;
+    // Services HTML (assets/svc/index.html) : station-service, location ("@svc", 9810-9812)
+    private boolean svcOpen;
+    private volatile boolean svcReady;
+    private volatile String pendingSvcJson;
+    private Runnable svcWatchdog;
     private volatile boolean uiReady;
     private volatile String pendingUiJson;
     private Runnable uiWatchdog;
@@ -338,6 +343,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 handleGovDialog(dialogId, content);
                 return;
             }
+        }
+        // Services : ids 9810 (ouvrir), 9811 (mise a jour), 9812 (fermer), titre "@svc", contenu JSON.
+        if (dialogId >= 9810 && dialogId <= 9812) {
+            handleSvcDialog(dialogId, content);
+            return;
         }
         // Interfaces joueur : ids 9630 (ouvrir), 9631 (mise a jour), 9632 (fermer), titre "@ui", contenu JSON.
         if (dialogId >= 9630 && dialogId <= 9632) {
@@ -808,6 +818,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     pendingGovJson = null;
                     view.evaluateJavascript("window.GovApp && GovApp.openFromNative(" + JSONObject.quote(govJsonPending) + ")", null);
                 }
+                String svcJsonPending = pendingSvcJson;
+                if (svcJsonPending != null && url != null && url.endsWith("svc/index.html")) {
+                    pendingSvcJson = null;
+                    view.evaluateJavascript("window.SvcApp && SvcApp.openFromNative(" + JSONObject.quote(svcJsonPending) + ")", null);
+                }
                 String uiJsonPending = pendingUiJson;
                 if (uiJsonPending != null && url != null && url.endsWith("ui/index.html")) {
                     pendingUiJson = null;
@@ -864,6 +879,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampShopBridge(), "SampShop");
         hudWebView.addJavascriptInterface(new SampJobBridge(), "SampJob");
         hudWebView.addJavascriptInterface(new SampUiBridge(), "SampUi");
+        hudWebView.addJavascriptInterface(new SampSvcBridge(), "SampSvc");
         hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
         hudWebView.addJavascriptInterface(new SampGangBridge(), "SampGang");
@@ -1075,12 +1091,37 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         @JavascriptInterface public void action(String type, String json) {
             try {
                 String t = type == null ? "" : type.replaceAll("[^a-z]", "");
-                if (!t.equals("use") && !t.equals("drop")) return;
                 JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
                 String item = o.optString("item", "").replaceAll("[^a-z_]", "");
                 long qty = Math.max(1L, Math.min(99L, o.optLong("qty", 1)));
-                if (item.isEmpty() || item.length() > 23) return;
-                sendHudCommand("/invact " + t + " " + item + " " + qty);
+                if (item.length() > 23) return;
+                switch (t) {
+                    case "refresh":   // [v2] inventaire : actualiser (sol / joueurs proches)
+                        sendHudCommand("/invact refresh");
+                        return;
+                    case "pick": {    // ramasser l'objet au sol n
+                        long gid = Math.max(0L, Math.min(9999L, o.optLong("gid", -1)));
+                        sendHudCommand("/invact pick " + gid);
+                        return;
+                    }
+                    case "slot": {    // emplacement rapide 1..5 <- objet (ou vide)
+                        long slot = Math.max(1L, Math.min(5L, o.optLong("slot", 1)));
+                        sendHudCommand("/invact slot " + slot + " " + (item.isEmpty() ? "none" : item));
+                        return;
+                    }
+                    case "give": {    // donner a un joueur proche
+                        long to = Math.max(0L, Math.min(999L, o.optLong("to", -1)));
+                        if (item.isEmpty()) return;
+                        sendHudCommand("/invact give " + item + " " + qty + " " + to);
+                        return;
+                    }
+                    case "use": case "drop":
+                        if (item.isEmpty()) return;
+                        sendHudCommand("/invact " + t + " " + item + " " + qty);
+                        return;
+                    default:
+                        return;
+                }
             } catch (Exception e) {
                 Log.e(TAG, "inv action", e);
             }
@@ -1595,6 +1636,81 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             shopReady = true;
             Log.i(TAG, "[shop] page affichee");
         }
+    }
+
+    // ---- Services : station-service, location (page assets/svc/index.html) ----
+    private void handleSvcDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9812) {
+                closeSvcPage(false);
+            } else if (dialogId == 9810) {
+                openSvcPage(json);
+            } else if (svcOpen) {
+                hudWebView.evaluateJavascript("window.SvcApp && SvcApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openSvcPage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        String curUrl = hudWebView.getUrl();
+        if (svcOpen && svcReady && curUrl != null && curUrl.endsWith("svc/index.html")) {
+            hudWebView.evaluateJavascript("window.SvcApp && SvcApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        svcOpen = true;
+        svcReady = false;
+        uiOpen = false;
+        shopOpen = false;
+        invOpen = false;
+        bankOpen = false;
+        configOpen = true;
+        pendingSvcJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        hudWebView.loadUrl("file:///android_asset/svc/index.html");
+        if (svcWatchdog != null) authHandler.removeCallbacks(svcWatchdog);
+        svcWatchdog = () -> { if (svcOpen && !svcReady) closeSvcPage(true); };
+        authHandler.postDelayed(svcWatchdog, 5000);
+    }
+
+    private void closeSvcPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = svcOpen;
+            if (svcWatchdog != null) { authHandler.removeCallbacks(svcWatchdog); svcWatchdog = null; }
+            svcOpen = false;
+            svcReady = false;
+            configOpen = false;
+            pendingSvcJson = null;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen) sendChatInput("/svcact close");
+        });
+    }
+
+    private final class SampSvcBridge {
+        // JS -> serveur : /svcact <fill PCT cash|bank | rent MODELE cash|bank | rentend>. Le serveur re-verifie tout.
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                if (!t.equals("fill") && !t.equals("rent") && !t.equals("rentend")) return;
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                String arg = o.optString("arg", "").replaceAll("[^a-z0-9 ]", "").trim();
+                if (arg.length() > 20) arg = arg.substring(0, 20);
+                sendHudCommand("/svcact " + t + (arg.isEmpty() ? "" : " " + arg));
+            } catch (Exception e) {
+                Log.e(TAG, "svc action", e);
+            }
+        }
+        @JavascriptInterface public void close() { closeSvcPage(true); }
+        @JavascriptInterface public void ready() { svcReady = true; }
     }
 
     // ---- Interfaces joueur (page assets/ui/index.html) ----
@@ -2125,6 +2241,18 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     case "refuse": case "cancel": case "addel": case "sostake": case "sosdone": case "fight":
                         arg = o.optString("arg", "").replaceAll("[^0-9]", "");
                         if (arg.length() > 9) arg = arg.substring(0, 9);
+                        break;
+                    case "lawbackup": case "lawbackupend": case "lawbarrier": case "lawbarrierdel":
+                        arg = "";
+                        break;
+                    case "lawclear": case "lawgps": case "lawnotedel":
+                        arg = o.optString("arg", "").replaceAll("[^0-9]", "");
+                        if (arg.length() > 9) arg = arg.substring(0, 9);
+                        break;
+                    case "lawwanted": case "lawnote": case "lawalert":
+                        // centrale des forces de l'ordre : texte libre nettoye (le serveur re-verifie la faction)
+                        arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}']", " ").replaceAll("\\s+", " ").trim();
+                        if (arg.length() > 100) arg = arg.substring(0, 100);
                         break;
                     case "promouse": case "promoadd": case "promodel":
                         // codes promo : lettres, chiffres, _ et espaces seulement
@@ -3502,6 +3630,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (uiOpen) {
             closeUiPage(true);
+            return;
+        }
+        if (svcOpen) {
+            closeSvcPage(true);
             return;
         }
         if (govOpen) {

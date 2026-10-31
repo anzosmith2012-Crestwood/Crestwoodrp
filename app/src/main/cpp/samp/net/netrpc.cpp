@@ -1,3 +1,6 @@
+#ifndef CW_CHAT_BUBBLES
+#define CW_CHAT_BUBBLES 0
+#endif
 #include "../main.h"
 #include "../game/game.h"
 #include "netgame.h"
@@ -306,7 +309,7 @@ void Chat(RPCParameters *rpcParams)
 		if (pRemotePlayer) {
 			pRemotePlayer->Say(szMessage);
 			// bulle de discussion au-dessus du joueur qui ecrit
-			if (pNetGame->GetPlayerBubblePool() && szMessage[0] != '\0')
+			if (CW_CHAT_BUBBLES && pNetGame->GetPlayerBubblePool() && szMessage[0] != '\0') // bulles desactivees
 				pNetGame->GetPlayerBubblePool()->NewChat(playerId, szMessage, pRemotePlayer->GetPlayerColor(), false);
 		}
 	}
@@ -1403,6 +1406,7 @@ void HideActor(RPCParameters* rpcParams)
 void ChatBubble(RPCParameters* rpcParams)
 {
 	Log::traceLastFunc("RPC: ChatBubble");
+	if (!CW_CHAT_BUBBLES) return; // pas de bulle au-dessus des tetes
 
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;

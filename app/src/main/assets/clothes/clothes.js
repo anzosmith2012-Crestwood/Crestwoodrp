@@ -44,8 +44,11 @@
     $('catalog-mode').classList.toggle('active',!original); $('original-mode').classList.toggle('active',original);
     $('selection').hidden = $('items').hidden = $('collection-title').hidden = !catalogue;
     $('fields').style.display = catalogue ? 'none' : 'block';
-    $('status').style.display = !state.supported || !state.fields.length ? 'block' : 'none';
-    $('status').textContent = !state.fields.length ? 'Chargement de ta garde-robe…' : 'Ce modele ne peut pas etre personnalise. Choisis un autre personnage.';
+    var oldBody = state.model === 289;   // ancien corps (vetements hors APK) : le serveur le remplace par 163 au prochain spawn
+    if (oldBody) { $('selection').hidden = $('items').hidden = $('collection-title').hidden = true; $('fields').style.display = 'none'; }
+    $('status').style.display = oldBody || !state.supported || !state.fields.length ? 'block' : 'none';
+    $('status').textContent = oldBody ? 'Ton personnage utilise l ancien corps. Deconnecte-toi puis reconnecte-toi : il passe sur le nouveau corps avec les vetements de l application.' : !state.fields.length ? 'Chargement de ta garde-robe…' : 'Ce modele ne peut pas etre personnalise. Choisis un autre personnage.';
+    if (oldBody) { $('save').disabled = true; return; }
     $('save').disabled = !state.supported || !state.fields.length;
     var nextSignature = active + ':' + focusedKey + ':' + catalogue + ':' + state.model + ':' + JSON.stringify(fields());
     if (nextSignature === signature) return; signature = nextSignature;

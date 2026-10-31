@@ -1,3 +1,6 @@
+#ifndef CW_CHAT_BUBBLES
+#define CW_CHAT_BUBBLES 0
+#endif
 #include "../../vendor/encoding/encoding.h"
 #include "../gui.h"
 #include "../../main.h"
@@ -123,7 +126,7 @@ void Chat::keyboardEvent(const std::string& input)
 
             // bulle au-dessus de sa propre tete (texte deja en UTF-8)
             CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
-            if (pPlayerPool && pPlayerPool->GetLocalPlayer() && pNetGame->GetPlayerBubblePool())
+            if (CW_CHAT_BUBBLES && pPlayerPool && pPlayerPool->GetLocalPlayer() && pNetGame->GetPlayerBubblePool()) // bulles desactivees : le chat HTML suffit
             {
                 pNetGame->GetPlayerBubblePool()->NewChat(pPlayerPool->GetLocalPlayerID(), input.c_str(),
                                                          pPlayerPool->GetLocalPlayer()->GetPlayerColorAsRGBA(), true);

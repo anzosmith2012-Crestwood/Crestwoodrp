@@ -1,9 +1,9 @@
 /* ==========================================================================
    Crestwood v9 : logo plus petit, chat HTML (masquable), main sans texte
    ========================================================================== */
-.hud-root .project-logo {
-  width: clamp(54px, 6.2vw, 86px) !important;
-  opacity: 0.72 !important;
+.hud-root .project-logo,
+.project-logo[data-hud-key="logo"] {
+  display: none !important; /* v12 : plus d'image Crestwood en haut de l'ecran */
 }
 
 /* ---- chat ---- */

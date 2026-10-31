@@ -243,6 +243,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
           <button type="button" data-view="sos"><svg><use href="#i-sos"/></svg>Urgences<span class="badge hidden" id="bCalls">0</span></button>
           <button type="button" data-view="me"><svg><use href="#i-user"/></svg>Mon perso</button>
           <button type="button" data-view="promo"><svg><use href="#i-gift"/></svg>Codes promo</button>
+          <button type="button" data-view="law" id="navLaw" class="hidden"><svg><use href="#i-cop"/></svg><span id="navLawTxt">Centrale</span></button>
         </nav>
         <button type="button" class="quit" id="quit"><svg><use href="#i-out"/></svg>Fermer</button>
       </aside>
@@ -317,6 +318,8 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
   /* ---------- cadre (nav, profil a droite) ---------- */
   function renderFrame() {
     document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.view === S.v));
+    $("navLaw").classList.toggle("hidden", !Number(S.me.law));
+    $("navLawTxt").textContent = "Centrale " + lawName();
     const bills = Number(S.cnt.bills) || 0, calls = Number(S.cnt.calls) || 0;
     $("bBills").textContent = bills; $("bBills").classList.toggle("hidden", !bills);
     $("bCalls").textContent = calls; $("bCalls").classList.toggle("hidden", !calls);
@@ -369,6 +372,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     tile(t1, "Urgences", "i-sos", "#ff5a6a", () => goView("sos"), { badge: Number(S.cnt.calls) || 0 });
     tile(t1, "Mon perso", "i-user", "#b48cff", () => goView("me"));
     tile(t1, "Codes promo", "i-gift", "#f5d142", () => goView("promo"));
+    if (Number(S.me.law)) tile(t1, "Centrale " + lawName(), "i-cop", "#5b8cff", () => goView("law"));
     m.appendChild(t1);
 
     m.appendChild(el("div", "sec", "Raccourcis"));
@@ -738,6 +742,112 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     }
   }
 
+
+  /* ---------- Centrale police / FBI / armée ---------- */
+  function lawName() { const t = Number(S.me.lawT); return t === 6 ? "FBI" : t === 9 ? "Armée" : "Police"; }
+  function viewLaw(m) {
+    const L = S.law || {};
+    if (!Number(L.ok)) { head(m, "Centrale", "Réservé aux forces de l'ordre."); m.appendChild(el("div", "empty", "Tu n'es ni policier, ni agent du FBI, ni militaire.")); return; }
+    const t = Number(L.type), name = t === 6 ? "FBI" : t === 9 ? "Armée" : "Police";
+    head(m, "Centrale · " + name, t === 6 ? "Bureau fédéral : agents, avis de recherche, dossiers d'enquête." : t === 9 ? "Armée : unités, renforts, alerte militaire." : "Police : agents, avis de recherche, renforts.");
+    const st = el("div", "stats");
+    const agents = Array.isArray(L.agents) ? L.agents : [], wanted = Array.isArray(L.wanted) ? L.wanted : [], backup = Array.isArray(L.backup) ? L.backup : [];
+    [["Agents en service", agents.length, "#5b8cff"], ["Recherchés", wanted.length, "#ff5a6a"], ["Renforts", backup.length, "#ffb84d"], ["Mes barrages", (Number(L.bar) || 0) + " / 4", "#3ad070"]]
+      .forEach(([l, v, c]) => { const b = el("div", "stat", "<b>" + esc(v) + "</b><small>" + esc(l) + "</small>"); b.style.setProperty("--c", c); st.appendChild(b); });
+    m.appendChild(st);
+
+    m.appendChild(el("div", "sec", "Actions rapides"));
+    const a = el("div", "acts");
+    const act = (txt, cls, fn) => { const b = el("button", "btn " + (cls || ""), esc(txt)); b.type = "button"; b.addEventListener("click", () => { hapticLock(b); fn(); }); a.appendChild(b); };
+    act("Demander des renforts", "red", () => send("lawbackup"));
+    if (backup.some((x) => x[1] === S.me.u)) act("Fin du renfort", "ghost", () => send("lawbackupend"));
+    act("Poser un barrage", "", () => send("lawbarrier"));
+    act("Retirer un barrage", "ghost", () => send("lawbarrierdel"));
+    m.appendChild(a);
+
+    if (backup.length) {
+      m.appendChild(el("div", "sec", "Demandes de renfort"));
+      backup.forEach((b) => {
+        const [id, who, ts, dist] = b;
+        const r = el("div", "row", '<div class="who"><b>' + esc(nm(who)) + "</b><small>" + ago(ts) + '</small></div><span class="dist">' + (dist >= 1000 ? (dist / 1000).toFixed(1) + " km" : dist + " m") + "</span>");
+        const g = el("button", "btn", "GPS"); g.type = "button"; g.addEventListener("click", () => { hapticLock(g); send("lawgps", id); });
+        r.appendChild(g); m.appendChild(r);
+      });
+    }
+
+    m.appendChild(el("div", "sec", "Avis de recherche"));
+    if (!wanted.length) m.appendChild(el("div", "empty", "Personne n'est recherché."));
+    wanted.forEach((w) => {
+      const [id, who, lvl, why, by] = w;
+      const r = el("div", "row", '<div class="who"><b>' + esc(nm(who)) + " · #" + id + ' <span class="stars">' + "★".repeat(Number(lvl) || 0) + "</span></b><small>" + esc(why || "—") + (by ? " · par " + esc(nm(by)) : "") + "</small></div>");
+      const x = el("button", "btn red", "Retirer"); x.type = "button"; x.addEventListener("click", () => { hapticLock(x); send("lawclear", id); });
+      r.appendChild(x); m.appendChild(r);
+    });
+    const f = el("div", "form"); f.style.marginTop = "8px";
+    const row = el("div", "acts");
+    const idIn = el("input", "in"); idIn.placeholder = "ID"; idIn.inputMode = "numeric"; idIn.style.width = "70px"; idIn.maxLength = 3;
+    let lvl = 2;
+    const lv = el("div", "chips");
+    const drawLv = () => { lv.innerHTML = ""; for (let k = 1; k <= 6; k++) { const c = el("button", "chip" + (k === lvl ? " on" : ""), "★".repeat(k)); c.type = "button"; c.addEventListener("click", () => { lvl = k; drawLv(); }); lv.appendChild(c); } };
+    drawLv();
+    const why = el("input", "in"); why.placeholder = "Raison (vol, agression, délit de fuite…)"; why.maxLength = 60;
+    const go = el("button", "btn", "Lancer l'avis"); go.type = "button";
+    go.addEventListener("click", () => {
+      const id = String(idIn.value).replace(/\D/g, ""), r = why.value.trim();
+      if (!id) { toast("Indique l'ID du joueur.", false); return; }
+      if (r.length < 3) { toast("Indique une raison.", false); return; }
+      hapticLock(go); send("lawwanted", id + " " + lvl + " " + r); why.value = ""; why.blur(); idIn.blur();
+    });
+    row.appendChild(idIn); row.appendChild(go);
+    f.appendChild(lv); f.appendChild(why); f.appendChild(row);
+    m.appendChild(f);
+
+    m.appendChild(el("div", "sec", "Agents en service"));
+    if (!agents.length) m.appendChild(el("div", "empty", "Aucun agent connecté."));
+    agents.forEach((g) => {
+      const [id, who, unit, rank, dist] = g;
+      const r = el("div", "row", '<div class="who"><b>' + esc(nm(who)) + "</b><small>" + esc(unit) + (rank ? " · " + esc(rank) : "") + '</small></div><span class="dist">' + (dist >= 1000 ? (dist / 1000).toFixed(1) + " km" : dist + " m") + "</span>");
+      if (who !== S.me.u) { const b = el("button", "btn ghost", "GPS"); b.type = "button"; b.addEventListener("click", () => { hapticLock(b); send("lawgps", id); }); r.appendChild(b); }
+      m.appendChild(r);
+    });
+
+    if (t === 6 || t === 1) {
+      m.appendChild(el("div", "sec", "Dossiers d'enquête"));
+      const notes = Array.isArray(L.notes) ? L.notes : [];
+      if (!notes.length) m.appendChild(el("div", "empty", "Aucune note."));
+      notes.forEach((n) => {
+        const [nid, target, author, txt, ts] = n;
+        const r = el("div", "row", '<div class="who"><b>' + esc(nm(target)) + "</b><small>" + esc(txt) + " · " + esc(nm(author)) + " · " + ago(ts) + "</small></div>");
+        const x = el("button", "btn red", "×"); x.type = "button"; x.addEventListener("click", () => { hapticLock(x); send("lawnotedel", nid); });
+        r.appendChild(x); m.appendChild(r);
+      });
+      const nf = el("div", "form"); nf.style.marginTop = "8px";
+      const tg = el("input", "in"); tg.placeholder = "Suspect : Prenom_Nom"; tg.maxLength = 24;
+      const tx = el("input", "in"); tx.placeholder = "Note (vu au port avec une Sultan noire…)"; tx.maxLength = 90;
+      const add = el("button", "btn", "Ajouter au dossier"); add.type = "button";
+      add.addEventListener("click", () => {
+        const a1 = tg.value.trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9_]/g, ""), a2 = tx.value.trim();
+        if (a1.length < 3 || a2.length < 3) { toast("Nom et note obligatoires.", false); return; }
+        hapticLock(add); send("lawnote", a1 + " " + a2); tx.value = ""; tx.blur(); tg.blur();
+      });
+      const aa = el("div", "acts"); aa.appendChild(add);
+      nf.appendChild(tg); nf.appendChild(tx); nf.appendChild(aa); m.appendChild(nf);
+    }
+
+    if (t === 9) {
+      m.appendChild(el("div", "sec", "Alerte militaire"));
+      if (L.alert) m.appendChild(el("div", "row", '<div class="who"><b>Dernière alerte</b><small>' + esc(L.alert) + " · " + ago(L.alertTs) + "</small></div>"));
+      const af = el("div", "form");
+      const at = el("input", "in"); at.placeholder = "Texte de l'alerte (zone militaire fermée, couvre-feu…)"; at.maxLength = 90;
+      const ab = el("button", "btn red", "Diffuser l'alerte à tout le serveur"); ab.type = "button";
+      ab.addEventListener("click", () => { const v = at.value.trim(); if (v.length < 5) { toast("Texte trop court.", false); return; } hapticLock(ab); send("lawalert", v); at.value = ""; at.blur(); });
+      const aa = el("div", "acts"); aa.appendChild(ab); af.appendChild(at); af.appendChild(aa); m.appendChild(af);
+    }
+
+    m.appendChild(el("div", "sec", "Commandes"));
+    m.appendChild(el("div", "hint", "/mdt · /renfort [msg] · /m texte (mégaphone) · /recherche id 1-6 raison · /effacer id · /badge · /barrage · /retirerbarrage" + (t === 6 || t === 1 ? " · /dossier Prenom_Nom note" : "") + (t === 9 ? " · /alerte texte" : "") + " · outils de police : main sur un joueur"));
+  }
+
   /* ---------- rendu ---------- */
   function render() {
     renderFrame();
@@ -752,6 +862,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     else if (S.v === "sos") viewSos(m);
     else if (S.v === "me") viewMe(m);
     else if (S.v === "promo") viewPromo(m);
+    else if (S.v === "law") viewLaw(m);
     else viewHub(m);
     m.scrollTop = keepScroll;
   }
@@ -786,6 +897,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     if (d.v === "sos") { S.calls = Array.isArray(d.calls) ? d.calls : []; S.my = Array.isArray(d.my) ? d.my : 0; }
     if (d.v === "me" && d.p) S.p = d.p;
     if (d.v === "promo" && d.pr) S.pr = d.pr;
+    if (d.v === "law" && d.law) S.law = d.law;
     if (d.v && d.v !== S.v) S.v = d.v;
     render();
     if (d.msg) toast(d.msg, Number(d.ok) === 1);
@@ -799,7 +911,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
   /* Apercu navigateur (hors jeu) */
   if (!bridge) {
     const now = Math.floor(Date.now() / 1000);
-    const me = { n: "Awa Diallo", u: "Awa_Diallo", cash: 12500, bank: 84000, svc: "medic", fac: "Hopital de Crestwood", rk: "Interne", inFac: 1, adm: 0 };
+    const me = { n: "Awa Diallo", u: "Awa_Diallo", cash: 12500, bank: 84000, svc: "medic", fac: "Hopital de Crestwood", rk: "Interne", inFac: 1, adm: 0, law: 1, lawT: 6 };
     const cnt = { bills: 2, calls: 1 };
     const demo = {
       hub: { v: "hub", me, cnt, hub: { gov: 0, veh: 1, anim: "" } },
@@ -808,6 +920,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
         out: [[2, "Moussa_Sow", 8000, "Soins urgence", now - 3600, 1], [3, "Fatou_Ba", 2000, "Consultation", now - 400, 0]], near: [[3, "Moussa Sow"], [7, "Fatou Ba"]], to: -1, for: "Hopital de Crestwood", max: 1000000 },
       ads: { v: "ads", me, cnt, list: [[9, "vente", "Ibra_Ndiaye", "Vends Sultan noir tres propre, 45 000 FCFA, appelez-moi", now - 120], [8, "emploi", "Marc_Kone", "Le garage recrute 2 mecaniciens motives, passez au garage", now - 3000], [7, "event", "Fatou_Ba", "Soiree plage samedi 21h a Santa Maria, venez nombreux", now - 9000]], price: 150, cd: 0 },
       sos: { v: "sos", me, cnt, calls: [[12, 2, "Moussa_Sow", "Blesse par balle pres de la banque", now - 90, 420, "", 0], [11, 2, "Fatou_Ba", "Malaise au marche", now - 600, 1800, "Awa_Diallo", 1]], my: 0 },
+      law: { v: "law", me, cnt, law: { ok: 1, type: 6, tn: "FBI", agents: [[2, "Awa_Diallo", "FBI", "Agent special", 0], [5, "Marc_Kone", "Police", "Sergent", 840]], wanted: [[9, "Ibra_Ndiaye", 3, "Braquage mini-banque", "Marc_Kone"]], backup: [[5, "Marc_Kone", now - 60, 840]], notes: [[1, "Ibra_Ndiaye", "Awa_Diallo", "Vu au port avec une Sultan noire", now - 3600]], alert: "", alertTs: 0, bar: 1 } },
       promo: { v: "promo", me, cnt, pr: { adm: 1, used: "", usedPack: 0, codes: [["ANZO", 3, "Anzo_Diman", 12, 600000], ["KOFI10", 1, "Kofi_Mensah", 4, 80000]], log: [[now - 300, "ANZO", "Anzo_Diman", "Awa_Diallo", 3], [now - 5000, "KOFI10", "Kofi_Mensah", "Ibra_Ndiaye", 1]] } },
       me: { v: "me", me, cnt, p: { age: 26, org: "Dakar", lvl: 7, fs: 5, desc: "Blouse blanche, badge de l'hopital", don: 1, lic: [1, 0, 0, 1], wl: 0, hp: 92, skin: 9 } }
     };

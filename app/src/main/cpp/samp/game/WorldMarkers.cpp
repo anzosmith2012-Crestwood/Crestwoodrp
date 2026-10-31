@@ -256,6 +256,20 @@ namespace
             dl->AddCircleFilled(P(-3.0f, -2.6f), 1.4f * u, wf, 12);
             dl->AddTriangleFilled(P(-3.0f, -5.4f), P(-4.3f, -2.9f), P(-1.7f, -2.9f), wf);
             break;
+        case 16: // station-service : pompe
+            dl->AddRectFilled(P(-5.0f, -5.6f), P(1.6f, 5.6f), wf, 0.8f * u);
+            dl->AddRectFilled(P(-3.8f, -4.2f), P(0.4f, -1.0f), Col(0, 0, 0, alpha), 0.4f * u);
+            dl->AddLine(P(1.6f, -2.4f), P(4.2f, -2.4f), w, th);
+            dl->AddLine(P(4.2f, -2.4f), P(4.2f, 3.6f), w, th);
+            dl->AddLine(P(4.2f, 3.6f), P(2.8f, 3.6f), w, th);
+            dl->AddLine(P(4.2f, -2.4f), P(5.6f, -4.4f), w, th);
+            break;
+        case 17: // location : cle
+            dl->AddCircle(P(-3.0f, 0.0f), 2.8f * u, w, 20, th * 1.3f);
+            dl->AddLine(P(-0.2f, 0.0f), P(6.0f, 0.0f), w, th * 1.3f);
+            dl->AddLine(P(4.4f, 0.0f), P(4.4f, 2.4f), w, th * 1.1f);
+            dl->AddLine(P(2.4f, 0.0f), P(2.4f, 1.8f), w, th * 1.1f);
+            break;
         default: // epingle
             dl->AddCircleFilled(c, 2.6f * u, wf, 16);
             break;
