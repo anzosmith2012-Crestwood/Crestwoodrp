@@ -52,6 +52,7 @@ public class HudWebView extends WebView {
     }
 
     public void setWheelOpen(boolean value) { wheelOpen = value; }
+    public boolean isFullscreenPage() { return fullscreenPage; }
 
     /** HUD permanent qui recoit aussi les scripts envoyes au panneau (les appels sont tous gardes par "window.X &&"). */
     public void setMirror(HudWebView hud) { mirror = hud; }

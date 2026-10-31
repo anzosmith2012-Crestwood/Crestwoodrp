@@ -25,9 +25,9 @@
     --danger: #ff6b72;
     --success: #73d7a0;
 
-    --radius-xl: 22px;
-    --radius-lg: 14px;
-    --radius-md: 11px;
+    --radius-xl: 4px;
+    --radius-lg: 4px;
+    --radius-md: 4px;
 }
 
 * {
@@ -47,7 +47,7 @@ body {
 body {
     font-family: Arial, Helvetica, sans-serif;
     color: var(--white);
-    background: #101419;
+    background: rgba(16,20,25,0.62);
     user-select: none;
 }
 
@@ -66,7 +66,7 @@ button {
     height: 100vh;
     min-height: 620px;
     overflow: hidden;
-    background: #101419;
+    background: rgba(16,20,25,0.62);
 }
 
 .background-layer {
@@ -173,7 +173,7 @@ button {
     padding: 4px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border-radius: 25px;
+    border-radius: 4px;
     background:
         linear-gradient(
             180deg,
@@ -187,7 +187,7 @@ button {
     position: relative;
     height: 37px;
     padding: 0 13px;
-    border-radius: 20px;
+    border-radius: 4px;
     background: transparent;
     color: rgba(242, 244, 247, 0.68);
     cursor: pointer;
@@ -324,7 +324,7 @@ form {
             rgba(255, 255, 255, 0.025)
         );
     border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 11px;
+    border-radius: 4px;
     font-size: 11px;
     transition:
         border 180ms ease,
@@ -462,7 +462,7 @@ form {
             rgba(255, 255, 255, 0.025)
         );
     border: 1px solid rgba(255, 255, 255, 0.018);
-    border-radius: 11px;
+    border-radius: 4px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -515,7 +515,7 @@ form {
     color: rgba(245, 247, 249, 0.64);
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.085);
-    border-radius: 11px;
+    border-radius: 4px;
     font-size: 9px;
     cursor: pointer;
     transition:
@@ -577,7 +577,7 @@ form {
     min-height: 135px;
     padding: 8px 8px 11px;
     border: 1px solid rgba(255, 255, 255, 0.045);
-    border-radius: 12px;
+    border-radius: 4px;
     background:
         linear-gradient(
             180deg,
@@ -591,7 +591,7 @@ form {
     height: 62px;
     display: block;
     object-fit: cover;
-    border-radius: 6px;
+    border-radius: 4px;
 }
 
 .news-card h3 {
@@ -643,9 +643,9 @@ form {
 .notification {
     padding: 13px 15px;
     border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 9px;
+    border-radius: 4px;
     color: rgba(247, 249, 250, 0.88);
-    background: rgba(12, 16, 20, 0.92);
+    background: rgba(12,16,20,0.59);
     box-shadow: 0 9px 30px rgba(0, 0, 0, 0.26);
     font-size: 10px;
     animation: notificationIn 180ms ease;
@@ -737,7 +737,7 @@ form {
     left: 4px;
     width: calc((100% - 8px) / 3);
     height: 37px;
-    border-radius: 20px;
+    border-radius: 4px;
     background:
         linear-gradient(
             180deg,
@@ -903,7 +903,7 @@ form {
     overflow: hidden;
 
     border: 1px solid rgba(255, 255, 255, 0.055);
-    border-radius: 5px;
+    border-radius: 4px;
 
     background:
         linear-gradient(
@@ -968,7 +968,7 @@ form {
     display: grid;
     place-items: center;
 
-    border-radius: 10px;
+    border-radius: 4px;
     color: var(--notify-color);
 
     border: 2px solid var(--notify-color);
@@ -1129,9 +1129,9 @@ form {
     gap: 8px;
 
     border: 1px solid rgba(183,183,183,0.24);
-    border-radius: 9px;
+    border-radius: 4px;
 
-    background: rgba(15, 18, 21, 0.88);
+    background: rgba(15,18,21,0.58);
     color: rgba(245, 248, 250, 0.88);
 
     font: inherit;
@@ -1149,7 +1149,7 @@ form {
 
 .music-toggle:hover {
     border-color: rgba(183,183,183,0.55);
-    background: rgba(22, 29, 33, 0.94);
+    background: rgba(22,29,33,0.6);
 }
 
 .music-toggle:active {
@@ -1235,7 +1235,7 @@ form {
     gap: 10px;
 
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
+    border-radius: 4px;
 
     background:
         linear-gradient(
@@ -1263,7 +1263,7 @@ form {
     display: grid;
     place-items: center;
 
-    border-radius: 8px;
+    border-radius: 4px;
 
     background:
         radial-gradient(circle at 30% 20%, rgba(197,197,197,0.28), transparent 45%),
@@ -1413,7 +1413,7 @@ form {
     appearance: none;
     -webkit-appearance: none;
 
-    border-radius: 999px;
+    border-radius: 3px;
     background: rgba(255, 255, 255, 0.13);
     outline: none;
     cursor: pointer;
@@ -1501,14 +1501,14 @@ form {
     min-height: 70px !important;
     padding: 8px 9px !important;
     gap: 8px !important;
-    border-radius: 9px !important;
+    border-radius: 4px !important;
 }
 
 .revolt-music-cover {
     width: 44px !important;
     height: 44px !important;
     flex: 0 0 44px !important;
-    border-radius: 7px !important;
+    border-radius: 4px !important;
 }
 
 .revolt-music-note {
@@ -1759,14 +1759,14 @@ html, body { min-height: 100%; height: 100%; }
 .id-label { margin: 10px 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(237,240,244,.5); }
 .id-gender { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .id-gender-btn { height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; color: rgba(242,244,247,.6);
-  background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.11); border-radius: 11px;
+  background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.11); border-radius: 4px;
   font-size: 13px; font-weight: 700; cursor: pointer; transition: border 160ms ease, background 160ms ease, color 160ms ease; }
 .id-gender-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .id-gender-btn.on { color: #fff; border-color: rgba(255,255,255,.55); background: linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); }
 .id-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 .id-row select { width: 100%; height: 46px; padding: 0 12px; color: #f4f6f8; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.11);
-  border-radius: 11px; font-size: 12px; outline: 0; -webkit-appearance: none; appearance: none; }
-.id-row select option { background: #111; color: #f4f6f8; }
+  border-radius: 4px; font-size: 12px; outline: 0; -webkit-appearance: none; appearance: none; }
+.id-row select option { background: rgba(17,17,17,0.62); color: #f4f6f8; }
 .id-other { margin-top: 8px; }
 .hidden-field { display: none; }
 #identityForm .primary-button { margin-top: 14px; }

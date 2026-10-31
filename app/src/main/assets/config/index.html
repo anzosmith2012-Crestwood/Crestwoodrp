@@ -18,7 +18,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:var(--text);
   font-family:"Chalet","Helvetica Neue",Inter,Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
-body{background:linear-gradient(180deg,rgba(0,0,0,.70),rgba(0,0,0,.45) 40%,rgba(0,0,0,.70));
+body{background:linear-gradient(180deg,rgba(0,0,0,0.58),rgba(0,0,0,.45) 40%,rgba(0,0,0,0.58));
   -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 .wrap{position:absolute;inset:0;display:flex;flex-direction:column;padding:3.2vh 4vw 2.6vh}
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 /* onglets */
 .tabs{display:flex;gap:2px;margin-top:2vh}
 .tab{flex:1;padding:1.3vh 8px;background:var(--bg);font-size:clamp(10px,2.6vh,13px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:3px solid transparent;text-align:center}
-.tab.on{background:rgba(0,0,0,.78);color:#fff;border-top-color:#fff}
+.tab.on{background:rgba(0,0,0,0.62);color:#fff;border-top-color:#fff}
 .tab.go{color:#fff}
 .tab.go:active,.tab.quit:active{background:rgba(255,255,255,.12)}
 /* corps */
@@ -53,18 +53,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 .bar i{flex:1;height:clamp(9px,2.2vh,12px);background:var(--seg)}
 .bar i.f{background:#fff}
 .row.on .bar i{background:#bdbdbd}
-.row.on .bar i.f{background:#111}
+.row.on .bar i.f{background:rgba(17,17,17,0.62)}
 .row.btn .vtxt{padding:.6vh 12px;border:1px solid currentColor}
 /* pied */
-.desc{margin-top:2px;background:rgba(0,0,0,.72);padding:1.4vh 16px;font-size:clamp(10px,2.6vh,13px);color:#cfcfcf;min-height:5.6vh;line-height:1.35}
+.desc{margin-top:2px;background:rgba(0,0,0,0.58);padding:1.4vh 16px;font-size:clamp(10px,2.6vh,13px);color:#cfcfcf;min-height:5.6vh;line-height:1.35}
 .foot{display:flex;justify-content:flex-end;gap:18px;margin-top:1.2vh;font-size:clamp(10px,2.5vh,12.5px);font-weight:700;color:#e8e8e8}
 .foot button{display:flex;align-items:center;gap:7px;padding:.6vh 4px}
 .key{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:50%;background:#fff;color:#111;font-size:11px;font-weight:900}
-.toast{position:fixed;left:50%;bottom:11vh;transform:translateX(-50%);background:rgba(0,0,0,.85);border-left:3px solid #fff;padding:9px 18px;font-size:12.5px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:11vh;transform:translateX(-50%);background:rgba(0,0,0,0.68);border-left:3px solid #fff;padding:9px 18px;font-size:12.5px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3)}
 @media (max-height:340px){.wrap{padding:2vh 3vw 1.6vh}.brand small{display:none}}
 </style>
+  <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
 </head>
 <body>

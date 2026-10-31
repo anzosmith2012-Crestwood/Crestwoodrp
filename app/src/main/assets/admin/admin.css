@@ -8,7 +8,7 @@
     --accent:#36d1a0; --accent-ink:#06241a; --accent-soft:#16332b;
     --danger:#ff6370; --danger-soft:#33191d; --warn:#f2b13c;
     --r-admin:#ababab; --r-rcon:#b7b7b7; --r-dev:#ffb454;
-    --radius:8px;
+    --radius:4px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;
@@ -21,7 +21,7 @@ input{font:inherit;color:var(--text)}
 .adm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--scrim);
     padding:env(safe-area-inset-top,0) 1.5vw env(safe-area-inset-bottom,0)}
 .adm-panel{position:relative;width:min(98vw,1040px);height:min(94vh,580px);display:flex;overflow:hidden;
-    background:var(--panel);border:1px solid var(--line-strong);border-radius:12px}
+    background:var(--panel);border:1px solid var(--line-strong);border-radius:4px}
 
 /* ---- Colonne de navigation ---- */
 .adm-rail{width:clamp(128px,17vw,170px);flex:none;display:flex;flex-direction:column;background:var(--rail);border-right:1px solid var(--line)}
@@ -34,14 +34,14 @@ input{font:inherit;color:var(--text)}
 .adm-tab:active{background:var(--raised)}
 .adm-tab.active{background:var(--raised);color:var(--text)}
 .adm-tab.active::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
-.adm-tab-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:11px;line-height:18px;text-align:center;
+.adm-tab-badge{min-width:18px;height:18px;padding:0 5px;border-radius:4px;font-size:11px;line-height:18px;text-align:center;
     background:var(--danger);color:#fff;font-weight:800}
 
 /* ---- Zone principale ---- */
 .adm-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
 .adm-head{display:flex;align-items:center;gap:10px;padding:clamp(6px,1.6vh,10px) 14px;border-bottom:1px solid var(--line)}
 .adm-count{flex:1;min-width:0;margin:0;font-size:clamp(12px,3vh,14px);font-weight:600;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adm-role{flex:none;white-space:nowrap;font-size:clamp(11px,2.7vh,12px);font-weight:700;padding:3px 10px;border-radius:6px;
+.adm-role{flex:none;white-space:nowrap;font-size:clamp(11px,2.7vh,12px);font-weight:700;padding:3px 10px;border-radius:4px;
     border:1px solid var(--line-strong);color:var(--soft)}
 .adm-role.r1{color:var(--r-admin);border-color:var(--r-admin)}
 .adm-role.r2{color:var(--r-rcon);border-color:var(--r-rcon)}
@@ -69,12 +69,12 @@ input{font:inherit;color:var(--text)}
 .adm-row-main{flex:1;min-width:0}
 .adm-row-name{font-weight:600;font-size:clamp(12px,3.1vh,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adm-row-sub{font-size:clamp(10px,2.4vh,11.5px);color:var(--muted);margin-top:1px}
-.adm-tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;border:1px solid currentColor;flex:none}
+.adm-tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;border:1px solid currentColor;flex:none}
 .adm-tag.r1{color:var(--r-admin)} .adm-tag.r2{color:var(--r-rcon)} .adm-tag.r3{color:var(--r-dev)}
 .adm-empty{margin:auto;color:var(--muted);font-size:13px;text-align:center;padding:20px;line-height:1.45}
 
 .adm-detail{flex:1;min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
-.adm-card{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:clamp(8px,2vh,12px) 14px}
+.adm-card{background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:clamp(8px,2vh,12px) 14px}
 .adm-card h3{margin:0 0 8px;font-size:clamp(12px,3vh,13.5px);font-weight:700;color:var(--soft)}
 .adm-who{display:flex;align-items:center;gap:12px}
 .adm-who .adm-av{width:clamp(38px,10vh,48px);height:clamp(38px,10vh,48px);font-size:clamp(14px,3.8vh,18px)}
@@ -106,7 +106,7 @@ input{font:inherit;color:var(--text)}
 .adm-inline{display:flex;gap:8px;margin-top:6px}
 .adm-inline .adm-btn{white-space:nowrap;flex:none}
 .adm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.adm-chip{padding:clamp(5px,1.2vh,7px) 11px;border-radius:6px;font-size:clamp(11px,2.8vh,12.5px);font-weight:600;
+.adm-chip{padding:clamp(5px,1.2vh,7px) 11px;border-radius:4px;font-size:clamp(11px,2.8vh,12.5px);font-weight:600;
     background:var(--field);border:1px solid var(--line-strong);color:var(--soft)}
 .adm-chip:active{background:var(--line)}
 .adm-chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
@@ -116,7 +116,7 @@ input{font:inherit;color:var(--text)}
     font-size:clamp(12px,3vh,13.5px);font-weight:600;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);z-index:5}
 .adm-toast.err{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
 .adm-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--scrim);z-index:10}
-.adm-modal-card{width:min(88vw,420px);padding:16px;border-radius:12px;background:var(--panel);border:1px solid var(--line-strong);
+.adm-modal-card{width:min(88vw,420px);padding:16px;border-radius:4px;background:var(--panel);border:1px solid var(--line-strong);
     display:flex;flex-direction:column;gap:10px}
 .adm-modal-card h2{margin:0;font-size:clamp(15px,3.8vh,18px);font-weight:700}
 .adm-modal-card p{margin:0;font-size:clamp(12px,3vh,13.5px);color:var(--muted);line-height:1.4}
@@ -156,8 +156,8 @@ input{font:inherit;color:var(--text)}
 .adm-rep-filter .adm-chip{margin:0}
 .adm-rep-row .adm-av{background:rgba(255,255,255,0.075);color:var(--r-rcon)}
 .adm-rep-row.wait .adm-av{background:#3a2d12;color:var(--warn)}
-.adm-rep-unread{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
-.adm-rep-state{font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;flex:none;border:1px solid var(--warn);color:var(--warn)}
+.adm-rep-unread{min-width:18px;height:18px;padding:0 5px;border-radius:4px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.adm-rep-state{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;flex:none;border:1px solid var(--warn);color:var(--warn)}
 .adm-rep-state.on{border-color:var(--r-rcon);color:var(--r-rcon)}
 .adm-rep-detail{gap:8px}
 .adm-rep-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -169,10 +169,10 @@ input{font:inherit;color:var(--text)}
 .adm-rep-m{max-width:84%;display:flex;flex-direction:column;gap:2px}
 .adm-rep-m .who{font-size:clamp(10px,2.3vh,11px);color:var(--muted);font-weight:600}
 .adm-rep-m .who time{font-weight:500;margin-left:6px}
-.adm-rep-m p{margin:0;padding:7px 11px;border-radius:10px 10px 10px 3px;font-size:clamp(12px,3vh,13.5px);line-height:1.4;
+.adm-rep-m p{margin:0;padding:7px 11px;border-radius:4px 4px 4px 3px;font-size:clamp(12px,3vh,13.5px);line-height:1.4;
     user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;background:var(--field);border:1px solid var(--line)}
 .adm-rep-m.staff{align-self:flex-end;align-items:flex-end}
-.adm-rep-m.staff p{background:var(--accent-soft);border-color:var(--accent);border-radius:10px 10px 3px 10px}
+.adm-rep-m.staff p{background:var(--accent-soft);border-color:var(--accent);border-radius:4px 4px 3px 4px}
 .adm-rep-m.staff .who{color:var(--accent)}
 .adm-rep-m.sys{align-self:center;align-items:center;max-width:94%}
 .adm-rep-m.sys p{background:transparent;border:0;color:var(--muted);font-size:clamp(11px,2.5vh,12px);text-align:center;padding:2px 6px}
@@ -193,7 +193,7 @@ input{font:inherit;color:var(--text)}
 .adm-cmd-form .adm-btn{flex:none;white-space:nowrap;padding:clamp(6px,1.4vh,8px) 14px}
 .adm-select{appearance:none;-webkit-appearance:none;padding-right:28px!important;color:var(--text);
     background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%238d95a4' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 8px center/14px}
-.adm-select option{background:#15171c;color:#eceef2}
+.adm-select option{background:rgba(21,23,28,0.62);color:#eceef2}
 
 @media (max-width:760px){.adm-rail{width:112px}.adm-count{font-size:12px}.adm-list-wrap{width:42%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

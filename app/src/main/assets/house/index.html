@@ -13,7 +13,7 @@
 <style>
   .view { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1.4vw; }
   .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; padding: 2vh 1.4vw; text-align: center; overflow: hidden; }
-  .hero::before { content: ""; position: absolute; inset: 0; border-radius: 18px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 22%, transparent), transparent 62%); pointer-events: none; }
+  .hero::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 22%, transparent), transparent 62%); pointer-events: none; }
   .house-art { position: relative; width: clamp(90px, 30vh, 150px); aspect-ratio: 1; }
   .house-art svg { width: 100%; height: 100%; }
   .hero h2 { position: relative; font-size: clamp(17px, 4.4vh, 24px); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -22,18 +22,18 @@
   .hero .chips { position: relative; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .side { display: flex; flex-direction: column; gap: 1.2vh; padding: 1.8vh 1.4vw; }
   .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .fact { padding: 1vh 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); }
+  .fact { padding: 1vh 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); }
   .fact small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
   .fact b { display: block; margin-top: 3px; font-size: clamp(13px, 3vh, 16px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .safe { display: flex; flex-direction: column; gap: 8px; padding: 1.2vh 12px; border-radius: 14px; border: 1px solid rgba(245, 196, 81, 0.35); background: linear-gradient(90deg, rgba(245, 196, 81, 0.1), rgba(255, 255, 255, 0.02)); }
+  .safe { display: flex; flex-direction: column; gap: 8px; padding: 1.2vh 12px; border-radius: 4px; border: 1px solid rgba(245, 196, 81, 0.35); background: linear-gradient(90deg, rgba(245, 196, 81, 0.1), rgba(255, 255, 255, 0.02)); }
   .safe .row { display: flex; gap: 8px; align-items: center; }
   .safe h3 { font-size: 11px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); display: flex; justify-content: space-between; }
   .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
   .list { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; align-content: start; padding: 1.6vh 1.2vw; }
-  .card { display: flex; align-items: center; gap: 10px; padding: 1.2vh 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); }
+  .card { display: flex; align-items: center; gap: 10px; padding: 1.2vh 12px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); }
   .card.mine { border-color: rgba(133,133,133,0.45); background: linear-gradient(90deg, rgba(133,133,133,0.12), rgba(255, 255, 255, 0.03)); }
-  .card .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(163,163,163,0.15); }
+  .card .ic { flex: none; width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; background: rgba(163,163,163,0.15); }
   .card.mine .ic { background: rgba(133,133,133,0.18); }
   .card .ic svg { width: 22px; height: 22px; fill: var(--text); }
   .card .t { flex: 1; min-width: 0; }
@@ -50,6 +50,7 @@
   .safe.auction .field { flex: 1; min-width: 0; }
 </style>
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
+  <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
 </head>
 <body>

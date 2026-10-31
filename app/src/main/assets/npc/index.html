@@ -23,7 +23,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-fam
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* bandes cinema */
-.bar{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:1;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
+.bar{position:fixed;left:0;right:0;height:9vh;background:rgba(0,0,0,0.62);z-index:1;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
 .bar.top{top:0;transform:translateY(-100%)}
 .bar.bot{bottom:0;transform:translateY(100%)}
 body.on .bar{transform:none}
@@ -32,8 +32,8 @@ body.on .bar{transform:none}
 .box{position:fixed;left:50%;bottom:calc(9vh + 2.4vh);z-index:2;width:min(92vw,860px);
   transform:translate(-50%,30px);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.1),opacity .25s;
   display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(10px,2vw,18px);align-items:start;
-  padding:clamp(12px,2.6vh,20px) clamp(14px,2.4vw,22px);border-radius:22px;
-  background:linear-gradient(180deg,rgba(54,56,65,.96),rgba(42,44,52,.97));border:1px solid var(--line);
+  padding:clamp(12px,2.6vh,20px) clamp(14px,2.4vw,22px);border-radius:4px;
+  background:linear-gradient(180deg,rgba(54,56,65,0.62),rgba(42,44,52,0.62));border:1px solid var(--line);
   box-shadow:0 22px 60px rgba(0,0,0,.55)}
 body.on .box{transform:translate(-50%,0);opacity:1}
 
@@ -44,23 +44,24 @@ body.on .box{transform:translate(-50%,0);opacity:1}
 .who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .name{font-size:clamp(15px,3.4vh,20px);font-weight:800;letter-spacing:.02em}
 .role{font-size:clamp(10px,2.2vh,12px);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);
-  padding:3px 9px;border-radius:999px;background:rgba(139,139,139,0.14)}
+  padding:3px 9px;border-radius:3px;background:rgba(139,139,139,0.14)}
 .text{margin-top:6px;min-height:2.8em;font-size:clamp(12px,2.9vh,16px);line-height:1.45;color:var(--soft)}
 .text .cur{display:inline-block;width:.5em;animation:blink 1s steps(1) infinite;color:var(--blue)}
 @keyframes blink{50%{opacity:0}}
 
 .choices{grid-column:1 / -1;display:flex;gap:clamp(8px,1.4vw,12px);margin-top:clamp(4px,1vh,8px)}
 .choice{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:clamp(42px,9vh,54px);padding:0 16px;
-  border-radius:16px;background:var(--card);font-weight:800;font-size:clamp(12px,2.8vh,15px);letter-spacing:.04em;
+  border-radius:4px;background:var(--card);font-weight:800;font-size:clamp(12px,2.8vh,15px);letter-spacing:.04em;
   transition:transform .12s,background .15s;opacity:0;transform:translateY(8px)}
 .choice.show{opacity:1;transform:none;transition:opacity .25s,transform .25s}
 .choice:active{transform:scale(.97)}
 .choice.primary{background:var(--blue);box-shadow:0 8px 20px rgba(139,139,139,0.35)}
 .choice.cancel{background:rgba(255,255,255,.08);color:var(--soft)}
-.choice .sub{font-size:.82em;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.22)}
+.choice .sub{font-size:.82em;font-weight:700;padding:3px 9px;border-radius:3px;background:rgba(0,0,0,.22)}
 .choice svg{width:1.3em;height:1.3em;flex:none}
 </style>
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
+  <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
 </head>
 <body>

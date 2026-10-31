@@ -72,6 +72,16 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private HudWebView hudPanel;
     private String hudMainUrl;
     private static final String HUD_PAGE = "file:///android_asset/hud/index.html";
+    // [panneaux] fond = image du jeu reduite + floutee, rafraichie pendant qu'un panneau plein ecran est ouvert
+    // (le flou CSS d'une WebView ne voit pas le jeu : il est dessine sur une autre surface, derriere)
+    private android.widget.ImageView backdropView;
+    private final android.graphics.Bitmap[] backdropBmp = new android.graphics.Bitmap[2];
+    private int backdropIdx;
+    private boolean backdropRunning;
+    private boolean backdropBusy;
+    private final android.os.Handler backdropHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable backdropTick = this::captureBackdrop;
+    private static final long BACKDROP_INTERVAL_MS = 180;   // ~5 images / s : le jeu "vit" derriere le panneau
     private EditText chatInput;
     private boolean configOpen;
     private boolean pharmacyOpen;
@@ -698,6 +708,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         super.onResume();
         if (hudPanel != null) hudPanel.onResume();
         if (hudMain != null) hudMain.onResume();
+        if (hudPanel != null && hudWebView == hudPanel && hudPanel.isFullscreenPage()) startBackdrop();
         if (hudWebView != null) {
             hudWebView.setVisibility(View.VISIBLE);
             hudWebView.evaluateJavascript("window.HudBridge && HudBridge.setVisible(true)", null);
@@ -711,6 +722,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.evaluateJavascript("window.HudBridge && HudBridge.setVisible(false)", null);
             if (hudPanel != null) hudPanel.onPause();
             if (hudMain != null) hudMain.onPause();
+            stopBackdrop();
         }
         super.onPause();
     }
@@ -725,6 +737,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
         if (hudWebView != null) {
+            stopBackdrop();
             for (HudWebView v : new HudWebView[] { hudPanel, hudMain }) {
                 if (v == null) continue;
                 v.setMirror(null);
@@ -1016,6 +1029,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             hudMain.resetHudMode();
             hudMain.setVisibility(View.VISIBLE);
+            stopBackdrop();
             if (HUD_PAGE.equals(hudMainUrl)) {
                 if (fromPanel) onHudShownAgain();
                 return;
@@ -1035,6 +1049,87 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudPanel.setVisibility(View.VISIBLE);
         hudPanel.loadUrl(url);
         hudMain.setVisibility(View.INVISIBLE);   // reste charge (pas de rechargement a la fermeture)
+        // fond flou seulement pour les panneaux plein ecran (pas les vetements / la camera / le telephone)
+        if (hudPanel.isFullscreenPage()) startBackdrop(); else stopBackdrop();
+    }
+
+    // ---------------- fond flou des panneaux ----------------
+    private void ensureBackdrop() {
+        if (backdropView != null || hudMain == null) return;
+        android.view.ViewParent parent = hudMain.getParent();
+        if (!(parent instanceof android.view.ViewGroup)) return;
+        android.view.ViewGroup group = (android.view.ViewGroup) parent;
+        backdropView = new android.widget.ImageView(this);
+        backdropView.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        backdropView.setClickable(false);
+        backdropView.setFocusable(false);
+        backdropView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        backdropView.setVisibility(View.GONE);
+        // assombrit legerement le jeu pour que le texte des panneaux reste lisible
+        backdropView.setColorFilter(0x66000000, android.graphics.PorterDuff.Mode.SRC_ATOP);
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            backdropView.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                    18f, 18f, android.graphics.Shader.TileMode.CLAMP));
+        }
+        // juste SOUS le HUD (donc sous les panneaux), au-dessus de la surface du jeu
+        group.addView(backdropView, group.indexOfChild(hudMain), new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private void startBackdrop() {
+        ensureBackdrop();
+        if (backdropView == null) return;
+        if (!backdropRunning) {
+            backdropRunning = true;
+            backdropHandler.removeCallbacks(backdropTick);
+            backdropHandler.post(backdropTick);
+        }
+    }
+
+    private void stopBackdrop() {
+        backdropRunning = false;
+        backdropHandler.removeCallbacks(backdropTick);
+        if (backdropView != null) {
+            backdropView.setVisibility(View.GONE);
+            backdropView.setImageDrawable(null);
+        }
+    }
+
+    private void captureBackdrop() {
+        if (!backdropRunning || backdropView == null) return;
+        if (backdropBusy) { backdropHandler.postDelayed(backdropTick, BACKDROP_INTERVAL_MS); return; }
+        View gv = GetSurfaceView();
+        if (!(gv instanceof SurfaceView) || gv.getWidth() <= 0 || gv.getHeight() <= 0
+                || !((SurfaceView) gv).getHolder().getSurface().isValid()) {
+            backdropHandler.postDelayed(backdropTick, 500);
+            return;
+        }
+        // image 10x plus petite : copie rapide, et l'agrandissement la rend deja floue (anciens Android)
+        final int div = android.os.Build.VERSION.SDK_INT >= 31 ? 6 : 10;
+        final int w = Math.max(16, gv.getWidth() / div), h = Math.max(9, gv.getHeight() / div);
+        final int slot = backdropIdx ^ 1;   // double tampon : on n'ecrit jamais dans l'image affichee
+        android.graphics.Bitmap bmp = backdropBmp[slot];
+        if (bmp == null || bmp.getWidth() != w || bmp.getHeight() != h) {
+            bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+            backdropBmp[slot] = bmp;
+        }
+        final android.graphics.Bitmap target = bmp;
+        backdropBusy = true;
+        try {
+            android.view.PixelCopy.request((SurfaceView) gv, target, result -> {
+                backdropBusy = false;
+                if (!backdropRunning || backdropView == null) return;
+                if (result == android.view.PixelCopy.SUCCESS) {
+                    backdropIdx = slot;
+                    backdropView.setImageBitmap(target);
+                    if (backdropView.getVisibility() != View.VISIBLE) backdropView.setVisibility(View.VISIBLE);
+                }
+                backdropHandler.postDelayed(backdropTick, BACKDROP_INTERVAL_MS);
+            }, backdropHandler);
+        } catch (Throwable error) {
+            backdropBusy = false;
+            Log.w(TAG, "[panneau] capture du jeu impossible : " + error);
+            backdropRunning = false;
+        }
     }
 
     private void rebuildWebLayers() {
@@ -1050,6 +1145,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 Log.e(TAG, "[webview] destruction", error);
             }
         }
+        stopBackdrop();
+        if (backdropView != null && backdropView.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) backdropView.getParent()).removeView(backdropView);
+        }
+        backdropView = null;
         hudWebView = null; hudMain = null; hudPanel = null; hudMainUrl = null;
         initializeHudWebView();
     }

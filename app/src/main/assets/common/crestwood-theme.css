@@ -38,7 +38,7 @@ html[data-th="grey"] .card{ border:1px solid var(--cw-line); box-shadow:0 10px 2
 html[data-th]{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 html[data-th] ::selection{ background:rgba(133,133,133,0.45); color:#fff; }
 html[data-th] ::-webkit-scrollbar{ width:6px; height:6px; }
-html[data-th] ::-webkit-scrollbar-thumb{ background:rgba(186,186,186,0.32); border-radius:6px; }
+html[data-th] ::-webkit-scrollbar-thumb{ background:rgba(186,186,186,0.32); border-radius:4px; }
 html[data-th] ::-webkit-scrollbar-track{ background:transparent; }
 html[data-th] button{ transition:transform .12s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease; }
 html[data-th] button:active:not(:disabled){ transform:scale(.97); }
@@ -149,12 +149,12 @@ html[data-th] :is(.sh-card.on,.sh-card.sel,.sh-card.active,.slot.on,.slot.sel,.s
 /* ---- puces / étiquettes / segments ---- */
 html[data-th] :is(.sh-tag,.pl-tag,.jb-tag,.inv-tag,.sh-badge,.rp-badge,.badge,.pl-chip,.lk-chip,.sh-chip){
   border:1px solid var(--cw-line-strong) !important; background:rgba(133,133,133,0.16) !important;
-  color:#dfdfdf !important; border-radius:999px; letter-spacing:.08em; font-weight:800;
+  color:#dfdfdf !important; border-radius:3px; letter-spacing:.08em; font-weight:800;
 }
 html[data-th] :is(.sh-seg,.lk-seg){
-  background:rgba(0,0,0,0.468) !important; border:1px solid var(--cw-line) !important; border-radius:999px; padding:3px;
+  background:rgba(0,0,0,0.468) !important; border:1px solid var(--cw-line) !important; border-radius:3px; padding:3px;
 }
-html[data-th] :is(.sh-seg-btn,.lk-seg-btn){border-radius:999px}
+html[data-th] :is(.sh-seg-btn,.lk-seg-btn){border-radius:3px}
 html[data-th] :is(.sh-seg-btn,.lk-seg-btn):is(.on,.active,[aria-selected="true"]){
   background:var(--cw-btn) !important; color:#fff !important; box-shadow:0 3px 12px rgba(103,103,103,0.5);
 }
@@ -165,7 +165,7 @@ html[data-th] :is(.sh-cat,.ix-tab,.rp-cat):is(.on,.active,[aria-selected="true"]
 
 /* ---- champs de saisie ---- */
 html[data-th] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,.dg-input,.dg-search,.rp-input,.rp-field){
-  background:rgba(0,0,0,0.484) !important; border:1px solid var(--cw-line) !important; border-radius:12px; color:var(--cw-text) !important;
+  background:rgba(0,0,0,0.484) !important; border:1px solid var(--cw-line) !important; border-radius:4px; color:var(--cw-text) !important;
   transition:border-color .15s, box-shadow .15s;
 }
 html[data-th] :is(input,textarea,select):focus{
@@ -176,7 +176,7 @@ html[data-th] input[type=range]{accent-color:var(--cw-blue)}
 /* ---- toasts : pastille verre lumineuse ---- */
 html[data-th] :is(.sh-toast,.pl-toast,.lk-toast,.inv-toast,.rp-toast,.jb-toast,.toast){
   background:rgba(0,0,0,0.586) !important; border:1px solid var(--cw-line-strong) !important; color:#fff !important;
-  border-radius:999px !important; box-shadow:0 10px 30px rgba(0,0,0,.5), 0 0 24px rgba(133,133,133,0.3) !important; font-weight:700;
+  border-radius:3px !important; box-shadow:0 10px 30px rgba(0,0,0,.5), 0 0 24px rgba(133,133,133,0.3) !important; font-weight:700;
 }
 
 /* ---- listes : apparition en cascade ---- */
@@ -190,7 +190,7 @@ html[data-th] :is(.sh-grid,.inv-grid,.lk-options,.rp-cats,.dg-rows,.dg-list,.ix-
 html[data-th] :is(.sh-grid,.inv-grid,.lk-options,.rp-cats,.dg-rows,.dg-list,.ix-list,.list,.grid,.rows,.board) > *:nth-child(n+6){animation-delay:.2s}
 
 /* ---- panels "gris" : navigation latérale et accents ---- */
-html[data-th="grey"] .nav button{border-radius:12px; transition:background .15s,color .15s,box-shadow .15s}
+html[data-th="grey"] .nav button{border-radius:4px; transition:background .15s,color .15s,box-shadow .15s}
 html[data-th="grey"] .nav button:is(.on,.active,[aria-selected="true"]){
   background:linear-gradient(145deg,rgba(133,133,133,0.42),rgba(103,103,103,0.22)) !important; color:#fff !important;
   box-shadow:0 0 0 1px var(--cw-line-strong) inset, 0 6px 18px rgba(103,103,103,0.3);

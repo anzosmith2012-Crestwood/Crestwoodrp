@@ -16,7 +16,6 @@
 #include "game/Collision/ColStore.h"
 #include "IplStore.h"
 #include "Camera.h"
-#include "Renderer.h"
 #include <algorithm>
 #include <functional>
 #include <vector>
@@ -26,6 +25,10 @@ extern UI *pUI;
 
 bool CStreaming::TryLoadModel(int modelId) {
     FLog("TryLoadModel %d", modelId);
+
+    // Force streaming to always be active
+    ms_disableStreaming = false;
+
     if(!CStreaming::GetInfo(modelId).IsLoaded()) {
         FLog("TryLoadModel 1");
         CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
@@ -101,6 +104,9 @@ void CStreaming::SetModelIsDeletable(int32 modelId) {
 void CStreaming::RemoveModel(int32 modelId) {
     if(modelId == MODEL_MALE01)
         return;
+
+    // Force streaming to always be active
+    ms_disableStreaming = false;
 
     CStreamingInfo& streamingInfo = GetInfo(modelId);
     if (streamingInfo.m_nLoadState == LOADSTATE_NOT_LOADED)
@@ -299,6 +305,9 @@ void CStreaming::InitImageList() {
 // Request a given model to be loaded.
 // Can be called on an already requested model to add `PRIORITY_REQUEST` flag
 void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
+    // Force streaming to always be active
+    ms_disableStreaming = false;
+
     CStreamingInfo& info = GetInfo(modelId);
 
     switch (info.m_nLoadState) {
@@ -378,10 +387,16 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
 }
 
 void CStreaming::AddLodsToRequestList(const CVector* point, int32 streamingFlags) {
+    // Force streaming to always be active
+    ms_disableStreaming = false;
+
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D0C00 + 1 : 0x392B6C), point, streamingFlags);
 }
 
 void CStreaming::AddModelsToRequestList(const CVector* point, int32 streamingFlags) {
+    // Force streaming to always be active
+    ms_disableStreaming = false;
+
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D0900 + 1 : 0x392874), point, streamingFlags);
 }
 
@@ -407,22 +422,13 @@ void CStreaming::Update() {
     const double deltaTime = currentTimeInSeconds - previousTime;
     previousTime = currentTimeInSeconds;
     const double clampedDeltaTime = std::min(0.1, deltaTime);
-    TextureDatabaseRuntime::UpdateStreaming(clampedDeltaTime, true);
+    // Avoid aggressively flushing streamed textures each frame; this can evict UI atlases (buttons)
+    TextureDatabaseRuntime::UpdateStreaming(clampedDeltaTime, false);
 
     CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
 
     const auto& camPos = TheCamera.GetPosition();
     const float fCamDistanceToGroundZ = camPos.z - TheCamera.CalculateGroundHeight(eGroundHeightType::ENTITY_BB_BOTTOM);
-    if (!ms_disableStreaming && !CRenderer::m_loadingPriority) {
-        if (fCamDistanceToGroundZ >= 50.0f) {
-            if (CGame::CanSeeOutSideFromCurrArea()) {
-                AddLodsToRequestList(&camPos, 0);
-            }
-        }
-        else if (CRenderer::ms_bRenderOutsideTunnels) {
-            AddModelsToRequestList(&camPos, 0);
-        }
-    }
 
 //    if (CTimer::GetFrameCounter() % 128 == 106) {
 //        m_bBoatsNeeded = false;
@@ -495,6 +501,9 @@ void CStreaming::LoadRequestedModels() {
 // streaming channel within CStreaming::ms_channel which is 1 (second streaming channel).
 void CStreaming::LoadAllRequestedModels(bool bOnlyPriorityRequests) {
    static bool m_bLoadingAllRequestedModels{};
+
+    // Force streaming to always be active
+    ms_disableStreaming = false;
 
     if (m_bLoadingAllRequestedModels) {
         return;
@@ -856,6 +865,7 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
                 || info.IsMissionOrGameRequired() /* failed, lets check if its absolutely mission critical */
                     ) {
                 if (!IsModelIPL(modelId)) {
+
                     MakeSpaceFor(info.GetCdSize() * STREAMING_SECTOR_SIZE); // IPL's dont require any memory themselves
                 }
                 const auto bufferOffsetInSectors = ch.modelStreamingBufferOffsets[i];
@@ -915,7 +925,6 @@ void CStreaming::FinishLoadingLargeFile(uint8* pFileBuffer, int32 modelId) {
 void CStreaming::RetryLoadFile(int32 chIdx) {
     CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D2314 + 1 : 0x394220), chIdx);
 }
-
 
 // [Crestwood] Memoire de streaming. Par defaut GTA mobile ne reserve que 50 Mo (15 Mo si IsLowSpecDevice) :
 // le jeu jette alors les modeles en permanence et les objets du mapping DISPARAISSENT (surtout sur les

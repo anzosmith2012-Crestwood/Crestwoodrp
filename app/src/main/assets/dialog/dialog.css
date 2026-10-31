@@ -18,7 +18,7 @@ button{border:0;background:none;cursor:pointer}
 @keyframes dgFade{from{opacity:0}to{opacity:1}}
 .dg.kb{align-items:flex-start;padding-top:2vh}
 .dg-card{position:relative;display:flex;flex-direction:column;min-width:min(86vw,340px);max-width:min(92vw,680px);max-height:92vh;
-    border-radius:16px;overflow:hidden;border:1px solid var(--line-strong);
+    border-radius:4px;overflow:hidden;border:1px solid var(--line-strong);
     background:radial-gradient(120% 60% at 100% 0,rgba(133,133,133,0.16),transparent 60%),linear-gradient(180deg,rgba(0,0,0,0.606),rgba(0,0,0,0.614));
     box-shadow:0 22px 70px rgba(0,0,0,0.52),0 0 0 1px rgba(103,103,103,0.14),inset 0 1px 0 rgba(255,255,255,.06);
     animation:dgIn .18s cubic-bezier(.2,.9,.3,1.2)}
@@ -28,7 +28,7 @@ button{border:0;background:none;cursor:pointer}
 
 .dg-head{display:flex;align-items:center;gap:10px;padding:1.5vh 10px 1.3vh 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
 .dg-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--blue);box-shadow:0 0 12px var(--blue)}
-.dg-logo{width:clamp(22px,5.6vh,28px);height:clamp(22px,5.6vh,28px);flex:none;display:grid;place-items:center;border-radius:8px;color:var(--sky);
+.dg-logo{width:clamp(22px,5.6vh,28px);height:clamp(22px,5.6vh,28px);flex:none;display:grid;place-items:center;border-radius:4px;color:var(--sky);
     background:rgba(133,133,133,0.16);border:1px solid var(--line-strong);box-shadow:0 0 14px rgba(133,133,133,0.25)}
 .dg-logo svg{width:60%;height:60%}
 .dg-x{margin-left:auto;width:clamp(26px,6.4vh,32px);height:clamp(26px,6.4vh,32px);flex:none;border-radius:50%;font-size:13px;color:var(--muted);
@@ -43,17 +43,17 @@ button{border:0;background:none;cursor:pointer}
 .dg-text:empty{display:none}
 
 .dg-input{position:relative;display:block}
-.dg-input input{width:100%;padding:1.4vh 44px 1.4vh 12px;border-radius:11px;font-size:clamp(12px,3.1vh,15px);
+.dg-input input{width:100%;padding:1.4vh 44px 1.4vh 12px;border-radius:4px;font-size:clamp(12px,3.1vh,15px);
     background:rgba(255,255,255,.06);border:1px solid var(--line-strong);outline:none;-webkit-user-select:text;user-select:text}
 .dg-input input:focus{border-color:var(--blue);background:rgba(133,133,133,0.1);box-shadow:0 0 0 3px rgba(133,133,133,0.18)}
-.dg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:9px;font-size:16px;opacity:.75}
+.dg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:4px;font-size:16px;opacity:.75}
 .dg-eye.on{opacity:1;color:var(--sky)}
 
-.dg-search input{width:100%;padding:1vh 12px;border-radius:10px;font-size:clamp(11px,2.7vh,13px);
+.dg-search input{width:100%;padding:1vh 12px;border-radius:4px;font-size:clamp(11px,2.7vh,13px);
     background:rgba(255,255,255,.05);border:1px solid var(--line);outline:none;-webkit-user-select:text;user-select:text}
 .dg-search input:focus{border-color:var(--blue)}
 
-.dg-list{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:12px;border:1px solid var(--line);overflow:hidden;
+.dg-list{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:4px;border:1px solid var(--line);overflow:hidden;
     background:rgba(255,255,255,.02)}
 .dg-rows{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dg-row{position:relative;display:grid;grid-template-columns:var(--cols,1fr) 14px;gap:14px;align-items:center;min-height:clamp(34px,9vh,44px);padding:1.1vh 12px 1.1vh 16px;
@@ -74,7 +74,7 @@ button{border:0;background:none;cursor:pointer}
 
 .dg-foot{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:1.2vh 16px 1.6vh;border-top:1px solid var(--line)}
 .dg-hint{margin-right:auto;font-size:clamp(9px,2.3vh,11px);color:var(--muted)}
-.dg-btn{min-width:min(30vw,130px);padding:1.4vh 18px;border-radius:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;
+.dg-btn{min-width:min(30vw,130px);padding:1.4vh 18px;border-radius:4px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;
     font-size:clamp(10.5px,2.7vh,13px)}
 .dg-btn.primary{color:#fff;background:linear-gradient(180deg,#919191,#676767);box-shadow:0 6px 18px rgba(103,103,103,0.42),inset 0 1px 0 rgba(255,255,255,.25)}
 .dg-btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line-strong)}

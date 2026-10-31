@@ -96,9 +96,22 @@ void CTimer::Stop()
     CTimer::m_snPreviousTimeInMillisecondsNonClipped = CTimer::m_snTimeInMillisecondsNonClipped;
 }
 
+// [CAMPINA] Le menu pause du GTA mobile (gMobileMenu, objet construit dans le .bss : 32 bits 0x6E0074,
+// 64 bits 0x8BE780) garde une pile d'ecrans : [0x24] = nombre d'ecrans, [0x30] = ecran en attente.
+// S'il reste un ecran, le jeu n'appelle pas EndUserPause au retour et reste bloque dans le menu.
+// On vide la pile, seulement en partie (SA-MP connecte) : au titre / chargement le menu est legitime.
+static void ClearMobileMenuScreens()
+{
+    if (!pNetGame) return;
+    uint8_t* menu = (uint8_t*)(g_libGTASA + (VER_x32 ? 0x6E0074 : 0x8BE780));
+    *(uint32_t*)(menu + 0x24) = 0;    // nombre d'ecrans
+    *(void**)(menu + 0x30) = nullptr; // ecran en attente
+}
+
 // 0x561AF0
 void CTimer::StartUserPause()
 {
+    ClearMobileMenuScreens();
     if (pUI) pUI->setVisible(false);
 
     if(pJavaWrapper && pNetGame)
@@ -112,6 +125,9 @@ void CTimer::StartUserPause()
 void CTimer::EndUserPause()
 {
     // process resume event
+    ClearMobileMenuScreens();
+    // au retour d'arriere-plan, relache tout toucher reste "appuye" (sinon le radar natif peut se rouvrir)
+    if (pNetGame) ((void(*)(int, int, int, int))(g_libGTASA + (VER_x32 ? 0x00269740 + 1 : 0x31EC0C)))(1, 0, 0, 0);
     if (pUI) pUI->setVisible(true);
     if(pJavaWrapper && pNetGame)
     {

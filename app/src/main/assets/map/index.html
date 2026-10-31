@@ -22,7 +22,7 @@
 
   .glass {
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 14px;
+    border-radius: 4px;
     background: rgba(255, 255, 255, 0.05);
   }
 
@@ -43,7 +43,7 @@
 
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip {
-    padding: 6px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 600; color: #fff;
+    padding: 6px 9px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06);
   }
   .chip:active { background: rgba(0, 245, 225, 0.18); border-color: rgba(0, 245, 225, 0.75); }
@@ -52,11 +52,11 @@
   .legend span { display: flex; align-items: center; gap: 7px; }
   .legend i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; }
 
-  .coords { padding: 6px 8px; border-radius: 10px; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.8); background: rgba(0,0,0,.22); }
+  .coords { padding: 6px 8px; border-radius: 4px; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.8); background: rgba(0,0,0,.22); }
   .coords b { color: #b3b3b3; }
 
   .btn {
-    width: 100%; padding: 10px 8px; border-radius: 10px; font: 800 12px/1 inherit; letter-spacing: .04em; text-transform: uppercase; color: #fff;
+    width: 100%; padding: 10px 8px; border-radius: 4px; font: 800 12px/1 inherit; letter-spacing: .04em; text-transform: uppercase; color: #fff;
     border: 1px solid rgba(0, 245, 225, 0.75); background: rgba(0, 245, 225, 0.2);
   }
   .btn.ghost { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.06); font-weight: 700; }
@@ -82,7 +82,7 @@
   .pin.gps .dot { width: 14px; height: 14px; background: #ffb454; box-shadow: 0 0 0 3px rgba(255,180,84,.35), 0 0 12px #ffb454; }
   .pin.blip img { display: block; width: 20px; height: 20px; margin: 0 auto; filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px rgba(0,0,0,.8)); }
   .pin[hidden] { display: none; }
-  .mapbox { background: #0b0b0d; }
+  .mapbox { background: rgba(11,11,13,0.62); }
 
   /* Itineraire GPS (violet, style GTA V) */
   #routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -91,29 +91,30 @@
   #routes .main { stroke: #8a8a8a; }
   #routes .preview { stroke: rgba(216,216,216,0.9); }
   .pin.gps .dot { background: #8a8a8a !important; box-shadow: 0 0 0 3px rgba(138,138,138,0.35), 0 0 12px #8a8a8a !important; }
-  .route-info { display: none; padding: 6px 8px; border-radius: 10px; font-size: 11.5px; line-height: 1.35; color: #f3e6ff; background: rgba(138,138,138,0.16); border: 1px solid rgba(138,138,138,0.45); }
+  .route-info { display: none; padding: 6px 8px; border-radius: 4px; font-size: 11.5px; line-height: 1.35; color: #f3e6ff; background: rgba(138,138,138,0.16); border: 1px solid rgba(138,138,138,0.45); }
   .route-info.on { display: block; }
   .route-info b { color: #fff; font-size: 13px; }
-  .me-btn { position: absolute; left: 46px; top: 10px; z-index: 5; height: 38px; padding: 0 12px; border-radius: 10px; font: 700 12px/1 inherit; color: #fff; border: 1px solid rgba(255,255,255,.26); background: rgba(10, 14, 20, 0.55); }
+  .me-btn { position: absolute; left: 46px; top: 10px; z-index: 5; height: 38px; padding: 0 12px; border-radius: 4px; font: 700 12px/1 inherit; color: #fff; border: 1px solid rgba(255,255,255,.26); background: rgba(10, 14, 20, 0.55); }
   .me-btn:active { background: rgba(52,226,126,.3); }
 
   /* Commandes flottantes */
   .close {
     position: absolute; top: 8px; right: 8px; z-index: 5;
-    width: 42px; height: 42px; border-radius: 12px; font-size: 26px; line-height: 1; color: #fff;
+    width: 42px; height: 42px; border-radius: 4px; font-size: 26px; line-height: 1; color: #fff;
     border: 1px solid rgba(255,255,255,.3); background: rgba(10, 14, 20, 0.5);
   }
   .close:active { background: rgba(255, 59, 92, .45); }
   .zoom { position: absolute; right: 8px; bottom: 8px; z-index: 5; display: grid; gap: 6px; }
   .zoom button {
-    width: 38px; height: 38px; border-radius: 10px; font-size: 20px; font-weight: 700; line-height: 1; color: #fff;
+    width: 38px; height: 38px; border-radius: 4px; font-size: 20px; font-weight: 700; line-height: 1; color: #fff;
     border: 1px solid rgba(255,255,255,.26); background: rgba(10, 14, 20, 0.5);
   }
   .zoom button:active { background: rgba(0,245,225,.25); }
   .compass { position: absolute; left: 10px; top: 10px; z-index: 5; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; border: 1px solid rgba(255,255,255,.3); background: rgba(10,14,20,.5); }
-  .hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; padding: 5px 10px; border-radius: 999px; font-size: 10.5px; color: rgba(255,255,255,.8); background: rgba(10,14,20,.5); pointer-events: none; white-space: nowrap; }
+  .hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; padding: 5px 10px; border-radius: 3px; font-size: 10.5px; color: rgba(255,255,255,.8); background: rgba(10,14,20,.5); pointer-events: none; white-space: nowrap; }
 </style>
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
+  <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
 </head>
 <body>
