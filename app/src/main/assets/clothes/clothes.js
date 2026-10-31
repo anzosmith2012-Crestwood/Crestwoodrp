@@ -27,12 +27,12 @@
   function pretty(name) { return name.replace(/_/g,' ').replace(/\b\w/g,function (s) { return s.toUpperCase(); }); }
   function focus() { var c = categories.find(function (c) { return c[0] === active; }); if (!c) return; zoom = c[4]; send('camera','focus',c[3]); send('camera','zoom',zoom); }
   function bounds() { var result = 'viewport=' + innerWidth + ',' + innerHeight; ['panel','categories','camera'].forEach(function (id) { var r = $(id).getBoundingClientRect(); result += ';' + id + '=' + [r.left,r.top,r.right,r.bottom].map(Math.round).join(','); }); send('setTouchBounds',result); }
-  function renderNav() { $('categories').replaceChildren(); categories.forEach(function (c) { if (!state.fields.some(function (f) { return f.tab === c[0]; })) return; var b = document.createElement('button'); b.className = 'category' + (active === c[0] ? ' active' : ''); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + c[2] + '"></path></svg><span></span>'; b.lastChild.textContent = c[1]; b.setAttribute('aria-pressed',String(active === c[0])); b.onclick = function () { active = c[0]; focusedKey = ''; signature = ''; render(); focus(); }; $('categories').appendChild(b); }); }
+  function renderNav() { $('categories').replaceChildren(); categories.forEach(function (c) { if (!state.fields.some(function (f) { return f.tab === c[0]; })) return; var b = document.createElement('button'); b.className = 'category' + (active === c[0] ? ' active' : ''); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + c[2] + '"></path></svg><span></span>'; b.lastChild.textContent = c[1]; b.setAttribute('aria-pressed',String(active === c[0])); b.onclick = function () { active = c[0]; focusedKey = ''; signature = ''; render(); focus(); var sc = $('scroll'); if (sc) sc.scrollTop = 0; }; $('categories').appendChild(b); }); }
   function render() {
     if (!state.fields.some(function (f) { return f.tab === active; }) && state.fields.length) active = state.fields[0].tab;
     renderNav();
     var category = categories.find(function (c) { return c[0] === active; }); $('category-title').textContent = category ? category[1] : 'Ton look';
-    var shopNames = ['TON STYLE, TES REGLES','BOUTIQUE DE VETEMENTS','BOUTIQUE D ACCESSOIRES','BARBIER','SALON DE TATOUAGE'];
+    var shopNames = ['TON STYLE, TES REGLES','STUDIO DE STYLE · BOUTIQUE','BOUTIQUE D ACCESSOIRES','BARBIER','SALON DE TATOUAGE'];
     var shop = state.shop | 0; $('shop-name').textContent = shopNames[shop] || shopNames[0];
     $('shop-note').hidden = !shop; $('body-row').hidden = !!shop;
     $('footer-note').textContent = shop ? 'Essayage gratuit : seules les nouvelles pieces sont payees a l enregistrement.' : 'Les changements s affichent sur ton personnage en temps reel.';

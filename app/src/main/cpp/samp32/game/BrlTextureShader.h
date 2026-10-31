@@ -63,6 +63,8 @@ public:
 
     // Lista as texturas atuais de um RwObject (debug).
     static std::string DebugRwObjectTextures(RwObject* rwObject, int maxTextures);
+    // Noms (de la liste) absents des materiaux du RwObject ('.' == '_', sans casse).
+    static std::string MissingMaterials(RwObject* rwObject, const char* const* names, int count, int* found);
 
     // Reaplica as regras a todas as entidades (chamar no MainLoop).
     static void Process();

@@ -10,6 +10,7 @@
 #include "ClothesCatalog.h"
 #include "ClothesAvz.h"
 #include "SkinBodies.h"
+#include "UtgBodyMaterials.h"
 
 #include <algorithm>
 #include <atomic>
@@ -1369,6 +1370,21 @@ void ClothesCustomization::ApplyCurrent()
 	if (!IsSupportedSkin(modelId) || !CurrentLocalPedReady()) {
 		return;
 	}
+	// [v12h] diagnostic (une fois par modele) : le corps charge a-t-il toutes les pieces du catalogue Utgawa ?
+	if (SkinBodies::IsCivilBody(realModel) && realModel != 289 && g_ctxModel == 0) {
+		static uint32_t s_checked[4] = {0, 0, 0, 0};
+		const int slot = realModel == 163 ? 0 : realModel == 7 ? 1 : realModel == 9 ? 2 : 3;
+		CPlayerPed* lp = pGame ? pGame->FindPlayerPed() : nullptr;
+		if (!s_checked[slot] && lp && lp->m_pPed && lp->m_pPed->m_pRwObject) {
+			s_checked[slot] = 1;
+			const bool fem = SkinBodies::IsFemaleGender(SkinBodies::GenderOfModel(realModel));
+			const char* const* names = fem ? UtgBodyMaterials::kFemale : UtgBodyMaterials::kMale;
+			const int count = fem ? (int) (sizeof(UtgBodyMaterials::kFemale) / sizeof(char*)) : (int) (sizeof(UtgBodyMaterials::kMale) / sizeof(char*));
+			int found = 0;
+			const std::string missing = BrlTextureShader::MissingMaterials(lp->m_pPed->m_pRwObject, names, count, &found);
+			Log("[clothes] corps %u (data du jeu) : %d/%d pieces du catalogue presentes ; manquantes : %s", (unsigned) realModel, found, count, missing.c_str());
+		}
+	}
 
 	if (modelId == 9) {
 		ApplyFemaleCurrent();
@@ -1866,7 +1882,13 @@ std::string ClothesCustomization::BuildOptionsJson()
 	const int shop = g_utgShopFilter.load();
 	if (shop != 0) {
 		fields.erase(std::remove_if(fields.begin(), fields.end(),
-			[shop](const OptField& o) { return ShopOfKey(o.key) != shop; }), fields.end());
+			[shop](const OptField& o) {
+				const int k = ShopOfKey(o.key);
+				// [v12h] boutique de vetements = STUDIO DE STYLE complet : vetements + accessoires + cheveux/visage
+				// (comme l'editeur de creation, sans teint/visage de base, tatouages ni uniforme)
+				if (shop == 1) return !(k == 1 || k == 2 || k == 3);
+				return k != shop;
+			}), fields.end());
 	}
 
 	const uint16_t modelId = CurrentLocalModelId();

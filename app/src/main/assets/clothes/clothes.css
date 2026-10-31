@@ -3,3 +3,14 @@
 @media(max-height:410px){#panel{gap:7px;top:8px;bottom:8px;padding:12px}.body-select{display:none}h1{font-size:20px}.tabs button{padding-bottom:7px}#selection{padding:8px}#selection>.eyebrow{display:none}h2{margin:0 0 6px}.stepper button{height:25px}.item{min-height:66px}footer{padding-top:7px}footer button{height:34px}#camera>.eyebrow{display:none}.brand>span{display:none}.live{top:25px}#camera{bottom:15px}}
 @media(max-width:620px){#panel{width:52vw;min-width:255px;padding:12px;right:8px}.brand{left:12px}.brand>span{display:none}#categories{left:10px;width:55px;top:75px;bottom:120px}.category{min-height:47px}.category span{font-size:7px}.live{left:78px;top:82px;font-size:7px}#camera{left:10px;bottom:12px;width:calc(48vw - 30px)}#items{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .shop-note{font-size:10px;line-height:1.5;color:var(--text);background:#d6b25e14;border:1px solid #d6b25e55;border-radius:9px;padding:9px 11px}
+
+/* v12g : tout le milieu du panneau defile d'un bloc (avant : la grille des pieces faisait 40-80 px sur telephone, impossible d'aller en bas) */
+#scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;scrollbar-width:none;margin-right:-4px;padding-right:4px}
+#scroll::-webkit-scrollbar{display:none}
+#items{flex:none;overflow:visible;min-height:auto}
+#fields{flex:none;overflow:visible;min-height:auto}
+#selection{flex:none}
+#categories{touch-action:pan-y;overscroll-behavior:contain}
+@media(max-height:600px){.shop-note{font-size:9px;padding:6px 9px;line-height:1.4}}
+@media(max-height:430px){.shop-note{display:none}#selection h2{font-size:12px}}
+@media(max-height:430px){#categories{top:58px;bottom:10px;gap:4px}.category{min-height:34px;gap:2px;border-radius:9px}.category svg{width:16px;height:16px}.category span{font-size:7px}}

@@ -320,6 +320,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         list = s_markers;
     }
     if (!pGame) return;
+    if (CharacterCreator::IsVisible()) return;   // [v12h] pas d'icone 3D (t-shirt...) devant le perso pendant l'essayage
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
     if (!dl) return;
 

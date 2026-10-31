@@ -667,6 +667,42 @@ namespace {
 	}
 }
 
+namespace {
+	struct AllMaterialNames { std::set<std::string> keys; };
+	RpAtomic* CollectAllMaterialsCallback(RpAtomic* atomic, void* data)
+	{
+		auto* out = static_cast<AllMaterialNames*>(data);
+		if (!atomic || !out || *(uint8_t*) atomic != rpATOMIC) return atomic;
+		RpGeometry* geometry = atomic->geometry;
+		if (!geometry || geometry->matList.numMaterials <= 0 || !geometry->matList.materials) return atomic;
+		for (int i = 0; i < geometry->matList.numMaterials; ++i) {
+			RpMaterial* material = geometry->matList.materials[i];
+			if (!material) continue;
+			auto it = g_originalMaterialNames.find(material);
+			if (it != g_originalMaterialNames.end()) out->keys.insert(MaterialKey(it->second));
+			if (material->texture) out->keys.insert(MaterialKey(material->texture->name));
+		}
+		return atomic;
+	}
+}
+
+std::string BrlTextureShader::MissingMaterials(RwObject* rwObject, const char* const* names, int count, int* found)
+{
+	if (found) *found = 0;
+	if (!rwObject || !names || count <= 0) return "sem RwObject";
+	AllMaterialNames all;
+	ForEachAtomic(rwObject, CollectAllMaterialsCallback, &all);
+	std::string missing;
+	int ok = 0;
+	for (int i = 0; i < count; ++i) {
+		if (all.keys.count(MaterialKey(names[i]))) { ++ok; continue; }
+		if (!missing.empty()) missing += ", ";
+		missing += names[i];
+	}
+	if (found) *found = ok;
+	return missing.empty() ? std::string("aucune") : missing;
+}
+
 std::string BrlTextureShader::DebugRwObjectTextures(RwObject* rwObject, int maxTextures)
 {
 	if (!rwObject) return "sem RwObject";

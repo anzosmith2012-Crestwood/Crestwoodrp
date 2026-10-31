@@ -37,7 +37,7 @@ CPedModelInfo* CModelInfo::AddPedModel(int index)
 
 CDamageAtomicModelInfo* CModelInfo::AddDamageAtomicModel(int32 index)
 {
-    return CHook::CallFunction<CDamageAtomicModelInfo*>(g_libGTASA + 0x45C994, index);
+    return CHook::CallFunction<CDamageAtomicModelInfo*>(g_libGTASA + 0x531B4C, index);
 }
 
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
