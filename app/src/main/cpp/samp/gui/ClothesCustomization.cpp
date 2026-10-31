@@ -1372,7 +1372,8 @@ void ClothesCustomization::ApplyCurrent()
 		// [fix corps APK] on retente l'installation du corps (au plus toutes les 3 s) : sans ca, un echec du
 		// chargement au demarrage laissait le skin de la data jusqu'a la fin de la session.
 		static uint32_t s_nextBodyTry = 0;
-		if (GetTickCount() >= s_nextBodyTry) {
+		// [fix crash connexion] pas de TryLoadModel / remplacement de ped au moment du spawn tant que CW_APK_BODY_REPLACE = 0
+		if (CW_APK_BODY_REPLACE && GetTickCount() >= s_nextBodyTry) {
 			s_nextBodyTry = GetTickCount() + 3000;
 			std::string bodyErr;
 			if (!SouthModelLoader::LoadForModel(realModel, bodyErr)) Log("[clothes] corps APK %u (retry) : %s", (unsigned) realModel, bodyErr.c_str());

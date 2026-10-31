@@ -16,6 +16,18 @@
 
 #include <string>
 
+// [fix crash connexion] Chargements APK lances au demarrage, depuis MainLoop, juste apres la connexion.
+// Le logcat montre que ces appels (CStreaming::TryLoadModel -> LoadRequestedModels, remplacement de ped,
+// lecture de DFF de 2,5 a 3,5 Mo) font planter le jeu dans le moteur / le pilote graphique.
+// 0 = desactive (le serveur continue de creer les objets 1862 / 2226 avec le modele d'origine de la data).
+// Reactiver UN par UN (-DCW_APK_PRELOAD_OBJECTS=1) pour retrouver lequel pose probleme.
+#ifndef CW_APK_PRELOAD_BODIES
+#define CW_APK_PRELOAD_BODIES 0    // corps 289 / 12 (echoue deja : "no anim hierarchy on DFF")
+#endif
+#ifndef CW_APK_PRELOAD_OBJECTS
+#define CW_APK_PRELOAD_OBJECTS 0   // LSPD 1862, JBL 2226
+#endif
+
 #include "game/common.h"
 
 class SouthModelLoader {

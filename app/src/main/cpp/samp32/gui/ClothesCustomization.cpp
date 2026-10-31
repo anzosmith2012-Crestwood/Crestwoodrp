@@ -1370,7 +1370,8 @@ void ClothesCustomization::ApplyCurrent()
 	// retente (toutes les 3 s) et on ne pose aucune regle de materiaux sur le skin d'origine de la data.
 	if (SkinBodies::IsApkBody(realModel) && !SouthModelLoader::IsLoaded(realModel)) {
 		static uint32_t s_nextBodyTry = 0;
-		if (GetTickCount() >= s_nextBodyTry) {
+		// [fix crash connexion] pas de TryLoadModel / remplacement de ped au moment du spawn tant que CW_APK_BODY_REPLACE = 0
+		if (CW_APK_BODY_REPLACE && GetTickCount() >= s_nextBodyTry) {
 			s_nextBodyTry = GetTickCount() + 3000;
 			std::string bodyErr;
 			if (!SouthModelLoader::LoadForModel(realModel, bodyErr)) FLog("[clothes] corps APK %u (retry) : %s", (unsigned) realModel, bodyErr.c_str());

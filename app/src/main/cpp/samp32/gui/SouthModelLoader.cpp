@@ -543,28 +543,44 @@ void SouthModelLoader::Shutdown() {
 
 // [v13] corps de l'APK dans leurs emplacements dedies, charges une fois au demarrage
 bool SouthModelLoader::PreloadBodies() {
-    // [fix corps APK] Avant : abandon apres 8 essais (12 s) -> si le moteur n'etait pas encore pret, le jeu gardait
-    // POUR TOUJOURS le skin 289/12 de la data. Maintenant : on reessaie sans limite (toutes les 3 s) jusqu'a ce que
-    // les deux corps soient installes ; chaque echec est ecrit dans logcat.txt (cherche "[clothes]").
+    // [fix crash connexion] Avant : essais SANS LIMITE toutes les 1,5 / 3 s depuis MainLoop. Un echec ("no anim
+    // hierarchy on DFF") relancait a chaque fois TryLoadModel + fusion des TXD + lecture du DFF + liberation des
+    // peds, puis PreloadObjects() (LSPD 2,5 Mo / JBL 3,4 Mo) : plantage dans le moteur juste apres la connexion.
+    // Maintenant : interrupteurs de compilation, attente que le jeu soit pret, et au plus 3 essais.
+#if !CW_APK_PRELOAD_BODIES && !CW_APK_PRELOAD_OBJECTS
+    return true;
+#else
     static int s_tries = 0;
     static bool s_done = false;
     static uint32_t s_next = 0;
+    static uint32_t s_firstSeen = 0;
     if (s_done) return true;
     const uint32_t now = GetTickCount();
+    if (!s_firstSeen) s_firstSeen = now;
+    if (now - s_firstSeen < 20000) return false;   // laisse la connexion + le premier spawn se terminer
     if (now < s_next) return false;
-    s_next = now + (s_tries < 8 ? 1500 : 3000);
-    ++s_tries;
+    s_next = now + 5000;
+    if (++s_tries > 3) {
+        Log("[clothes] chargement APK abandonne apres 3 essais");
+        s_done = true;
+        return true;
+    }
     bool ok = true;
+#if CW_APK_PRELOAD_BODIES
     const int models[2] = { SkinBodies::kMale, SkinBodies::kFemale };
     for (int m : models) {
         if (IsLoaded(m)) continue;
         std::string err;
-        if (LoadForModel(m, err)) FLog("[clothes] corps APK installe sur le skin %d : %s", m, err.c_str());
-        else { ok = false; if (s_tries <= 20 || (s_tries % 20) == 0) FLog("[clothes] corps APK skin %d : essai %d echoue : %s", m, s_tries, err.c_str()); }
+        if (LoadForModel(m, err)) Log("[clothes] corps APK installe sur le skin %d : %s", m, err.c_str());
+        else { ok = false; Log("[clothes] corps APK skin %d : essai %d echoue : %s", m, s_tries, err.c_str()); }
     }
+#endif
+#if CW_APK_PRELOAD_OBJECTS
     if (!PreloadObjects()) ok = false;   // [v14] modeles d'objets de l'APK (LSPD...)
+#endif
     if (ok) s_done = true;
     return s_done;
+#endif
 }
 
 // ============================================================
@@ -639,6 +655,9 @@ bool LoadColInto(const char* path, CBaseModelInfo* mi, std::string& err) {
 bool SouthModelLoader::ReplaceObjectModel(int modelId, const char* asset, float drawDist, std::string& err) {
     char dir[640];
     if (!PrepareAssetDir(asset, dir, sizeof(dir))) { err = std::string("assets models/") + asset + " introuvables"; return false; }
+    // [fix crash connexion] ne jamais demander au moteur de streamer un modele sans model info / sans entree IMG valide
+    if (!CModelInfo::GetModelInfo(modelId)) { err = "modele absent de la data (pas de model info)"; return false; }
+    if (!CStreaming::GetInfo(modelId).HasCdPosnAndSize()) { err = "modele absent des IMG (taille 0)"; return false; }
     if (!CStreaming::TryLoadModel(modelId)) { err = "TryLoadModel a echoue"; return false; }
     CStreaming::GetInfo(modelId).m_nFlags = (uint8)(CStreaming::GetInfo(modelId).m_nFlags | STREAMING_KEEP_IN_MEMORY | STREAMING_GAME_REQUIRED);
     CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
