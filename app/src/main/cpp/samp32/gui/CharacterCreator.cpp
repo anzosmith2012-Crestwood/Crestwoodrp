@@ -375,13 +375,19 @@ namespace {
 		look.clockColor    = static_cast<uint8_t>(JsonInt(json, "clockColor", 1));
 		look.backpackStyle = static_cast<uint8_t>(JsonInt(json, "backpackStyle", 0));
 		look.backpackColor = static_cast<uint8_t>(JsonInt(json, "backpackColor", 1));
-        look.southTop = static_cast<uint8_t>(std::clamp(JsonInt(json, "southTop", 0), 0, 255));
-        look.southBottom = static_cast<uint8_t>(std::clamp(JsonInt(json, "southBottom", 0), 0, 255));
-        look.southShoes = static_cast<uint8_t>(std::clamp(JsonInt(json, "southShoes", 0), 0, 255));
-        look.southBackpack = static_cast<uint8_t>(std::clamp(JsonInt(json, "southBackpack", 0), 0, 255));
-        look.southMask = static_cast<uint8_t>(std::clamp(JsonInt(json, "southMask", 0), 0, 255));
-        look.southEar = static_cast<uint8_t>(std::clamp(JsonInt(json, "southEar", 0), 0, 255));
-        look.southClock = static_cast<uint8_t>(std::clamp(JsonInt(json, "southClock", 0), 0, 255));
+		look.southTop = static_cast<uint8_t>(std::clamp(JsonInt(json, "southTop", 0), 0, 255));
+		look.southBottom = static_cast<uint8_t>(std::clamp(JsonInt(json, "southBottom", 0), 0, 255));
+		look.southShoes = static_cast<uint8_t>(std::clamp(JsonInt(json, "southShoes", 0), 0, 255));
+		look.southBackpack = static_cast<uint8_t>(std::clamp(JsonInt(json, "southBackpack", 0), 0, 255));
+		look.southMask = static_cast<uint8_t>(std::clamp(JsonInt(json, "southMask", 0), 0, 255));
+		look.southEar = static_cast<uint8_t>(std::clamp(JsonInt(json, "southEar", 0), 0, 255));
+		look.southClock = static_cast<uint8_t>(std::clamp(JsonInt(json, "southClock", 0), 0, 255));
+		look.utgHat = static_cast<uint8_t>(std::clamp(JsonInt(json, "utgHat", 0), 0, 255));
+		look.utgGlasse = static_cast<uint8_t>(std::clamp(JsonInt(json, "utgGlasse", 0), 0, 255));
+		look.utgNecklace = static_cast<uint8_t>(std::clamp(JsonInt(json, "utgNecklace", 0), 0, 255));
+		look.utgTop = static_cast<uint8_t>(std::clamp(JsonInt(json, "utgTop", 0), 0, 255));
+		look.utgTatShoulderL = static_cast<uint8_t>(std::clamp(JsonInt(json, "utgTatShoulderL", 0), 0, 255));
+		look.utgTatShoulderR = static_cast<uint8_t>(std::clamp(JsonInt(json, "utgTatShoulderR", 0), 0, 255));
 		return look;
 	}
 
@@ -449,8 +455,8 @@ namespace {
 	{
 		struct Btn { const char* label; int gender; };
 		static constexpr Btn kRows[2][3] = {
-			{ { "HOMME", 0 }, { "HOMME 2", 2 }, { "HOMME 3", 4 } },
-			{ { "FEMME", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },
+			{ { "HOMME 1", 0 }, { "HOMME 2", 4 }, { nullptr, -1 } },   // 1 = skin 163, 2 = skin 7 (corps Utgawa)
+			{ { "FEMME 1", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },   // 1 = skin 9,   2 = skin 12 (corps Utgawa)
 		};
 		const float w = (width - 2.0f * ImGui::GetStyle().ItemSpacing.x) / 3.0f;
 		for (int row = 0; row < 2; ++row) {
@@ -531,7 +537,7 @@ namespace {
 	{
 		if (!pNetGame) return false;
 		const ClothesLook& l = ClothesCustomization::Look();
-		const uint8_t v[46] = {
+		const uint8_t v[52] = {
 			l.skinTone, l.face, l.hairStyle, l.hairColor,
 			l.eyebrowStyle, l.eyebrowColor, l.beardStyle, l.beardColor,
 			l.makeupStyle, l.makeupColor, l.topStyle, l.topColor,
@@ -540,11 +546,12 @@ namespace {
 			l.tattooBack, l.tattooFront, l.policeBelt, l.policeVest, l.policeHat,
 			l.hatStyle, l.hatColor, l.glasseStyle, l.glasseColor, l.maskStyle, l.maskColor, l.earStyle, l.earColor,
 			l.necklaceStyle, l.necklaceColor, l.clockStyle, l.clockColor, l.backpackStyle, l.backpackColor,
-        l.southTop, l.southBottom, l.southShoes, l.southBackpack, l.southMask, l.southEar, l.southClock
+			l.southTop, l.southBottom, l.southShoes, l.southBackpack, l.southMask, l.southEar, l.southClock,
+			l.utgHat, l.utgGlasse, l.utgNecklace, l.utgTop, l.utgTatShoulderL, l.utgTatShoulderR
 		};
 		char cmd[512];
 		int n = std::snprintf(cmd, sizeof(cmd), "/clothact save %u", static_cast<unsigned>(LocalModelId()));
-		for (int i = 0; i < 46 && n > 0 && n < static_cast<int>(sizeof(cmd)) - 5; ++i) {
+		for (int i = 0; i < 52 && n > 0 && n < static_cast<int>(sizeof(cmd)) - 5; ++i) {
 			n += std::snprintf(cmd + n, sizeof(cmd) - n, " %u", static_cast<unsigned>(v[i]));
 		}
 		pNetGame->SendChatCommand(cmd);

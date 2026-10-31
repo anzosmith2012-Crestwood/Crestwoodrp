@@ -572,7 +572,7 @@
     add("steps", firstStepsPanel);
     add("minimap", document.querySelector(".minimap-frame"));
     add("mmWeapon", document.querySelector("#mmWeapon"));
-    if (state.chatOpen) add("chat", chatComposer);
+    if (state.chatOpen) { add("chat", chatComposer); add("chatlog", document.querySelector("#cwChat")); }
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));
       add("pcBottom", document.querySelector("#pcBottom"));
@@ -623,6 +623,8 @@
   function setChatComposer(open) {
     state.chatOpen = Boolean(open);
     chatComposer?.classList.toggle("open", state.chatOpen);
+    document.body.classList.toggle("cw-chat-typing", state.chatOpen);
+    if (state.chatOpen && cwChat) cwChat.scrollTop = cwChat.scrollHeight;
     chatAction?.classList.toggle("chat-open", state.chatOpen);
     chatAction?.setAttribute("aria-label", state.chatOpen ? "Fermer le chat" : "Ouvrir le chat");
     updateBridgeInteraction();
@@ -700,7 +702,10 @@
     if (typeof data === "string") {
       try { data = JSON.parse(data); } catch (_) { data = null; }
     }
-    const show = !!(data && Number(data.show) === 1);
+    // [Crestwood] les points fixes ont leur icone 3D + la main dessinees dans le monde par le moteur
+    // (WorldMarkers) : ici seulement joueur / police / vehicule, et sans texte.
+    const HTML_HAND_IDS = ["player", "police", "vehicle_lock", "vehicle_unlock"];
+    const show = !!(data && Number(data.show) === 1) && HTML_HAND_IDS.includes(String(data.id || ""));
     if (show) {
       const id = String(data.id || "");
       const label = INTERACT_LABELS[id] || String(data.label || "Interagir");
@@ -713,6 +718,83 @@
     if (wasHidden !== interactButton.hidden) syncTouchBounds();
     else if (show) window.setTimeout(syncTouchBounds, 0);
   }
+
+  // ---------------------------------------------------------------------------
+  // [Crestwood] Chat HTML (messages du serveur et des joueurs) - masquable
+  // ---------------------------------------------------------------------------
+  const cwChat = document.querySelector("#cwChat");
+  const cwChatToggle = document.querySelector("#cwChatToggle");
+  const CW_CHAT_MAX = 60;
+  const CW_CHAT_FADE_MS = 14000;
+  let cwChatOn = true;
+  try { cwChatOn = window.localStorage.getItem("cw.chat.on") !== "0"; } catch (_) { cwChatOn = true; }
+
+  function cwChatApply() {
+    document.body.classList.toggle("cw-chat-off", !cwChatOn);
+    if (cwChatToggle) {
+      cwChatToggle.classList.toggle("off", !cwChatOn);
+      cwChatToggle.setAttribute("aria-pressed", String(cwChatOn));
+    }
+  }
+
+  function cwChatSpans(target, text, baseColor) {
+    // codes couleur SA-MP {RRGGBB}
+    const re = /\{([0-9a-fA-F]{6})\}/g;
+    let last = 0, color = baseColor, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) {
+        const span = document.createElement("span");
+        span.textContent = text.slice(last, m.index);
+        if (color) span.style.color = color;
+        target.appendChild(span);
+      }
+      color = "#" + m[1];
+      last = re.lastIndex;
+    }
+    if (last < text.length) {
+      const span = document.createElement("span");
+      span.textContent = text.slice(last);
+      if (color) span.style.color = color;
+      target.appendChild(span);
+    }
+  }
+
+  function addChatMessage(payload) {
+    if (!cwChat) return;
+    let d = payload;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { d = { t: String(payload) }; } }
+    if (!d) return;
+    const line = document.createElement("div");
+    line.className = "cw-chat-line";
+    const nick = String(d.n || "");
+    const color = /^#[0-9A-Fa-f]{6}$/.test(String(d.c || "")) ? String(d.c) : "#FFFFFF";
+    if (nick) {
+      const n = document.createElement("b");
+      n.textContent = nick.replace(/_/g, " ");
+      n.style.color = color;
+      line.appendChild(n);
+      line.appendChild(document.createTextNode(" : "));
+      cwChatSpans(line, String(d.t || ""), "");
+    } else {
+      cwChatSpans(line, String(d.t || ""), color === "#FFFFFF" ? "" : color);
+    }
+    cwChat.appendChild(line);
+    while (cwChat.childElementCount > CW_CHAT_MAX) cwChat.removeChild(cwChat.firstElementChild);
+    cwChat.scrollTop = cwChat.scrollHeight;
+    window.setTimeout(() => line.classList.add("old"), CW_CHAT_FADE_MS);
+  }
+
+  function clearChat() {
+    if (cwChat) cwChat.replaceChildren();
+  }
+
+  cwChatToggle?.addEventListener("click", (event) => {
+    event.preventDefault();
+    cwChatOn = !cwChatOn;
+    try { window.localStorage.setItem("cw.chat.on", cwChatOn ? "1" : "0"); } catch (_) {}
+    cwChatApply();
+  });
+  cwChatApply();
 
   function sendInteract() {
     if (state.hudEditing || !interactButton || interactButton.hidden) return;
@@ -2608,8 +2690,8 @@
     showChat() {
       setChatComposer(true);
     },
-    clearChat() {},
-    addChatMessage() {},
+    clearChat,
+    addChatMessage,
     showPhoneNotification,
     receiveGameNotification,
     showSpeedFineNotice,

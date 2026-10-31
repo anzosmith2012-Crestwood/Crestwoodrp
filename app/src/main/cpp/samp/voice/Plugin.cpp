@@ -1,6 +1,13 @@
 #include <atomic>
 // [Crestwood] bouton micro du HUD HTML (SAMP.java -> setVoiceTalk), defini dans main.cpp
 extern std::atomic<bool> g_bHudVoiceTalk;
+// [Crestwood] Le micro (BASS_RecordInit) n'etait initialise QU'UNE fois, a la connexion : si l'autorisation
+// Android du micro arrivait apres (premier lancement), il restait mort jusqu'au prochain lancement du jeu.
+// Maintenant on le relance quand le joueur appuie sur le bouton micro (au plus toutes les 2 s).
+static uint32_t g_cwVoiceBitrate = 0;
+static uint32_t g_cwVoiceRetryAt = 0;
+#include <chrono>
+static void Crestwood_EnsureRecord();
 #include "../main.h"
 #include "../gui/gui.h"
 #include "../game/game.h"
@@ -131,6 +138,7 @@ void Plugin::MainLoop()
                 if (PluginConfig::GetMicroEnable()) {
                     VoiceButton* vbutton = pUI->voicebutton();
                     if ((vbutton->recording() || g_bHudVoiceTalk.load()) && Plugin::recordStatus == 0) {
+                        Crestwood_EnsureRecord();
                         if (!Plugin::recordBusy)
                         {
                             Plugin::recordStatus = true;
@@ -268,6 +276,7 @@ void Plugin::PluginConnectHandler(SV::ConnectPacket& connectStruct)
 bool Plugin::PluginInitHandler(const SV::PluginInitPacket& initPacket)
 {
     Plugin::muteStatus = initPacket.mute;
+    g_cwVoiceBitrate = initPacket.bitrate;   // [Crestwood] pour relancer le micro plus tard si besoin
 
     if(!Record::Init(initPacket.bitrate))
     {
@@ -583,3 +592,14 @@ bool Plugin::recordStatus { false };
 bool Plugin::recordBusy { false };
 
 std::map<uint32_t, StreamPtr> Plugin::streamTable;
+
+#include "Record.h"
+static void Crestwood_EnsureRecord()
+{
+    if (Record::IsInited() || g_cwVoiceBitrate == 0) return;
+    const uint32_t now = (uint32_t)std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    if (g_cwVoiceRetryAt != 0 && (int32_t)(now - g_cwVoiceRetryAt) < 0) return;
+    g_cwVoiceRetryAt = now + 2000;
+    if (Record::Init(g_cwVoiceBitrate)) LogVoice("[sv:inf:crestwood] : micro initialise au moment de parler");
+}

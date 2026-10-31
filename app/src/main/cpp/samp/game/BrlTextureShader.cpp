@@ -8,10 +8,12 @@
 #include <set>
 #include <unordered_map>
 #include <vector>
+#include <strings.h>
 
 #include "../main.h"
 #include "../java/jniutil.h"
 #include "RW/RenderWare.h"
+#include "../gui/UtgBrlMap.h"
 #include "game.h"
 #include "playerped.h"
 #include "vehicle.h"
@@ -194,6 +196,29 @@ namespace {
             if (loaded) g_textureCache[normalized] = loaded;
             return loaded;
         }
+
+		// [Crestwood] textures du pack Utgawa embarquees dans l APK (assets/clothes/south/...) :
+		// prioritaires sur la texdb, la data du jeu n est plus necessaire pour les vetements.
+		if (const char* apkPath = UtgBrlMap::Find(textureName.c_str())) {
+			RwTexture* loaded = LoadSouthTexture(apkPath);
+			if (loaded) {
+				// garde en memoire (non liberable) : cle de cache = nom brl_ utilise par les regles
+				if (auto it = g_southBytes.find(apkPath); it != g_southBytes.end()) {
+					g_southTotal -= it->second;
+					g_southBytes.erase(it);
+				}
+				g_textureCache[normalized] = loaded;
+				return loaded;
+			}
+		}
+		// [Crestwood] vetements / peau / visage : UNIQUEMENT l APK, jamais la data du jeu.
+		// (seuls les uniformes de police brl_m271_police_ / brl_f272_police_ viennent encore de la data :
+		//  ils ne sont dans aucun des deux packs)
+		if (textureName.size() > 4 && strncasecmp(textureName.c_str(), "brl_", 4) == 0 &&
+			strncasecmp(textureName.c_str(), "brl_m271_police_", 16) != 0 &&
+			strncasecmp(textureName.c_str(), "brl_f272_police_", 16) != 0) {
+			return nullptr;
+		}
 
 		RwTexture* texture = TextureDatabaseRuntime::GetTexture(textureName.c_str());
 		if (!texture && normalized != textureName) {

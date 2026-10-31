@@ -56,6 +56,13 @@ struct ClothesLook
     uint8_t southMask = 0;
     uint8_t southEar = 0;
     uint8_t southClock = 0;
+    // Pack Utgawa embarque (pieces absentes de Lasouth) : chapeau / lunettes / collier (homme), hauts courts (femme).
+    uint8_t utgHat = 0;
+    uint8_t utgGlasse = 0;
+    uint8_t utgNecklace = 0;
+    uint8_t utgTop = 0;
+    uint8_t utgTatShoulderL = 0;   // tatouages d epaule (homme)
+    uint8_t utgTatShoulderR = 0;
     // Accessoires du pack AVZ (0 = aucun ; couleur = numero de texture). Voir ClothesAvz.h.
     // Chapeau / lunettes / masque : tete ; boucles / collier / montre : bijoux ; sac a dos : dos.
     // Homme (163) : les 7 ; femme (9) : masque, boucles, montre, sac a dos.

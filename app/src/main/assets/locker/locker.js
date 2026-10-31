@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const bridge = window.SampLocker || null;
-  const state = { fac: 0, facName: "Police", rank: 1, rankName: "", uniform: 0, female: 0, belt: 1, vest: 1, hat: 0 };
+  const state = { police: 1, fac: 0, facName: "Police", rank: 1, rankName: "", uniform: 0, female: 0, belt: 1, vest: 1, hat: 0 };
 
   const PIECES = [
     { k: "belt", label: "Ceinture", sub: "Équipement" },
@@ -109,6 +109,9 @@
     state.belt = Number(d.belt) ? 1 : 0;
     state.vest = Number(d.vest) ? 1 : 0;
     state.hat = Number(d.hat) ? 1 : 0;
+    state.police = d.police === undefined ? 1 : (Number(d.police) ? 1 : 0);
+    // autres factions : tenue simple (pas de ceinture / gilet / casquette de police)
+    document.body.classList.toggle("lk-simple", !state.police);
     render();
   }
 

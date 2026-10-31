@@ -303,8 +303,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
         }
         // Marqueurs 3D flottants : id 9760, titre "@marks", liste JSON [{"t":1,"x":..,"y":..,"z":..,"n":"..."}]
-        if (dialogId == 9760) {
-            handleWorldMarkers(content);
+        if (dialogId == 9760 || dialogId == 9761) {
+            handleWorldMarkers(content, dialogId == 9761);   // 9761 = suite de la liste (envoi en plusieurs morceaux)
             return;
         }
         // Peche : ids 9740 (ouvrir), 9741 (mise a jour), 9742 (fermer), titre "@fish", contenu JSON.
@@ -2126,6 +2126,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                         arg = o.optString("arg", "").replaceAll("[^0-9]", "");
                         if (arg.length() > 9) arg = arg.substring(0, 9);
                         break;
+                    case "promouse": case "promoadd": case "promodel":
+                        // codes promo : lettres, chiffres, _ et espaces seulement
+                        arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9_ ]", "").replaceAll("\\s+", " ").trim();
+                        if (arg.length() > 60) arg = arg.substring(0, 60);
+                        break;
                     case "bill": case "ad": case "sos": case "desc":
                         arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}']", " ").replaceAll("\\s+", " ").trim();
                         if (arg.length() > 100) arg = arg.substring(0, 100);
@@ -2656,14 +2661,16 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     // ---- Marqueurs 3D flottants (dessines par le moteur : game/WorldMarkers.cpp) ----
-    private void handleWorldMarkers(final String rawJson) {
+    private final StringBuilder worldMarkersAll = new StringBuilder();
+
+    private void handleWorldMarkers(final String rawJson, final boolean append) {
         try {
             String raw = rawJson == null ? "[]" : rawJson.trim();
             int i = raw.indexOf('[');
             int j = raw.lastIndexOf(']');
             org.json.JSONArray arr = new org.json.JSONArray(i >= 0 && j > i ? raw.substring(i, j + 1) : "[]");
             StringBuilder sb = new StringBuilder();
-            for (int k = 0; k < arr.length() && k < 256; k++) {
+            for (int k = 0; k < arr.length() && k < 512; k++) {
                 JSONObject m = arr.optJSONObject(k);
                 if (m == null) continue;
                 String label = m.optString("n", "").replaceAll("[,;\\r\\n]", " ");
@@ -2674,7 +2681,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                   .append((float) m.optDouble("z", 0)).append(',')
                   .append(label).append(';');
             }
-            setWorldMarkers(sb.toString());
+            synchronized (worldMarkersAll) {
+                if (!append) worldMarkersAll.setLength(0);
+                worldMarkersAll.append(sb);
+                setWorldMarkers(worldMarkersAll.toString());
+            }
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, "setWorldMarkers indisponible : " + e.getMessage());
         } catch (Exception e) {
@@ -3236,16 +3247,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     // ---- Vetements (page assets/clothes/index.html) ----
     // Appelees par le code natif (CJavaWrapper::ClothesPanelOpen / State / Close).
-    /** Native game thread: decode only packaged clothing textures, never arbitrary files. */
-
     /** Extract packaged models only into this application's private cache. */
     public synchronized String prepareClothesModel(String gender) {
         if (!"male".equals(gender) && !"female".equals(gender)) return null;
-        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-south-v1/" + gender + "skin");
+        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v1/" + gender + "skin");
         if (!dir.isDirectory() && !dir.mkdirs()) return null;
         try {
             for (String extension : new String[]{"dff", "txd"}) {
-                String name = "south_" + gender + "." + extension;   // modeles renommes (south_male.* / south_female.*)
+                String name = gender + "." + extension;
                 java.io.File target = new java.io.File(dir, name);
                 // Asset version is part of the cache directory; never touch the shared game cache.
                 if (target.isFile() && target.length() > 0) continue;
@@ -3265,7 +3274,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     public byte[] loadClothesTexture(String path) {
-        if (path == null || !path.startsWith("south/") || path.contains("..") || path.contains("\\")) return null;
+        if (path == null || !(path.startsWith("south/") || path.startsWith("utg/")) || path.contains("..") || path.contains("\\")) return null;
         try (java.io.InputStream input = getAssets().open("clothes/" + path)) {
             android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.ARGB_8888;
@@ -3379,7 +3388,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private final class SampClothesBridge {
-        // JS -> moteur : camera de previsualisation (rotate 0..360, focus 0..100, zoom 100..450) [SOUTH]
         @JavascriptInterface public void camera(String action, int value) {
             if (!clothesPageOpen) return;
             if (!"rotate".equals(action) && !"focus".equals(action) && !"zoom".equals(action)) return;
@@ -3768,6 +3776,19 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             sendHudCommand("/phoneact cam off");   // remet la camera du jeu derriere le joueur (fin du selfie)
             openPhonePage();
         });
+    }
+
+    /** Appele par le moteur (Chat::addMessage) : message du chat vers le chat HTML du HUD. */
+    public void hudChatMessage(final byte[] nickBytes, final byte[] textBytes, final int rgb) {
+        try {
+            final String nick = nickBytes == null ? "" : new String(nickBytes, java.nio.charset.StandardCharsets.UTF_8);
+            final String text = textBytes == null ? "" : new String(textBytes, java.nio.charset.StandardCharsets.UTF_8);
+            JSONObject o = new JSONObject();
+            o.put("n", nick);
+            o.put("t", text);
+            o.put("c", String.format("#%06X", rgb & 0xFFFFFF));
+            hudJs("window.HudApp && HudApp.addChatMessage && HudApp.addChatMessage(" + JSONObject.quote(o.toString()) + ")");
+        } catch (Exception ignored) { }
     }
 
     private void hudJs(final String script) {

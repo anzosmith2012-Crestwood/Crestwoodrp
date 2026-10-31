@@ -1107,9 +1107,9 @@
   "textures/9/ear/2/1.png": "07d96a9baeb30b28c5afe7f883b1c33f64c562d79e4d3ed01fc67479c604adad",
   "textures/9/ear/3/1.png": "bec61e6a3e9a4f243bee0eb4dd03b5813565a5b6b41c8ad2ae40bf3d49520138",
   "textures/9/ear/1/2.png": "bae9955cb8ccebca45ff5137bb5b5171b54d5dfd39ced9133192002632247d92",
-  "maleskin/south_male.dff": "8367a38c631dafbecb212378a364540c696943820499f8b57a205219bbfba7e5",
-  "maleskin/south_male.txd": "b419f11df1228a96192791d2e151bdac03dcba5d59c3454972c49be3518f9a76",
-  "femaleskin/south_female.dff": "24af8e9e078510bbef15124cf432e350a6697ca64ce419002368785e8a93e958",
-  "femaleskin/south_female.txd": "2136b93cc4ebc5d904ba15503c9a0e567598e1c398cb59bd38dfd3cb7ba0f75f",
+  "maleskin/male.dff": "8367a38c631dafbecb212378a364540c696943820499f8b57a205219bbfba7e5",
+  "maleskin/male.txd": "b419f11df1228a96192791d2e151bdac03dcba5d59c3454972c49be3518f9a76",
+  "femaleskin/female.dff": "24af8e9e078510bbef15124cf432e350a6697ca64ce419002368785e8a93e958",
+  "femaleskin/female.txd": "2136b93cc4ebc5d904ba15503c9a0e567598e1c398cb59bd38dfd3cb7ba0f75f",
   "native/CharacterModelLoader.cpp": "6f03098f7bcd39e4671318819a8af1785a44f2ab4722c924a4f68d65d598aedd"
 }

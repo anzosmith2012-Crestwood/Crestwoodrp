@@ -447,3 +447,7 @@
   .tc-btn, .tc-aim, .tc-stick { transition: none; }
   .tc-fire.tc-down .tc-fire-ring { animation: none; }
 }
+
+/* [Crestwood] Controles personnalises DESACTIVES : les boutons tactiles natifs de San Andreas
+   et la barre de touches SA-MP sont de retour (touch-controls.js n'est plus charge). */
+.tc-touch-zone, .tc-group, .tc-steer-mode { display: none !important; }

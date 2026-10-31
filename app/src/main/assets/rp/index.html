@@ -14,7 +14,7 @@
 :root{
   --frame:#33353e; --side:#2a2c34; --main:#363841; --card:#474953; --card2:#4f515b; --right1:#5a5c66; --right2:#45474f;
   --line:rgba(255,255,255,.07); --text:#f4f5f8; --soft:#c9ccd6; --muted:#9a9eab;
-  --blue:#4d82ff; --green:#3ad070; --cyan:#3db5ff; --amber:#ffb84d; --red:#ff5a6a; --violet:#b48cff; --pink:#ff7ac6;
+  --blue:#8b8b8b; --green:#3ad070; --cyan:#a6a6a6; --amber:#ffb84d; --red:#ff5a6a; --violet:#b2b2b2; --pink:#ff7ac6;
   --r-xl:26px; --r-lg:18px; --r-md:14px;
   --font:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif;
 }
@@ -35,7 +35,7 @@ svg{display:block}
 /* ---------- barre laterale ---------- */
 .side{display:flex;flex-direction:column;align-items:center;min-height:0;padding:clamp(10px,2.6vh,22px) 10px clamp(8px,2.2vh,18px);background:var(--side)}
 .logo{position:relative;flex:none;width:clamp(46px,14vh,88px);height:clamp(46px,14vh,88px);border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 30%,#3a5bd0,#0b1330 72%);box-shadow:0 0 0 3px rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.45),inset 0 -10px 24px rgba(0,0,0,.4)}
+  background:radial-gradient(circle at 50% 30%,#666666,rgba(0,0,0,0.78) 72%);box-shadow:0 0 0 3px rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.45),inset 0 -10px 24px rgba(0,0,0,.4)}
 .logo b{font-size:clamp(13px,4.4vh,24px);font-weight:900;letter-spacing:.04em}
 .logo small{position:absolute;bottom:15%;font-size:clamp(5px,1.4vh,8px);font-weight:800;letter-spacing:.16em;color:rgba(255,255,255,.7)}
 .fname{margin:clamp(5px,1.6vh,12px) 0 clamp(6px,2vh,16px);font-size:clamp(11px,3.2vh,16px);font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center}
@@ -44,7 +44,7 @@ svg{display:block}
 .nav button{position:relative;display:flex;align-items:center;gap:clamp(8px,1.4vw,12px);width:100%;padding:clamp(5px,1.5vh,11px) clamp(8px,1.2vw,14px);border-radius:12px;
   font-size:clamp(10px,2.7vh,13.5px);font-weight:700;color:var(--soft);transition:background .15s,color .15s;text-align:left}
 .nav button svg{width:clamp(15px,4.2vh,22px);height:clamp(15px,4.2vh,22px);flex:none}
-.nav button.on{color:var(--blue);background:rgba(77,130,255,.08)}
+.nav button.on{color:var(--blue);background:rgba(139,139,139,0.08)}
 .nav button:active{background:rgba(255,255,255,.05)}
 .badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--red);color:#fff}
 .side .quit{margin-top:auto;flex:none;display:flex;align-items:center;gap:12px;padding:clamp(5px,1.6vh,10px) 14px;border-radius:12px;font-size:clamp(10.5px,2.8vh,14px);font-weight:700;color:var(--soft)}
@@ -82,14 +82,14 @@ button.stat:active{transform:scale(.98)}
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:clamp(5px,1.5vh,8px) 12px;border-radius:999px;font-size:clamp(9px,2.3vh,11.5px);font-weight:700;color:var(--soft);background:rgba(255,255,255,.05);white-space:nowrap}
-.chip.on{background:rgba(77,130,255,.24);color:#fff;box-shadow:inset 0 0 0 1px rgba(77,130,255,.6)}
+.chip.on{background:rgba(139,139,139,0.24);color:#fff;box-shadow:inset 0 0 0 1px rgba(139,139,139,0.6)}
 .chip:active{transform:scale(.96)}
 
 /* animations */
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(84px,13vw,112px),1fr));gap:clamp(5px,1.4vh,9px);margin-top:clamp(8px,2.2vh,14px)}
 .ab{display:flex;align-items:center;gap:8px;padding:clamp(7px,2vh,11px) 10px;border-radius:12px;background:rgba(255,255,255,.045);font-size:clamp(9.5px,2.5vh,12.5px);font-weight:700;text-align:left}
 .ab i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,var(--blue));box-shadow:0 0 8px var(--c,var(--blue))}
-.ab.on{background:rgba(77,130,255,.25);box-shadow:inset 0 0 0 1px rgba(77,130,255,.7)}
+.ab.on{background:rgba(139,139,139,0.25);box-shadow:inset 0 0 0 1px rgba(139,139,139,0.7)}
 .ab:active{transform:scale(.96)}
 .stopbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:clamp(8px,2.4vh,14px)}
 
@@ -119,7 +119,7 @@ button.stat:active{transform:scale(.98)}
 .in:focus{border-color:var(--blue)}
 textarea.in{resize:none;height:clamp(52px,15vh,84px)}
 .hint{font-size:clamp(8.5px,2.2vh,11px);color:var(--muted)}
-.btn{padding:clamp(6px,1.8vh,10px) 16px;border-radius:12px;font-size:clamp(9.5px,2.6vh,13px);font-weight:800;background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(77,130,255,.35);white-space:nowrap}
+.btn{padding:clamp(6px,1.8vh,10px) 16px;border-radius:12px;font-size:clamp(9.5px,2.6vh,13px);font-weight:800;background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(139,139,139,0.35);white-space:nowrap}
 .btn.green{background:var(--green);box-shadow:0 6px 16px rgba(58,208,112,.3);color:#062514}
 .btn.red{background:rgba(255,90,106,.16);color:var(--red);box-shadow:none}
 .btn.ghost{background:rgba(255,255,255,.07);box-shadow:none;color:var(--text)}
@@ -148,7 +148,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
 .dist{flex:none;font-size:clamp(9px,2.3vh,11.5px);font-weight:800;color:var(--cyan)}
 
 /* personnage */
-.idcard{display:grid;grid-template-columns:auto 1fr;gap:clamp(10px,1.8vw,18px);align-items:center;padding:clamp(10px,2.8vh,16px);border-radius:var(--r-md);background:linear-gradient(135deg,#40507e,#2d3348);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.idcard{display:grid;grid-template-columns:auto 1fr;gap:clamp(10px,1.8vw,18px);align-items:center;padding:clamp(10px,2.8vh,16px);border-radius:var(--r-md);background:linear-gradient(135deg,#575757,rgba(255,255,255,0.097));box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .idcard .ph{width:clamp(52px,16vh,86px);aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:clamp(18px,6vh,32px);font-weight:900}
 .idcard b{display:block;font-size:clamp(12px,3.6vh,18px);font-weight:800}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin-top:6px}
@@ -179,6 +179,19 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
   background:rgba(22,60,38,.96);color:#bff5d2;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:9;animation:fade .15s}
 .toast.err{background:rgba(70,20,26,.96);color:#ffc9cf}
 
+/* ---------- codes promo ---------- */
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.4vw,10px)}
+.pack{position:relative;display:flex;flex-direction:column;gap:3px;padding:clamp(8px,2.2vh,14px) clamp(8px,1.2vw,12px);border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);overflow:hidden}
+.pack::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
+.pack small{font-size:clamp(8px,2vh,10px);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.pack b{font-size:clamp(11px,3vh,15px);font-weight:800}
+.pack span{font-size:clamp(8.5px,2.2vh,11px);color:var(--soft)}
+.pack em{margin-top:auto;padding-top:4px;font-style:normal;font-size:clamp(8px,2vh,10px);color:var(--muted)}
+.promo-in{display:flex;gap:8px}
+.promo-in .in{text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+.done{display:flex;align-items:center;gap:10px;padding:clamp(8px,2vh,12px) 14px;border-radius:12px;background:rgba(58,208,112,.1);color:#bff3d2;font-size:clamp(9.5px,2.5vh,12.5px);font-weight:600}
+.tag{padding:2px 8px;border-radius:999px;font-size:clamp(8px,2vh,10px);font-weight:800;background:rgba(255,255,255,.08);color:var(--c,#fff);white-space:nowrap}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
 @media (max-width:620px){ .panel{grid-template-columns:clamp(110px,24%,150px) minmax(0,1fr)} .right{display:none} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
 </style>
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
@@ -211,6 +224,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     <symbol id="i-taxi" viewBox="0 0 24 24"><path fill="currentColor" d="M9 2h6l1 3h1.5a2 2 0 0 1 1.9 1.5L21 11a2 2 0 0 1 1 1.7V18h-2v2h-3v-2H7v2H4v-2H2v-5.3A2 2 0 0 1 3 11l1.6-4.5A2 2 0 0 1 6.5 5H8l1-3Zm-2 7h10l-.8-2H7.8L7 9Zm-.5 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
     <symbol id="i-fish" viewBox="0 0 24 24"><path fill="currentColor" d="M2 12c2.5-4 6-6 10-6 3.6 0 6.4 1.7 8 4l2-3v10l-2-3c-1.6 2.3-4.4 4-8 4-4 0-7.5-2-10-6Zm13-1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path fill="currentColor" d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8h1a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Zm-5-2a1 1 0 0 1 0 2h-2V6a1 1 0 0 1 1-1h1ZM9 5h1a1 1 0 0 1 1 1v1H9a1 1 0 0 1 0-2Zm2 15H7v-8h4v8Zm0-10H5V9h6v1Zm6 10h-4v-8h4v8Zm2-10h-6V9h6v1Z"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></symbol>
   </defs>
 </svg>
@@ -228,6 +242,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
           <button type="button" data-view="ads"><svg><use href="#i-ads"/></svg>Annonces</button>
           <button type="button" data-view="sos"><svg><use href="#i-sos"/></svg>Urgences<span class="badge hidden" id="bCalls">0</span></button>
           <button type="button" data-view="me"><svg><use href="#i-user"/></svg>Mon perso</button>
+          <button type="button" data-view="promo"><svg><use href="#i-gift"/></svg>Codes promo</button>
         </nav>
         <button type="button" class="quit" id="quit"><svg><use href="#i-out"/></svg>Fermer</button>
       </aside>
@@ -353,6 +368,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     tile(t1, "Annonces", "i-ads", "#3ad070", () => goView("ads"));
     tile(t1, "Urgences", "i-sos", "#ff5a6a", () => goView("sos"), { badge: Number(S.cnt.calls) || 0 });
     tile(t1, "Mon perso", "i-user", "#b48cff", () => goView("me"));
+    tile(t1, "Codes promo", "i-gift", "#f5d142", () => goView("promo"));
     m.appendChild(t1);
 
     m.appendChild(el("div", "sec", "Raccourcis"));
@@ -625,6 +641,103 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     m.appendChild(f);
   }
 
+
+  /* ---------- Codes promo ---------- */
+  const PACKS = {
+    1: { n: "Économique", veh: "Tampa", days: 3, money: 300000, com: 20000, c: "#3ad070" },
+    2: { n: "Medium", veh: "Sabre", days: 12, money: 5000000, com: 35000, c: "#3db5ff" },
+    3: { n: "Premium", veh: "NRG-500", days: 30, money: 300000, com: 50000, c: "#f5d142" }
+  };
+  function packTag(p) { const k = PACKS[Number(p)]; return '<span class="tag" style="--c:' + (k ? k.c : "#fff") + '">' + esc(k ? k.n : "?") + "</span>"; }
+  function viewPromo(m) {
+    const pr = S.pr || {};
+    head(m, "Codes promo", "Un code par joueur : un véhicule en location + de l'argent sur ton compte.");
+    const packs = el("div", "packs");
+    packs.style.marginTop = "clamp(8px,2.4vh,14px)";
+    Object.keys(PACKS).forEach((k) => {
+      const p = PACKS[k];
+      const c = el("div", "pack", "<small>" + esc(p.n) + "</small><b>" + esc(p.veh) + "</b><span>" + p.days + " jour" + (p.days > 1 ? "s" : "") + " de location</span><span>+ " + money(p.money) + "</span><em>Créateur du code : " + money(p.com) + " / utilisation</em>");
+      c.style.setProperty("--c", p.c);
+      packs.appendChild(c);
+    });
+    m.appendChild(packs);
+
+    m.appendChild(el("div", "sec", "Utiliser un code"));
+    if (pr.off) { m.appendChild(el("div", "empty", "Codes promo indisponibles pour le moment.")); }
+    else if (pr.used) {
+      m.appendChild(el("div", "done", "✓ Code <b class=\"mono\">" + esc(pr.used) + "</b> déjà utilisé · forfait " + packTag(pr.usedPack)));
+    } else {
+      const f = el("div", "promo-in");
+      const inp = el("input", "in"); inp.maxLength = 15; inp.placeholder = "TON CODE"; inp.autocapitalize = "characters";
+      const go = el("button", "btn green", "Activer"); go.type = "button";
+      go.addEventListener("click", () => {
+        const v = inp.value.trim().replace(/[^A-Za-z0-9_]/g, "").toUpperCase();
+        if (v.length < 3) { toast("Entre un code valide.", false); return; }
+        hapticLock(go); send("promouse", v); inp.blur();
+      });
+      f.appendChild(inp); f.appendChild(go);
+      m.appendChild(f);
+    }
+
+    const codes = Array.isArray(pr.codes) ? pr.codes : [];
+    const log = Array.isArray(pr.log) ? pr.log : [];
+    const adm = Number(pr.adm) === 1;
+
+    if (adm) {
+      m.appendChild(el("div", "sec", "Créer un code (admin)"));
+      const f = el("div", "form");
+      const code = el("input", "in mono"); code.maxLength = 15; code.placeholder = "CODE (3 à 15 lettres / chiffres)";
+      const who = el("input", "in"); who.maxLength = 24; who.placeholder = "Créateur : Prenom_Nom (touche la commission)";
+      let pack = 1;
+      const ch = el("div", "chips");
+      const drawChips = () => {
+        ch.innerHTML = "";
+        Object.keys(PACKS).forEach((k) => {
+          const b = el("button", "chip" + (Number(k) === pack ? " on" : ""), esc(PACKS[k].n) + " · " + esc(PACKS[k].veh)); b.type = "button";
+          b.addEventListener("click", () => { pack = Number(k); drawChips(); });
+          ch.appendChild(b);
+        });
+      };
+      drawChips();
+      const a = el("div", "acts");
+      const mk = el("button", "btn", "Créer le code"); mk.type = "button";
+      mk.addEventListener("click", () => {
+        const c = code.value.trim().replace(/[^A-Za-z0-9_]/g, "").toUpperCase();
+        const w = who.value.trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9_]/g, "");
+        if (c.length < 3) { toast("Code trop court.", false); return; }
+        if (w.length < 3) { toast("Indique le créateur (Prenom_Nom).", false); return; }
+        hapticLock(mk); send("promoadd", c + " " + w + " " + pack); code.value = ""; code.blur(); who.blur();
+      });
+      a.appendChild(mk);
+      f.appendChild(code); f.appendChild(who); f.appendChild(ch); f.appendChild(a);
+      m.appendChild(f);
+    }
+
+    if (adm || codes.length) {
+      m.appendChild(el("div", "sec", adm ? "Tous les codes" : "Mes codes"));
+      if (!codes.length) m.appendChild(el("div", "empty", "Aucun code pour le moment."));
+      codes.forEach((c) => {
+        const [code, pack, creator, uses, earned] = c;
+        const r = el("div", "row", '<div class="who"><b class="mono">' + esc(code) + "</b> " + packTag(pack) + "<small>Créateur : " + esc(nm(creator)) + " · " + Number(uses) + " utilisation" + (Number(uses) > 1 ? "s" : "") + " · " + money(earned) + " gagnés</small></div>");
+        if (adm) {
+          const d = el("button", "btn red", "Supprimer"); d.type = "button";
+          d.addEventListener("click", () => { hapticLock(d); send("promodel", code); });
+          r.appendChild(d);
+        }
+        m.appendChild(r);
+      });
+    }
+
+    if (adm || codes.length) {
+      m.appendChild(el("div", "sec", "Utilisations (créateur · utilisateur · forfait)"));
+      if (!log.length) m.appendChild(el("div", "empty", "Aucune utilisation pour le moment."));
+      log.forEach((l) => {
+        const [ts, code, creator, user, pack] = l;
+        m.appendChild(el("div", "row", '<div class="who"><b>' + esc(nm(creator)) + " → " + esc(nm(user)) + "</b><small><span class=\"mono\">" + esc(code) + "</span> · " + ago(ts) + "</small></div>" + packTag(pack)));
+      });
+    }
+  }
+
   /* ---------- rendu ---------- */
   function render() {
     renderFrame();
@@ -638,6 +751,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     else if (S.v === "ads") viewAds(m);
     else if (S.v === "sos") viewSos(m);
     else if (S.v === "me") viewMe(m);
+    else if (S.v === "promo") viewPromo(m);
     else viewHub(m);
     m.scrollTop = keepScroll;
   }
@@ -671,6 +785,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     if (d.v === "ads") { S.ads = Array.isArray(d.list) ? d.list : []; S.price = Number(d.price) || 150; S.cd = Number(d.cd) || 0; S.cdAt = Date.now(); }
     if (d.v === "sos") { S.calls = Array.isArray(d.calls) ? d.calls : []; S.my = Array.isArray(d.my) ? d.my : 0; }
     if (d.v === "me" && d.p) S.p = d.p;
+    if (d.v === "promo" && d.pr) S.pr = d.pr;
     if (d.v && d.v !== S.v) S.v = d.v;
     render();
     if (d.msg) toast(d.msg, Number(d.ok) === 1);
@@ -693,6 +808,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
         out: [[2, "Moussa_Sow", 8000, "Soins urgence", now - 3600, 1], [3, "Fatou_Ba", 2000, "Consultation", now - 400, 0]], near: [[3, "Moussa Sow"], [7, "Fatou Ba"]], to: -1, for: "Hopital de Crestwood", max: 1000000 },
       ads: { v: "ads", me, cnt, list: [[9, "vente", "Ibra_Ndiaye", "Vends Sultan noir tres propre, 45 000 FCFA, appelez-moi", now - 120], [8, "emploi", "Marc_Kone", "Le garage recrute 2 mecaniciens motives, passez au garage", now - 3000], [7, "event", "Fatou_Ba", "Soiree plage samedi 21h a Santa Maria, venez nombreux", now - 9000]], price: 150, cd: 0 },
       sos: { v: "sos", me, cnt, calls: [[12, 2, "Moussa_Sow", "Blesse par balle pres de la banque", now - 90, 420, "", 0], [11, 2, "Fatou_Ba", "Malaise au marche", now - 600, 1800, "Awa_Diallo", 1]], my: 0 },
+      promo: { v: "promo", me, cnt, pr: { adm: 1, used: "", usedPack: 0, codes: [["ANZO", 3, "Anzo_Diman", 12, 600000], ["KOFI10", 1, "Kofi_Mensah", 4, 80000]], log: [[now - 300, "ANZO", "Anzo_Diman", "Awa_Diallo", 3], [now - 5000, "KOFI10", "Kofi_Mensah", "Ibra_Ndiaye", 1]] } },
       me: { v: "me", me, cnt, p: { age: 26, org: "Dakar", lvl: 7, fs: 5, desc: "Blouse blanche, badge de l'hopital", don: 1, lic: [1, 0, 0, 1], wl: 0, hp: 92, skin: 9 } }
     };
     const v = (location.hash || "#hub").slice(1);

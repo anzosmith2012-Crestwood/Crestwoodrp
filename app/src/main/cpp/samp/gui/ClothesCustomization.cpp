@@ -87,25 +87,25 @@ namespace {
 			{{"fantasy_f_hair2", nullptr}, {"fantasy_f_hair2", nullptr}, 1, 6},
 			{{"fantasy_f_hair3", nullptr}, {"fantasy_f_hair3", nullptr}, 1, 7},
 			{{"fantasy_f_hair4", nullptr}, {"fantasy_f_hair4", nullptr}, 1, 7},
-			{{"fantasy_f_hair5", nullptr}, {"fantasy_f_hair5", nullptr}, 1, 7}
+			{{"fantasy_f_hair5", nullptr}, {"fantasy_f_hair5", nullptr}, 1, 5}
 	}};
 
 	constexpr std::array<FemaleClothingOption, 4> kFemaleTopStyles = {{
-			{{"fantasy_f_bikinitop", nullptr}, {"fantasy_f_bikinitop", nullptr}, 1, 12},
-			{{"fantasy_f_torso5", nullptr}, {"fantasy_f_torso5", nullptr}, 1, 35},
+			{{"fantasy_f_bikinitop", nullptr}, {"fantasy_f_bikinitop", nullptr}, 1, 13},
+			{{"fantasy_f_torso5", nullptr}, {"fantasy_f_torso5", nullptr}, 1, 39},
 			{{"fantasy_f_torso2", nullptr}, {"fantasy_f_torso2", nullptr}, 1, 20},
-			{{"fantasy_f_torso6", nullptr}, {"fantasy_f_torso6", nullptr}, 1, 20}
+			{{"fantasy_f_torso4", nullptr}, {"fantasy_f_torso4", nullptr}, 1, 42}   // [pack Utgawa] torso6 sans textures -> torso4
 	}};
 
 	constexpr std::array<FemaleClothingOption, 4> kFemaleBottomStyles = {{
-			{{"fantasy_f_bikinibotton", nullptr}, {"fantasy_f_bikinibotton", nullptr}, 1, 12},
+			{{"fantasy_f_bikinibotton", nullptr}, {"fantasy_f_bikinibotton", nullptr}, 1, 13},
 			{{"fantasy_f_pants1", nullptr}, {"fantasy_f_pants1", nullptr}, 1, 16},
-			{{"fantasy_f_pants5", nullptr}, {"fantasy_f_pants5", nullptr}, 1, 40},
+			{{"fantasy_f_pants4", nullptr}, {"fantasy_f_pants4", nullptr}, 1, 40},   // [pack Utgawa] les 40 variantes sont sur pants4
 			{{"fantasy_f_short1", nullptr}, {"fantasy_f_short1", nullptr}, 1, 11}
 	}};
 
 	constexpr std::array<FemaleClothingOption, 4> kFemaleShoesStyles = {{
-			{{"fantasy_f_boot3", nullptr}, {"fantasy_f_boot3", nullptr}, 1, 16},
+			{{"fantasy_f_boot3", nullptr}, {"fantasy_f_boot3", nullptr}, 1, 23},
 			{{"fantasy_f_boot5", nullptr}, {"fantasy_f_boot5", nullptr}, 1, 16},
 			{{"fantasy_f_slipper1", nullptr}, {"fantasy_f_slipper1", nullptr}, 1, 24},
 			{{"fantasy_f_slipper3", nullptr}, {"fantasy_f_slipper3", nullptr}, 1, 21}
@@ -195,14 +195,16 @@ namespace {
 
 	constexpr int kMaleEyebrowStyleCount = 5;
 	constexpr int kMaleBeardStyleCount = 5;
-	constexpr int kMaleEyebrowColorCount = 54;
-	constexpr int kMaleBeardColorCount = 54;
-	constexpr int kMaleTattooArmCount = 38;
-	constexpr int kMaleTattooLegCount = 26;
+	constexpr int kMaleEyebrowColorCount = 23;
+	constexpr int kMaleBeardColorCount = 26;
+	constexpr int kMaleTattooArmCount = 9;
+	constexpr int kMaleTattooLegCount = 27;
 	constexpr int kMaleTattooBackCount = 16;
 	constexpr int kMaleTattooFrontCount = 25;
+	constexpr int kFemaleTattooBackCount = 33;    // pack Utgawa (cs9_tattoo)
+	constexpr int kFemaleTattooFrontCount = 29;
 	constexpr int kFemaleMakeupStyleCount = 5;
-	constexpr int kFemaleMakeupColorCount = 26;
+	constexpr int kFemaleMakeupColorCount = 10;
 	constexpr const char* kClearTexture = "south/clear.png";
 
 	void ClampAccessories(bool female);
@@ -726,6 +728,12 @@ namespace {
         if (key == "southMask") return &g_look.southMask;
         if (key == "southEar") return &g_look.southEar;
         if (key == "southClock") return &g_look.southClock;
+        if (key == "utgHat") return &g_look.utgHat;
+        if (key == "utgGlasse") return &g_look.utgGlasse;
+        if (key == "utgNecklace") return &g_look.utgNecklace;
+        if (key == "utgTop") return &g_look.utgTop;
+        if (key == "utgTatShoulderL") return &g_look.utgTatShoulderL;
+        if (key == "utgTatShoulderR") return &g_look.utgTatShoulderR;
         return nullptr;
     }
     const SouthClothes::Group* SouthGroup(const std::string& key) {
@@ -767,8 +775,20 @@ namespace {
             const auto id = *SouthValue(group.key);
             if (!id || id > group.count) continue; // 0 preserves the original saved outfit
             const auto& item = group.items[id - 1];
-            const std::string texture = std::string("south/") + item.texture;
-            if (!BrlTextureShader::HasTexture(texture)) continue;
+            // texture vide (pack Utgawa) = la piece garde la texture d origine du modele
+            const bool originalTexture = !item.texture || !item.texture[0];
+            const std::string texture = originalTexture ? std::string() : std::string("south/") + item.texture;
+            if (!originalTexture && !BrlTextureShader::HasTexture(texture)) continue;
+            // apply = "!piece1,piece2" (tatouages Utgawa) : cache si une de ces pieces est portee
+            const bool blockedRule = item.apply && item.apply[0] == '!';
+            if (blockedRule) {
+                bool blocked = false;
+                SouthParts(item.apply + 1, [&](const std::string& part) {
+                    const auto it = wanted.find(part);
+                    if (it != wanted.end() && it->second != kClearTexture) blocked = true;
+                });
+                if (blocked) continue;
+            }
             selected.push_back(&item);
             // Restore the body covered by the old garment before the new DFS rules.
             const std::string key = group.key;
@@ -779,11 +799,12 @@ namespace {
                 wanted["body_legleft5"] = leg; wanted["body_legright5"] = leg;
             }
             for (int i = 0; i < group.count; ++i) wanted[group.items[i].material] = kClearTexture;
-            SouthParts(item.apply, [&](const std::string& part) {
+            if (!blockedRule) SouthParts(item.apply, [&](const std::string& part) {
                 const auto it = body.find(part);
                 if (it != body.end()) wanted[part] = it->second;
             });
-            wanted[item.material] = texture;
+            if (originalTexture) wanted.erase(item.material);
+            else wanted[item.material] = texture;
         }
         // Union of occluded parts: one accessory cannot reveal skin under another garment.
         for (const auto* item : selected)
@@ -1683,8 +1704,9 @@ namespace {
 		AddArmTattoos(f);
 		f.push_back({ "tattooLegLeft", "Tatouage jambe gauche", "tatouages", &g_look.tattooLegLeft, 0, kMaleTattooLegCount, nullptr });
 		f.push_back({ "tattooLegRight", "Tatouage jambe droite", "tatouages", &g_look.tattooLegRight, 0, kMaleTattooLegCount, nullptr });
-		f.push_back({ "tattooBack", "Tatouage dos", "tatouages", &g_look.tattooBack, 0, kMaleTattooBackCount, nullptr });
-		f.push_back({ "tattooFront", "Tatouage ventre", "tatouages", &g_look.tattooFront, 0, kMaleTattooFrontCount, nullptr });
+		const bool femaleBody = CurrentLocalModelId() == 9;
+		f.push_back({ "tattooBack", "Tatouage dos", "tatouages", &g_look.tattooBack, 0, femaleBody ? kFemaleTattooBackCount : kMaleTattooBackCount, nullptr });
+		f.push_back({ "tattooFront", "Tatouage ventre", "tatouages", &g_look.tattooFront, 0, femaleBody ? kFemaleTattooFrontCount : kMaleTattooFrontCount, nullptr });
 	}
 
 	void AddPoliceGear(std::vector<OptField>& f)
@@ -1816,13 +1838,15 @@ int ClothesCustomization::ShopOfKey(const char* key)
 {
 	if (!key) return 0;
 	auto starts = [key](const char* p) { return std::strncmp(key, p, std::strlen(p)) == 0; };
-	if (starts("southTop") || starts("southBottom") || starts("southShoes")) return 1;   // [SOUTH] collection vetements
-	if (starts("southBackpack") || starts("southMask") || starts("southEar") || starts("southClock")) return 2;   // [SOUTH] collection accessoires
 	if (starts("top") || starts("bottom") || starts("shoes")) return 1;
 	if (starts("hat") || starts("glasse") || starts("mask") || starts("ear") || starts("necklace") ||
 	    starts("clock") || starts("backpack")) return 2;
 	if (starts("hair") || starts("eyebrow") || starts("beard") || starts("makeup")) return 3;
 	if (starts("tattoo")) return 4;
+	// pieces de collection (packs South / Utgawa embarques dans l APK)
+	if (starts("southTop") || starts("southBottom") || starts("southShoes") || starts("utgTop")) return 1;
+	if (starts("utgTat")) return 4;
+	if (starts("south") || starts("utg")) return 2;
 	return 0;
 }
 
@@ -1860,7 +1884,7 @@ std::string ClothesCustomization::BuildOptionsJson()
         if (const auto* group = SouthGroup(o.key)) {
             json += ",\"item\":";
             const auto id = *o.ref;
-            AppendJsonString(json, id > 0 && id <= group->count ? group->items[id - 1].name : "Visual anterior");
+            AppendJsonString(json, id > 0 && id <= group->count ? group->items[id - 1].name : "Tenue actuelle");
         }
 		json += '}';
 	}
@@ -1888,6 +1912,13 @@ bool ClothesCustomization::SetOption(const std::string& key, int value)
         if (key == "maskStyle" || key == "maskColor") g_look.southMask = 0;
         if (key == "earStyle" || key == "earColor") g_look.southEar = 0;
         if (key == "clockStyle" || key == "clockColor") g_look.southClock = 0;
+        if (key == "hatStyle" || key == "hatColor") g_look.utgHat = 0;
+        if (key == "glasseStyle" || key == "glasseColor") g_look.utgGlasse = 0;
+        if (key == "necklaceStyle" || key == "necklaceColor") g_look.utgNecklace = 0;
+        if (key == "topStyle" || key == "topColor") g_look.utgTop = 0;
+        // une seule piece de collection par emplacement (haut South OU haut Utgawa)
+        if (key == "southTop" && g_look.southTop) g_look.utgTop = 0;
+        if (key == "utgTop" && g_look.utgTop) g_look.southTop = 0;
 		ApplyCurrent();
 		return true;
 	}

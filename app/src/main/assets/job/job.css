@@ -1,10 +1,10 @@
 /* Emplois Crestwood : contrat papier (signature au doigt) + agence pour l'emploi. */
 :root{
-    --ink:#03060d; --royal:#2561f0; --blue:#3b82ff; --sky:#7db4ff;
-    --text:#e8eefc; --soft:#c3d0ee; --muted:#93a4c8;
-    --line:rgba(125,180,255,.16); --line-strong:rgba(125,180,255,.38);
+    --ink:#03060d; --royal:#676767; --blue:#858585; --sky:#bababa;
+    --text:#eeeeee; --soft:#d0d0d0; --muted:#b0b0b0;
+    --line:rgba(186,186,186,0.16); --line-strong:rgba(186,186,186,0.38);
     --danger:#ff6b72; --ok:#5fdca0; --gold:#ffb454;
-    --paper:#f5f4f0; --paper-ink:#1d1f24; --paper-soft:#55585f; --mark:#f3e3a0; --pen:#1c2b6e;
+    --paper:#f5f4f0; --paper-ink:#1d1f24; --paper-soft:#55585f; --mark:#f3e3a0; --pen:rgba(255,255,255,0.087);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;
@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     font-family:"Inter",Arial,sans-serif}
 .jb-missions{margin:0 0 1.4vh;padding-left:16px;font-size:clamp(8.5px,2.1vh,11px);line-height:1.35;color:#2c2f35}
 .jb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 1.4vh;font-family:"Inter",Arial,sans-serif}
-.jb-stat{padding:.7vh 4px;border-radius:6px;text-align:center;background:rgba(28,43,110,.06);border:1px solid rgba(28,43,110,.14)}
+.jb-stat{padding:.7vh 4px;border-radius:6px;text-align:center;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.024)}
 .jb-stat b{display:block;font-size:clamp(10px,2.6vh,13px);color:var(--pen)}
 .jb-stat small{font-size:clamp(7px,1.8vh,9px);color:var(--paper-soft);text-transform:uppercase;letter-spacing:.04em}
 
@@ -61,12 +61,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 .jb-actions{display:flex;flex-direction:column;gap:1.2vh;width:min(28vw,250px);margin-top:4vh}
 .jb-note{padding:1.2vh 12px;border-radius:12px;font-size:clamp(10px,2.5vh,12px);line-height:1.35;color:var(--soft);
-    background:rgba(12,23,51,.85);border:1px solid var(--line-strong)}
+    background:rgba(0,0,0,0.663);border:1px solid var(--line-strong)}
 .jb-note b{color:var(--gold)}
 .jb-btn{padding:1.6vh 12px;border-radius:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;font-size:clamp(10.5px,2.7vh,13px);
-    color:#fff;background:linear-gradient(180deg,#3b82ff,#2561f0);box-shadow:0 6px 18px rgba(37,97,240,.4)}
+    color:#fff;background:linear-gradient(180deg,#858585,#676767);box-shadow:0 6px 18px rgba(103,103,103,0.4)}
 .jb-btn.ok{background:linear-gradient(180deg,#3fcf8a,#22a565);box-shadow:0 6px 18px rgba(34,165,101,.35)}
-.jb-btn.ghost{background:rgba(12,23,51,.85);border:1px solid var(--line-strong);box-shadow:none;font-weight:800}
+.jb-btn.ghost{background:rgba(0,0,0,0.663);border:1px solid var(--line-strong);box-shadow:none;font-weight:800}
 .jb-btn.danger{background:rgba(48,10,14,.88);border:1px solid rgba(255,107,114,.55);color:var(--danger);box-shadow:none}
 .jb-btn:active{transform:scale(.98)}
 .jb-btn[disabled]{opacity:.4;box-shadow:none}
@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* ================= Agence ================= */
 .jb-agency{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96vw,980px);height:min(92vh,520px);
     display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
-    background:linear-gradient(180deg,rgba(12,23,51,.96),rgba(7,13,28,.97));border:1px solid var(--line-strong);
+    background:linear-gradient(180deg,rgba(0,0,0,0.749),rgba(0,0,0,0.757));border:1px solid var(--line-strong);
     box-shadow:0 18px 60px rgba(0,0,0,.6)}
 .jb-ahead{display:flex;align-items:center;gap:10px;padding:1.3vh 14px;border-bottom:1px solid var(--line)}
 .jb-atitle{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
@@ -91,7 +91,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .jb-card{display:flex;flex-direction:column;gap:.7vh;padding:1.2vh 12px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .jb-card.mine{border-color:rgba(95,220,160,.6);background:rgba(95,220,160,.07)}
 .jb-card-top{display:flex;align-items:center;gap:10px}
-.jb-card-top img{width:clamp(26px,7vh,36px);height:clamp(26px,7vh,36px);padding:5px;border-radius:10px;background:rgba(59,130,255,.18);
+.jb-card-top img{width:clamp(26px,7vh,36px);height:clamp(26px,7vh,36px);padding:5px;border-radius:10px;background:rgba(133,133,133,0.18);
     border:1px solid var(--line-strong);flex:none}
 .jb-card-top div{min-width:0}
 .jb-card h3{margin:0;font-size:clamp(12px,3vh,15px)}

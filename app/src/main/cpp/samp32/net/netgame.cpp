@@ -1259,7 +1259,7 @@ void CNetGame::SendCharSave(const ClothesLook& l)
 	bs.Write((uint8_t) ID_CUSTOM_CHAR);
 	bs.Write((uint32_t) CharacterCreator::kCmdSave);
 	// ordem EXATA lida pela GM (39 x uint8 : 25 de base + 14 accessoires)
-	const uint8_t v[46] = {
+	const uint8_t v[52] = {
 		l.skinTone, l.face,
 		l.hairStyle, l.hairColor,
 		l.eyebrowStyle, l.eyebrowColor,
@@ -1274,9 +1274,10 @@ void CNetGame::SendCharSave(const ClothesLook& l)
 		l.policeBelt, l.policeVest, l.policeHat,
 		l.hatStyle, l.hatColor, l.glasseStyle, l.glasseColor, l.maskStyle, l.maskColor, l.earStyle, l.earColor,
 		l.necklaceStyle, l.necklaceColor, l.clockStyle, l.clockColor, l.backpackStyle, l.backpackColor,
-        l.southTop, l.southBottom, l.southShoes, l.southBackpack, l.southMask, l.southEar, l.southClock
+        l.southTop, l.southBottom, l.southShoes, l.southBackpack, l.southMask, l.southEar, l.southClock,
+			l.utgHat, l.utgGlasse, l.utgNecklace, l.utgTop, l.utgTatShoulderL, l.utgTatShoulderR
 	};
-	for (int i = 0; i < 46; i++) bs.Write(v[i]);
+	for (int i = 0; i < 52; i++) bs.Write(v[i]);
 	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
 }
 

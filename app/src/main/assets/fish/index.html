@@ -15,7 +15,7 @@
   .view { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 1.4vw; }
   .lake { display: flex; flex-direction: column; overflow: hidden; }
   .water { position: relative; flex: 1; min-height: 0; border-radius: 18px 18px 0 0; overflow: hidden;
-    background: linear-gradient(180deg, #0a2236 0%, #0b2f4a 45%, #072033 100%); }
+    background: linear-gradient(180deg, rgba(255,255,255,0.056) 0%, rgba(255,255,255,0.074) 45%, rgba(255,255,255,0.051) 100%); }
   .water::before { content: ""; position: absolute; inset: 0; opacity: .5;
     background: repeating-linear-gradient(170deg, rgba(255,255,255,.05) 0 2px, transparent 2px 22px); animation: waves 6s linear infinite; }
   @keyframes waves { to { background-position: 0 44px; } }
@@ -30,15 +30,15 @@
   @keyframes bite { 50% { transform: translate(-50%, -10%) rotate(14deg); } }
   .ripple { position: absolute; left: 50%; top: 52%; width: 70px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); transform: translate(-50%, -50%) scale(.4); opacity: 0; }
   .lake.cast .ripple, .lake.bite .ripple { animation: ripple 1.8s ease-out infinite; }
-  .lake.bite .ripple { animation-duration: .5s; border-color: rgba(59,130,255, .8); }
+  .lake.bite .ripple { animation-duration: .5s; border-color: rgba(133,133,133,0.8); }
   @keyframes ripple { from { opacity: .9; transform: translate(-50%, -50%) scale(.4); } to { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
   .lake.idle .line, .lake.idle .bobber { opacity: .25; }
   .status { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; padding: 0 12px; }
   .status h2 { font-size: clamp(16px, 4.4vh, 24px); font-weight: 900; letter-spacing: .04em; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-  .status p { margin-top: 4px; font-size: 12.5px; color: #cfe4f5; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .status p { margin-top: 4px; font-size: 12.5px; color: #e0e0e0; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .lake.bite .status h2 { color: var(--green); }
   .gauge { position: relative; height: 20px; margin: 1.4vh 14px 0; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--line); overflow: hidden; }
-  .gauge .zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(59,130,255,.25), rgba(59,130,255,.75), rgba(59,130,255,.25)); }
+  .gauge .zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(133,133,133,0.25), rgba(133,133,133,0.75), rgba(133,133,133,0.25)); }
   .gauge .cursor { position: absolute; top: -2px; bottom: -2px; width: 5px; margin-left: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 8px #fff; }
   .controls { flex: none; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 1.4vh 12px 1.6vh; }
   .big { height: 48px; padding: 0 22px 0 6px; font-size: 14px; }
@@ -46,12 +46,12 @@
   .side { display: flex; flex-direction: column; padding: 1.8vh 1.2vw; gap: 1vh; }
   .cooler { flex: 1; min-height: 0; display: grid; gap: 6px; align-content: start; }
   .fish { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: .9vh 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
-  .fish .fi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(77,168,255,.16); }
+  .fish .fi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(163,163,163,0.16); }
   .fish .fi svg { width: 20px; height: 20px; fill: var(--c); }
   .fish b { display: block; font-size: 13px; font-weight: 800; }
   .fish small { display: block; font-size: 11px; color: var(--muted); }
   .fish .v { font-size: 13px; font-weight: 900; color: var(--gold); }
-  .r0 { --c: #9fd3ff; } .r1 { --c: #3b82ff; } .r2 { --c: #f5c451; } .r3 { --c: #ff6bd5; }
+  .r0 { --c: #c8c8c8; } .r1 { --c: #858585; } .r2 { --c: #f5c451; } .r3 { --c: #ff6bd5; }
   .total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 1vh; border-top: 1px solid var(--line); }
   .total div small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .total div b { font-size: clamp(16px, 4vh, 20px); font-weight: 900; color: var(--gold); }

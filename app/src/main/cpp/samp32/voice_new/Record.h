@@ -16,6 +16,7 @@ class Record {
 
 public:
     static bool Init(uint32_t bitrate) noexcept;
+    static bool IsInited() noexcept { return initStatus; }
     static void Free() noexcept;
 
     static void Tick() noexcept;

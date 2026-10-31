@@ -15,7 +15,7 @@
 <style>
 :root{
   --panel:#2a2c34; --panel2:#363841; --card:#474953; --line:rgba(255,255,255,.08);
-  --text:#f4f5f8; --soft:#c9ccd6; --muted:#9a9eab; --blue:#4d82ff; --red:#ff5a6a;
+  --text:#f4f5f8; --soft:#c9ccd6; --muted:#9a9eab; --blue:#8b8b8b; --red:#ff5a6a;
   --font:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -38,13 +38,13 @@ body.on .bar{transform:none}
 body.on .box{transform:translate(-50%,0);opacity:1}
 
 .avatar{width:clamp(46px,11vh,68px);height:clamp(46px,11vh,68px);border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 30%,#3a5bd0,#0b1330 72%);box-shadow:0 0 0 3px rgba(77,130,255,.25),0 8px 22px rgba(0,0,0,.4)}
+  background:radial-gradient(circle at 50% 30%,#666666,rgba(0,0,0,0.78) 72%);box-shadow:0 0 0 3px rgba(139,139,139,0.25),0 8px 22px rgba(0,0,0,.4)}
 .avatar svg{width:56%;height:56%}
 
 .who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .name{font-size:clamp(15px,3.4vh,20px);font-weight:800;letter-spacing:.02em}
 .role{font-size:clamp(10px,2.2vh,12px);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);
-  padding:3px 9px;border-radius:999px;background:rgba(77,130,255,.14)}
+  padding:3px 9px;border-radius:999px;background:rgba(139,139,139,0.14)}
 .text{margin-top:6px;min-height:2.8em;font-size:clamp(12px,2.9vh,16px);line-height:1.45;color:var(--soft)}
 .text .cur{display:inline-block;width:.5em;animation:blink 1s steps(1) infinite;color:var(--blue)}
 @keyframes blink{50%{opacity:0}}
@@ -55,7 +55,7 @@ body.on .box{transform:translate(-50%,0);opacity:1}
   transition:transform .12s,background .15s;opacity:0;transform:translateY(8px)}
 .choice.show{opacity:1;transform:none;transition:opacity .25s,transform .25s}
 .choice:active{transform:scale(.97)}
-.choice.primary{background:var(--blue);box-shadow:0 8px 20px rgba(77,130,255,.35)}
+.choice.primary{background:var(--blue);box-shadow:0 8px 20px rgba(139,139,139,0.35)}
 .choice.cancel{background:rgba(255,255,255,.08);color:var(--soft)}
 .choice .sub{font-size:.82em;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.22)}
 .choice svg{width:1.3em;height:1.3em;flex:none}

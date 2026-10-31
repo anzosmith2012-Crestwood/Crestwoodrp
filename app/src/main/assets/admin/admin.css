@@ -3,11 +3,11 @@
 :root{
     --scrim:rgba(6,7,9,.74);
     --panel:#15171c; --rail:#101216; --raised:#1d2026; --field:#0e1014;
-    --line:#2a2e37; --line-strong:#3b4150;
-    --text:#eceef2; --soft:#c4c9d4; --muted:#8d95a4;
+    --line:#2a2e37; --line-strong:rgba(255,255,255,0.121);
+    --text:#eceef2; --soft:#c4c9d4; --muted:#a0a0a0;
     --accent:#36d1a0; --accent-ink:#06241a; --accent-soft:#16332b;
     --danger:#ff6370; --danger-soft:#33191d; --warn:#f2b13c;
-    --r-admin:#6aa6ff; --r-rcon:#b394ff; --r-dev:#ffb454;
+    --r-admin:#ababab; --r-rcon:#b7b7b7; --r-dev:#ffb454;
     --radius:8px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -154,7 +154,7 @@ input{font:inherit;color:var(--text)}
 /* ---- Reports ---- */
 .adm-rep-filter{display:flex;gap:6px;flex-wrap:wrap}
 .adm-rep-filter .adm-chip{margin:0}
-.adm-rep-row .adm-av{background:#2b2142;color:var(--r-rcon)}
+.adm-rep-row .adm-av{background:rgba(255,255,255,0.075);color:var(--r-rcon)}
 .adm-rep-row.wait .adm-av{background:#3a2d12;color:var(--warn)}
 .adm-rep-unread{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
 .adm-rep-state{font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;flex:none;border:1px solid var(--warn);color:var(--warn)}

@@ -19,9 +19,9 @@
 -->
 <style>
 :root{
-  --ink:#03060d; --royal:#2561f0; --blue:#3b82ff; --sky:#7db4ff;
-  --text:#e8eefc; --soft:#c3d0ee; --muted:#93a4c8;
-  --line:rgba(125,180,255,.16); --line-strong:rgba(125,180,255,.38);
+  --ink:#03060d; --royal:#676767; --blue:#858585; --sky:#bababa;
+  --text:#eeeeee; --soft:#d0d0d0; --muted:#b0b0b0;
+  --line:rgba(186,186,186,0.16); --line-strong:rgba(186,186,186,0.38);
   --danger:#ff6b72; --ok:#5fdca0; --gold:#ffb454;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -31,12 +31,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,6,13,.45);animation:fade .18s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .card{width:min(92vw,360px);max-height:92vh;overflow-y:auto;border-radius:16px;border:1px solid var(--line-strong);
-  background:linear-gradient(180deg,rgba(12,23,51,.97),rgba(7,13,28,.98));box-shadow:0 18px 60px rgba(0,0,0,.6);padding:1.8vh 16px 1.8vh;
+  background:linear-gradient(180deg,rgba(0,0,0,0.757),rgba(0,0,0,0.764));box-shadow:0 18px 60px rgba(0,0,0,.6);padding:1.8vh 16px 1.8vh;
   animation:pop .18s ease-out}
 @keyframes pop{from{transform:translateY(8px) scale(.98)}to{transform:none}}
 .head{display:flex;align-items:center;gap:10px;padding-bottom:1.2vh;margin-bottom:1.4vh;border-bottom:1px solid var(--line)}
 .head .ic{width:clamp(28px,7vh,36px);height:clamp(28px,7vh,36px);border-radius:10px;display:grid;place-items:center;flex:none;
-  background:rgba(59,130,255,.18);border:1px solid var(--line-strong);color:var(--sky)}
+  background:rgba(133,133,133,0.18);border:1px solid var(--line-strong);color:var(--sky)}
 .head .ic svg{width:58%;height:58%}
 .head h1{font-size:clamp(13px,3.4vh,17px);font-weight:800;line-height:1.15}
 .head p{font-size:clamp(9.5px,2.3vh,11.5px);color:var(--muted);margin-top:2px}
@@ -49,7 +49,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn svg{width:18px;height:18px;flex:none;color:var(--sky)}
 .btn small{margin-left:auto;font-size:clamp(8.5px,2.1vh,10.5px);font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .btn small.on{color:var(--ok)}
-.btn:active{transform:scale(.97);background:rgba(59,130,255,.3)}
+.btn:active{transform:scale(.97);background:rgba(133,133,133,0.3)}
 .btn.danger svg{color:var(--danger)}
 .btn.danger:active{background:rgba(255,107,114,.3)}
 .btn.span{grid-column:span 2}
@@ -71,13 +71,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ix-who small{font-size:clamp(8.5px,2.1vh,10px);font-weight:700;color:var(--muted)}
 .ix-flags{display:flex;flex-wrap:wrap;gap:4px}
 .ix-flag{font-size:clamp(8px,2vh,9.5px);font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:3px;
-  background:rgba(255,255,255,.08);color:#dfe6f5}
+  background:rgba(255,255,255,.08);color:#e6e6e6}
 .ix-flag.red{background:rgba(255,77,87,.22);color:#ff9aa0}
 .ix-flag.amber{background:rgba(255,180,84,.2);color:#ffcf8f}
 .ix-tabs{display:flex;flex-wrap:wrap;gap:4px}
 .ix-tabs::-webkit-scrollbar{display:none}
 .ix-tab{flex:1 0 auto;padding:4px 6px;border-radius:4px;font-size:clamp(8px,2.05vh,9.5px);font-weight:900;letter-spacing:.03em;text-transform:uppercase;
-  background:rgba(10,12,16,.72);color:#aab3c5;border:1px solid transparent}
+  background:rgba(10,12,16,.72);color:#c1c1c1;border:1px solid transparent}
 .ix-tab.on{background:rgba(10,12,16,.94);color:#fff;border-color:var(--tc,#fff)}
 .ix-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent);padding-bottom:10px}
@@ -94,11 +94,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ix-btn[disabled]{opacity:.38}
 .ix-btn .lk{position:absolute;right:8px;font-size:10px;opacity:.75}
 .ix-sep{height:1px;margin:2px 4px;background:rgba(255,255,255,.08)}
-.ix-hint{padding:4px 8px;font-size:clamp(8.5px,2.1vh,10px);color:#9aa4b8;text-align:center;background:rgba(10,12,16,.6);border-radius:4px}
+.ix-hint{padding:4px 8px;font-size:clamp(8.5px,2.1vh,10px);color:#b0b0b0;text-align:center;background:rgba(10,12,16,.6);border-radius:4px}
 /* Carte d'identite */
 .idcard{width:min(92vw,400px);border-radius:16px;padding:1.8vh 16px;color:var(--text);position:relative;overflow:hidden;
-  background:radial-gradient(circle at 85% 10%,rgba(125,180,255,.25),transparent 45%),linear-gradient(135deg,#16244a,#0a1228);
-  border:1.5px solid rgba(125,180,255,.55);box-shadow:0 18px 60px rgba(0,0,0,.65);animation:pop .18s ease-out}
+  background:radial-gradient(circle at 85% 10%,rgba(186,186,186,0.25),transparent 45%),linear-gradient(135deg,rgba(255,255,255,0.069),rgba(0,0,0,0.78));
+  border:1.5px solid rgba(186,186,186,0.55);box-shadow:0 18px 60px rgba(0,0,0,.65);animation:pop .18s ease-out}
 .idcard::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px);pointer-events:none}
 .id-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:1.4vh}
 .id-top b{font-size:clamp(9.5px,2.4vh,12px);letter-spacing:.14em;color:var(--sky)}
@@ -111,7 +111,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .id-fields dt{color:var(--muted)}
 .id-fields dd{font-weight:800}
 .id-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:1.4vh;font-size:clamp(8.5px,2.1vh,10px);color:var(--muted)}
-.id-foot .sig{font-family:"Segoe Script","Brush Script MT",cursive;font-size:clamp(14px,4vh,20px);color:#cfe0ff;transform:rotate(-4deg)}
+.id-foot .sig{font-family:"Segoe Script","Brush Script MT",cursive;font-size:clamp(14px,4vh,20px);color:#dedede;transform:rotate(-4deg)}
 .idcard .btn{margin-top:1.4vh;justify-content:center;position:relative;z-index:1}
 /* Licences */
 .lic{display:flex;align-items:center;justify-content:space-between;padding:1.3vh 12px;border-radius:11px;background:rgba(255,255,255,.04);
@@ -125,14 +125,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .toast.err{background:rgba(48,10,14,.95);border-color:rgba(255,107,114,.6);color:var(--danger)}
 
 /* ================= Thème Crestwood (même style que les panneaux faction / gouvernement / menu RP) ================= */
-:root{--text:#f4f5f8;--soft:#c9ccd6;--muted:#9a9eab;--sky:#4d82ff;--blue:#4d82ff;--royal:#4d82ff;
+:root{--text:#f4f5f8;--soft:#c9ccd6;--muted:#9a9eab;--sky:#8b8b8b;--blue:#8b8b8b;--royal:#8b8b8b;
   --line:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.12);--ok:#3ad070;--danger:#ff5a6a;--gold:#ffb84d}
 html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
 .ui{background:radial-gradient(ellipse at 50% 50%,rgba(6,8,14,.3),rgba(6,8,14,.66))}
 .card{width:min(92vw,380px);border:0;border-radius:26px;padding:clamp(12px,2.8vh,18px) clamp(12px,2vw,18px);
   background:#33353e;box-shadow:0 0 0 clamp(5px,1.2vh,9px) rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.55)}
 .head{border-bottom:0;padding-bottom:clamp(6px,1.6vh,10px);margin-bottom:clamp(6px,1.6vh,10px)}
-.head .ic{border:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3a5bd0,#0b1330 72%);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.06),0 6px 16px rgba(0,0,0,.4)}
+.head .ic{border:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#666666,rgba(0,0,0,0.78) 72%);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.06),0 6px 16px rgba(0,0,0,.4)}
 .head h1{font-weight:800;letter-spacing:.01em}
 .head p{color:var(--soft)}
 .x{border:0;background:rgba(255,255,255,.07);color:var(--soft)}
@@ -153,17 +153,17 @@ html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
 .ix-tab.on{background:#363841;color:#fff}
 .ix-btn{border-radius:10px;background:rgba(54,56,65,.95);border:0;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .ix-btn:active{background:rgba(79,81,91,.98)}
-.ix-btn.on{background:rgba(71,73,83,.98);box-shadow:inset 0 0 0 1px var(--tc,#4d82ff),0 6px 16px rgba(0,0,0,.3)}
+.ix-btn.on{background:rgba(71,73,83,.98);box-shadow:inset 0 0 0 1px var(--tc,#8b8b8b),0 6px 16px rgba(0,0,0,.3)}
 .ix-btn.danger{color:#ffb3ba}
 .ix-hint{border-radius:8px;background:rgba(42,44,52,.85);color:var(--soft)}
 .ix-eye{background:rgba(42,44,52,.92)}
 /* carte d'identité */
-.idcard{border:0;border-radius:22px;background:radial-gradient(circle at 88% 8%,rgba(77,130,255,.32),transparent 46%),linear-gradient(135deg,#4a4d58,#2f313a);
+.idcard{border:0;border-radius:22px;background:radial-gradient(circle at 88% 8%,rgba(139,139,139,0.32),transparent 46%),linear-gradient(135deg,#4a4d58,#2f313a);
   box-shadow:0 0 0 clamp(5px,1.2vh,9px) rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.55)}
-.id-top b{color:#8fb0ff}
+.id-top b{color:#bdbdbd}
 .id-photo{border:0;background:rgba(255,255,255,.1)}
 .id-fields dt{color:rgba(255,255,255,.6)}
-.id-foot .sig{color:#dfe6ff}
+.id-foot .sig{color:#e7e7e7}
 /* permis */
 .lic{border:0;border-radius:14px;background:linear-gradient(180deg,#4f515b,#474953)}
 .badge.valide{background:rgba(58,208,112,.18);border:0;color:var(--ok)}

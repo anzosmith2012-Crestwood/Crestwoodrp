@@ -52,8 +52,15 @@ void Chat::addClientMessage(const std::string& message, const ImColor& color)
 	addMessage(message, color);
 }
 
+static uint32_t ChatRgb(const ImColor& c)
+{
+    auto ch = [](float v) { return (uint32_t)(v < 0.0f ? 0 : v > 1.0f ? 255 : (int)(v * 255.0f)); };
+    return (ch(c.Value.x) << 16) | (ch(c.Value.y) << 8) | ch(c.Value.z);
+}
+
 void Chat::addMessage(const std::string& message, const ImColor& color)
 {
+    if (pJavaWrapper) pJavaWrapper->HudChatMessage("", message, ChatRgb(color));   // [Crestwood] chat HTML
 	if (this->itemsCount() > UISettings::chatMaxMessages())
 	{
 		this->removeItem(0);
@@ -66,6 +73,7 @@ void Chat::addMessage(const std::string& message, const ImColor& color)
 
 void Chat::addPlayerMessage(const std::string& message, const std::string& nick, const ImColor& nick_color)
 {
+    if (pJavaWrapper) pJavaWrapper->HudChatMessage(nick, message, ChatRgb(nick_color));   // [Crestwood] chat HTML
 	if (this->itemsCount() > UISettings::chatMaxMessages())
 	{
 		this->removeItem(0);

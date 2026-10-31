@@ -53,7 +53,7 @@
   .legend i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; }
 
   .coords { padding: 6px 8px; border-radius: 10px; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.8); background: rgba(0,0,0,.22); }
-  .coords b { color: #12dfff; }
+  .coords b { color: #b3b3b3; }
 
   .btn {
     width: 100%; padding: 10px 8px; border-radius: 10px; font: 800 12px/1 inherit; letter-spacing: .04em; text-transform: uppercase; color: #fff;
@@ -72,7 +72,7 @@
 
   .pin { position: absolute; transform: translate(-50%, -50%) scale(calc(1 / var(--s, 1))); pointer-events: none; text-align: center; white-space: nowrap; }
   .pin .dot { display: block; margin: 0 auto 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.45); }
-  .pin.city .dot { width: 10px; height: 10px; background: #12dfff; }
+  .pin.city .dot { width: 10px; height: 10px; background: #b3b3b3; }
   .pin.county .dot { display: none; }
   .pin span { font-size: 11px; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
   .pin.city span { font-size: 13px; font-weight: 800; }
@@ -88,10 +88,10 @@
   #routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   #routes polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   #routes .edge { stroke: rgba(28, 6, 44, .9); }
-  #routes .main { stroke: #b44dff; }
-  #routes .preview { stroke: rgba(231, 200, 255, .9); }
-  .pin.gps .dot { background: #b44dff !important; box-shadow: 0 0 0 3px rgba(180,77,255,.35), 0 0 12px #b44dff !important; }
-  .route-info { display: none; padding: 6px 8px; border-radius: 10px; font-size: 11.5px; line-height: 1.35; color: #f3e6ff; background: rgba(180, 77, 255, .16); border: 1px solid rgba(180, 77, 255, .45); }
+  #routes .main { stroke: #8a8a8a; }
+  #routes .preview { stroke: rgba(216,216,216,0.9); }
+  .pin.gps .dot { background: #8a8a8a !important; box-shadow: 0 0 0 3px rgba(138,138,138,0.35), 0 0 12px #8a8a8a !important; }
+  .route-info { display: none; padding: 6px 8px; border-radius: 10px; font-size: 11.5px; line-height: 1.35; color: #f3e6ff; background: rgba(138,138,138,0.16); border: 1px solid rgba(138,138,138,0.45); }
   .route-info.on { display: block; }
   .route-info b { color: #fff; font-size: 13px; }
   .me-btn { position: absolute; left: 46px; top: 10px; z-index: 5; height: 38px; padding: 0 12px; border-radius: 10px; font: 700 12px/1 inherit; color: #fff; border: 1px solid rgba(255,255,255,.26); background: rgba(10, 14, 20, 0.55); }
@@ -126,9 +126,9 @@
 
       <h2>L&eacute;gende</h2>
       <div class="legend">
-        <span><i style="background:#12dfff"></i>Ville</span>
+        <span><i style="background:#b3b3b3"></i>Ville</span>
         <span><i style="background:#ff3b5c"></i>Point plac&eacute;</span>
-        <span><i style="background:#b44dff"></i>GPS</span>
+        <span><i style="background:#8a8a8a"></i>GPS</span>
         <span><i style="background:#34e27e"></i>Moi</span>
         <span><img src="../hud/radar/blips/blip_178.png" alt="" style="width:12px;height:12px">Banque</span>
         <span><img src="../hud/radar/blips/blip_176.png" alt="" style="width:12px;height:12px">Boutique</span>
@@ -183,7 +183,7 @@
       'M60 120 L200 70 L300 110 L320 230 L300 330 L330 420 L310 520 L260 600 L280 700 L240 820 L160 900 L70 860 L40 700 L60 520 L30 380 L40 250 Z"/></clipPath>' +
       '<pattern id="grid" width="83.33" height="83.33" patternUnits="userSpaceOnUse"><path d="M83.33 0H0V83.33" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/></pattern>' +
     '</defs>' +
-    '<rect width="1000" height="1000" fill="#0c2236"/>' +
+    '<rect width="1000" height="1000" fill="rgba(255,255,255,0.057)"/>' +
     '<rect width="1000" height="1000" fill="url(#grid)"/>' +
     '<g clip-path="url(#land)">' +
       '<rect width="1000" height="1000" fill="#37503a"/>' +
@@ -200,7 +200,7 @@
       '<path d="M167 433 L170 650 L190 860"/>' +
     '</g>' +
     '<g stroke="#e8d27a" stroke-width="3" fill="none"><path d="M330 425 L380 435"/><path d="M325 150 L365 160"/></g>' +
-    '<g fill="rgba(190,200,215,.4)" stroke="rgba(255,255,255,.35)" stroke-width="1.4">' +
+    '<g fill="rgba(215,215,215,0.4)" stroke="rgba(255,255,255,.35)" stroke-width="1.4">' +
       '<ellipse cx="833" cy="783" rx="92" ry="70"/>' +
       '<ellipse cx="167" cy="433" rx="46" ry="56"/>' +
       '<ellipse cx="833" cy="250" rx="72" ry="58"/>' +

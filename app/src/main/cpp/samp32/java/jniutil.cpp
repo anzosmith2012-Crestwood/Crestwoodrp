@@ -38,6 +38,8 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
     if (env->ExceptionCheck()) env->ExceptionClear();
     s_updateHudMoney = env->GetMethodID(clas, "updateHudMoney", "(I)V");
     if (env->ExceptionCheck()) { env->ExceptionClear(); s_updateHudMoney = nullptr; }
+    s_hudChat = env->GetMethodID(clas, "hudChatMessage", "([B[BI)V");
+    if (env->ExceptionCheck()) { env->ExceptionClear(); s_hudChat = nullptr; }
     if (env->ExceptionCheck()) { env->ExceptionClear(); s_updateHudState = nullptr; }
     s_clothesOpen = env->GetMethodID(clas, "clothesOpen", "(Ljava/lang/String;)V");
     if (env->ExceptionCheck()) { env->ExceptionClear(); s_clothesOpen = nullptr; }
@@ -254,4 +256,22 @@ void CJavaWrapper::ClothesPanelClose()
 	if (!p) return;
 	p->CallVoidMethod(activity, s_clothesClose);
 	if (p->ExceptionCheck()) { p->ExceptionDescribe(); p->ExceptionClear(); }
+}
+
+// [Crestwood] chaque ligne du chat (joueurs, serveur, infos) -> chat HTML du HUD (assets/hud)
+void CJavaWrapper::HudChatMessage(const std::string& nick, const std::string& text, uint32_t rgb)
+{
+	if (!javaVM || !activity || !s_hudChat) return;
+	JNIEnv* env = nullptr;
+	javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+	if (!env) return;
+	jbyteArray jn = env->NewByteArray((jsize)nick.size());
+	jbyteArray jt = env->NewByteArray((jsize)text.size());
+	if (!jn || !jt) { if (env->ExceptionCheck()) env->ExceptionClear(); return; }
+	env->SetByteArrayRegion(jn, 0, (jsize)nick.size(), (const jbyte*)nick.data());
+	env->SetByteArrayRegion(jt, 0, (jsize)text.size(), (const jbyte*)text.data());
+	env->CallVoidMethod(activity, s_hudChat, jn, jt, (jint)rgb);
+	if (env->ExceptionCheck()) env->ExceptionClear();
+	env->DeleteLocalRef(jn);
+	env->DeleteLocalRef(jt);
 }

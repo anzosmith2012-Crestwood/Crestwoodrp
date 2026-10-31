@@ -232,7 +232,7 @@ void DoInitStuff()
 
 		pUI->splashscreen()->setVisible(false);
 		pUI->chat()->setVisible(false); // chat SA-MP classique desactive (le HUD gere la saisie, l'envoi passe toujours par sendChatInput)
-		pUI->buttonpanel()->setVisible(false);
+		pUI->buttonpanel()->setVisible(false);  // [Crestwood] barre de touches SA-MP (TAB, Y, N, H, ALT...) supprimee
 		pUI->voicebutton()->setVisible(false);
 		pUI->spawn()->setVisible(true);
 
