@@ -108,6 +108,7 @@ CObject::~CObject()
 
 void CObject::Process(float fElapsedTime)
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
 	if (m_AttachedVehicleID != INVALID_VEHICLE_ID)
 	{
 		if (pNetGame)
@@ -261,6 +262,7 @@ void CObject::Process(float fElapsedTime)
 // 0.3.7
 void CObject::SetRotation(CVector * vecRotation)
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
 	if (m_pEntity && GamePool_Object_GetAt(m_dwGTAId))
 	{
 		ScriptCommand(&set_object_rotation, m_dwGTAId, vecRotation->x, vecRotation->y, vecRotation->z);
@@ -308,6 +310,7 @@ void CObject::GetRotation(float* pfX, float* pfY, float* pfZ)
 // 0.3.7
 void CObject::RotateMatrix(CVector vecRot)
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
 	m_vecRotation = vecRot;
 
 	vecRot.x *= 0.017453292f; // x * pi/180
@@ -354,6 +357,7 @@ void CObject::ApplyMoveSpeed()
 // 0.3.7
 float CObject::DistanceRemaining(RwMatrix* matPos)
 {
+	if (!m_pEntity) return 0.0f;
 	float	fSX, fSY, fSZ;
 	fSX = (matPos->pos.x - m_matTarget.pos.x) * (matPos->pos.x - m_matTarget.pos.x);
 	fSY = (matPos->pos.y - m_matTarget.pos.y) * (matPos->pos.y - m_matTarget.pos.y);
@@ -363,6 +367,7 @@ float CObject::DistanceRemaining(RwMatrix* matPos)
 
 void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* texturename, uint32_t dwColor)
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
 	FLog("SetMaterial: model: %d, %s, %s", iModel, txdname, texturename);
 
 	int iTryCount = 0;
@@ -414,6 +419,7 @@ void CObject::SetMaterialText(int index, char* text, int materialSize, char* fon
 
 void CObject::ProcessMaterialText()
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
 	for (int i = 0; i < 16; i++)
 	{
 		if (m_iMaterialType[i] == MATERIAL_TYPE_TEXT && m_MaterialTextTexture[i] == 0)
@@ -431,6 +437,7 @@ void CObject::ProcessMaterialText()
 // 0.3.7
 void CObject::MoveTo(float fX, float fY, float fZ, float fSpeed, float fRotX, float fRotY, float fRotZ)
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
 	RwMatrix mat;
     mat = m_pEntity->GetMatrix().ToRwMatrix();
 
@@ -502,6 +509,7 @@ void CObject::MoveTo(float fX, float fY, float fZ, float fSpeed, float fRotX, fl
 // 0.3.7
 void CObject::StopMoving()
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
 	CVector vec = { 0.0f, 0.0f, 0.0f };
 	m_pEntity->SetVelocity(vec);
 	m_pEntity->SetTurnSpeed(vec);
@@ -562,6 +570,7 @@ void CObject::SetAttachedVehicle(uint16_t VehicleID, CVector* vecPos, CVector* v
 // 0.3.7
 void CObject::AttachToVehicle(CVehicle* pVehicle)
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
     if (GamePool_Object_GetAt(m_dwGTAId)) {
         if (!ScriptCommand(&is_object_attached, m_dwGTAId)) {
             ScriptCommand(&attach_object_to_car,
@@ -579,6 +588,7 @@ void CObject::AttachToVehicle(CVehicle* pVehicle)
 // 0.3.7
 void CObject::AttachToObject(CObject* pObject)
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
     if (GamePool_Object_GetAt(m_dwGTAId)) {
         if (!ScriptCommand(&is_object_attached, m_dwGTAId)) {
             ScriptCommand(&attach_object_to_object,
@@ -596,6 +606,7 @@ void CObject::AttachToObject(CObject* pObject)
 
 bool CObject::AttachedToMovingEntity()
 {
+	if (!m_pEntity) return false;
 	if(m_AttachedObjectID == INVALID_OBJECT_ID)
 	{
 		if(m_AttachedVehicleID != INVALID_VEHICLE_ID)
@@ -624,6 +635,7 @@ bool CObject::AttachedToMovingEntity()
 
 void CObject::SetPos(float x, float y, float z)
 {
+	if (!m_pEntity) return;   // [fix] modele non charge : objet sans entite
     if (GamePool_Object_GetAt(m_dwGTAId))
     {
         ScriptCommand(&put_object_at, m_dwGTAId, x, y, z);

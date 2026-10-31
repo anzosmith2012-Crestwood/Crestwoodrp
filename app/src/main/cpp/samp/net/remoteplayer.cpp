@@ -1152,7 +1152,7 @@ void CRemotePlayer::ProcessSurfing()
 		//m_pPlayerPed->SetVelocity(vecMoveSpeed);
 		//m_pPlayerPed->SetTurnSpeedVector(vecTurnSpeed);
 	}
-	else if(pObjectSurfing)
+	else if(pObjectSurfing && pObjectSurfing->m_pEntity)
 	{
 		RwMatrix matEntity, matPlayer;
 		CVector vecMoveSpeed, vecTurnSpeed;

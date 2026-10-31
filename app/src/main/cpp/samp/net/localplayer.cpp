@@ -1149,7 +1149,7 @@ void CLocalPlayer::UpdateSurfing() {
 				}
 			} else {
 				CObject *pObject = (CObject *) m_surfData.pSurfInst;
-				if (pObject && pObject->m_byteMoving & 1) {
+				if (pObject && pObject->m_pEntity && (pObject->m_byteMoving & 1)) {
                     surfInstMatrix = pObject->m_pEntity->GetMatrix().ToRwMatrix();
                     surfPedMatrix = m_pPlayerPed->m_pPed->GetMatrix().ToRwMatrix();
                     surfInstMoveSpeed = pObject->m_pEntity->GetMoveSpeed();
