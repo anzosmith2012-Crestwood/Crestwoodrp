@@ -31,6 +31,14 @@ file(GLOB_RECURSE SOURCES
 # Ignore les copies "fichier(1).cpp" / "fichier (2).h" créées par un copier-coller ou un
 # téléchargement : elles définissent les mêmes symboles et provoquent "duplicate symbol" au link.
 list(FILTER SOURCES EXCLUDE REGEX "[ ]?\\([0-9]+\\)\\.[^/]*$")
+
+# Fichiers fantomes : restes de l'ancienne structure "client unifie" (ex-samp32 copie dans samp/)
+# qui traînent dans le repo quand on pousse le zip "retour 2.11" par-dessus sans supprimer les anciens.
+#  - voice_new/ utilise FLog (inexistant dans ce client 64 bits) -> "use of undeclared identifier 'FLog'"
+#    puis "duplicate symbol" (Channel, Effect, VoicePacket, ControlPacket existent deja dans voice/).
+#  - les autres redefinissent des symboles deja presents dans ce client.
+# Le vrai client 32 bits est dans samp32/. Ces chemins n'existent pas dans le source "retour 2.11".
+list(FILTER SOURCES EXCLUDE REGEX "/samp/(voice_new/|game_sa/|nv_event\\.cpp$|game/(CRenderTarget|ES2VertexBuffer|RQ_Commands|Shadows|multitouch|opengl)\\.cpp$)")
 list(REMOVE_DUPLICATES SOURCES)
 
 include_directories(
