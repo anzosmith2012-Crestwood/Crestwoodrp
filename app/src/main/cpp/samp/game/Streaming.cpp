@@ -250,8 +250,65 @@ void CStreaming::InjectHooks() {
     CHook::Write(g_libGTASA + (VER_x32 ? 0x00677DD0 : 0x84DBD0), &CStreaming::ms_aInfoForModel);
 
     CHook::Redirect("_ZN10CStreaming13InitImageListEv", &CStreaming::InitImageList);
+    InstallImgSafety();
     CHook::Redirect("_ZN10CStreaming12MakeSpaceForEi", &CStreaming::MakeSpaceFor);
     //CHook::Redirect("_ZN10CStreaming22LoadAllRequestedModelsEb", &CStreaming::LoadAllRequestedModels);
+}
+
+// ------------------------------------------------------------------------------------------------
+// [fix 31/10] Archives IMG : le moteur garde les fichiers ouverts dans gImgHandleArray (32 entrees,
+// symbole local : 32 bits 0x70BE60, 64 bits 0x8EAA40). CdStreamRead prend le fichier dans ce tableau
+// SANS verifier qu'il existe : une archive qui n'a pas pu s'ouvrir = CdStreamThread -> OS_FileSetPosition(NULL)
+// = crash (SIGSEGV 0x8, log du 31/10 20:14). Et CdStreamOpen renvoie 0 en cas d'echec, c'est-a-dire...
+// le handle de GTA3.IMG : le jeu lisait alors la mauvaise archive.
+// ------------------------------------------------------------------------------------------------
+static void** CwImgHandles() { return (void**)(g_libGTASA + (VER_x32 ? 0x70BE60 : 0x8EAA40)); }
+
+static int32 (*CdStreamRead_orig)(int32 channel, void* buffer, uint32 offset, uint32 size) = nullptr;
+static int32 CdStreamRead_hook(int32 channel, void* buffer, uint32 offset, uint32 size)
+{
+    const uint32 idx = offset >> 24;
+    void** arr = CwImgHandles();
+    if (idx >= 32 || !arr[idx]) {
+        static uint32 s_logged = 0;
+        if (idx < 32 && !(s_logged & (1u << idx))) {
+            s_logged |= (1u << idx);
+            FLog("[stream] lecture REFUSEE : archive IMG %u non ouverte (le modele ne se charge pas, pas de crash)", idx);
+        }
+        return 0;
+    }
+    return CdStreamRead_orig(channel, buffer, offset, size);
+}
+
+// Ouvre une archive et dit vraiment si ca a marche (slot rempli dans gImgHandleArray).
+static int32 CwOpenImg(const char* name, bool& ok)
+{
+    void** arr = CwImgHandles();
+    int freeSlot = -1;
+    for (int i = 0; i < 32; ++i) if (!arr[i]) { freeSlot = i; break; }
+    ok = false;
+    if (freeSlot < 0) return 0;
+
+    char variants[4][64];
+    snprintf(variants[0], sizeof(variants[0]), "%s", name);
+    snprintf(variants[1], sizeof(variants[1]), "%s", name);
+    for (char* c = variants[1]; *c; ++c) if (*c == '\\') *c = '/';
+    snprintf(variants[2], sizeof(variants[2]), "%s", name);
+    for (char* c = variants[2]; *c; ++c) *c = (char)tolower((unsigned char)*c);
+    snprintf(variants[3], sizeof(variants[3]), "%s", variants[2]);
+    for (char* c = variants[3]; *c; ++c) if (*c == '\\') *c = '/';
+
+    for (int v = 0; v < 4; ++v) {
+        if (v > 0 && !strcmp(variants[v], variants[v - 1])) continue;
+        CdStreamOpen(variants[v]);
+        if (arr[freeSlot]) {
+            ok = true;
+            if (v) FLog("IMG %s : ouverte sous le nom '%s'", name, variants[v]);
+            return freeSlot << 24;
+        }
+    }
+    // echec : on garde un handle qui pointe sur le slot VIDE (les lectures seront refusees, pas de crash)
+    return freeSlot << 24;
 }
 
 int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
@@ -263,41 +320,26 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
     }
 
     if (fileIndex >= TOTAL_IMG_ARCHIVES) {
-        assert("AddImageToList");
+        FLog("IMG %s : plus de place dans la liste des archives", pFileName);
+        return 0;
     }
 
-    // free slot found, load the IMG file
     strcpy(ms_files[fileIndex].m_szName, pFileName);
-    // [Crestwood] Avant d'ouvrir l'archive : on verifie qu'elle existe dans le dossier data (chemin tel quel, puis
-    // en minuscules : certains telephones recents ont un stockage sensible a la casse). Si seul le nom en
-    // minuscules existe, c'est lui qu'on ouvre. Resultat ecrit dans svlog.txt : une archive absente = ses objets
-    // (mappings) ne s'affichent pas.
-    const char* openName = pFileName;
-    char lowerName[64];
-    {
-        extern char* g_pszStorage;
-        char full[512], low[512];
-        snprintf(full, sizeof(full), "%s%s", g_pszStorage ? g_pszStorage : "", pFileName);
-        for (char* c = full; *c; ++c) if (*c == '\\') *c = '/';
-        snprintf(low, sizeof(low), "%s", full);
-        size_t root = g_pszStorage ? strlen(g_pszStorage) : 0;
-        for (char* c = low + root; *c; ++c) *c = (char)tolower((unsigned char)*c);
-        const char* state = "ABSENTE du dossier data";
-        FILE* f = fopen(full, "rb");
-        if (f) state = "presente";
-        else if ((f = fopen(low, "rb")) != nullptr) {
-            state = "presente en minuscules : ouverte sous ce nom";
-            snprintf(lowerName, sizeof(lowerName), "%s", pFileName);
-            for (char* c = lowerName; *c; ++c) *c = (char)tolower((unsigned char)*c);
-            openName = lowerName;
-        }
-        if (f) fclose(f);
-        FLog("IMG %s : %s", pFileName, state);
-    }
-    ms_files[fileIndex].m_StreamHandle = CdStreamOpen(openName);
-    FLog("IMG %s : slot %d, handle CdStream %d", pFileName, fileIndex, (int)ms_files[fileIndex].m_StreamHandle);
+    bool ok = false;
+    ms_files[fileIndex].m_StreamHandle = CwOpenImg(pFileName, ok);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
+    FLog("IMG %s : slot %d, handle %d -> %s", pFileName, fileIndex, (int)ms_files[fileIndex].m_StreamHandle,
+         ok ? "OUVERTE" : "ECHEC D'OUVERTURE (ses modeles ne se chargeront pas)");
     return fileIndex;
+}
+
+void CStreaming::InstallImgSafety() {
+    static bool s_done = false;
+    if (s_done) return;
+    s_done = true;
+    CHook::InlineHook("_Z12CdStreamReadiPvjj", &CdStreamRead_hook, &CdStreamRead_orig);
+    // les archives ajoutees par gta.dat passent aussi par notre version robuste
+    CHook::Redirect("_ZN10CStreaming14AddImageToListEPKcb", &CStreaming::AddImageToList);
 }
 
 void CStreaming::InitImageList() {
