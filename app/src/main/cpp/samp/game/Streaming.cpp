@@ -3,6 +3,7 @@
 //
 
 #include "Streaming.h"
+#include <unordered_map>
 #include <dlfcn.h>
 #include <cctype>
 #include <cstdio>
@@ -27,6 +28,17 @@ extern UI *pUI;
 bool CStreaming::TryLoadModel(int modelId) {
     if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return false;
     if (CStreaming::GetInfo(modelId).IsLoaded()) return true;
+
+    // [fix] un modele qui a deja echoue n'est pas reessaye pendant 60 s : avant, chaque objet 1913 / 18631
+    // bloquait le jeu ~2 s (+2 s pour l'objet de secours), en boucle -> jeu fige, le login n'arrivait jamais.
+    static std::unordered_map<int, uint32_t> s_failedAt;
+    {
+        auto it = s_failedAt.find(modelId);
+        if (it != s_failedAt.end()) {
+            if (GetTickCount() - it->second < 60000) return false;
+            s_failedAt.erase(it);
+        }
+    }
     FLog("TryLoadModel %d", modelId);
 
     // [fix 31/10] On passe par les fonctions D'ORIGINE du moteur (libGTASA) : la version reecrite en C++
@@ -37,7 +49,7 @@ bool CStreaming::TryLoadModel(int modelId) {
     static ReqFn s_request = (ReqFn)dlsym(CHook::lib, "_ZN10CStreaming12RequestModelEii");
     static LoadFn s_loadAll = (LoadFn)dlsym(CHook::lib, "_ZN10CStreaming22LoadAllRequestedModelsEb");
 
-    for (int attempt = 0; attempt < 40; ++attempt) {
+    for (int attempt = 0; attempt < 20; ++attempt) {
         ms_disableStreaming = false;   // le moteur coupe le streaming pendant la connexion
         if (s_request && s_loadAll) {
             s_request(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
@@ -50,7 +62,7 @@ bool CStreaming::TryLoadModel(int modelId) {
             if (attempt) FLog("TryLoadModel %d : charge apres %d essais", modelId, attempt + 1);
             return true;
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::this_thread::sleep_for(std::chrono::milliseconds(25));
     }
 
     const CStreamingInfo& si = CStreaming::GetInfo(modelId);
@@ -63,6 +75,7 @@ bool CStreaming::TryLoadModel(int modelId) {
          (void*)ms_pStreamingBuffer[0], (unsigned)ms_streamingBufferSize,
          (unsigned)(ms_memoryUsed / 1024 / 1024), (unsigned)(ms_memoryAvailable / 1024 / 1024),
          (int)(s_request && s_loadAll));
+    s_failedAt[modelId] = GetTickCount();
     if (pUI) pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
     return false;
 }
