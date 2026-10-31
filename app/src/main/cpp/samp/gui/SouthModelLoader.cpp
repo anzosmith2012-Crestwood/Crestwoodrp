@@ -214,18 +214,34 @@ RwTexDictionary* EnsureModelDictionary(CBaseModelInfo* modelInfo) {
         return nullptr;
     }
     const int16 txdIndex = modelInfo->m_nTxdIndex;
-    if (txdIndex < 0 || !CTxdStore::ms_pTxdPool) {
+    if (txdIndex < 0) {
         return nullptr;
     }
-    TxdDef* def = CTxdStore::ms_pTxdPool->GetAt(txdIndex);
-    if (!def) {
-        return nullptr;
+    // [fix connexion] CTxdStore::ms_pTxdPool (notre copie) n'etait JAMAIS renseigne : il restait a nullptr,
+    // donc le corps APK 289/12 echouait toujours avec "no texture dictionary" et le jeu gardait les corps
+    // d'origine de la data (qui font planter au spawn apres la connexion). On lit le VRAI pool du moteur.
+    CTxdPool* pool = CTxdStore::ms_pTxdPool;
+    if (!pool && CHook::lib) {
+        if (auto** gamePool = reinterpret_cast<CTxdPool**>(dlsym(CHook::lib, "_ZN9CTxdStore11ms_pTxdPoolE"))) {
+            pool = *gamePool;
+            CTxdStore::ms_pTxdPool = pool;
+        }
     }
-    if (!def->m_pRwDictionary) {
-        def->m_pRwDictionary =
-            reinterpret_cast<uintptr*>(CHook::CallFunction<RwTexDictionary*>("_Z21RwTexDictionaryCreatev"));
+    if (pool) {
+        if (TxdDef* def = pool->GetAt(txdIndex)) {
+            if (!def->m_pRwDictionary) {
+                def->m_pRwDictionary =
+                    reinterpret_cast<uintptr*>(CHook::CallFunction<RwTexDictionary*>("_Z21RwTexDictionaryCreatev"));
+            }
+            return reinterpret_cast<RwTexDictionary*>(def->m_pRwDictionary);
+        }
     }
-    return reinterpret_cast<RwTexDictionary*>(def->m_pRwDictionary);
+    // Secours : dictionnaire courant RenderWare apres SetCurrentTxd (ne depend d'aucune structure interne).
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(txdIndex);
+    RwTexDictionary* current = CHook::CallFunction<RwTexDictionary*>("_Z25RwTexDictionaryGetCurrentv");
+    CTxdStore::PopCurrentTxd();
+    return current;
 }
 
 // MTA CRenderWareSA::ReplacePedModel: hierarchy check, double clone (render

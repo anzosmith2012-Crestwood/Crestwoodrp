@@ -1366,11 +1366,19 @@ void ClothesCustomization::ApplyCurrent()
             return;
         }
     }
+	// [fix connexion] corps 289/12 : tant que le corps APK n'est pas installe (PreloadBodies), le ped a encore le
+	// modele d'origine de la data, dont les materiaux ne correspondent pas au catalogue : on n'y pose aucune regle.
+	if (SkinBodies::IsApkBody(realModel) && !SouthModelLoader::IsLoaded(realModel)) {
+		return;
+	}
 	const uint16_t modelId = CurrentLocalModelId();
 	if (!IsSupportedSkin(modelId) || !CurrentLocalPedReady()) {
 		return;
 	}
 	// [v12h] diagnostic (une fois par modele) : le corps charge a-t-il toutes les pieces du catalogue Utgawa ?
+	// [fix connexion] desactive par defaut : il parcourait les materiaux du ped au moment exact du spawn apres la
+	// connexion (les 3 derniers plantages arrivent juste apres cette ligne de log). CW_CLOTHES_DIAG=1 pour le reactiver.
+#if defined(CW_CLOTHES_DIAG) && CW_CLOTHES_DIAG
 	if (SkinBodies::IsCivilBody(realModel) && g_ctxModel == 0) {
 		static uint32_t s_checked[4] = {0, 0, 0, 0};
 		const int slot = realModel == SkinBodies::kMale ? 0 : realModel == SkinBodies::kFemale ? 1 : realModel == 9 ? 2 : 3;
@@ -1385,6 +1393,7 @@ void ClothesCustomization::ApplyCurrent()
 			Log("[clothes] corps %u : %d/%d pieces du catalogue presentes ; manquantes : %s", (unsigned) realModel, found, count, missing.c_str());   // [v13] 289/12 = corps APK
 		}
 	}
+#endif
 
 	if (modelId == 9) {
 		ApplyFemaleCurrent();

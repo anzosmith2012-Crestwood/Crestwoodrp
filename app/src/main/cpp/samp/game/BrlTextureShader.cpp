@@ -75,6 +75,10 @@ namespace {
 	std::unordered_map<std::string, RwTexture*> g_textureCache;
 	std::unordered_map<RpMaterial*, RwTexture*> g_originalMaterialTextures;
 	std::unordered_map<RpMaterial*, std::string> g_originalMaterialNames;
+	// [fix connexion] le thread de jeu (pose des regles de vetements) et le thread de rendu (BeginPedRender) lisent et
+	// modifient ces tables : sans verrou, la corruption du tas faisait planter le jeu juste apres la connexion.
+	// Verrou court : jamais tenu pendant la creation d'une texture (evite tout blocage avec le thread de rendu).
+	std::mutex g_mapMutex;
 
 	std::string NormalizeName(std::string value)
 	{
@@ -107,9 +111,16 @@ namespace {
 
 		const std::string normalizedSource = MaterialKey(sourceTexture);
 
-		if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) {
-			if (MaterialKey(it->second) == normalizedSource) return true;
+		std::string originalName;
+		bool hasOriginal = false;
+		{
+			std::lock_guard<std::mutex> mapLock(g_mapMutex);
+			if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) {
+				originalName = it->second;
+				hasOriginal = true;
+			}
 		}
+		if (hasOriginal && MaterialKey(originalName) == normalizedSource) return true;
 
 		if (TextureMatches(material->texture, sourceTexture)) return true;
 
@@ -120,6 +131,15 @@ namespace {
     // APK assets, decoded lazily on the game thread. No external cache installation.
     std::unordered_map<std::string, size_t> g_southBytes;
     size_t g_southTotal = 0;
+    RwTexture* CacheGet(const std::string& key) {
+        std::lock_guard<std::mutex> mapLock(g_mapMutex);
+        auto it = g_textureCache.find(key);
+        return it != g_textureCache.end() ? it->second : nullptr;
+    }
+    void CachePut(const std::string& key, RwTexture* tex) {
+        std::lock_guard<std::mutex> mapLock(g_mapMutex);
+        g_textureCache[key] = tex;
+    }
     RwTexture* LoadSouthTexture(const std::string& name) {
         if (!pJavaWrapper || !RwImageCreate || !RwImageAllocatePixels || !RwImageFindRasterFormat ||
             !RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate) return nullptr;
@@ -149,10 +169,13 @@ namespace {
                 for (const auto& [key, rules] : g_rules)
                     for (const auto& rule : rules) if (rule.replacementTexture == it->first) used = true;
                 if (used) { ++it; continue; }
-                auto cached = g_textureCache.find(it->first);
-                if (cached != g_textureCache.end()) {
-                    RwTextureDestroy(cached->second);
-                    g_textureCache.erase(cached);
+                {
+                    std::lock_guard<std::mutex> mapLock(g_mapMutex);
+                    auto cached = g_textureCache.find(it->first);
+                    if (cached != g_textureCache.end()) {
+                        RwTextureDestroy(cached->second);
+                        g_textureCache.erase(cached);
+                    }
                 }
                 g_southTotal -= it->second;
                 it = g_southBytes.erase(it);
@@ -187,13 +210,13 @@ namespace {
 		if (textureName.empty()) return nullptr;
 
 		const std::string normalized = NormalizeName(textureName);
-		if (auto it = g_textureCache.find(normalized); it != g_textureCache.end()) {
-			return it->second;
+		if (RwTexture* cachedTex = CacheGet(normalized)) {
+			return cachedTex;
 		}
 
 		if (textureName.rfind("south/", 0) == 0) {
             RwTexture* loaded = LoadSouthTexture(textureName);
-            if (loaded) g_textureCache[normalized] = loaded;
+            if (loaded) CachePut(normalized, loaded);
             return loaded;
         }
 
@@ -207,7 +230,7 @@ namespace {
 					g_southTotal -= it->second;
 					g_southBytes.erase(it);
 				}
-				g_textureCache[normalized] = loaded;
+				CachePut(normalized, loaded);
 				return loaded;
 			}
 		}
@@ -231,7 +254,7 @@ namespace {
 		}
 
 		if (texture) {
-			g_textureCache[normalized] = texture;
+			CachePut(normalized, texture);
 		}
 		return texture;
 	}
@@ -253,9 +276,12 @@ namespace {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material || !MaterialMatches(material, context->modelId, i, rule->sourceTexture)) continue;
 
-			if (!g_originalMaterialTextures.contains(material)) {
-				g_originalMaterialTextures[material] = material->texture;
-				g_originalMaterialNames[material] = material->texture ? material->texture->name : rule->sourceTexture;
+			{
+				std::lock_guard<std::mutex> mapLock(g_mapMutex);
+				if (!g_originalMaterialTextures.contains(material)) {
+					g_originalMaterialTextures[material] = material->texture;
+					g_originalMaterialNames[material] = material->texture ? material->texture->name : rule->sourceTexture;
+				}
 			}
 			material->texture = replacement;
 		}
@@ -274,12 +300,15 @@ namespace {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material) continue;
 
-			auto it = g_originalMaterialTextures.find(material);
-			if (it != g_originalMaterialTextures.end()) {
-				material->texture = it->second;
-				g_originalMaterialTextures.erase(it);
+			{
+				std::lock_guard<std::mutex> mapLock(g_mapMutex);
+				auto it = g_originalMaterialTextures.find(material);
+				if (it != g_originalMaterialTextures.end()) {
+					material->texture = it->second;
+					g_originalMaterialTextures.erase(it);
+				}
+				g_originalMaterialNames.erase(material);
 			}
-			g_originalMaterialNames.erase(material);
 		}
 
 		return atomic;
@@ -297,12 +326,15 @@ namespace {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material || !MaterialMatches(material, context->modelId, i, context->sourceTexture)) continue;
 
-			auto it = g_originalMaterialTextures.find(material);
-			if (it != g_originalMaterialTextures.end()) {
-				material->texture = it->second;
-				g_originalMaterialTextures.erase(it);
+			{
+				std::lock_guard<std::mutex> mapLock(g_mapMutex);
+				auto it = g_originalMaterialTextures.find(material);
+				if (it != g_originalMaterialTextures.end()) {
+					material->texture = it->second;
+					g_originalMaterialTextures.erase(it);
+				}
+				g_originalMaterialNames.erase(material);
 			}
-			g_originalMaterialNames.erase(material);
 		}
 
 		return atomic;
@@ -472,11 +504,11 @@ RwTexture* BrlTextureShader::GetApkTexture(const std::string& path)
 {
 	if (path.empty()) return nullptr;
 	const std::string key = NormalizeName(path);
-	if (auto it = g_textureCache.find(key); it != g_textureCache.end()) return it->second;
+	if (RwTexture* cachedTex = CacheGet(key)) return cachedTex;
 	RwTexture* t = LoadSouthTexture(path);
 	if (!t) return nullptr;
 	if (auto it = g_southBytes.find(path); it != g_southBytes.end()) { g_southTotal -= it->second; g_southBytes.erase(it); }   // jamais libere
-	g_textureCache[key] = t;
+	CachePut(key, t);
 	return t;
 }
 
@@ -612,6 +644,7 @@ void BrlTextureShader::ClearAll()
 
 	std::lock_guard lock(g_shaderMutex);
 	g_rules.clear();
+	std::lock_guard<std::mutex> mapLockAll(g_mapMutex);
     for (const auto& [name, bytes] : g_southBytes) {
         const auto it = g_textureCache.find(name);
         if (it != g_textureCache.end()) RwTextureDestroy(it->second);
@@ -690,8 +723,11 @@ namespace {
 		for (int i = 0; i < geometry->matList.numMaterials; ++i) {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material) continue;
-			auto it = g_originalMaterialNames.find(material);
-			if (it != g_originalMaterialNames.end()) out->keys.insert(MaterialKey(it->second));
+			{
+				std::lock_guard<std::mutex> mapLock(g_mapMutex);
+				auto it = g_originalMaterialNames.find(material);
+				if (it != g_originalMaterialNames.end()) out->keys.insert(MaterialKey(it->second));
+			}
 			if (material->texture) out->keys.insert(MaterialKey(material->texture->name));
 		}
 		return atomic;
@@ -772,8 +808,10 @@ namespace {
 		RpMaterial* material;
 		RwTexture* original;
 	};
-	std::vector<PedSwap> g_pedSwaps;
-	std::vector<size_t> g_pedSwapMarks;
+	// [fix connexion] par thread : Begin/EndPedRender sont appeles par paire sur le meme thread de rendu ; un vecteur
+	// global partage etait corrompu quand deux threads dessinaient un ped en meme temps.
+	thread_local std::vector<PedSwap> g_pedSwaps;
+	thread_local std::vector<size_t> g_pedSwapMarks;
 
 	struct PedRenderContext {
 		const std::vector<ShaderRule>* lists[2]{};
