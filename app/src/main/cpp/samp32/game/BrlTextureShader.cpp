@@ -468,6 +468,18 @@ namespace {
 	}
 }
 
+RwTexture* BrlTextureShader::GetApkTexture(const std::string& path)
+{
+	if (path.empty()) return nullptr;
+	const std::string key = NormalizeName(path);
+	if (auto it = g_textureCache.find(key); it != g_textureCache.end()) return it->second;
+	RwTexture* t = LoadSouthTexture(path);
+	if (!t) return nullptr;
+	if (auto it = g_southBytes.find(path); it != g_southBytes.end()) { g_southTotal -= it->second; g_southBytes.erase(it); }   // jamais libere
+	g_textureCache[key] = t;
+	return t;
+}
+
 bool BrlTextureShader::HasTexture(const std::string& textureName)
 {
 	return ResolveTexture(textureName) != nullptr;

@@ -1158,6 +1158,7 @@ if (musicToggle && loginBackgroundMusic) {
         if (data.screen === "register" || data.screen === "recover") {
             window.RevoltAuth.openScreen(data.screen);
         }
+        if (data.screen === "identity") window.CwIdentity && window.CwIdentity.open();
     };
 
     function notifyReady() {
@@ -1173,4 +1174,56 @@ if (musicToggle && loginBackgroundMusic) {
     } else {
         window.addEventListener("load", notifyReady);
     }
+})();
+
+
+/* =========================================================
+   CRESTWOOD v13 - IDENTITE DU PERSONNAGE
+   Apres la premiere connexion : genre (= corps), date de naissance, origine.
+   -> SampAuth.action("identity", {birth:"jj/mm/aaaa", gender:0|1, origin:"..."})
+   ========================================================= */
+(() => {
+    const form = document.getElementById("identityForm");
+    if (!form) return;
+    const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+    const ORIGINS = ["Côte d'Ivoire", "Sénégal", "Mali", "Burkina Faso", "Guinée", "Cameroun", "Bénin", "Togo", "Niger", "Gabon", "Congo", "RD Congo",
+        "Ghana", "Nigeria", "Maroc", "Algérie", "Tunisie", "France", "Belgique", "Suisse", "Canada", "Haïti", "États-Unis", "Autre"];
+    const day = document.getElementById("idDay"), month = document.getElementById("idMonth"), year = document.getElementById("idYear");
+    const origin = document.getElementById("idOrigin"), other = document.getElementById("idOther"), otherWrap = document.getElementById("idOtherWrap");
+    let gender = -1;
+    const opt = (sel, v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
+    opt(day, "", "Jour"); for (let d = 1; d <= 31; d++) opt(day, d, d);
+    opt(month, "", "Mois"); MONTHS.forEach((m, i) => opt(month, i + 1, m));
+    opt(year, "", "Année"); for (let y = 2008; y >= 1940; y--) opt(year, y, y);
+    opt(origin, "", "Choisis ton origine"); ORIGINS.forEach((o) => opt(origin, o, o));
+    origin.addEventListener("change", () => otherWrap.classList.toggle("hidden-field", origin.value !== "Autre"));
+    document.querySelectorAll(".id-gender-btn").forEach((b) => b.addEventListener("click", () => {
+        gender = Number(b.dataset.gender);
+        document.querySelectorAll(".id-gender-btn").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", String(x === b)); });
+    }));
+    const ascii = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z -]/g, "").trim();
+    const say = (m, t) => { try { (window.RevoltAuth && window.RevoltAuth.notify) ? window.RevoltAuth.notify(m, t) : alert(m); } catch (_) {} };
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (gender !== 0 && gender !== 1) return say("Choisis Homme ou Femme.", "error");
+        if (!day.value || !month.value || !year.value) return say("Indique ta date de naissance.", "error");
+        const dim = new Date(Number(year.value), Number(month.value), 0).getDate();
+        if (Number(day.value) > dim) return say("Cette date n'existe pas.", "error");
+        let o = origin.value === "Autre" ? ascii(other.value) : ascii(origin.value);
+        if (o.length < 2) return say("Indique ton origine.", "error");
+        const birth = String(day.value).padStart(2, "0") + "/" + String(month.value).padStart(2, "0") + "/" + year.value;
+        try {
+            if (window.SampAuth && typeof window.SampAuth.action === "function") {
+                window.SampAuth.action("identity", JSON.stringify({ birth, gender, origin: o.replace(/ /g, "_").slice(0, 22) }));
+            }
+        } catch (_) {}
+        say("Création du personnage…", "info");
+    });
+    window.CwIdentity = {
+        open() {
+            const center = document.querySelector(".auth-center");
+            if (center) center.classList.add("identity-mode");
+            document.querySelectorAll(".auth-screen").forEach((s) => s.classList.toggle("active", s.id === "screen-identity"));
+        }
+    };
 })();

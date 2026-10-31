@@ -572,6 +572,7 @@
     add("steps", firstStepsPanel);
     add("minimap", document.querySelector(".minimap-frame"));
     add("mmWeapon", document.querySelector("#mmWeapon"));
+    add("hotbar", document.querySelector("#cwHotbar"));
     if (state.chatOpen) { add("chat", chatComposer); add("chatlog", document.querySelector("#cwChat")); }
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));

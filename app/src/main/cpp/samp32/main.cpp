@@ -3,6 +3,7 @@
 #include <syscall.h>
 
 #include "main.h"
+#include "gui/SouthModelLoader.h"
 #include <unistd.h>
 #include "game/game.h"
 #include "net/netgame.h"
@@ -503,6 +504,7 @@ void MainLoop()
 	if (pGame->bIsGameExiting) return;
 
 	DoInitStuff();
+	if (bGameInited) SouthModelLoader::PreloadBodies();   // [v13] corps Homme/Femme de l'APK sur leurs emplacements dedies
 
 	// [Crestwood] HUD HTML actif : chat SA-MP natif et barre de touches natives toujours masques
 	// (certaines actions du client les reaffichaient).

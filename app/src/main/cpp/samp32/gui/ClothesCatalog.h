@@ -16,7 +16,7 @@
 
 namespace ClothesCatalog
 {
-    constexpr uint16_t kCustomMaleSkinId = 289;
+    constexpr uint16_t kCustomMaleSkinId = 0xFFFF;   // [v13] ancien systeme Clothes.zip desactive : 289 = corps Homme de l'APK
 
     struct Style
     {

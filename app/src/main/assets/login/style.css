@@ -1752,3 +1752,21 @@ html, body { min-height: 100%; height: 100%; }
     .auth-screen .field { min-height: 48px; margin-bottom: 10px; }
     .auth-screen .primary-button { min-height: 46px; }
 }
+
+
+/* ---- v13 : identite du personnage (genre -> corps, naissance, origine) ---- */
+.auth-center.identity-mode .auth-tabs { display: none; }
+.id-label { margin: 10px 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(237,240,244,.5); }
+.id-gender { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.id-gender-btn { height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; color: rgba(242,244,247,.6);
+  background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.11); border-radius: 11px;
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: border 160ms ease, background 160ms ease, color 160ms ease; }
+.id-gender-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.id-gender-btn.on { color: #fff; border-color: rgba(255,255,255,.55); background: linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); }
+.id-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.id-row select { width: 100%; height: 46px; padding: 0 12px; color: #f4f6f8; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.11);
+  border-radius: 11px; font-size: 12px; outline: 0; -webkit-appearance: none; appearance: none; }
+.id-row select option { background: #111; color: #f4f6f8; }
+.id-other { margin-top: 8px; }
+.hidden-field { display: none; }
+#identityForm .primary-button { margin-top: 14px; }

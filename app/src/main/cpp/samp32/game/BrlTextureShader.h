@@ -7,6 +7,7 @@ class CPlayerPed;
 class CVehicle;
 class CObject;
 struct RwObject;
+struct RwTexture;
 
 // Tipos de alvo suportados pelas regras de troca de textura.
 enum class BrlShaderTargetType : uint8_t
@@ -28,6 +29,8 @@ class BrlTextureShader
 public:
     // Verifica se a textura existe no cache de texturas do jogo (mobile).
     static bool HasTexture(const std::string& textureName);
+    // [v14] texture de l'APK (chemin sous assets/, ex. "models/lspd/tex/x.jpg"), gardee en memoire pour toujours
+    static RwTexture* GetApkTexture(const std::string& path);
 
     // Registra regras de troca (nao aplica imediatamente; Process() aplica).
     static bool SetPlayerTexture(uint16_t playerId, const std::string& sourceTexture, const std::string& replacementTexture);

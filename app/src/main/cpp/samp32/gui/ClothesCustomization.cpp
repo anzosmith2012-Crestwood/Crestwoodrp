@@ -1357,7 +1357,7 @@ bool ClothesCustomization::IsSupportedLocalSkin()
 void ClothesCustomization::ApplyCurrent()
 {
     const uint16_t realModel = RealLocalModelId();
-    if (CW_APK_BODY_REPLACE && SkinBodies::IsCivilBody(realModel) && realModel != 289) {
+    if (CW_APK_BODY_REPLACE && SkinBodies::IsCivilBody(realModel)) {
         std::string error;
         // Shared model is loaded once per body, on the game thread, for local and remote players.
         if (!SouthModelLoader::LoadForModel(realModel, error)) {
@@ -1371,9 +1371,9 @@ void ClothesCustomization::ApplyCurrent()
 		return;
 	}
 	// [v12h] diagnostic (une fois par modele) : le corps charge a-t-il toutes les pieces du catalogue Utgawa ?
-	if (SkinBodies::IsCivilBody(realModel) && realModel != 289 && g_ctxModel == 0) {
+	if (SkinBodies::IsCivilBody(realModel) && g_ctxModel == 0) {
 		static uint32_t s_checked[4] = {0, 0, 0, 0};
-		const int slot = realModel == 163 ? 0 : realModel == 7 ? 1 : realModel == 9 ? 2 : 3;
+		const int slot = realModel == SkinBodies::kMale ? 0 : realModel == SkinBodies::kFemale ? 1 : realModel == 9 ? 2 : 3;
 		CPlayerPed* lp = pGame ? pGame->FindPlayerPed() : nullptr;
 		if (!s_checked[slot] && lp && lp->m_pPed && lp->m_pPed->m_pRwObject) {
 			s_checked[slot] = 1;
@@ -1382,7 +1382,7 @@ void ClothesCustomization::ApplyCurrent()
 			const int count = fem ? (int) (sizeof(UtgBodyMaterials::kFemale) / sizeof(char*)) : (int) (sizeof(UtgBodyMaterials::kMale) / sizeof(char*));
 			int found = 0;
 			const std::string missing = BrlTextureShader::MissingMaterials(lp->m_pPed->m_pRwObject, names, count, &found);
-			FLog("[clothes] corps %u (data du jeu) : %d/%d pieces du catalogue presentes ; manquantes : %s", (unsigned) realModel, found, count, missing.c_str());
+			FLog("[clothes] corps %u : %d/%d pieces du catalogue presentes ; manquantes : %s", (unsigned) realModel, found, count, missing.c_str());   // [v13] 289/12 = corps APK
 		}
 	}
 
@@ -1896,7 +1896,7 @@ std::string ClothesCustomization::BuildOptionsJson()
 	std::string json = "{\"model\":" + std::to_string(static_cast<int>(realModelId));
 	// genre : 0 Homme, 1 Femme, 2 Homme 2 (289), 3 Femme 2 (12), 4 Homme 3 (7) - voir SkinBodies.h
 	json += ",\"gender\":" + std::to_string(realModelId == 246 ? 1 : SkinBodies::GenderOfModel(realModelId));
-	json += ",\"canSwitchGender\":" + std::string((shop == 0 && SkinBodies::IsCivilBody(realModelId)) ? "true" : "false");
+	json += ",\"canSwitchGender\":false";   // [v13] le genre (= le corps) est choisi a l'inscription
 	json += ",\"shop\":" + std::to_string(shop);
 	json += ",\"supported\":" + std::string(IsSupportedSkin(modelId) ? "true" : "false");
 	json += ",\"fields\":[";

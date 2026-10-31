@@ -25,6 +25,14 @@ public:
     static bool LoadForModel(int modelId, std::string& err);
     static bool IsLoaded(int modelId);
 
+    // [v13] Charge les corps Homme / Femme de l'APK dans leurs emplacements dedies
+    // (SkinBodies::kMale / kFemale) au demarrage du jeu, avant le premier spawn.
+    // A appeler a chaque image jusqu'a ce qu'elle renvoie true (quelques essais max).
+    static bool PreloadBodies();
+    // [v14] remplace un modele d'objet (atomic) par assets/models/<asset>/model.dff|txd|col
+    static bool ReplaceObjectModel(int modelId, const char* asset, float drawDist, std::string& err);
+    static bool PreloadObjects();
+
     // Absolute skin asset directory for a model id (may not exist yet).
     static bool GetSkinDir(int modelId, char* out, size_t outSize);
 

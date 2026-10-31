@@ -132,6 +132,48 @@
                 </form>
             </section>
 
+            <section class="auth-screen" id="screen-identity">
+                <header class="screen-header">
+                    <h1>Ton personnage</h1>
+                    <p>Dernière étape : qui es-tu en ville ? Ton genre décide de ton corps (tes vêtements se changent ensuite dans les boutiques).</p>
+                </header>
+
+                <form id="identityForm" autocomplete="off">
+                    <div class="id-label">Genre</div>
+                    <div class="id-gender" role="radiogroup" aria-label="Genre">
+                        <button type="button" class="id-gender-btn" data-gender="0" role="radio" aria-checked="false">
+                            <svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg>
+                            <span>Homme</span>
+                        </button>
+                        <button type="button" class="id-gender-btn" data-gender="1" role="radio" aria-checked="false">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/></svg>
+                            <span>Femme</span>
+                        </button>
+                    </div>
+
+                    <div class="id-label">Date de naissance</div>
+                    <div class="id-row">
+                        <select id="idDay" aria-label="Jour"></select>
+                        <select id="idMonth" aria-label="Mois"></select>
+                        <select id="idYear" aria-label="Année"></select>
+                    </div>
+
+                    <div class="id-label">Origine</div>
+                    <div class="id-row">
+                        <select id="idOrigin" aria-label="Origine"></select>
+                    </div>
+                    <div class="field id-other hidden-field" id="idOtherWrap">
+                        <span class="field-icon user-icon"></span>
+                        <input id="idOther" type="text" maxlength="22" placeholder="Ton pays / ta région">
+                    </div>
+
+                    <button class="primary-button" type="submit">
+                        <span>Créer mon personnage</span>
+                        <span class="button-arrow">›</span>
+                    </button>
+                </form>
+            </section>
+
             <section class="auth-screen" id="screen-recover">
                 <header class="screen-header">
                     <h1>Récupération</h1>

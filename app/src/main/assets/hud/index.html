@@ -21,11 +21,14 @@
     <script src="hud.js" defer></script>
     <!-- [Crestwood] controles tactiles personnalises desactives : boutons natifs SA / SA-MP reactives -->
     <script src="hud-ring.js" defer></script>
+    <script src="hotbar.js" defer></script>
   </head>
   <body>
     <main class="hud-root" aria-label="HUD Crestwood">
       <div class="minimap-frame" role="button" tabindex="-1" aria-label="Ouvrir la carte"><canvas class="minimap-canvas"></canvas><i></i><i></i><i></i><i></i></div>
 
+      <!-- [v14] Barre d'objets rapides : visible des qu'un objet est place dans un emplacement rapide (hotbar.js) -->
+      <nav class="cw-hotbar" id="cwHotbar" aria-label="Objets rapides" hidden></nav>
       <!-- Jauges en fondu autour de la minimap (hud-ring.js) : data-status = meme mise a jour que les anciennes jauges -->
       <svg class="mm-ring" id="mmRing" aria-hidden="true">
         <defs>

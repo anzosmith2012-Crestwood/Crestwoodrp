@@ -106,6 +106,17 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private boolean uiOpen;
     // Services HTML (assets/svc/index.html) : station-service, location ("@svc", 9810-9812)
     private boolean svcOpen;
+    // Panneau admin mappings / portails / points (assets/mapadmin, "@maps", 9830-9832)
+    private boolean mapsOpen;
+    // Enceinte JBL (assets/jbl, "@jbl", 9850-9852) + barre rapide du HUD ("@hotbar", 9840)
+    private boolean jblOpen;
+    private volatile boolean jblReady;
+    private volatile String pendingJblJson;
+    private Runnable jblWatchdog;
+    private volatile String lastHotbarJson = null;
+    private volatile boolean mapsReady;
+    private volatile String pendingMapsJson;
+    private Runnable mapsWatchdog;
     private volatile boolean svcReady;
     private volatile String pendingSvcJson;
     private Runnable svcWatchdog;
@@ -347,6 +358,23 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         // Services : ids 9810 (ouvrir), 9811 (mise a jour), 9812 (fermer), titre "@svc", contenu JSON.
         if (dialogId >= 9810 && dialogId <= 9812) {
             handleSvcDialog(dialogId, content);
+            return;
+        }
+        // Barre d'objets rapides du HUD : id 9840, titre "@hotbar", contenu JSON (jamais affiche comme dialogue).
+        if (dialogId == 9840) {
+            final String hot = extractJson(content);
+            lastHotbarJson = hot;
+            hudJs("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hot) + ")");
+            return;
+        }
+        // Enceinte JBL : ids 9850 (ouvrir), 9851 (mise a jour), 9852 (fermer), titre "@jbl".
+        if (dialogId >= 9850 && dialogId <= 9852) {
+            handleJblDialog(dialogId, content);
+            return;
+        }
+        // Panneau admin mappings / portails / points : ids 9830 (ouvrir), 9831 (mise a jour), 9832 (fermer), titre "@maps".
+        if (dialogId >= 9830 && dialogId <= 9832) {
+            handleMapsDialog(dialogId, content);
             return;
         }
         // Interfaces joueur : ids 9630 (ouvrir), 9631 (mise a jour), 9632 (fermer), titre "@ui", contenu JSON.
@@ -818,6 +846,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     pendingGovJson = null;
                     view.evaluateJavascript("window.GovApp && GovApp.openFromNative(" + JSONObject.quote(govJsonPending) + ")", null);
                 }
+                String mapsJsonPending = pendingMapsJson;
+                if (mapsJsonPending != null && url != null && url.endsWith("mapadmin/index.html")) {
+                    pendingMapsJson = null;
+                    view.evaluateJavascript("window.MapAdmin && MapAdmin.openFromNative(" + JSONObject.quote(mapsJsonPending) + ")", null);
+                }
                 String svcJsonPending = pendingSvcJson;
                 if (svcJsonPending != null && url != null && url.endsWith("svc/index.html")) {
                     pendingSvcJson = null;
@@ -835,6 +868,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 if (repJson != null && url != null && url.endsWith("report/index.html")) {
                     pendingReportJson = null;
                     view.evaluateJavascript("window.ReportApp && ReportApp.openFromNative(" + JSONObject.quote(repJson) + ")", null);
+                }
+                final String hotJson = lastHotbarJson;
+                if (hotJson != null && url != null && url.endsWith("hud/index.html")) {
+                    view.evaluateJavascript("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hotJson) + ")", null);
+                }
+                String jblJsonPending = pendingJblJson;
+                if (jblJsonPending != null && url != null && url.endsWith("jbl/index.html")) {
+                    pendingJblJson = null;
+                    view.evaluateJavascript("window.JblApp && JblApp.openFromNative(" + JSONObject.quote(jblJsonPending) + ")", null);
                 }
                 final String objJson = lastObjJson;
                 if (objJson != null && url != null && url.endsWith("hud/index.html")) {
@@ -880,6 +922,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampJobBridge(), "SampJob");
         hudWebView.addJavascriptInterface(new SampUiBridge(), "SampUi");
         hudWebView.addJavascriptInterface(new SampSvcBridge(), "SampSvc");
+        hudWebView.addJavascriptInterface(new SampMapsBridge(), "SampMaps");
+        hudWebView.addJavascriptInterface(new SampJblBridge(), "SampJbl");
         hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
         hudWebView.addJavascriptInterface(new SampGangBridge(), "SampGang");
@@ -1635,6 +1679,184 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         @JavascriptInterface public void ready() {
             shopReady = true;
             Log.i(TAG, "[shop] page affichee");
+        }
+    }
+
+    // ---- Enceinte JBL (page assets/jbl/index.html) ----
+    private void handleJblDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9852) {
+                closeJblPage(false);
+            } else if (dialogId == 9850) {
+                openJblPage(json);
+            } else if (jblOpen) {
+                hudWebView.evaluateJavascript("window.JblApp && JblApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openJblPage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        String curUrl = hudWebView.getUrl();
+        if (jblOpen && jblReady && curUrl != null && curUrl.endsWith("jbl/index.html")) {
+            hudWebView.evaluateJavascript("window.JblApp && JblApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        jblOpen = true;
+        jblReady = false;
+        mapsOpen = false;
+        svcOpen = false;
+        uiOpen = false;
+        shopOpen = false;
+        invOpen = false;
+        bankOpen = false;
+        configOpen = true;
+        pendingJblJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        hudWebView.loadUrl("file:///android_asset/jbl/index.html");
+        if (jblWatchdog != null) authHandler.removeCallbacks(jblWatchdog);
+        jblWatchdog = () -> { if (jblOpen && !jblReady) closeJblPage(true); };
+        authHandler.postDelayed(jblWatchdog, 5000);
+    }
+
+    private void closeJblPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = jblOpen;
+            if (jblWatchdog != null) { authHandler.removeCallbacks(jblWatchdog); jblWatchdog = null; }
+            jblOpen = false;
+            jblReady = false;
+            configOpen = false;
+            pendingJblJson = null;
+            hudWebView.hideKeyboard();
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen) sendChatInput("/jblact close");
+        });
+    }
+
+    private final class SampJblBridge {
+        // JS -> serveur : /jblact take | play <lien> | stop | drop | store. Le serveur verifie l'objet et le lien.
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                if (!t.equals("take") && !t.equals("play") && !t.equals("stop") && !t.equals("drop") && !t.equals("store")) return;
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                String arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9:/._?=&%~+#@!,;-]", "");
+                if (arg.length() > 110) return;   // trop long pour une commande SA-MP
+                sendHudCommand("/jblact " + t + (arg.isEmpty() ? "" : " " + arg));
+            } catch (Exception e) {
+                Log.e(TAG, "jbl action", e);
+            }
+        }
+        @JavascriptInterface public void close() { closeJblPage(true); }
+        @JavascriptInterface public void showKeyboard() {
+            runOnUiThread(() -> { if (hudWebView != null) hudWebView.showKeyboard(); });
+        }
+        @JavascriptInterface public void hideKeyboard() {
+            runOnUiThread(() -> { if (hudWebView != null) hudWebView.hideKeyboard(); });
+        }
+        @JavascriptInterface public void ready() {
+            jblReady = true;
+            runOnUiThread(() -> { if (jblWatchdog != null) { authHandler.removeCallbacks(jblWatchdog); jblWatchdog = null; } });
+        }
+    }
+
+    // ---- Panneau admin : mappings, portails, points (page assets/mapadmin/index.html) ----
+    private void handleMapsDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9832) {
+                closeMapsPage(false);
+            } else if (dialogId == 9830) {
+                openMapsPage(json);
+            } else if (mapsOpen) {
+                hudWebView.evaluateJavascript("window.MapAdmin && MapAdmin.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openMapsPage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        String curUrl = hudWebView.getUrl();
+        if (mapsOpen && mapsReady && curUrl != null && curUrl.endsWith("mapadmin/index.html")) {
+            hudWebView.evaluateJavascript("window.MapAdmin && MapAdmin.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        mapsOpen = true;
+        mapsReady = false;
+        svcOpen = false;
+        uiOpen = false;
+        shopOpen = false;
+        invOpen = false;
+        bankOpen = false;
+        configOpen = true;
+        pendingMapsJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        hudWebView.loadUrl("file:///android_asset/mapadmin/index.html");
+        if (mapsWatchdog != null) authHandler.removeCallbacks(mapsWatchdog);
+        mapsWatchdog = () -> { if (mapsOpen && !mapsReady) closeMapsPage(true); };
+        authHandler.postDelayed(mapsWatchdog, 5000);
+    }
+
+    private void closeMapsPage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = mapsOpen;
+            if (mapsWatchdog != null) { authHandler.removeCallbacks(mapsWatchdog); mapsWatchdog = null; }
+            mapsOpen = false;
+            mapsReady = false;
+            configOpen = false;
+            pendingMapsJson = null;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen) sendChatInput("/mapact close");
+        });
+    }
+
+    private final class SampMapsBridge {
+        // JS -> serveur : /mapact <action> <arguments>. Le serveur verifie le niveau admin et tout le reste.
+        @JavascriptInterface public void action(String type, String json) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                switch (t) {
+                    case "view": case "maptp": case "maparr": case "pnew": case "pout": case "pin": case "ptpout":
+                    case "ptpin": case "pdel": case "ptnew": case "ptdel": case "pttp":
+                        break;
+                    default:
+                        return;
+                }
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                String arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9 ./-]", "").trim();
+                if (arg.length() > 48) arg = arg.substring(0, 48);
+                sendHudCommand("/mapact " + t + (arg.isEmpty() ? "" : " " + arg));
+            } catch (Exception e) {
+                Log.e(TAG, "maps action", e);
+            }
+        }
+        @JavascriptInterface public void close() { closeMapsPage(true); }
+        @JavascriptInterface public void showKeyboard() {
+            runOnUiThread(() -> { if (hudWebView != null) hudWebView.showKeyboard(); });
+        }
+        @JavascriptInterface public void hideKeyboard() {
+            runOnUiThread(() -> { if (hudWebView != null) hudWebView.hideKeyboard(); });
+        }
+        @JavascriptInterface public void ready() {
+            mapsReady = true;
+            runOnUiThread(() -> { if (mapsWatchdog != null) { authHandler.removeCallbacks(mapsWatchdog); mapsWatchdog = null; } });
         }
     }
 
@@ -3240,6 +3462,18 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     case "requestrecoverycode":
                         command = "/authact code " + user;
                         break;
+                    case "identity": {
+                        // [v13] identite du personnage : /authact identity jj/mm/aaaa 0|1 Origine_Avec_Tirets_Bas
+                        String birth = o.optString("birth", "").replaceAll("[^0-9/]", "");
+                        if (birth.length() > 10) birth = birth.substring(0, 10);
+                        String gender = String.valueOf(o.optInt("gender", -1));
+                        if (!gender.equals("0") && !gender.equals("1")) return;
+                        String origin = o.optString("origin", "").replaceAll("[^A-Za-z_-]", "");
+                        if (origin.length() > 22) origin = origin.substring(0, 22);
+                        if (birth.isEmpty() || origin.isEmpty()) return;
+                        command = "/authact identity " + birth + " " + gender + " " + origin;
+                        break;
+                    }
                     case "recover":
                         command = "/authact recover " + user + " " + cleanAuthToken(o.optString("code", ""), 18)
                                 + " " + cleanAuthToken(o.optString("newPassword", ""), 100);
@@ -3376,6 +3610,33 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     // ---- Vetements (page assets/clothes/index.html) ----
     // Appelees par le code natif (CJavaWrapper::ClothesPanelOpen / State / Close).
     /** Extract packaged models only into this application's private cache. */
+    // [v14] modeles d'objets remplaces au demarrage (assets/models/<nom>/model.dff|txd|col), appele par le natif
+    public synchronized String prepareCustomModel(String name) {
+        if (name == null || !name.matches("[a-z0-9_]{1,24}")) return null;
+        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-models-v1/" + name);
+        if (!dir.isDirectory() && !dir.mkdirs()) return null;
+        try {
+            for (String file : new String[]{"model.dff", "model.col", "materials.txt"}) {
+                java.io.File target = new java.io.File(dir, file);
+                if (target.isFile() && target.length() > 0) continue;
+                java.io.File temp = new java.io.File(dir, file + ".tmp");
+                if (file.equals("model.col")) {   // collision facultative
+                    try { getAssets().open("models/" + name + "/" + file).close(); } catch (java.io.IOException missing) { continue; }
+                }
+                try (java.io.InputStream input = getAssets().open("models/" + name + "/" + file);
+                     java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
+                    byte[] buffer = new byte[65536]; int count;
+                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                }
+                if (!temp.renameTo(target)) throw new java.io.IOException("Cannot install model " + file);
+            }
+            return dir.getAbsolutePath();
+        } catch (java.io.IOException e) {
+            Log.e(TAG, "[models] Echec de preparation de " + name, e);
+            return null;
+        }
+    }
+
     public synchronized String prepareClothesModel(String gender) {
         if (!"male".equals(gender) && !"female".equals(gender)) return null;
         java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v1/" + gender + "skin");
@@ -3402,8 +3663,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     public byte[] loadClothesTexture(String path) {
-        if (path == null || !(path.startsWith("south/") || path.startsWith("utg/")) || path.contains("..") || path.contains("\\")) return null;
-        try (java.io.InputStream input = getAssets().open("clothes/" + path)) {
+        if (path == null || !(path.startsWith("south/") || path.startsWith("utg/") || path.startsWith("models/")) || path.contains("..") || path.contains("\\")) return null;
+        // [v14] "models/..." = textures des modeles d'objets (assets/models), le reste = vetements (assets/clothes)
+        try (java.io.InputStream input = getAssets().open(path.startsWith("models/") ? path : "clothes/" + path)) {
             android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.ARGB_8888;
             Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(input, null, options);
@@ -3634,6 +3896,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (svcOpen) {
             closeSvcPage(true);
+            return;
+        }
+        if (mapsOpen) {
+            closeMapsPage(true);
+            return;
+        }
+        if (jblOpen) {
+            closeJblPage(true);
             return;
         }
         if (govOpen) {
@@ -4069,6 +4339,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             final String objNow = lastObjJson;
             if (objNow != null) hudJs("window.ObjTracker && ObjTracker.set(" + JSONObject.quote(objNow) + ")");
+            final String hotNow = lastHotbarJson;
+            if (hotNow != null) hudJs("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hotNow) + ")");
             final String pendingInteract = lastInteractJson;
             if (pendingInteract != null) {
                 hudJs("window.HudBridge && HudBridge.setInteract && HudBridge.setInteract(" + JSONObject.quote(pendingInteract) + ")");

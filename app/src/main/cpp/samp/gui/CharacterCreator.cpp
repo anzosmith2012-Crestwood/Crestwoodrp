@@ -455,8 +455,8 @@ namespace {
 	{
 		struct Btn { const char* label; int gender; };
 		static constexpr Btn kRows[2][3] = {
-			{ { "HOMME 1", 0 }, { "HOMME 2", 4 }, { nullptr, -1 } },   // 1 = skin 163, 2 = skin 7 (corps Utgawa)
-			{ { "FEMME 1", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },   // 1 = skin 9,   2 = skin 12 (corps Utgawa)
+			{ { "HOMME", 0 }, { nullptr, -1 }, { nullptr, -1 } },   // [v13] skin 289 (corps APK)
+			{ { "FEMME", 1 }, { nullptr, -1 }, { nullptr, -1 } },   // [v13] skin 12 (corps APK)
 		};
 		const float w = (width - 2.0f * ImGui::GetStyle().ItemSpacing.x) / 3.0f;
 		for (int row = 0; row < 2; ++row) {

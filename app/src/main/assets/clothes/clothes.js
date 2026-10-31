@@ -34,7 +34,7 @@
     var category = categories.find(function (c) { return c[0] === active; }); $('category-title').textContent = category ? category[1] : 'Ton look';
     var shopNames = ['TON STYLE, TES REGLES','STUDIO DE STYLE · BOUTIQUE','BOUTIQUE D ACCESSOIRES','BARBIER','SALON DE TATOUAGE'];
     var shop = state.shop | 0; $('shop-name').textContent = shopNames[shop] || shopNames[0];
-    $('shop-note').hidden = !shop; $('body-row').hidden = !!shop;
+    $('shop-note').hidden = !shop; $('body-row').hidden = !!shop || !state.canSwitchGender;   // corps choisi a l inscription
     $('footer-note').textContent = shop ? 'Essayage gratuit : seules les nouvelles pieces sont payees a l enregistrement.' : 'Les changements s affichent sur ton personnage en temps reel.';
     $('body').value = state.gender || 0; $('body').disabled = !state.canSwitchGender || Date.now() < genderLock;
     $('model-label').textContent = 'PERSONNAGE #' + (state.model || '—');
@@ -44,7 +44,7 @@
     $('catalog-mode').classList.toggle('active',!original); $('original-mode').classList.toggle('active',original);
     $('selection').hidden = $('items').hidden = $('collection-title').hidden = !catalogue;
     $('fields').style.display = catalogue ? 'none' : 'block';
-    var oldBody = state.model === 289;   // ancien corps (vetements hors APK) : le serveur le remplace par 163 au prochain spawn
+    var oldBody = false;   // [v13] 289 = corps Homme de l APK   // ancien corps (vetements hors APK) : le serveur le remplace par 163 au prochain spawn
     if (oldBody) { $('selection').hidden = $('items').hidden = $('collection-title').hidden = true; $('fields').style.display = 'none'; }
     $('status').style.display = oldBody || !state.supported || !state.fields.length ? 'block' : 'none';
     $('status').textContent = oldBody ? 'Ton personnage utilise l ancien corps. Deconnecte-toi puis reconnecte-toi : il passe sur le nouveau corps avec les vetements de l application.' : !state.fields.length ? 'Chargement de ta garde-robe…' : 'Ce modele ne peut pas etre personnalise. Choisis un autre personnage.';

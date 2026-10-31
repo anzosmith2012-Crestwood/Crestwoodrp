@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 #include "main.h"
+#include "gui/SouthModelLoader.h"
 #include "game/game.h"
 #include "net/netgame.h"
 #include "gui/gui.h"
@@ -427,6 +428,7 @@ void MainLoop()
 	if (!pGame || pGame->bIsGameExiting) return;
 
 	DoInitStuff();
+	if (bGameInited) SouthModelLoader::PreloadBodies();   // [v13] corps Homme/Femme de l'APK sur leurs emplacements dedies
 
 	static auto lastHudUpdate = std::chrono::steady_clock::now();
 	const auto nowHud = std::chrono::steady_clock::now();
