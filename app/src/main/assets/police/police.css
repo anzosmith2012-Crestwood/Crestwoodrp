@@ -1,6 +1,6 @@
 /* Actions de police Crestwood : meme charte bleue que le vestiaire et le panneau admin. */
 :root{
-    --ink:#03060d; --night:rgba(0,0,0,0.78); --deep:rgba(0,0,0,0.78);
+    --ink:#03060d; --night:rgba(0,0,0,0.624); --deep:rgba(0,0,0,0.624);
     --royal:#676767; --blue:#858585; --sky:#bababa;
     --text:#eeeeee; --soft:#d0d0d0; --muted:#b0b0b0;
     --line:rgba(186,186,186,0.16); --line-strong:rgba(186,186,186,0.38);
@@ -13,11 +13,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hidden{display:none!important}
 
 .pl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:rgba(3,6,13,.62);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
+    background:rgba(3,6,13,0.496);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
 .pl-panel{position:relative;width:min(96vw,900px);height:min(92vh,520px);display:flex;flex-direction:column;
-    background:linear-gradient(180deg,rgba(0,0,0,0.749),rgba(0,0,0,0.757));
+    background:linear-gradient(180deg,rgba(0,0,0,0.599),rgba(0,0,0,0.606));
     border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;
-    box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 0 1px rgba(103,103,103,0.12)}
+    box-shadow:0 18px 60px rgba(0,0,0,0.48),0 0 0 1px rgba(103,103,103,0.12)}
 
 .pl-head{display:flex;align-items:center;gap:10px;padding:1.2vh 14px;border-bottom:1px solid var(--line)}
 .pl-title{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
@@ -65,7 +65,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* carte d'identite */
 .pl-idcard{position:relative;border-radius:14px;padding:1.4vh 14px 1.6vh;overflow:hidden;
-    background:linear-gradient(135deg,rgba(255,255,255,0.068),rgba(0,0,0,0.78) 60%,rgba(255,255,255,0.088));border:1px solid var(--line-strong);
+    background:linear-gradient(135deg,rgba(255,255,255,0.068),rgba(0,0,0,0.624) 60%,rgba(255,255,255,0.088));border:1px solid var(--line-strong);
     box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .pl-idcard::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px);pointer-events:none}
 .pl-idhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
@@ -115,6 +115,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pl-chip.on{background:var(--royal);border-color:var(--blue);color:#fff}
 
 .pl-toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:88%;padding:1vh 16px;border-radius:999px;
-    font-size:clamp(11px,2.8vh,13px);font-weight:700;background:rgba(0,0,0,0.749);border:1px solid var(--ok);color:var(--ok);
+    font-size:clamp(11px,2.8vh,13px);font-weight:700;background:rgba(0,0,0,0.599);border:1px solid var(--ok);color:var(--ok);
     box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5;text-align:center}
 .pl-toast.err{border-color:var(--danger);color:var(--danger)}

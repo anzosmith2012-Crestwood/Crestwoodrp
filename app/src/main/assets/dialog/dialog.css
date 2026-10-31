@@ -14,13 +14,13 @@ button{border:0;background:none;cursor:pointer}
 
 .dg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
     padding:env(safe-area-inset-top,0) 3vw env(safe-area-inset-bottom,0);
-    background:radial-gradient(ellipse at 50% 45%,rgba(3,6,13,.25),rgba(3,6,13,.62));animation:dgFade .16s ease-out}
+    background:radial-gradient(ellipse at 50% 45%,rgba(3,6,13,.25),rgba(3,6,13,0.496));animation:dgFade .16s ease-out}
 @keyframes dgFade{from{opacity:0}to{opacity:1}}
 .dg.kb{align-items:flex-start;padding-top:2vh}
 .dg-card{position:relative;display:flex;flex-direction:column;min-width:min(86vw,340px);max-width:min(92vw,680px);max-height:92vh;
     border-radius:16px;overflow:hidden;border:1px solid var(--line-strong);
-    background:radial-gradient(120% 60% at 100% 0,rgba(133,133,133,0.16),transparent 60%),linear-gradient(180deg,rgba(0,0,0,0.757),rgba(0,0,0,0.768));
-    box-shadow:0 22px 70px rgba(0,0,0,.65),0 0 0 1px rgba(103,103,103,0.14),inset 0 1px 0 rgba(255,255,255,.06);
+    background:radial-gradient(120% 60% at 100% 0,rgba(133,133,133,0.16),transparent 60%),linear-gradient(180deg,rgba(0,0,0,0.606),rgba(0,0,0,0.614));
+    box-shadow:0 22px 70px rgba(0,0,0,0.52),0 0 0 1px rgba(103,103,103,0.14),inset 0 1px 0 rgba(255,255,255,.06);
     animation:dgIn .18s cubic-bezier(.2,.9,.3,1.2)}
 .dg-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),var(--sky),var(--blue),transparent);opacity:.9}
 .dg-card.wide{width:min(92vw,680px)}

@@ -241,7 +241,8 @@ extern CGame *pGame;
 extern CSettings* pSettings;
 void UI::renderDebug()
 {
-    if(!pSettings->Get().iFPSCounter) return;
+    // [v15] compteur FPS activable/desactivable en jeu : on efface le texte quand il est coupe
+    if(!pSettings->Get().iFPSCounter) { if (label) label->setText(" "); return; }
 
     char szStr[30];
     char szStrMem[64];

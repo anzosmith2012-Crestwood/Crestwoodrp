@@ -1366,11 +1366,24 @@ void ClothesCustomization::ApplyCurrent()
             return;
         }
     }
+	// [fix corps APK] meme logique que le client 64 bits : tant que le corps APK 289/12 n'est pas installe, on
+	// retente (toutes les 3 s) et on ne pose aucune regle de materiaux sur le skin d'origine de la data.
+	if (SkinBodies::IsApkBody(realModel) && !SouthModelLoader::IsLoaded(realModel)) {
+		static uint32_t s_nextBodyTry = 0;
+		if (GetTickCount() >= s_nextBodyTry) {
+			s_nextBodyTry = GetTickCount() + 3000;
+			std::string bodyErr;
+			if (!SouthModelLoader::LoadForModel(realModel, bodyErr)) FLog("[clothes] corps APK %u (retry) : %s", (unsigned) realModel, bodyErr.c_str());
+			else FLog("[clothes] corps APK %u installe (retry) : %s", (unsigned) realModel, bodyErr.c_str());
+		}
+		if (!SouthModelLoader::IsLoaded(realModel)) return;
+	}
 	const uint16_t modelId = CurrentLocalModelId();
 	if (!IsSupportedSkin(modelId) || !CurrentLocalPedReady()) {
 		return;
 	}
-	// [v12h] diagnostic (une fois par modele) : le corps charge a-t-il toutes les pieces du catalogue Utgawa ?
+	// [v12h] diagnostic (une fois par modele) : desactive par defaut comme en 64 bits (CW_CLOTHES_DIAG=1 pour le reactiver)
+#if defined(CW_CLOTHES_DIAG) && CW_CLOTHES_DIAG
 	if (SkinBodies::IsCivilBody(realModel) && g_ctxModel == 0) {
 		static uint32_t s_checked[4] = {0, 0, 0, 0};
 		const int slot = realModel == SkinBodies::kMale ? 0 : realModel == SkinBodies::kFemale ? 1 : realModel == 9 ? 2 : 3;
@@ -1385,6 +1398,7 @@ void ClothesCustomization::ApplyCurrent()
 			FLog("[clothes] corps %u : %d/%d pieces du catalogue presentes ; manquantes : %s", (unsigned) realModel, found, count, missing.c_str());   // [v13] 289/12 = corps APK
 		}
 	}
+#endif
 
 	if (modelId == 9) {
 		ApplyFemaleCurrent();

@@ -4,7 +4,7 @@
    qui utilisaient les gris --frame/--side/--main/--card, sans toucher à leur mise en page.
    ========================================================================== */
 :root{
-  --cw-ink:rgba(0,0,0,0.78); --cw-night:rgba(0,0,0,0.78); --cw-deep:rgba(255,255,255,0.051);
+  --cw-ink:rgba(0,0,0,0.624); --cw-night:rgba(0,0,0,0.624); --cw-deep:rgba(255,255,255,0.051);
   --cw-royal:#676767; --cw-blue:#858585; --cw-sky:#bababa;
   --cw-text:#f1f1f1; --cw-soft:#d0d0d0; --cw-muted:#aeaeae;
   --cw-line:rgba(186,186,186,0.16); --cw-line-strong:rgba(186,186,186,0.38);
@@ -13,14 +13,14 @@
 
 /* ---- panels "gris" (faction, gov, rp, npc, anim, clothes) -> bleu nuit ---- */
 html[data-th="grey"]{
-  --frame:rgba(0,0,0,0.78); --side:rgba(0,0,0,0.78); --main:rgba(255,255,255,0.052); --card:rgba(255,255,255,0.073); --card2:rgba(255,255,255,0.093);
+  --frame:rgba(0,0,0,0.624); --side:rgba(0,0,0,0.624); --main:rgba(255,255,255,0.052); --card:rgba(255,255,255,0.073); --card2:rgba(255,255,255,0.093);
   --right1:rgba(255,255,255,0.099); --right2:rgba(255,255,255,0.066);
-  --bg:rgba(0,0,0,0.78); --panel:rgba(0,0,0,0.78); --panel2:rgba(255,255,255,0.064);
+  --bg:rgba(0,0,0,0.624); --panel:rgba(0,0,0,0.624); --panel2:rgba(255,255,255,0.064);
   --line:rgba(186,186,186,0.14); --text:#f1f1f1; --soft:#d0d0d0; --muted:#aeaeae;
   --blue:#858585; --accent:#858585; --cyan:#b5b5b5; --green:#3ddc97; --amber:#ffb454; --red:#ff6b72;
 }
 html[data-th="grey"] .panel,
-html[data-th="grey"] .frame{ box-shadow:0 0 0 1px var(--cw-line-strong) inset, 0 30px 80px rgba(0,0,0,.6); }
+html[data-th="grey"] .frame{ box-shadow:0 0 0 1px var(--cw-line-strong) inset, 0 30px 80px rgba(0,0,0,0.48); }
 html[data-th="grey"] .av{ background:linear-gradient(160deg,#5c5c5c,rgba(255,255,255,0.08)) !important; }
 html[data-th="grey"] .av i{ background:#6a6a6a; }
 html[data-th="grey"] .av.on i{ background:var(--green); }
@@ -53,11 +53,11 @@ html[data-th] button:disabled{ opacity:.45; }
    cartes interactives, entrées animées. Toujours piloté par html[data-th].
    ========================================================================== */
 :root{
-  --cw-glass:linear-gradient(160deg,rgba(255,255,255,0.068),rgba(0,0,0,0.749) 55%,rgba(0,0,0,0.764));
+  --cw-glass:linear-gradient(160deg,rgba(255,255,255,0.068),rgba(0,0,0,0.599) 55%,rgba(0,0,0,0.611));
   --cw-glass-soft:linear-gradient(160deg,rgba(186,186,186,0.12),rgba(186,186,186,0.04));
   --cw-edge:linear-gradient(135deg,rgba(207,207,207,0.7),rgba(103,103,103,0.14) 38%,rgba(186,186,186,0.12) 62%,rgba(207,207,207,0.5));
   --cw-btn:linear-gradient(145deg,#959595 0%,#727272 48%,#565656 100%);
-  --cw-glow:0 0 0 1px rgba(186,186,186,0.18) inset,0 30px 90px rgba(0,0,0,.65),0 0 70px rgba(103,103,103,0.2);
+  --cw-glow:0 0 0 1px rgba(186,186,186,0.18) inset,0 30px 90px rgba(0,0,0,0.52),0 0 70px rgba(103,103,103,0.2);
 }
 
 /* fond atmosphérique (pages plein écran uniquement) */
@@ -65,7 +65,7 @@ html[data-th]:not([data-flat]){
   background:
     radial-gradient(900px 520px at 12% -10%,rgba(103,103,103,0.34),transparent 60%),
     radial-gradient(800px 480px at 105% 110%,rgba(181,181,181,0.2),transparent 60%),
-    radial-gradient(ellipse at 50% 50%,rgba(3,7,18,.55),rgba(2,4,12,.9));
+    radial-gradient(ellipse at 50% 50%,rgba(3,7,18,.55),rgba(2,4,12,0.72));
 }
 
 /* ---- conteneurs principaux : cadre à filet dégradé + halo ---- */
@@ -175,7 +175,7 @@ html[data-th] input[type=range]{accent-color:var(--cw-blue)}
 
 /* ---- toasts : pastille verre lumineuse ---- */
 html[data-th] :is(.sh-toast,.pl-toast,.lk-toast,.inv-toast,.rp-toast,.jb-toast,.toast){
-  background:rgba(0,0,0,0.733) !important; border:1px solid var(--cw-line-strong) !important; color:#fff !important;
+  background:rgba(0,0,0,0.586) !important; border:1px solid var(--cw-line-strong) !important; color:#fff !important;
   border-radius:999px !important; box-shadow:0 10px 30px rgba(0,0,0,.5), 0 0 24px rgba(133,133,133,0.3) !important; font-weight:700;
 }
 
@@ -195,7 +195,7 @@ html[data-th="grey"] .nav button:is(.on,.active,[aria-selected="true"]){
   background:linear-gradient(145deg,rgba(133,133,133,0.42),rgba(103,103,103,0.22)) !important; color:#fff !important;
   box-shadow:0 0 0 1px var(--cw-line-strong) inset, 0 6px 18px rgba(103,103,103,0.3);
 }
-html[data-th="grey"] .side{background:linear-gradient(180deg,rgba(0,0,0,0.702),rgba(0,0,0,0.702)) !important}
+html[data-th="grey"] .side{background:linear-gradient(180deg,rgba(0,0,0,0.562),rgba(0,0,0,0.562)) !important}
 html[data-th="grey"] .ov{backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 html[data-th="grey"] .card::before{background:linear-gradient(180deg,var(--c,var(--blue)),transparent);box-shadow:0 0 12px var(--c,var(--blue))}
 

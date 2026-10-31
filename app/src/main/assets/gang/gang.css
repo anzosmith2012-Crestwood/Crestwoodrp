@@ -4,8 +4,8 @@
    ============================================================ */
 :root {
   color-scheme: dark;
-  --panel: rgba(5, 9, 16, 0.86);
-  --panel-soft: rgba(11, 17, 26, 0.72);
+  --panel: rgba(5,9,16,0.688);
+  --panel-soft: rgba(11,17,26,0.576);
   --line: rgba(232, 252, 255, 0.14);
   --line-strong: rgba(232, 252, 255, 0.28);
   --text: #f5fbff;
@@ -27,7 +27,7 @@ button { border: 0; background: none; cursor: pointer; touch-action: manipulatio
 svg { display: block; }
 
 /* fond : le jeu reste visible derriere, assombri */
-body { background: radial-gradient(ellipse at 50% 40%, rgba(4, 8, 14, 0.55), rgba(2, 4, 8, 0.85)); }
+body { background: radial-gradient(ellipse at 50% 40%, rgba(4, 8, 14, 0.55), rgba(2,4,8,0.68)); }
 
 .app {
   position: fixed; inset: 0; display: flex; flex-direction: column; gap: 1.6vh;
@@ -38,7 +38,7 @@ body { background: radial-gradient(ellipse at 50% 40%, rgba(4, 8, 14, 0.55), rgb
 
 .glass {
   position: relative; min-height: 0; border-radius: 18px; border: 1px solid var(--line);
-  background: linear-gradient(160deg, rgba(0,0,0,0.702), var(--panel));
+  background: linear-gradient(160deg, rgba(0,0,0,0.562), var(--panel));
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
 }
@@ -51,7 +51,7 @@ body { background: radial-gradient(ellipse at 50% 40%, rgba(4, 8, 14, 0.55), rgb
 }
 .round svg { width: 18px; height: 18px; fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; }
 .round:active { transform: scale(0.93); background: rgba(255, 77, 77, 0.25); }
-.brand { flex: none; height: 38px; width: auto; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+.brand { flex: none; height: 38px; width: auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.48)); }
 .title { min-width: 0; flex: 1; }
 .title h1 { font-size: clamp(15px, 3.6vh, 21px); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .title small { display: block; margin-top: 2px; font-size: clamp(10px, 2.2vh, 12px); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
@@ -89,11 +89,11 @@ body { background: radial-gradient(ellipse at 50% 40%, rgba(4, 8, 14, 0.55), rgb
 .g.r1 .rk { color: var(--gold); text-shadow: 0 0 12px rgba(245, 196, 81, 0.6); }
 .g.r2 .rk { color: var(--silver); }
 .g.r3 .rk { color: var(--bronze); }
-.emb { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: rgba(0,0,0,0.78); box-shadow: 0 0 0 2px var(--c), 0 0 12px -2px var(--c); }
+.emb { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: rgba(0,0,0,0.624); box-shadow: 0 0 0 2px var(--c), 0 0 12px -2px var(--c); }
 .emb img { width: 100%; height: 100%; object-fit: cover; }
 .gn { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: clamp(13px, 3vh, 16px); font-weight: 800; line-height: 1.1; }
 .gn span.n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.you { flex: none; font-size: 9px; font-weight: 900; letter-spacing: 0.1em; padding: 2px 7px; border-radius: 999px; background: var(--c); color: rgba(0,0,0,0.78); }
+.you { flex: none; font-size: 9px; font-weight: 900; letter-spacing: 0.1em; padding: 2px 7px; border-radius: 999px; background: var(--c); color: rgba(0,0,0,0.624); }
 .gs { font-size: clamp(10px, 2.3vh, 12px); color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gs .on { color: var(--green); }
 .bar { height: 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); margin-top: 5px; overflow: hidden; }
@@ -112,7 +112,7 @@ body { background: radial-gradient(ellipse at 50% 40%, rgba(4, 8, 14, 0.55), rgb
 
 /* ---------- carte ---------- */
 .mapp { display: flex; flex-direction: column; padding: 1.4vh 1vw; }
-.mapw { position: relative; flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0.78), #05090f); }
+.mapw { position: relative; flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0.624), #05090f); }
 .mapw::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5; background-image: linear-gradient(rgba(232, 252, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(232, 252, 255, 0.05) 1px, transparent 1px); background-size: 28px 28px; }
 svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .z { cursor: pointer; stroke-width: 1.5; transition: fill-opacity 0.2s, opacity 0.2s; }
@@ -120,12 +120,12 @@ svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .z.sel { stroke-width: 3.4; fill-opacity: 0.58; }
 .z.war { stroke-dasharray: 8 5; animation: dash 0.9s linear infinite; }
 @keyframes dash { to { stroke-dashoffset: -13; } }
-.zt { pointer-events: none; fill: #fff; font: 800 12.5px var(--font); text-anchor: middle; paint-order: stroke; stroke: rgba(3, 8, 16, 0.75); stroke-width: 3px; }
-.zp { pointer-events: none; fill: var(--gold); font: 700 10.5px var(--font); text-anchor: middle; paint-order: stroke; stroke: rgba(3, 8, 16, 0.75); stroke-width: 3px; }
+.zt { pointer-events: none; fill: #fff; font: 800 12.5px var(--font); text-anchor: middle; paint-order: stroke; stroke: rgba(3,8,16,0.6); stroke-width: 3px; }
+.zp { pointer-events: none; fill: var(--gold); font: 700 10.5px var(--font); text-anchor: middle; paint-order: stroke; stroke: rgba(3,8,16,0.6); stroke-width: 3px; }
 .zt.dim, .zp.dim, .zhq.dim { opacity: 0.35; }
 .zhq { pointer-events: none; }
 .zme { pointer-events: none; fill: var(--green); stroke: #ffffff; stroke-width: 2; }
-.legend { position: absolute; left: 8px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(5, 9, 16, 0.78); pointer-events: none; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.legend { position: absolute; left: 8px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(5,9,16,0.624); pointer-events: none; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .legend i { display: inline-block; vertical-align: middle; margin-right: 5px; }
 .lg-war { width: 14px; height: 0; border-top: 2px dashed var(--gold); }
 .lg-hq { width: 9px; height: 9px; border-radius: 2px; background: var(--text); transform: rotate(45deg); }
@@ -155,17 +155,17 @@ svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* ---------- boutons : meme pastille que l'interaction du HUD ---------- */
 .chip-btn {
   position: relative; height: 38px; min-width: 38px; padding: 0 14px 0 4px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px;
-  border: 1px solid rgba(133,133,133,0.55); background: linear-gradient(135deg, rgba(10, 22, 17, 0.9), rgba(4, 10, 8, 0.82));
+  border: 1px solid rgba(133,133,133,0.55); background: linear-gradient(135deg, rgba(10,22,17,0.72), rgba(4,10,8,0.656));
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05) inset, 0 0 10px rgba(133,133,133,0.22);
   color: #eef4ff; font-size: 11.5px; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap;
 }
 .chip-btn .ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(145deg, #858585, #676767); box-shadow: 0 2px 8px rgba(103,103,103,0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 .chip-btn .ico svg { width: 16px; height: 16px; fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.chip-btn:active { transform: scale(0.94); background: linear-gradient(135deg, rgba(0, 120, 70, 0.9), rgba(4, 40, 26, 0.9)); }
+.chip-btn:active { transform: scale(0.94); background: linear-gradient(135deg, rgba(0, 120, 70, 0.9), rgba(4,40,26,0.72)); }
 .chip-btn.danger { border-color: rgba(255, 77, 77, 0.6); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 10px rgba(255, 77, 77, 0.28); }
 .chip-btn.danger .ico { background: linear-gradient(145deg, #ff6161, #d62c2c); box-shadow: 0 2px 8px rgba(214, 44, 44, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 .chip-btn.danger .ico svg { stroke: #fff; }
-.chip-btn.danger:active { background: linear-gradient(135deg, rgba(150, 30, 30, 0.9), rgba(40, 6, 6, 0.9)); }
+.chip-btn.danger:active { background: linear-gradient(135deg, rgba(150, 30, 30, 0.9), rgba(40,6,6,0.72)); }
 .chip-btn.danger.pulse::after { content: ""; position: absolute; inset: 0; border-radius: 999px; animation: pulseRed 1.8s ease-out infinite; pointer-events: none; }
 @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.5); } 100% { box-shadow: 0 0 0 9px rgba(255, 77, 77, 0); } }
 .chip-btn.ghost { border-color: var(--line-strong); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
@@ -253,12 +253,12 @@ svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mapw.dragging { cursor: grabbing; }
 .map-title {
   position: absolute; left: 10px; top: 8px; padding: 3px 10px; border-radius: 999px; pointer-events: none;
-  background: rgba(5, 9, 16, 0.78); font-size: 10px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  background: rgba(5,9,16,0.624); font-size: 10px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
 }
 .zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .zoom button {
   width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 800; line-height: 1;
-  background: rgba(5, 9, 16, 0.82); border: 1px solid var(--line-strong); color: var(--text);
+  background: rgba(5,9,16,0.656); border: 1px solid var(--line-strong); color: var(--text);
 }
 .zoom button:active { transform: scale(0.92); background: rgba(133,133,133,0.25); }
 svg.map .zr { stroke-width: 6; transition: fill-opacity 0.2s, opacity 0.2s; cursor: pointer; }
@@ -266,8 +266,8 @@ svg.map .zr.dim { opacity: 0.32; }
 svg.map .zr.sel { stroke-width: 14; fill-opacity: 0.6; }
 svg.map .zr.war { stroke-dasharray: 30 18; animation: dashBig 1s linear infinite; }
 @keyframes dashBig { to { stroke-dashoffset: -48; } }
-svg.map .zl { pointer-events: none; fill: #fff; font-family: var(--font); font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: rgba(3, 6, 12, 0.85); stroke-linejoin: round; }
-svg.map .zi { pointer-events: none; fill: var(--gold); font-family: var(--font); font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: rgba(3, 6, 12, 0.85); stroke-linejoin: round; }
+svg.map .zl { pointer-events: none; fill: #fff; font-family: var(--font); font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: rgba(3,6,12,0.68); stroke-linejoin: round; }
+svg.map .zi { pointer-events: none; fill: var(--gold); font-family: var(--font); font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: rgba(3,6,12,0.68); stroke-linejoin: round; }
 svg.map .zl.dim, svg.map .zi.dim, svg.map .hqm.dim { opacity: 0.35; }
 svg.map .hqm { pointer-events: none; }
 svg.map .mez { pointer-events: none; fill: none; stroke: var(--green); stroke-width: 10; stroke-dasharray: 4 20; stroke-linecap: round; }

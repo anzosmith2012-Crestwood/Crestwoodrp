@@ -16,7 +16,8 @@
   const GANG_RANKS = ["Recrue", "Soldat", "Lieutenant", "Chef"];
   const state = { lvl: 0, role: "Joueur", me: -1, count: 0, players: [], lockers: [], cshops: [], chat: [], sel: null, tab: "players", filter: "",
     reports: [], repView: -1, thread: null, repFilter: "all", myName: "",
-    fac: [], gangs: [], gangOnline: [], season: 1, bans: [], banNow: 0, log: [], logNow: 0 };
+    fac: [], gangs: [], gangOnline: [], season: 1, bans: [], banNow: 0, log: [], logNow: 0,
+    world: { invis: 0, rt: 1, gz: [], pumps: [], auc: [] } };
   const REP_CATS = ["Question", "Bug", "Signalement", "Remboursement", "Autre"];
   const REP_QUICK = ["Salut ! Je regarde ça tout de suite.", "J'arrive vers toi.", "Peux-tu me donner plus de détails ?", "C'est réglé de mon côté, tout est bon pour toi ?"];
   // Lieux du serveur (meme ordre que /lieux : mappings puis interieurs)
@@ -190,7 +191,7 @@
   function renderHead() {
     $("admCount").textContent = state.count + (state.count > 1 ? " joueurs en ligne" : " joueur en ligne");
     const r = $("admRole");
-    r.textContent = state.lvl ? roleName(state.lvl) + " · niv. " + state.lvl : state.role;
+    r.textContent = (state.lvl ? roleName(state.lvl) + " · niv. " + state.lvl : state.role) + (state.world && state.world.invis ? " · invisible" : "");
     r.className = "adm-role" + roleClass(state.lvl);
   }
 
@@ -409,6 +410,94 @@ function renderServer() {
     }));
   }
 
+  /* ---- [v15] Onglet Monde : invisibilite, zones vertes, stations-service, encheres, heure ---- */
+  function fmtN(n) { return Number(n || 0).toLocaleString("fr-FR"); }
+  function leftTxt(s) { s = Math.max(0, Number(s) || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? h + " h " + String(m).padStart(2, "0") : m + " min"; }
+  function rowItem(list, dotCls, title, sub, buttons) {
+    const row = el("div", "adm-locker");
+    if (dotCls) row.appendChild(el("span", dotCls));
+    const info = el("div", "adm-locker-info");
+    info.appendChild(el("b", "", title));
+    info.appendChild(el("small", "", sub));
+    row.appendChild(info);
+    buttons.forEach(([label, cls, fn]) => {
+      const b = el("button", "adm-btn" + (cls ? " " + cls : ""), label);
+      b.type = "button";
+      b.addEventListener("click", fn);
+      row.appendChild(b);
+    });
+    list.appendChild(row);
+  }
+  function renderWorld() {
+    const box = $("admWorld");
+    if (!box) return;
+    box.replaceChildren();
+    const w = state.world;
+    box.appendChild(serverCard("Mode invisible", 1, (c) => {
+      c.appendChild(el("p", "adm-hint", w.invis
+        ? "Tu es INVISIBLE : les joueurs ne voient ni ton personnage, ni ton pseudo, ni ton point sur la carte. Le staff te voit toujours."
+        : "Deviens invisible pour observer sans être vu (personnage, pseudo et point de la carte cachés aux joueurs). Ton véhicule reste visible."));
+      const b = el("button", "adm-btn " + (w.invis ? "danger" : "primary"), w.invis ? "Redevenir visible" : "Passer invisible");
+      b.type = "button";
+      b.style.marginTop = "6px";
+      b.addEventListener("click", () => send("invis", 0, ""));
+      c.appendChild(b);
+    }));
+    box.appendChild(serverCard("Zones vertes", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Zones publiques protégées : armes rangées, dégâts annulés, bandeau « Zone verte » sur le HUD. Police, FBI et armée gardent leurs armes."));
+      const list = el("div", "adm-lockers");
+      if (!w.gz.length) list.appendChild(el("div", "adm-empty", "Aucune zone verte."));
+      w.gz.forEach((z) => {
+        const [id, name, x, y, r] = z;
+        const btns = [["Y aller", "", () => send("gztp", id, "")]];
+        if (state.lvl >= 6) btns.push(["Supprimer", "danger", () => openModal({ title: "Supprimer « " + name + " » ?", text: "La zone redevient normale." }, { fn: () => send("gzdel", id, "") })]);
+        rowItem(list, "adm-gz-dot", name + " · #" + id, "Rayon " + r + " m · " + x + ", " + y, btns);
+      });
+      c.appendChild(list);
+      if (state.lvl >= 6) {
+        c.appendChild(el("p", "adm-hint", "Nouvelle zone centrée sur ta position : rayon (10 à 250 m) puis nom."));
+        inlineForm(c, "Ex : 50 Marché de Ganton", "Créer ici", (v) => send("gzadd", 0, v));
+      }
+    }));
+    box.appendChild(serverCard("Stations-service", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Place-toi à côté de la pompe (dehors) puis « Poser une pompe ici ». Les joueurs y font le plein (main + icône pompe)."));
+      const add = el("button", "adm-btn primary", "Poser une pompe ici");
+      add.type = "button";
+      add.style.margin = "4px 0 8px";
+      add.addEventListener("click", () => send("pumpadd", 0, ""));
+      c.appendChild(add);
+      const list = el("div", "adm-lockers");
+      if (!w.pumps.length) list.appendChild(el("div", "adm-empty", "Aucune pompe : les véhicules ne peuvent pas faire le plein."));
+      w.pumps.forEach((p) => {
+        const [db, x, y, z] = p;
+        rowItem(list, "adm-pump-dot", "Pompe #" + db, x + ", " + y + ", " + z, [
+          ["Y aller", "", () => send("pumptp", db, "")],
+          ["Supprimer", "danger", () => openModal({ title: "Supprimer la pompe #" + db + " ?", text: "Elle disparaît tout de suite." }, { fn: () => send("pumpdel", db, "") })]
+        ]);
+      });
+      c.appendChild(list);
+    }));
+    box.appendChild(serverCard("Enchères immobilières", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "24 h après la 1re offre · de 500 000 à 50 000 000 FCFA · l'argent est bloqué, l'ancien enchérisseur est remboursé."));
+      const list = el("div", "adm-lockers");
+      if (!w.auc.length) list.appendChild(el("div", "adm-empty", "Aucune enchère en cours."));
+      w.auc.forEach((a) => {
+        const [hid, bid, who, left] = a;
+        const btns = state.lvl >= 6 ? [["Annuler", "danger", () => openModal({ title: "Annuler l'enchère de la maison #" + hid + " ?", text: String(who).replace(/_/g, " ") + " sera remboursé de " + fmtN(bid) + " FCFA." }, { fn: () => send("aucstop", hid, "") })]] : [];
+        rowItem(list, "", "Maison #" + hid + " · " + fmtN(bid) + " FCFA", String(who).replace(/_/g, " ") + " · fin dans " + leftTxt(left), btns);
+      });
+      c.appendChild(list);
+    }));
+    box.appendChild(serverCard("Heure réelle", 5, (c) => {
+      c.appendChild(el("p", "adm-hint", w.rt ? "L'heure du jeu suit l'heure réelle (Abidjan), mise à jour chaque minute." : "Heure réelle coupée : l'heure du jeu ne bouge que si tu la règles (onglet Serveur)."));
+      const b = el("button", "adm-btn " + (w.rt ? "danger" : "primary"), w.rt ? "Couper l'heure réelle" : "Activer l'heure réelle");
+      b.type = "button";
+      b.style.marginTop = "6px";
+      b.addEventListener("click", () => send("rtime", 0, ""));
+      c.appendChild(b);
+    }));
+  }
+
   /* ---- Onglet Factions : policiers en ligne + vestiaires ---- */
 function renderFactions() {
     const box = $("admFactions");
@@ -531,36 +620,6 @@ function renderFactions() {
       c.appendChild(list);
     }));
 
-    // Magasins de vêtements : un repère blanc de loin, la main d'interaction de tout près (ouvre les vêtements)
-    box.appendChild(serverCard("Magasins de vêtements", 4, (c) => {
-      c.appendChild(el("p", "adm-hint", "Place-toi à l'endroit voulu (à pied). Un joueur proche voit un repère blanc ; tout près, la main d'interaction apparaît : un appui ouvre les vêtements."));
-      const addShop = el("button", "adm-btn primary", "Créer un magasin ici");
-      addShop.type = "button";
-      addShop.style.marginTop = "6px";
-      addShop.addEventListener("click", () => send("cshopadd", 0, ""));
-      c.appendChild(addShop);
-      const shopList = el("div", "adm-lockers");
-      if (!state.cshops.length) shopList.appendChild(el("div", "adm-empty", "Aucun magasin de vêtements pour le moment."));
-      state.cshops.forEach((s) => {
-        const row = el("div", "adm-locker");
-        const info = el("div", "adm-locker-info");
-        info.appendChild(el("b", "", "Magasin de vêtements #" + s.i));
-        info.appendChild(el("small", "", "X " + s.px + " · Y " + s.py + " · Z " + s.pz));
-        row.appendChild(info);
-        const go = el("button", "adm-btn", "Y aller");
-        go.type = "button";
-        go.addEventListener("click", () => send("cshopgoto", s.i, ""));
-        const del = el("button", "adm-btn danger", "Supprimer");
-        del.type = "button";
-        del.addEventListener("click", () => {
-          openModal({ title: "Supprimer le magasin #" + s.i + " ?", text: "Il disparaît pour tous les joueurs." }, { fn: () => send("cshopdel", s.i, "") });
-        });
-        row.appendChild(go);
-        row.appendChild(del);
-        shopList.appendChild(row);
-      });
-      c.appendChild(shopList);
-    }));
   }
 
   function setTab(name) {
@@ -569,12 +628,13 @@ function renderFactions() {
     $("tabPlayers").classList.toggle("hidden", name !== "players");
     $("tabFactions").classList.toggle("hidden", name !== "factions");
     $("tabServer").classList.toggle("hidden", name !== "server");
+    $("tabWorld").classList.toggle("hidden", name !== "world");
+    if (name === "world") send("worldinfo", 0, "");
     $("tabStaff").classList.toggle("hidden", name !== "staff");
     $("tabCmds").classList.toggle("hidden", name !== "cmds");
     $("tabReports").classList.toggle("hidden", name !== "reports");
     if (name === "staff") scrollChat();
     if (name === "reports") { renderReports(); scrollRep(); }
-    if (name === "factions") send("cshoplist", 0, "");   // liste des magasins de vêtements (réponse : {"x":"cshop"})
   }
 
   function apply(data, fromOpen) {
@@ -594,6 +654,7 @@ function renderFactions() {
     renderDetail();
     renderFactions();
     renderServer();
+    renderWorld();
     renderStaff();
     renderCmds();
   }
@@ -604,6 +665,7 @@ function renderFactions() {
     else if (d.x === "ban") { state.bans = Array.isArray(d.bans) ? d.bans : []; state.banNow = Number(d.now) || Math.floor(Date.now() / 1000); }
     else if (d.x === "log") { state.log = Array.isArray(d.log) ? d.log : []; state.logNow = Number(d.now) || 0; }
     else if (d.x === "cshop") state.cshops = Array.isArray(d.shops) ? d.shops : [];
+    else if (d.x === "world") { state.world = { invis: Number(d.invis) || 0, rt: Number(d.rt) || 0, gz: d.gz || [], pumps: d.pumps || [], auc: d.auc || [] }; renderWorld(); renderHead(); return; }
     else return;
     if (d.x === "fac" || d.x === "gang") { renderList(); renderDetail(); renderFactions(); }
     if (d.x === "cshop") renderFactions();
@@ -659,6 +721,14 @@ function renderFactions() {
     { cat: "Véhicules", c: "/v", lvl: 5, d: "Créer un véhicule (ID 400-611 ou nom) avec ses couleurs.", p: [{ ph: "Modèle (ex : infernus)", w: 170 }, { ph: "Couleur 1", num: true, w: 90, opt: true }, { ph: "Couleur 2", num: true, w: 90, opt: true }] },
     { cat: "Véhicules", c: "/vdel", lvl: 5, d: "Supprimer le véhicule que tu as créé." },
     { cat: "Véhicules", c: "/vreparer", lvl: 5, d: "Réparer ton véhicule." },
+    { cat: "Staff", c: "/invisible", lvl: 1, d: "Mode invisible : personnage, pseudo et point de carte cachés aux joueurs." },
+    { cat: "Monde", c: "/zonesvertes", lvl: 1, d: "Liste des zones vertes (armes rangées, pas de violence)." },
+    { cat: "Monde", c: "/creerzoneverte", lvl: 6, d: "Créer une zone verte centrée sur ta position.", p: [{ ph: "Rayon (m)", num: true, w: 90 }, { ph: "Nom", w: 180 }] },
+    { cat: "Monde", c: "/supprzoneverte", lvl: 6, d: "Supprimer une zone verte.", p: [{ ph: "ID zone", num: true, w: 90 }], danger: true },
+    { cat: "Monde", c: "/heurereelle", lvl: 5, d: "Activer / couper l'heure réelle (Abidjan) dans le jeu." },
+    { cat: "Immobilier", c: "/encheres", lvl: 0, d: "Encheres en cours (24 h, 500 000 à 50 000 000 FCFA)." },
+    { cat: "Médical", c: "/blesses", lvl: 1, d: "Liste des joueurs inconscients (GPS vers le premier)." },
+    { cat: "Médical", c: "/reanimer", lvl: 2, d: "Réanimer un joueur inconscient.", p: [P.id] },
     { cat: "Divers", c: "/vocal", lvl: 1, d: "État du vocal de proximité (micro)." },
     { cat: "Divers", c: "/debloquer", lvl: 1, d: "Se débloquer si on est figé." }
   ];

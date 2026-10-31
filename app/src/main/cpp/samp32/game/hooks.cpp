@@ -272,23 +272,18 @@ void (*CEntity_Render)(CEntityGTA* pEntity);
 int g_iLastRenderedObject;
 void CEntity_Render_hook(CEntityGTA* pEntity)
 {
-    if(iBuildingToRemoveCount > 1)
+    // [v15] filtre par modele d'abord (rapide), puis distance, puis seulement la verification
+    // "objet du serveur" (avant : la boucle sur les 1000 objets tournait pour CHAQUE entite dessinee).
+    if (pEntity && iBuildingToRemoveCount > 0)
     {
-        if(pEntity && *(uintptr_t*)pEntity != g_libGTASA+(VER_x32 ? 0x667D18:0x8300A0) && !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity))
+        const CVector& p = pEntity->GetPosition();
+        if (Crestwood_ShouldHideBuilding(pEntity->GetModelId(), p.x, p.y, p.z) &&
+            *(uintptr_t*)pEntity != g_libGTASA+(VER_x32 ? 0x667D18:0x8300A0) &&
+            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity)))
         {
-            for (auto &entry : RemoveBuildingData)
-            {
-                float fDistance = GetDistance(entry.vecPos, pEntity->GetMatrix().m_pos);
-                if(fDistance <= entry.fRange)
-                {
-                    if(pEntity->GetModelId() == entry.usModelIndex)
-                    {
-                        pEntity->m_bUsesCollision = 0;
-                        pEntity->m_bCollisionProcessed = 0;
-                        return;
-                    }
-                }
-            }
+            pEntity->m_bUsesCollision = 0;
+            pEntity->m_bCollisionProcessed = 0;
+            return;
         }
     }
     g_iLastRenderedObject = pEntity->GetModelId();

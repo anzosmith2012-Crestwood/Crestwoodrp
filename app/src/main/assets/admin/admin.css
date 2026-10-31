@@ -1,8 +1,8 @@
 /* Panneau d'administration Crestwood — interface plate : surfaces unies, bordures nettes,
    aucun halo, aucun dégradé, aucune lueur. Un seul accent (vert menthe) pour l'action et la sélection. */
 :root{
-    --scrim:rgba(6,7,9,.74);
-    --panel:#15171c; --rail:#101216; --raised:#1d2026; --field:#0e1014;
+    --scrim:rgba(6,7,9,0.40);
+    --panel:rgba(21,23,28,.78); --rail:rgba(16,18,22,.74); --raised:rgba(40,43,50,.62); --field:rgba(14,16,20,.70);
     --line:#2a2e37; --line-strong:rgba(255,255,255,0.121);
     --text:#eceef2; --soft:#c4c9d4; --muted:#a0a0a0;
     --accent:#36d1a0; --accent-ink:#06241a; --accent-soft:#16332b;
@@ -197,3 +197,8 @@ input{font:inherit;color:var(--text)}
 
 @media (max-width:760px){.adm-rail{width:112px}.adm-count{font-size:12px}.adm-list-wrap{width:42%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* [v15] panneau legerement transparent (flou derriere pour rester lisible) */
+.adm-panel{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.adm-invis-on{color:#36d1a0 !important}
+.adm-gz-dot{width:10px;height:10px;border-radius:50%;background:#3ddc97;flex:none;box-shadow:0 0 8px #3ddc97}
+.adm-pump-dot{width:10px;height:10px;border-radius:50%;background:#ffb454;flex:none}

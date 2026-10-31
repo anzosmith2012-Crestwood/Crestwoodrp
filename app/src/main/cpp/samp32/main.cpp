@@ -280,7 +280,10 @@ static void PushHudState()
 		vehicleSpeed = std::sqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) * 180.0f;
 		if (vehicleSpeed < 0.0f) vehicleSpeed = 0.0f;
 		if (vehicleSpeed > 240.0f) vehicleSpeed = 240.0f;
-		vehicleHealth = vehicle->physicalFlags.bDestroyed ? 0.0f : 100.0f;
+		// [v15] vraie sante du vehicule pour la barre rouge du compteur : 1000 = neuf, 250 = en feu (0 %)
+					vehicleHealth = vehicle->physicalFlags.bDestroyed ? 0.0f : (vehicle->fHealth - 250.0f) / 7.5f;
+					if (vehicleHealth < 0.0f) vehicleHealth = 0.0f;
+					if (vehicleHealth > 100.0f) vehicleHealth = 100.0f;
 		handbrake = (vehicle->m_nVehicleUpperFlags & (1u << 5)) != 0;
 	}
 	static float energy = 100.0f;
@@ -381,6 +384,11 @@ void HudPad_SetControl(int control, bool pressed);   // game/pad.cpp
 void HudPad_SetStick(int x, int y, bool active);    // game/pad.cpp
 #include "game/WorldMarkers.h"
 
+// [v15] game/CwSettings.cpp
+void Crestwood_ApplyGameSetting(int key, int value);
+void Crestwood_SetHiddenPlayers(const char* csv);
+void Crestwood_ProcessHiddenPlayers();
+
 extern "C" {
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
 	{
@@ -408,6 +416,19 @@ extern "C" {
 		if (g_hudCmdQueue.size() < 64) g_hudCmdQueue.push_back(text);
 	}
 	// [Crestwood] bouton micro du HUD HTML : true tant que le joueur maintient le bouton (vocal SampVoice)
+	// [v15] parametres en jeu (page assets/config) -> moteur (FPS, distance, effets, boutons)
+	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_applyGameSetting(JNIEnv *pEnv, jobject thiz, jint key, jint value)
+	{
+		Crestwood_ApplyGameSetting((int)key, (int)value);
+	}
+	// [v15] joueurs invisibles (admins en mode invisible) : "3,7" (dialogue serveur "@hide" 9517)
+	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setHiddenPlayers(JNIEnv *pEnv, jobject thiz, jstring data)
+	{
+		if (!data) { Crestwood_SetHiddenPlayers(nullptr); return; }
+		const char* text = pEnv->GetStringUTFChars(data, nullptr);
+		Crestwood_SetHiddenPlayers(text);
+		if (text) pEnv->ReleaseStringUTFChars(data, text);
+	}
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
 	{
 		g_bHudVoiceTalk.store(talk == JNI_TRUE);
@@ -504,6 +525,7 @@ void MainLoop()
 	if (pGame->bIsGameExiting) return;
 
 	DoInitStuff();
+	Crestwood_ProcessHiddenPlayers();   // [v15] admins invisibles
 	if (bGameInited) SouthModelLoader::PreloadBodies();   // [v13] corps Homme/Femme de l'APK sur leurs emplacements dedies
 
 	// [Crestwood] HUD HTML actif : chat SA-MP natif et barre de touches natives toujours masques

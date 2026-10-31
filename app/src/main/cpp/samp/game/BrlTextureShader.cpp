@@ -910,3 +910,27 @@ void BrlTextureShader::EndPedRender()
 		g_pedSwaps.pop_back();
 	}
 }
+
+// [v15] Texture d'interface embarquee dans l'APK (assets/models/...), ex. icones des boutons tactiles
+// (assets/models/buttons/*.png). Chargee une seule fois puis gardee en memoire (jamais recyclee).
+RwTexture* Crestwood_LoadApkTexture(const char* path)
+{
+	if (!path || !*path) return nullptr;
+	static std::unordered_map<std::string, RwTexture*> s_apkTextures;
+	struct Retry { int tries = 0; int wait = 0; };
+	static std::unordered_map<std::string, Retry> s_apkFails;
+	const std::string key(path);
+	auto it = s_apkTextures.find(key);
+	if (it != s_apkTextures.end()) return it->second;
+	if (!pJavaWrapper) return nullptr;                 // jeu pas encore pret : on reessaiera
+	Retry& r = s_apkFails[key];
+	if (r.tries >= 10) return nullptr;                 // fichier absent : on abandonne
+	if (r.wait > 0) { r.wait--; return nullptr; }      // un essai toutes les ~120 images
+	RwTexture* tex = LoadSouthTexture(key);
+	if (!tex) { r.tries++; r.wait = 120; return nullptr; }
+	auto bytes = g_southBytes.find(key);
+	if (bytes != g_southBytes.end()) { g_southTotal -= bytes->second; g_southBytes.erase(bytes); }
+	tex->refCount += 1000;   // le moteur ne doit jamais la detruire (partagee par plusieurs boutons)
+	s_apkTextures[key] = tex;
+	return tex;
+}

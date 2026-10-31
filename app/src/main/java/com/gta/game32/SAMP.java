@@ -196,6 +196,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private boolean cameraOpen;
     private volatile int hudHunger = 100;
     private volatile int hudThirst = 100;
+    /** [v15] carburant du vehicule (envoye par le serveur, dialogue "@hudv" 9516) */
+    private volatile int hudFuel = 100;
+    private volatile boolean gameSettingsApplied = false;
+    private volatile String lastHudvJson = null;
     private volatile int pharmacyBalance = 0;
     private String lastHudJson = "";
     private long lastHudDispatchMs;
@@ -257,6 +261,25 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         // Interaction tactile : le serveur signale qu'un point d'interaction est proche (id 9510, titre
         // "@interact", contenu JSON {"show":1,"id":"bank","label":"Banque"} ou {"show":0}).
         // Rien n'est affiche en dialogue : l'icone de main du HUD apparait ou disparait.
+        // [v15] infos HUD du serveur (id 9516, titre "@hudv", JSON {"fuel":72,"gz":1,"gzn":"Mairie","belt":0,"veh":1})
+        if (dialogId == 9516) {
+            final String hv = content == null ? "{}" : content.replace("\u0000", "").trim();
+            try {
+                JSONObject o = new JSONObject(hv.isEmpty() ? "{}" : hv);
+                if (o.has("fuel")) hudFuel = Math.max(0, Math.min(100, o.optInt("fuel", 100)));
+            } catch (Exception ignored) { }
+            if (looksJson(hv)) {
+                lastHudvJson = hv;
+                hudJs("window.HudApp && HudApp.updateHudInfo && HudApp.updateHudInfo(" + hv + ")");
+            }
+            return;
+        }
+        // [v15] joueurs a cacher (admins invisibles) : id 9517, titre "@hide", contenu "3,7" (vide = personne)
+        if (dialogId == 9517) {
+            final String ids = content == null ? "" : content.replace("\u0000", "").replaceAll("[^0-9,]", "");
+            try { setHiddenPlayers(ids); } catch (Throwable t) { Log.w(TAG, "setHiddenPlayers indisponible", t); }
+            return;
+        }
         if (dialogId == 9510) {
             final String capInteract = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
             if (capInteract.startsWith("@interact")) {
@@ -445,22 +468,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         // Vetements : ids 9550 (appliquer l'apparence sauvegardee), 9551 (ouvrir l'editeur), 9552 (fermer),
         // titre "@clothes", contenu JSON. Rien n'est affiche en dialogue : le panneau natif prend le relais.
+        // [v15b] systemes de vetements supprimes : les anciens dialogues "@clothes" (9550-9554) sont ignores.
         if (dialogId >= 9550 && dialogId <= 9554) {
-            final String capCloth = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
-            final boolean clothJson = looksJson(content);
-            if (capCloth.startsWith("@clothes") || clothJson) {
-                String rawCloth = content == null ? "{}" : content.replace("\u0000", "").trim();
-                int cs = rawCloth.indexOf('{');
-                int ce = rawCloth.lastIndexOf('}');
-                final String clothPayload = (cs >= 0 && ce > cs) ? rawCloth.substring(cs, ce + 1) : "{}";
-                final int clothId = dialogId;
-                try {
-                    onClothesDialog(clothId, clothPayload);
-                } catch (UnsatisfiedLinkError e) {
-                    Log.e(TAG, "[clothes] natif indisponible : " + e.getMessage());
-                }
-                return;
-            }
+            return;
         }
         // Inventaire : ids 9530 (ouvrir), 9531 (mise a jour), 9532 (fermer), titre "@inv", contenu JSON.
         if (dialogId >= 9530 && dialogId <= 9532) {
@@ -563,6 +573,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private native void sendChatBytes(byte[] input);
     // [Crestwood] vocal SampVoice : true tant que le bouton micro du HUD est maintenu
     private native void setVoiceTalk(boolean talk);
+    // [v15] parametres en jeu -> moteur (game/CwSettings.cpp) et joueurs caches (admins invisibles)
+    private native void applyGameSetting(int key, int value);
+    private native void setHiddenPlayers(String data);
     /** [Crestwood] touches du HUD -> touches SA-MP (1 gauche 2 droite 3 accel 4 frein 5 frein a main 6 klaxon 7 sprint 8 saut 9 accroupi 10 monter/descendre, 0 = tout relacher) */
     private native void setVehicleControl(int control, boolean pressed);
     /** [Crestwood] joystick du HUD : x / y de -128 a 128, active = doigt pose sur le joystick */
@@ -1009,7 +1022,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setWheelOpen(false);
             hudWebView.setFullscreenPage(true);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/config/index.html");
+            hudWebView.loadUrl("file:///android_asset/config/index.html?s=" + android.net.Uri.encode(gameSettingsJson()));
         });
     }
 
@@ -2742,7 +2755,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                         arg = o.optString("arg", "").replaceAll("[^a-z]", "");
                         if (arg.length() > 10) arg = arg.substring(0, 10);
                         break;
-                    case "gps": case "deposit": case "withdraw":
+                    case "gps": case "deposit": case "withdraw": case "bid":
                         arg = o.optString("arg", "").replaceAll("[^0-9]", "");
                         if (arg.length() > 9) arg = arg.substring(0, 9);
                         break;
@@ -3970,7 +3983,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         lastPosX = posX;
         lastPosY = posY;
         hasLastPos = true;
-        String json = "{\"health\":" + health + ",\"armour\":" + armour + ",\"thirst\":" + hudThirst + ",\"hunger\":" + hudHunger + ",\"energy\":" + energy + ",\"dead\":" + dead + ",\"running\":" + running + ",\"exhausted\":" + exhausted + ",\"inVehicle\":" + inVehicle + ",\"speed\":" + speed + ",\"vehHealth\":" + vehHealth + ",\"fuel\":100,\"handbrake\":" + handbrake
+        String json = "{\"health\":" + health + ",\"armour\":" + armour + ",\"thirst\":" + hudThirst + ",\"hunger\":" + hudHunger + ",\"energy\":" + energy + ",\"dead\":" + dead + ",\"running\":" + running + ",\"exhausted\":" + exhausted + ",\"inVehicle\":" + inVehicle + ",\"speed\":" + speed + ",\"vehHealth\":" + vehHealth + ",\"fuel\":" + hudFuel + ",\"handbrake\":" + handbrake
                 + ",\"posX\":" + posX + ",\"posY\":" + posY
                 + ",\"camFx\":" + camFx + ",\"camFy\":" + camFy + ",\"heading\":" + heading + "}";
         updateHudState(json);
@@ -3989,6 +4002,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (!loadingClosedByGame) {
             loadingClosedByGame = true;
             hideLoadingScreen();
+        }
+        if (!gameSettingsApplied) {          // [v15] le jeu tourne : on applique les parametres enregistres
+            gameSettingsApplied = true;
+            applySavedGameSettings();
         }
         final long now = SystemClock.uptimeMillis();
         if (json.equals(lastHudJson) && now - lastHudDispatchMs < 250L) return;
@@ -4138,10 +4155,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 dispatchVehicleControl(payload);
                 return;
             }
+            if ("settings:set".equals(action)) {      // [v15] page Parametres (style GTA V)
+                applyGameSettingPref(payloadField(payload, "key"), payloadField(payload, "value"), true);
+                return;
+            }
             if ("settings:reset".equals(action)) {
                 android.util.DisplayMetrics resetMetrics = getResources().getDisplayMetrics();
                 applyGameSurfaceLayout(Math.max(640, resetMetrics.widthPixels), Math.max(360, resetMetrics.heightPixels));
                 getSharedPreferences("display_settings", MODE_PRIVATE).edit().clear().apply();
+                for (String k : GAME_SETTING_KEYS) applyGameSettingPref(k, String.valueOf(gameSettingDefault(k)), false);
                 return;
             }
             if (hudWebView != null) {
@@ -4191,6 +4213,72 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             o.put("c", String.format("#%06X", rgb & 0xFFFFFF));
             hudJs("window.HudApp && HudApp.addChatMessage && HudApp.addChatMessage(" + JSONObject.quote(o.toString()) + ")");
         } catch (Exception ignored) { }
+    }
+
+    // ------------------------------------------------------------------
+    // [v15] Parametres du jeu (page assets/config) : enregistres dans "display_settings" et appliques
+    // au moteur (game/CwSettings.cpp) a chaque changement et au demarrage de la partie.
+    // ------------------------------------------------------------------
+    private static final String[] GAME_SETTING_KEYS = {"fps_counter", "fps_limit", "draw_dist", "post_fx", "voice_btn", "cw_buttons", "res_scale", "gfx_preset", "hud_scale"};
+
+    private int gameSettingDefault(String key) {
+        switch (key) {
+            case "fps_counter": return 0;
+            case "fps_limit": return 120;
+            case "draw_dist": return 100;
+            case "post_fx": return 1;
+            case "voice_btn": return 1;
+            case "cw_buttons": return 1;
+            case "res_scale": return 100;
+            case "gfx_preset": return 2;
+            case "hud_scale": return 100;
+            default: return 0;
+        }
+    }
+
+    private String gameSettingsJson() {
+        SharedPreferences sp = getSharedPreferences("display_settings", MODE_PRIVATE);
+        JSONObject o = new JSONObject();
+        try {
+            for (String k : GAME_SETTING_KEYS) o.put(k, sp.getInt("cw_" + k, gameSettingDefault(k)));
+            o.put("aspect", sp.getString("aspect", "16:9"));
+            android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+            o.put("screen", m.widthPixels + "x" + m.heightPixels);
+        } catch (Exception ignored) { }
+        return o.toString();
+    }
+
+    private void applyGameSettingPref(String key, String rawValue, boolean save) {
+        if (key == null || key.isEmpty()) return;
+        int value;
+        try { value = Integer.parseInt(rawValue == null ? "" : rawValue.trim()); } catch (Exception e) { return; }
+        if (save) getSharedPreferences("display_settings", MODE_PRIVATE).edit().putInt("cw_" + key, value).apply();
+        try {
+            switch (key) {
+                case "fps_counter": applyGameSetting(1, value); break;
+                case "fps_limit": applyGameSetting(2, value); break;
+                case "draw_dist": applyGameSetting(3, value); break;
+                case "post_fx": applyGameSetting(4, value); break;
+                case "voice_btn": applyGameSetting(5, value); break;
+                case "cw_buttons": applyGameSetting(6, value); break;
+                case "res_scale": { final String v = String.valueOf(value); runOnUiThread(() -> applyResolutionScale(v)); break; }
+                case "hud_scale": hudJs("window.HudApp && HudApp.setHudScale && HudApp.setHudScale(" + value + ")"); break;
+                default: break;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "[settings] " + key + " non applique", t);
+        }
+    }
+
+    /** Applique les parametres enregistres (une fois, quand la partie tourne). */
+    private void applySavedGameSettings() {
+        SharedPreferences sp = getSharedPreferences("display_settings", MODE_PRIVATE);
+        for (String k : GAME_SETTING_KEYS) {
+            if ("gfx_preset".equals(k)) continue;
+            // la limite FPS / la distance / l'echelle ne sont forcees que si le joueur les a changees
+            if (("fps_limit".equals(k) || "draw_dist".equals(k) || "res_scale".equals(k) || "post_fx".equals(k)) && !sp.contains("cw_" + k)) continue;
+            applyGameSettingPref(k, String.valueOf(sp.getInt("cw_" + k, gameSettingDefault(k))), false);
+        }
     }
 
     private void hudJs(final String script) {
@@ -4341,6 +4429,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             if (objNow != null) hudJs("window.ObjTracker && ObjTracker.set(" + JSONObject.quote(objNow) + ")");
             final String hotNow = lastHotbarJson;
             if (hotNow != null) hudJs("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hotNow) + ")");
+            final String hudvNow = lastHudvJson;   // [v15] zone verte / ceinture / carburant
+            if (hudvNow != null) hudJs("window.HudApp && HudApp.updateHudInfo && HudApp.updateHudInfo(" + hudvNow + ")");
             final String pendingInteract = lastInteractJson;
             if (pendingInteract != null) {
                 hudJs("window.HudBridge && HudBridge.setInteract && HudBridge.setInteract(" + JSONObject.quote(pendingInteract) + ")");
@@ -4386,6 +4476,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             switch (action) {
                 case "phone": openPhonePage(); break;
                 case "settings": openConfig(); break;
+                case "garage": sendHudCommand("/garage"); break;   // [v15b] roue -> garage (partout)
                 case "inventory": sendHudCommand(CMD_INVENTORY); break;
                 case "map": openInteractionPage("map/index.html"); break;
                 case "audio": sendHudCommand(CMD_AUDIO); break;

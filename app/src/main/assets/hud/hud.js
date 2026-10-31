@@ -73,14 +73,12 @@
     shop: "Boutique",
     job: "Contrat",
     locker: "Vestiaire",
-    clothshop: "Vêtements",
     enter: "Entrer",
     exit: "Sortir",
     player: "Joueur",
     house: "Maison",
     fish: "Pêcher",
-    garage: "Garage",
-    clothes: "Vêtements"
+    garage: "Garage"
   };
   const radioFrequencyText = document.querySelector("[data-radio-frequency]");
   const radioFrequencyLayer = document.querySelector(".radio-frequency-layer");
@@ -129,6 +127,9 @@
     speed: 0,
     vehicleHealth: 100,
     fuel: 100,
+    gz: false,          // [v15] zone verte (serveur, "@hudv")
+    gzn: "",
+    belt: false,        // [v15] ceinture (/ceinture)
     time: "00:00",
     diamonds: 0,
     account: 0,
@@ -281,6 +282,38 @@
     });
   }
 
+  // [v15] regime moteur simule (0-100) : monte dans chaque rapport puis retombe au passage du suivant
+  const RPM_GEARS = [0, 28, 55, 88, 125, 170, 250];
+  let rpmSmooth = 0;
+  function vehicleRpm(speed) {
+    const v = Math.max(0, Number(speed) || 0);
+    let target = 14;                       // ralenti
+    if (v >= 1) {
+      let g = 1;
+      while (g < RPM_GEARS.length - 1 && v > RPM_GEARS[g]) g++;
+      const lo = RPM_GEARS[g - 1], hi = RPM_GEARS[g];
+      target = 22 + 76 * Math.min(1, (v - lo) / Math.max(1, hi - lo));
+    }
+    if (!state.inVehicle) target = 0;
+    rpmSmooth += (target - rpmSmooth) * 0.55;
+    return Math.round(Math.max(0, Math.min(100, rpmSmooth)));
+  }
+
+  // [v15] bandeau "Zone verte" (zones publiques protegees, envoyees par le serveur)
+  function renderGreenZone() {
+    let box = document.getElementById("cwGreenZone");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "cwGreenZone";
+      box.className = "cw-greenzone";
+      // [v15c] petit ecusson vert (style badge de police) avec une coche blanche
+      box.innerHTML = '<svg viewBox="0 0 24 28" aria-hidden="true"><path class="sh" d="M12 1.5 2.5 5v7.6c0 6.3 4 10.9 9.5 13.9 5.5-3 9.5-7.6 9.5-13.9V5L12 1.5Z"/><path class="ck" d="m7.4 14.2 3.2 3.2 6.2-6.6"/></svg>';
+      document.body.appendChild(box);
+    }
+    box.title = "Zone verte" + (state.gzn ? " : " + state.gzn : "");
+    box.classList.toggle("on", !!state.gz);
+  }
+
   function renderDrivingHud() {
     const showBothForEditor = state.hudEditing;
     if (statusBars) statusBars.hidden = state.inVehicle && !showBothForEditor;
@@ -293,15 +326,15 @@
       speed: clampInt(state.speed, 0, 999),
       fuel: clampPercent(state.fuel),
       engine: clampPercent(state.vehicleHealth),
-      rpm: 0,
+      rpm: vehicleRpm(state.speed) * 5,   // [v15] la barre blanche suit l'acceleration (regime simule par rapport)
       health: clampPercent(state.health),
       armour: clampPercent(state.armour),
       hunger: clampPercent(state.hunger),
       thirst: clampPercent(state.thirst),
       stress: clampPercent(state.energy),
       oxigen: 0,
-      showbelt: false,
-      seatbelt: false,
+      showbelt: state.inVehicle,
+      seatbelt: state.belt,
       direction: "",
       street: ""
     }, "*");
@@ -2156,6 +2189,12 @@
       vehicleKeyDirty = true;
     }
     if (data.edit !== undefined && clampInt(data.edit) > 0) setHudEditor(true);
+    if (data.gz !== undefined) {
+      state.gz = clampInt(data.gz) > 0;
+      state.gzn = data.gzn !== undefined ? decodePayload(data.gzn) : "";
+      renderGreenZone();
+    }
+    if (data.belt !== undefined) { state.belt = clampInt(data.belt) > 0; drivingDirty = true; }
 
     if (statusDirty) {
       setStatus("health", state.health);

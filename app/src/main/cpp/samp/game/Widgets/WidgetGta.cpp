@@ -1,3 +1,4 @@
+#include <atomic>
 //
 // Created by x1y2z on 03.02.2023.
 //
@@ -224,11 +225,65 @@ bool Crestwood_IsReplacedWidget(const void* pWidget)
     }
 }
 
+// ---------------------------------------------------------------------------
+// [v15] Icones Crestwood des boutons natifs (assets/models/buttons/*.png, styles fournis par Anzo) :
+// voiture (entrer), poing / balle (attaque selon l'arme), basket (sprint), saut, accroupi.
+// Les textures d'origine sont gardees et remises si l'option "Boutons Crestwood" est coupee.
+// ---------------------------------------------------------------------------
+RwTexture* Crestwood_LoadApkTexture(const char* path);
+std::atomic<bool> g_cwCustomButtons{true};
+static RwTexture* s_cwOrigTex[NUM_WIDGETS];
+static bool s_cwOrigSaved[NUM_WIDGETS];
+
+static const char* Crestwood_ButtonIcon(int id)
+{
+    switch (id) {
+        case WIDGET_ENTER_CAR: return "models/buttons/car.png";
+        case WIDGET_ATTACK: {
+            CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
+            const int w = ped ? (int)ped->GetCurrentWeapon() : 0;
+            return (w >= 22 && w <= 38) ? "models/buttons/bullet.png" : "models/buttons/fist.png";
+        }
+        case WIDGET_BUTTON_SPRINT:
+        case WIDGET_BUTTON_SWIM: return "models/buttons/shoe.png";
+        case WIDGET_BUTTON_CROUCH: return "models/buttons/crouch.png";
+        case WIDGET_BUTTON_DIVE: return "models/buttons/jump.png";
+        default: return nullptr;
+    }
+}
+
+void Crestwood_SkinWidget(void* pWidget)
+{
+    if (!pWidget) return;
+    const int id = Crestwood_WidgetId(pWidget);
+    if (id < 0 || id >= NUM_WIDGETS) return;
+    const char* icon = Crestwood_ButtonIcon(id);
+    if (!icon) return;
+    CWidgetGta* w = (CWidgetGta*)pWidget;
+    if (!g_cwCustomButtons.load()) {
+        if (s_cwOrigSaved[id]) { w->m_Sprite.m_pTexture = s_cwOrigTex[id]; s_cwOrigSaved[id] = false; }
+        return;
+    }
+    RwTexture* tex = Crestwood_LoadApkTexture(icon);
+    if (!tex) return;
+    if (w->m_Sprite.m_pTexture == tex) return;
+    if (!s_cwOrigSaved[id]) { s_cwOrigTex[id] = w->m_Sprite.m_pTexture; s_cwOrigSaved[id] = true; }
+    w->m_Sprite.m_pTexture = tex;
+}
+
 void (*CWidgetRegion__Draw)(void* thiz);
 void CWidgetRegion__Draw_hook(void* thiz)
 {
     if (Crestwood_IsReplacedWidget(thiz)) return;
     CWidgetRegion__Draw(thiz);
+}
+
+void (*CWidgetButton__Draw64)(void* thiz);
+void CWidgetButton__Draw64_hook(void* thiz)
+{
+    if (Crestwood_IsReplacedWidget(thiz)) return;
+    Crestwood_SkinWidget(thiz);
+    CWidgetButton__Draw64(thiz);
 }
 
 void CWidgetGta::SetEnabled(bool bEnabled) {
@@ -301,6 +356,7 @@ void CWidgetButton__Update_hook(CWidgetButton* thiz) {
         }
     }
     CWidgetButton__Update(thiz);
+    Crestwood_SkinWidget(thiz);   // [v15] icones Crestwood
 }
 
 eWidgetState ProcessFixedWidgetFromId(int iWidgetId)
@@ -365,6 +421,7 @@ int CTouchInterface__IsTouched_hook(int iWidgetId, CVector2D *pVecOut, int nFram
 void CWidgetGta::InjectHooks() {
     CHook::InlineHook("_ZN13CWidgetRegion4DrawEv", &CWidgetRegion__Draw_hook, &CWidgetRegion__Draw);
     CHook::InlineHook("_ZN7CWidget6UpdateEv", &CWidgetButton__Update_hook, &CWidgetButton__Update);
+    CHook::InlineHook("_ZN13CWidgetButton4DrawEv", &CWidgetButton__Draw64_hook, &CWidgetButton__Draw64);   // [v15] icones
     CHook::InlineHook("_ZN7CWidget10SetEnabledEb", &CWidget__SetEnabled_hook, &CWidget__SetEnabled);
     CHook::InlineHook("_ZN15CTouchInterface9IsTouchedENS_9WidgetIDsEP9CVector2Di", &CTouchInterface__IsTouched_hook,
                       &CTouchInterface__IsTouched);

@@ -1,6 +1,6 @@
 /* Boutique 24/7 Crestwood : meme charte bleue que le vestiaire et le panneau admin. */
 :root{
-    --ink:#03060d; --night:rgba(0,0,0,0.78); --deep:rgba(0,0,0,0.78);
+    --ink:#03060d; --night:rgba(0,0,0,0.624); --deep:rgba(0,0,0,0.624);
     --royal:#676767; --blue:#858585; --sky:#bababa;
     --text:#eeeeee; --soft:#d0d0d0; --muted:#b0b0b0;
     --line:rgba(186,186,186,0.16); --line-strong:rgba(186,186,186,0.38);
@@ -13,11 +13,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hidden{display:none!important}
 
 .sh{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:rgba(3,6,13,.62);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
+    background:rgba(3,6,13,0.496);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
 .sh-panel{position:relative;width:min(96vw,980px);height:min(92vh,520px);display:flex;flex-direction:column;
-    background:linear-gradient(180deg,rgba(0,0,0,0.749),rgba(0,0,0,0.757));
+    background:linear-gradient(180deg,rgba(0,0,0,0.599),rgba(0,0,0,0.606));
     border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;
-    box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 0 1px rgba(103,103,103,0.12)}
+    box-shadow:0 18px 60px rgba(0,0,0,0.48),0 0 0 1px rgba(103,103,103,0.12)}
 
 /* ---------- En-tete ---------- */
 .sh-head{display:flex;align-items:center;gap:12px;padding:1.3vh 14px;border-bottom:1px solid var(--line)}
@@ -88,6 +88,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sh-buy[disabled]{opacity:.4;box-shadow:none}
 
 .sh-toast{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);max-width:80vw;padding:1.2vh 16px;border-radius:12px;
-    font-weight:700;font-size:clamp(11px,2.7vh,13px);background:rgba(10,40,26,.95);border:1px solid rgba(95,220,160,.6);color:var(--ok);
+    font-weight:700;font-size:clamp(11px,2.7vh,13px);background:rgba(10,40,26,0.76);border:1px solid rgba(95,220,160,.6);color:var(--ok);
     box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .sh-toast.err{background:rgba(48,10,14,.95);border-color:rgba(255,107,114,.6);color:var(--danger)}

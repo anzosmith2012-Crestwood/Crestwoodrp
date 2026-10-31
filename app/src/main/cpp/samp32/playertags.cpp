@@ -47,6 +47,7 @@ void CPlayerTags::Render(ImGuiRenderer* renderer)
 
 					if (pPlayerPed && pPlayerPed->m_pPed->GetDistanceFromCamera() <= pNetGame->m_pNetSet->fNameTagDrawDistance)
 					{
+						if (!pPlayerPed->m_pPed->m_bIsVisible) continue;   // [v15] admin invisible : pas de pseudo
 						/*if (pRemotePlayer->GetState() == PLAYER_STATE_DRIVER &&
 							pRemotePlayer->m_pCurrentVehicle &&
 							pRemotePlayer->m_pCurrentVehicle->IsRCVehicle())

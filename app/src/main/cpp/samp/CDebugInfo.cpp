@@ -21,7 +21,8 @@ CDebugInfo::~CDebugInfo()
 void CDebugInfo::Render(UI* pUI)
 {
     if (!pSettings) return;
-    if (!pSettings->Get().iFPSCounter) return;
+    // [v15] compteur FPS activable/desactivable en jeu : on efface le texte quand il est coupe
+    if (!pSettings->Get().iFPSCounter) { if (m_pLabel) m_pLabel->setText(" "); return; }
 
     UpdateFPS();
 

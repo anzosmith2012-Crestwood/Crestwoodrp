@@ -214,18 +214,34 @@ RwTexDictionary* EnsureModelDictionary(CBaseModelInfo* modelInfo) {
         return nullptr;
     }
     const int16 txdIndex = modelInfo->m_nTxdIndex;
-    if (txdIndex < 0 || !CTxdStore::ms_pTxdPool) {
+    if (txdIndex < 0) {
         return nullptr;
     }
-    TxdDef* def = CTxdStore::ms_pTxdPool->GetAt(txdIndex);
-    if (!def) {
-        return nullptr;
+    // [fix connexion] CTxdStore::ms_pTxdPool (notre copie) n'etait JAMAIS renseigne : il restait a nullptr,
+    // donc le corps APK 289/12 echouait toujours avec "no texture dictionary" et le jeu gardait les corps
+    // d'origine de la data (qui font planter au spawn apres la connexion). On lit le VRAI pool du moteur.
+    CTxdPool* pool = CTxdStore::ms_pTxdPool;
+    if (!pool && CHook::lib) {
+        if (auto** gamePool = reinterpret_cast<CTxdPool**>(dlsym(CHook::lib, "_ZN9CTxdStore11ms_pTxdPoolE"))) {
+            pool = *gamePool;
+            CTxdStore::ms_pTxdPool = pool;
+        }
     }
-    if (!def->m_pRwDictionary) {
-        def->m_pRwDictionary =
-            reinterpret_cast<uintptr*>(CHook::CallFunction<RwTexDictionary*>("_Z21RwTexDictionaryCreatev"));
+    if (pool) {
+        if (TxdDef* def = pool->GetAt(txdIndex)) {
+            if (!def->m_pRwDictionary) {
+                def->m_pRwDictionary =
+                    reinterpret_cast<uintptr*>(CHook::CallFunction<RwTexDictionary*>("_Z21RwTexDictionaryCreatev"));
+            }
+            return reinterpret_cast<RwTexDictionary*>(def->m_pRwDictionary);
+        }
     }
-    return reinterpret_cast<RwTexDictionary*>(def->m_pRwDictionary);
+    // Secours : dictionnaire courant RenderWare apres SetCurrentTxd (ne depend d'aucune structure interne).
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(txdIndex);
+    RwTexDictionary* current = CHook::CallFunction<RwTexDictionary*>("_Z25RwTexDictionaryGetCurrentv");
+    CTxdStore::PopCurrentTxd();
+    return current;
 }
 
 // MTA CRenderWareSA::ReplacePedModel: hierarchy check, double clone (render
@@ -527,24 +543,22 @@ void SouthModelLoader::Shutdown() {
 
 // [v13] corps de l'APK dans leurs emplacements dedies, charges une fois au demarrage
 bool SouthModelLoader::PreloadBodies() {
+    // [fix corps APK] Avant : abandon apres 8 essais (12 s) -> si le moteur n'etait pas encore pret, le jeu gardait
+    // POUR TOUJOURS le skin 289/12 de la data. Maintenant : on reessaie sans limite (toutes les 3 s) jusqu'a ce que
+    // les deux corps soient installes ; chaque echec est ecrit dans logcat.txt (cherche "[clothes]").
     static int s_tries = 0;
     static bool s_done = false;
     static uint32_t s_next = 0;
     if (s_done) return true;
     const uint32_t now = GetTickCount();
     if (now < s_next) return false;
-    s_next = now + 1500;
+    s_next = now + (s_tries < 8 ? 1500 : 3000);
     ++s_tries;
     bool ok = true;
-    const int models[2] = { SkinBodies::kMale, SkinBodies::kFemale };
-    for (int m : models) {
-        if (IsLoaded(m)) continue;
-        std::string err;
-        if (LoadForModel(m, err)) FLog("[clothes] corps APK installe sur le skin %d : %s", m, err.c_str());
-        else { ok = false; FLog("[clothes] corps APK skin %d : essai %d echoue : %s", m, s_tries, err.c_str()); }
-    }
+    // [v15b] systemes de vetements supprimes : plus de corps APK (les skins 289 / 12 redeviennent ceux du jeu).
+    // Seuls les modeles d'objets de l'APK (LSPD, JBL...) sont encore installes.
     if (!PreloadObjects()) ok = false;   // [v14] modeles d'objets de l'APK (LSPD...)
-    if (ok || s_tries >= 8) s_done = true;   // apres 8 essais : on garde les corps de la data (le jeu reste jouable)
+    if (ok) s_done = true;
     return s_done;
 }
 

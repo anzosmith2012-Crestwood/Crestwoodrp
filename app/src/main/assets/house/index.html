@@ -44,6 +44,10 @@
   .mini:active { transform: scale(0.9); background: rgba(133,133,133,0.25); }
   .wrap-list { display: flex; flex-direction: column; }
   .wrap-list .ph { padding: 1.6vh 1.2vw 0; }
+  /* [v15] encheres */
+  .safe.auction .quick { flex-wrap: wrap; }
+  .safe.auction .quick .chip-btn { padding: 6px 10px; font-size: 11px; }
+  .safe.auction .field { flex: 1; min-width: 0; }
 </style>
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
 </head>
@@ -66,7 +70,7 @@
   </section>
 
   <section class="glass wrap-list" data-view="list" hidden>
-    <div class="ph"><span id="listTitle">Mes maisons et maisons à vendre</span><span id="listCount"></span></div>
+    <div class="ph"><span id="listTitle">Mes maisons et maisons aux enchères</span><span id="listCount"></span></div>
     <div class="list scroll" id="list"></div>
   </section>
 

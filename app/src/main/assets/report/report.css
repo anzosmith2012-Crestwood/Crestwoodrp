@@ -1,6 +1,6 @@
 /* Support / report Crestwood : verre sombre + cyan Crestwood, violet pour le staff. */
 :root{
-    --ink:#04070d; --panel:rgba(0,0,0,0.78); --deep:rgba(0,0,0,0.78);
+    --ink:#04070d; --panel:rgba(0,0,0,0.624); --deep:rgba(0,0,0,0.624);
     --cyan:#9c9c9c; --cyan-soft:rgba(156,156,156,0.14);
     --staff:#8a8a8a; --staff-soft:rgba(138,138,138,0.16);
     --text:#eef4ff; --soft:#d0d0d0; --muted:#a6a6a6;
@@ -15,11 +15,11 @@ input,textarea{font:inherit;color:var(--text)}
 .hidden{display:none!important}
 
 .rp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:rgba(4,7,13,.6);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
+    background:rgba(4,7,13,0.48);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
 .rp-panel{position:relative;width:min(96vw,900px);height:min(92vh,520px);display:flex;flex-direction:column;
-    background:linear-gradient(180deg,rgba(0,0,0,0.757),rgba(8,13,23,.98));
+    background:linear-gradient(180deg,rgba(0,0,0,0.606),rgba(8,13,23,0.784));
     border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;
-    box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 0 1px rgba(156,156,156,0.08)}
+    box-shadow:0 18px 60px rgba(0,0,0,0.48),0 0 0 1px rgba(156,156,156,0.08)}
 
 /* ---- En-tete ---- */
 .rp-head{display:flex;align-items:center;gap:10px;padding:1.4vh 14px;border-bottom:1px solid var(--line)}
@@ -71,7 +71,7 @@ input,textarea{font:inherit;color:var(--text)}
 
 .rp-btn{padding:1.3vh 14px;border-radius:10px;font-weight:800;font-size:clamp(11px,2.9vh,13px);letter-spacing:.03em;
     background:rgba(255,255,255,.06);border:1px solid var(--line)}
-.rp-btn.primary{background:linear-gradient(135deg,#a0a0a0,#757575);border-color:var(--cyan);color:rgba(0,0,0,0.78)}
+.rp-btn.primary{background:linear-gradient(135deg,#a0a0a0,#757575);border-color:var(--cyan);color:rgba(0,0,0,0.624)}
 .rp-btn.primary:active{filter:brightness(1.15)}
 .rp-btn.danger{border-color:rgba(255,93,108,.5);color:#ffb6bd;background:rgba(255,93,108,.08)}
 .rp-btn.danger:active{background:rgba(255,93,108,.3)}
@@ -109,14 +109,14 @@ input,textarea{font:inherit;color:var(--text)}
 @keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
 .rp-compose{display:flex;gap:8px}
 .rp-compose .rp-btn{width:clamp(40px,10vh,48px);padding:0;display:grid;place-items:center;flex:none}
-.rp-compose .rp-btn svg{width:46%;height:46%;fill:rgba(0,0,0,0.78)}
+.rp-compose .rp-btn svg{width:46%;height:46%;fill:rgba(0,0,0,0.624)}
 
 /* ---- Toast + confirmation ---- */
 .rp-toast{position:absolute;left:50%;top:clamp(52px,15vh,70px);transform:translateX(-50%);max-width:88%;padding:1vh 16px;border-radius:999px;
-    font-size:clamp(11px,2.8vh,13px);font-weight:700;background:rgba(8,13,23,.97);border:1px solid var(--ok);color:var(--ok);
+    font-size:clamp(11px,2.8vh,13px);font-weight:700;background:rgba(8,13,23,0.776);border:1px solid var(--ok);color:var(--ok);
     box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5;text-align:center}
 .rp-toast.err{border-color:var(--danger);color:var(--danger)}
-.rp-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,7,13,.7);z-index:10}
+.rp-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,7,13,0.56);z-index:10}
 .rp-modal-card{width:min(86vw,400px);padding:16px;border-radius:14px;background:var(--deep);border:1px solid var(--line-strong);
     display:flex;flex-direction:column;gap:10px}
 .rp-modal-card h2{margin:0;font-size:clamp(14px,3.6vh,17px)}

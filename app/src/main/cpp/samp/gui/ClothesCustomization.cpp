@@ -1369,7 +1369,16 @@ void ClothesCustomization::ApplyCurrent()
 	// [fix connexion] corps 289/12 : tant que le corps APK n'est pas installe (PreloadBodies), le ped a encore le
 	// modele d'origine de la data, dont les materiaux ne correspondent pas au catalogue : on n'y pose aucune regle.
 	if (SkinBodies::IsApkBody(realModel) && !SouthModelLoader::IsLoaded(realModel)) {
-		return;
+		// [fix corps APK] on retente l'installation du corps (au plus toutes les 3 s) : sans ca, un echec du
+		// chargement au demarrage laissait le skin de la data jusqu'a la fin de la session.
+		static uint32_t s_nextBodyTry = 0;
+		if (GetTickCount() >= s_nextBodyTry) {
+			s_nextBodyTry = GetTickCount() + 3000;
+			std::string bodyErr;
+			if (!SouthModelLoader::LoadForModel(realModel, bodyErr)) Log("[clothes] corps APK %u (retry) : %s", (unsigned) realModel, bodyErr.c_str());
+			else Log("[clothes] corps APK %u installe (retry) : %s", (unsigned) realModel, bodyErr.c_str());
+		}
+		if (!SouthModelLoader::IsLoaded(realModel)) return;
 	}
 	const uint16_t modelId = CurrentLocalModelId();
 	if (!IsSupportedSkin(modelId) || !CurrentLocalPedReady()) {

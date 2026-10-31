@@ -25,7 +25,7 @@ button{border:0;background:none;cursor:pointer}
 .hidden{display:none!important}
 svg{display:block}
 
-.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:2.2vh 2.4vw;background:radial-gradient(ellipse at 50% 50%,rgba(6,8,14,.35),rgba(6,8,14,.7));animation:fade .2s ease-out}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:2.2vh 2.4vw;background:radial-gradient(ellipse at 50% 50%,rgba(6,8,14,.35),rgba(6,8,14,0.56));animation:fade .2s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .frame{width:min(97vw,1080px);height:min(94vh,630px);padding:clamp(6px,1.6vh,12px);border-radius:calc(var(--r-xl) + 8px);
   background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));box-shadow:0 30px 80px rgba(0,0,0,.55);animation:pop .24s cubic-bezier(.2,.9,.3,1.15)}
@@ -35,7 +35,7 @@ svg{display:block}
 /* ---------- barre laterale ---------- */
 .side{display:flex;flex-direction:column;align-items:center;min-height:0;padding:clamp(10px,2.6vh,22px) 10px clamp(8px,2.2vh,18px);background:var(--side)}
 .logo{position:relative;flex:none;width:clamp(46px,14vh,88px);height:clamp(46px,14vh,88px);border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 30%,#666666,rgba(0,0,0,0.78) 72%);box-shadow:0 0 0 3px rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.45),inset 0 -10px 24px rgba(0,0,0,.4)}
+  background:radial-gradient(circle at 50% 30%,#666666,rgba(0,0,0,0.624) 72%);box-shadow:0 0 0 3px rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.45),inset 0 -10px 24px rgba(0,0,0,.4)}
 .logo b{font-size:clamp(13px,4.4vh,24px);font-weight:900;letter-spacing:.04em}
 .logo small{position:absolute;bottom:15%;font-size:clamp(5px,1.4vh,8px);font-weight:800;letter-spacing:.16em;color:rgba(255,255,255,.7)}
 .fname{margin:clamp(5px,1.6vh,12px) 0 clamp(6px,2vh,16px);font-size:clamp(11px,3.2vh,16px);font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center}
@@ -381,7 +381,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     tile(t2, "Mes papiers", "i-id", "#3db5ff", () => send("go", "papers"));
     tile(t2, "Mes permis", "i-badge", "#3ad070", () => send("go", "lic"));
     tile(t2, "Véhicule", "i-car", "#ffb84d", () => send("go", "veh"), { lock: Number(S.hub.veh) ? "" : "Aucun véhicule à proximité." });
-    tile(t2, "Tenues", "i-shirt", "#ff7ac6", () => send("go", "outfit"));
+    tile(t2, "Garage", "i-car", "#1ec8ff", () => send("go", "garage"));
     tile(t2, "Ma faction", "i-shield", "#4d82ff", () => send("go", "fac"), { lock: Number(S.me.inFac) ? "" : "Tu ne fais partie d'aucune faction." });
     if (Number(S.hub.gov)) tile(t2, "Gouvernement", "i-gov", "#ffcc33", () => send("go", "gov"));
     tile(t2, "Immobilier", "i-home", "#33ccff", () => send("go", "house"));

@@ -543,24 +543,22 @@ void SouthModelLoader::Shutdown() {
 
 // [v13] corps de l'APK dans leurs emplacements dedies, charges une fois au demarrage
 bool SouthModelLoader::PreloadBodies() {
+    // [fix corps APK] Avant : abandon apres 8 essais (12 s) -> si le moteur n'etait pas encore pret, le jeu gardait
+    // POUR TOUJOURS le skin 289/12 de la data. Maintenant : on reessaie sans limite (toutes les 3 s) jusqu'a ce que
+    // les deux corps soient installes ; chaque echec est ecrit dans logcat.txt (cherche "[clothes]").
     static int s_tries = 0;
     static bool s_done = false;
     static uint32_t s_next = 0;
     if (s_done) return true;
     const uint32_t now = GetTickCount();
     if (now < s_next) return false;
-    s_next = now + 1500;
+    s_next = now + (s_tries < 8 ? 1500 : 3000);
     ++s_tries;
     bool ok = true;
-    const int models[2] = { SkinBodies::kMale, SkinBodies::kFemale };
-    for (int m : models) {
-        if (IsLoaded(m)) continue;
-        std::string err;
-        if (LoadForModel(m, err)) Log("[clothes] corps APK installe sur le skin %d : %s", m, err.c_str());
-        else { ok = false; Log("[clothes] corps APK skin %d : essai %d echoue : %s", m, s_tries, err.c_str()); }
-    }
+    // [v15b] systemes de vetements supprimes : plus de corps APK (les skins 289 / 12 redeviennent ceux du jeu).
+    // Seuls les modeles d'objets de l'APK (LSPD, JBL...) sont encore installes.
     if (!PreloadObjects()) ok = false;   // [v14] modeles d'objets de l'APK (LSPD...)
-    if (ok || s_tries >= 8) s_done = true;   // apres 8 essais : on garde les corps de la data (le jeu reste jouable)
+    if (ok) s_done = true;
     return s_done;
 }
 

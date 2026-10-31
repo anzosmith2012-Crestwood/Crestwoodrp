@@ -268,6 +268,17 @@ extern std::list<REMOVE_BUILDING_DATA> RemoveBuildingData;
 int g_iLastRenderedObject;
 void(*CEntity_Render)(CEntityGTA*);
 void CEntity_Render_hook(CEntityGTA* thiz) {
+    // [v15] batiments retires par le serveur (RemoveBuildingForPlayer) : ni dessines ni solides.
+    // Les objets crees par le serveur (mappings) ne sont jamais caches, meme avec le meme modele.
+    if (thiz && iBuildingToRemoveCount > 0) {
+        const CVector& p = thiz->GetPosition();
+        if (Crestwood_ShouldHideBuilding(thiz->m_nModelIndex, p.x, p.y, p.z) &&
+            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(thiz))) {
+            thiz->m_bUsesCollision = 0;
+            thiz->m_bCollisionProcessed = 0;
+            return;
+        }
+    }
     g_iLastRenderedObject = thiz->m_nModelIndex;
     CEntity_Render(thiz);
 }

@@ -2136,32 +2136,48 @@ REMOVEBUILDING_DATA BuildingToRemove[1000];
 
 std::list<REMOVE_BUILDING_DATA> RemoveBuildingData;
 
+static uint8_t s_cwRemovedModel[(20000 + 7) / 8];
+static bool s_cwRemoveAnyModel = false;
+
 void RemoveBuilding(uint32_t dwModel, RwV3d vecPos, float fRange)
 {
-    //UNUSED
-    /*if(dwModel == 19300) return; // We cant delete technical models!
-
-    if(iBuildingToRemoveCount >= 1000)
-        return;
-
-    RemoveObjectInRange(dwModel, vecPos, fRange);
-
-    BuildingToRemove[iBuildingToRemoveCount].dwModel = dwModel;
-    BuildingToRemove[iBuildingToRemoveCount].vecPos.x = vecPos.x;
-    BuildingToRemove[iBuildingToRemoveCount].vecPos.y = vecPos.y;
-    BuildingToRemove[iBuildingToRemoveCount].vecPos.z = vecPos.z;
-    BuildingToRemove[iBuildingToRemoveCount].fRange = fRange;
-    iBuildingToRemoveCount++;*/
-    /*
+    // [v15] RemoveBuildingForPlayer : on memorise le batiment a retirer. Il n'est plus dessine ni
+    // solide (CEntity_Render_hook -> Crestwood_ShouldHideBuilding). Avant, la fonction etait vide
+    // sur le client 64 bits : les mappings s'affichaient PAR-DESSUS les objets d'origine.
+    if (dwModel == 19300) return; // modele technique
+    const unsigned short model = (dwModel >= 0xFFFFu) ? (unsigned short)0xFFFF : (unsigned short)dwModel;
+    for (const auto& e : RemoveBuildingData) {
+        if (e.usModelIndex == model && e.fRange == fRange &&
+            std::fabs(e.vecPos.x - vecPos.x) < 0.01f && std::fabs(e.vecPos.y - vecPos.y) < 0.01f &&
+            std::fabs(e.vecPos.z - vecPos.z) < 0.01f)
+            return; // deja recu (reconnexion)
+    }
+    if (RemoveBuildingData.size() >= 2000) return;
     REMOVE_BUILDING_DATA entry;
-    entry.usModelIndex = dwModel;
+    entry.usModelIndex = model;
+    entry.vecPos = CVector(vecPos.x, vecPos.y, vecPos.z);
     entry.fRange = fRange;
-    entry.vecPos = vecPos;
-
-    iBuildingToRemoveCount++;
-
     RemoveBuildingData.push_back(entry);
-     */
+    iBuildingToRemoveCount++;
+    if (model == 0xFFFF) s_cwRemoveAnyModel = true;
+    else if (model < 20000) s_cwRemovedModel[model >> 3] |= (uint8_t)(1u << (model & 7));
+}
+
+// [v15] true si l'entite (batiment / objet de la map d'origine) doit etre cachee
+bool Crestwood_ShouldHideBuilding(int model, float x, float y, float z)
+{
+    if (iBuildingToRemoveCount <= 0) return false;
+    if (!s_cwRemoveAnyModel) {
+        if (model < 0 || model >= 20000) return false;
+        if (!((s_cwRemovedModel[model >> 3] >> (model & 7)) & 1)) return false;   // filtre rapide
+    }
+    for (const auto& e : RemoveBuildingData) {
+        if (e.usModelIndex != 0xFFFF && e.usModelIndex != model) continue;
+        const float dx = x - e.vecPos.x, dy = y - e.vecPos.y, dz = z - e.vecPos.z;
+        const float r = e.fRange;
+        if (dx * dx + dy * dy + dz * dz <= r * r) return true;
+    }
+    return false;
 }
 
 #include "Pools.h"

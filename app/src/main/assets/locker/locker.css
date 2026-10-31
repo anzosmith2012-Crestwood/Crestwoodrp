@@ -1,6 +1,6 @@
 /* Vestiaire de faction Crestwood : meme charte bleue que le panneau admin (ink / royal / sky). */
 :root{
-    --ink:#03060d; --night:rgba(0,0,0,0.78); --deep:rgba(0,0,0,0.78);
+    --ink:#03060d; --night:rgba(0,0,0,0.624); --deep:rgba(0,0,0,0.624);
     --royal:#676767; --blue:#858585; --sky:#bababa;
     --text:#eeeeee; --soft:#d0d0d0; --muted:#b0b0b0;
     --line:rgba(186,186,186,0.16); --line-strong:rgba(186,186,186,0.38);
@@ -13,11 +13,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hidden{display:none!important}
 
 .lk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:rgba(3,6,13,.62);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
+    background:rgba(3,6,13,0.496);padding:env(safe-area-inset-top,0) 2vw env(safe-area-inset-bottom,0)}
 .lk-panel{position:relative;width:min(94vw,860px);height:min(90vh,500px);display:flex;flex-direction:column;
-    background:linear-gradient(180deg,rgba(0,0,0,0.749),rgba(0,0,0,0.757));
+    background:linear-gradient(180deg,rgba(0,0,0,0.599),rgba(0,0,0,0.606));
     border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;
-    box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 0 1px rgba(103,103,103,0.12)}
+    box-shadow:0 18px 60px rgba(0,0,0,0.48),0 0 0 1px rgba(103,103,103,0.12)}
 
 .lk-head{display:flex;align-items:center;gap:10px;padding:1.4vh 16px;border-bottom:1px solid var(--line)}
 .lk-title{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
@@ -71,7 +71,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .lk-btn.locked{opacity:.4;pointer-events:none}
 
 .lk-toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:88%;padding:1vh 16px;border-radius:999px;
-    font-size:clamp(11px,2.8vh,13px);font-weight:700;background:rgba(0,0,0,0.749);border:1px solid var(--ok);color:var(--ok);
+    font-size:clamp(11px,2.8vh,13px);font-weight:700;background:rgba(0,0,0,0.599);border:1px solid var(--ok);color:var(--ok);
     box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5}
 .lk-toast.err{border-color:var(--danger);color:var(--danger)}
 
@@ -79,7 +79,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :root{--royal:#8b8b8b;--blue:#8b8b8b;--sky:#bdbdbd;--text:#f4f5f8;--soft:#c9ccd6;--muted:#9a9eab;
     --line:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.12);--ok:#3ad070;--danger:#ff5a6a}
 html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
-.lk{background:radial-gradient(ellipse at 50% 50%,rgba(6,8,14,.35),rgba(6,8,14,.7))}
+.lk{background:radial-gradient(ellipse at 50% 50%,rgba(6,8,14,.35),rgba(6,8,14,0.56))}
 .lk-panel{border:0;border-radius:26px;background:#33353e;box-shadow:0 0 0 clamp(6px,1.6vh,12px) rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.55)}
 .lk-head{border-bottom:0;background:#2a2c34}
 .lk-dot{box-shadow:0 0 0 4px rgba(139,139,139,0.2)}

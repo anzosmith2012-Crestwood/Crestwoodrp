@@ -672,3 +672,6 @@ body {
 
 
 /*# sourceMappingURL=hud.css.map */
+
+/* [v15] barres du compteur animees (regime, carburant, etat du moteur) */
+.tachometerBar,.fuelBar,.engineBar,.nitroBar{transition:stroke-dashoffset .28s linear}

@@ -9,6 +9,12 @@
 
 
 extern CSettings* pSettings;
+#include <atomic>
+// [v15] bouton micro : icone "VOCAL" Crestwood (assets/models/buttons/vocal*.png), affiche meme si
+// settings.ini dit VoiceChatEnable=false (le launcher l'ecrivait a false -> le bouton n'apparaissait jamais).
+// Seule l'option "Bouton micro" des parametres en jeu le masque.
+extern std::atomic<bool> g_cwVoiceButton;
+RwTexture* Crestwood_LoadApkTexture(const char* path);
 
 class VoiceButton : public Button
 {
@@ -28,18 +34,15 @@ public:
 
 	virtual void draw(ImGuiRenderer* renderer) override
 	{
-		if(!pSettings->Get().bVoiceChatEnable) return;
+		if (!g_cwVoiceButton.load()) return;
 
 		if (countdown > 0 && recording() == 1) countdown--;
 		if (countdown == 0 && recording() == 1) setRecording(0);
-		renderer->drawImage(absolutePosition(), absolutePosition() + size(),
-			recording() ? m_texture_micro_on->raster : m_texture_micro_off->raster);
-
-		//MyLog2("%f,%f",absolutePosition(), absolutePosition() + size());
-		//MyLog2("countdown %d", countdown);
-		//MyLog2("recording %d", recording());
-		//MyLog2("press %d", press);
-		
+		RwTexture* tex = Crestwood_LoadApkTexture(recording() ? "models/buttons/vocal_on.png" : "models/buttons/vocal.png");
+		if (!tex) tex = recording() ? m_texture_micro_on : m_texture_micro_off;
+		if (tex && tex->raster) {
+			renderer->drawImage(absolutePosition(), absolutePosition() + size(), tex->raster);
+		}
 	}
 
 	void touchPopEvent() override
@@ -50,6 +53,7 @@ public:
 
 	void touchPushEvent() override
 	{
+		if (!g_cwVoiceButton.load()) return;
 			//setRecording(recording() ^ 1);
 		setRecording(1);
 		countdown = 500;

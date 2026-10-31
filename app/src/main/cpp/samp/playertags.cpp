@@ -44,6 +44,7 @@ void CPlayerTags::Render(ImGuiRenderer* renderer)
 
 					if (pPlayerPed && pPlayerPed->m_pPed->GetDistanceFromCamera() <= pNetGame->m_pNetSet->fNameTagDrawDistance)
 					{
+						if (!pPlayerPed->m_pPed->m_bIsVisible) continue;   // [v15] admin invisible : pas de pseudo
 						if (!pPlayerPed->m_pPed->IsAdded()) continue;
 						vecPos.x = 0.0f;
 						vecPos.y = 0.0f;

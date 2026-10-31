@@ -1,5 +1,5 @@
 /* Inventaire Crestwood v2 : panneaux noirs translucides, centre degage (le personnage reste visible) */
-:root{ --bg:rgba(0,0,0,.62); --bg2:rgba(0,0,0,.42); --cell:rgba(0,0,0,.34); --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.22);
+:root{ --bg:rgba(0,0,0,0.496); --bg2:rgba(0,0,0,.42); --cell:rgba(0,0,0,.34); --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.22);
   --text:#f4f4f4; --soft:#c8c8c8; --muted:#8e8e8e; --ok:#3ad070; --err:#ff5a6a; --acc:#ffffff;
   --font:"Inter","Poppins","Segoe UI",Roboto,Arial,sans-serif; }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .iv-vlabel{writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(7.5px,1.9vh,9.5px);color:var(--soft);letter-spacing:.06em}
 .iv-qslots{display:flex;flex-direction:column;gap:clamp(4px,1.4vh,9px)}
 .qs{position:relative;width:clamp(38px,10.5vh,58px);height:clamp(38px,10.5vh,58px);border-radius:8px;background:var(--cell);border:1px solid var(--line);display:grid;place-items:center}
-.qs img{width:62%;height:62%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.qs img{width:62%;height:62%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.48))}
 .qs .n{position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:17px;height:17px;border-radius:4px;background:#fff;color:#111;font-size:10px;font-weight:900;display:grid;place-items:center}
 .qs .c{position:absolute;left:4px;top:2px;font-size:8.5px;color:var(--soft)}
 .qs.target{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .iv-grid{flex:1;min-height:0;margin-top:clamp(6px,1.8vh,12px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(3px,.8vh,6px);overflow-y:auto;scrollbar-width:none}
 .iv-grid::-webkit-scrollbar{display:none}
 .cell{position:relative;aspect-ratio:1/1;max-height:100%;border-radius:6px;background:var(--cell);border:1px solid var(--line);display:grid;place-items:center;transition:background .15s,border-color .15s}
-.cell img{width:58%;height:58%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))}
+.cell img{width:58%;height:58%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.52))}
 .cell .q{position:absolute;left:5px;top:3px;font-size:clamp(7.5px,1.9vh,9.5px);color:var(--soft);font-weight:700}
 .cell .w{position:absolute;right:5px;bottom:3px;font-size:clamp(7px,1.7vh,8.5px);color:var(--muted)}
 .cell.filled:active{transform:scale(.97)}
@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .iv-detail::-webkit-scrollbar{display:none}
 .d-empty{margin:auto;text-align:center;font-size:clamp(9px,2.3vh,11.5px);color:var(--muted);line-height:1.5}
 .d-img{height:clamp(54px,16vh,96px);display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.04)}
-.d-img img{height:80%;width:auto;max-width:80%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.d-img img{height:80%;width:auto;max-width:80%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.48))}
 .d-name{font-size:clamp(11px,2.9vh,15px);font-weight:800}
 .d-meta{font-size:clamp(8px,2vh,10px);color:var(--muted)}
 .d-desc{font-size:clamp(8.5px,2.1vh,10.5px);color:var(--soft);line-height:1.4}
@@ -79,7 +79,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .d-people button{display:flex;justify-content:space-between;padding:7px 9px;border-radius:7px;background:rgba(255,255,255,.06);font-size:11px;font-weight:700}
 .d-people button small{color:var(--muted)}
 
-.iv-toast{position:fixed;left:50%;bottom:clamp(10px,3vh,22px);transform:translateX(-50%) translateY(10px);padding:7px 14px;border-radius:6px;background:rgba(0,0,0,.82);border:1px solid var(--line2);font-size:clamp(9px,2.3vh,11.5px);opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.iv-toast{position:fixed;left:50%;bottom:clamp(10px,3vh,22px);transform:translateX(-50%) translateY(10px);padding:7px 14px;border-radius:6px;background:rgba(0,0,0,0.656);border:1px solid var(--line2);font-size:clamp(9px,2.3vh,11.5px);opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 .iv-toast.show{opacity:1;transform:translateX(-50%)}
 .iv-toast.err{border-color:rgba(255,90,106,.5);color:#ffc5cc}
 
