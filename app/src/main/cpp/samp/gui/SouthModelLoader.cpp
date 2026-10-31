@@ -522,13 +522,24 @@ void SouthModelLoader::Shutdown() {
 #include "game/game.h"
 
 bool SouthModelLoader::PreloadBodies() {
+    // [fix] AVANT : nouvel essai toutes les 1,5 s SANS FIN, et chaque essai bloquait le thread de rendu
+    // 2 x 3 s (TryLoadModel) -> jeu fige puis plantage du pilote graphique. MAINTENANT : non bloquant,
+    // 20 essais maximum (~30 s), puis abandon propre (les objets d'origine restent).
+    // [31/10] LSPD (1862) et JBL (2226) de l'APK RETIRES a la demande d'Anzo (plantages au chargement).
+    // Plus aucun modele d'objet n'est remplace : on ne touche plus au streaming au demarrage.
+    return true;
     static bool s_done = false;
     static uint32_t s_next = 0;
+    static int s_tries = 0;
     if (s_done) return true;
     const uint32_t now = GetTickCount();
     if (now < s_next) return false;
     s_next = now + 1500;
-    if (PreloadObjects()) s_done = true;
+    if (PreloadObjects()) { s_done = true; return true; }
+    if (++s_tries >= 20) {
+        s_done = true;
+        FLog("[models] abandon du remplacement des objets APK apres %d essais (modeles d'origine gardes)", s_tries);
+    }
     return s_done;
 }
 
@@ -604,7 +615,12 @@ bool LoadColInto(const char* path, CBaseModelInfo* mi, std::string& err) {
 bool SouthModelLoader::ReplaceObjectModel(int modelId, const char* asset, float drawDist, std::string& err) {
     char dir[640];
     if (!PrepareAssetDir(asset, dir, sizeof(dir))) { err = std::string("assets models/") + asset + " introuvables"; return false; }
-    if (!CStreaming::TryLoadModel(modelId)) { err = "TryLoadModel a echoue"; return false; }
+    // non bloquant : on demande le modele au streaming et on revient au prochain essai s'il n'est pas pret
+    if (!CStreaming::GetInfo(modelId).IsLoaded()) {
+        CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
+        err = "modele d'origine pas encore charge (attente du streaming)";
+        return false;
+    }
     CStreaming::GetInfo(modelId).m_nFlags = (uint8)(CStreaming::GetInfo(modelId).m_nFlags | STREAMING_KEEP_IN_MEMORY | STREAMING_GAME_REQUIRED);
     CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
     if (!mi) { err = "pas de model info"; return false; }

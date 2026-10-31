@@ -41,7 +41,16 @@ bool CStreaming::TryLoadModel(int modelId) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
             if (count > 30) {
-                pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
+                const CStreamingInfo& si = CStreaming::GetInfo(modelId);
+                const int img = si.m_nImgId;
+                FLog("[stream] ECHEC modele %d : etat=%d img=%d (handle=%d) cdPos=%u cdSize=%u flags=0x%x | streamingCoupe=%d demandes=%d canal0=%d canal1=%d buffer=%p/%u memoire=%u/%u",
+                     modelId, (int)si.m_nLoadState, img, (img >= 0 && img < TOTAL_IMG_ARCHIVES) ? (int)ms_files[img].m_StreamHandle : -999,
+                     (unsigned)si.m_nCdPosn, (unsigned)si.m_nCdSize, (unsigned)si.m_nFlags,
+                     (int)ms_disableStreaming, (int)ms_numModelsRequested,
+                     (int)ms_channel[0].LoadStatus, (int)ms_channel[1].LoadStatus,
+                     (void*)ms_pStreamingBuffer[0], (unsigned)ms_streamingBufferSize,
+                     (unsigned)(ms_memoryUsed / 1024 / 1024), (unsigned)(ms_memoryAvailable / 1024 / 1024));
+                if (pUI) pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
                 return false;
             }
         }
@@ -279,6 +288,7 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
         FLog("IMG %s : %s", pFileName, state);
     }
     ms_files[fileIndex].m_StreamHandle = CdStreamOpen(openName);
+    FLog("IMG %s : slot %d, handle CdStream %d", pFileName, fileIndex, (int)ms_files[fileIndex].m_StreamHandle);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
     return fileIndex;
 }
