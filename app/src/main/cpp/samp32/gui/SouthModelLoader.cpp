@@ -555,8 +555,13 @@ bool SouthModelLoader::PreloadBodies() {
     s_next = now + (s_tries < 8 ? 1500 : 3000);
     ++s_tries;
     bool ok = true;
-    // [v15b] systemes de vetements supprimes : plus de corps APK (les skins 289 / 12 redeviennent ceux du jeu).
-    // Seuls les modeles d'objets de l'APK (LSPD, JBL...) sont encore installes.
+    const int models[2] = { SkinBodies::kMale, SkinBodies::kFemale };
+    for (int m : models) {
+        if (IsLoaded(m)) continue;
+        std::string err;
+        if (LoadForModel(m, err)) FLog("[clothes] corps APK installe sur le skin %d : %s", m, err.c_str());
+        else { ok = false; if (s_tries <= 20 || (s_tries % 20) == 0) FLog("[clothes] corps APK skin %d : essai %d echoue : %s", m, s_tries, err.c_str()); }
+    }
     if (!PreloadObjects()) ok = false;   // [v14] modeles d'objets de l'APK (LSPD...)
     if (ok) s_done = true;
     return s_done;

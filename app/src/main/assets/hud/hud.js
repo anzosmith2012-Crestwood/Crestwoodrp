@@ -71,6 +71,7 @@
     vehicle_unlock: "Déverrouiller",
     police: "Police",
     shop: "Boutique",
+    clothshop: "Vêtements",
     job: "Contrat",
     locker: "Vestiaire",
     enter: "Entrer",
@@ -78,7 +79,8 @@
     player: "Joueur",
     house: "Maison",
     fish: "Pêcher",
-    garage: "Garage"
+    garage: "Garage",
+    clothes: "Vêtements"
   };
   const radioFrequencyText = document.querySelector("[data-radio-frequency]");
   const radioFrequencyLayer = document.querySelector(".radio-frequency-layer");

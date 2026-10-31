@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Crestwood · Studio de style</title><link rel="stylesheet" href="clothes.css"></head>
+<body>
+<header class="brand"><b>CW<sup>®</sup></b><span>STUDIO DE STYLE<small>CRESTWOOD ROLEPLAY</small></span></header>
+<nav id="categories" aria-label="Categories"></nav>
+<div class="live">● ESSAYAGE EN DIRECT <small id="model-label"></small></div>
+<section id="camera" aria-label="Controles de la camera"><div class="eyebrow">EXPLORE TON LOOK <span>360°</span></div><label>Tourner le personnage<input id="rotation" aria-label="Tourner le personnage" type="range" min="0" max="360" value="0"></label><div class="zoom"><span>Zoom</span><button id="zoom-out" aria-label="Eloigner la camera">−</button><button id="zoom-in" aria-label="Rapprocher la camera">+</button><button id="reset-camera">Recentrer</button></div></section>
+<main id="panel">
+<header class="heading"><div><p id="shop-name">TON STYLE, TES REGLES</p><h1 id="category-title">Hauts</h1></div><button id="close" aria-label="Annuler et fermer">×</button></header>
+<div id="shop-note" class="shop-note" hidden>Essaie autant que tu veux : tu ne paies que les nouvelles pieces, au moment d'enregistrer.</div>
+<div class="body-select" id="body-row"><label for="body">Personnage</label><select id="body"><option value="0">Homme</option><option value="1">Femme</option></select></div>
+<div class="tabs"><button id="catalog-mode" class="active">Collection</button><button id="original-mode">Personnage</button></div>
+<div id="scroll"><div id="status" role="status">Chargement de ta garde-robe…</div>
+<section id="selection"><div class="eyebrow">PIECE CHOISIE <span id="piece-number">AUCUNE</span></div><h2 id="piece-name">Aucune piece</h2><div class="stepper"><button id="previous" aria-label="Piece precedente">←</button><span id="piece-count"></span><button id="next" aria-label="Piece suivante">→</button></div></section>
+<div id="collection-title" class="eyebrow">EXPLORE LA COLLECTION <button id="restore-piece">Retirer</button></div>
+<div id="items" aria-label="Pieces disponibles"></div><div id="fields"></div></div>
+<footer><p id="footer-note">Les changements s'affichent sur ton personnage en temps reel.</p><div><button id="cancel">Annuler</button><button id="save">Enregistrer <span>↗</span></button></div></footer>
+</main><div id="toast" role="status"></div>
+<script src="south/catalogue.js"></script><script src="clothes.js"></script></body></html>

@@ -620,6 +620,36 @@ function renderFactions() {
       c.appendChild(list);
     }));
 
+    // Magasins de vêtements : un repère blanc de loin, la main d'interaction de tout près (ouvre les vêtements)
+    box.appendChild(serverCard("Magasins de vêtements", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Place-toi à l'endroit voulu (à pied). Un joueur proche voit un repère blanc ; tout près, la main d'interaction apparaît : un appui ouvre les vêtements."));
+      const addShop = el("button", "adm-btn primary", "Créer un magasin ici");
+      addShop.type = "button";
+      addShop.style.marginTop = "6px";
+      addShop.addEventListener("click", () => send("cshopadd", 0, ""));
+      c.appendChild(addShop);
+      const shopList = el("div", "adm-lockers");
+      if (!state.cshops.length) shopList.appendChild(el("div", "adm-empty", "Aucun magasin de vêtements pour le moment."));
+      state.cshops.forEach((s) => {
+        const row = el("div", "adm-locker");
+        const info = el("div", "adm-locker-info");
+        info.appendChild(el("b", "", "Magasin de vêtements #" + s.i));
+        info.appendChild(el("small", "", "X " + s.px + " · Y " + s.py + " · Z " + s.pz));
+        row.appendChild(info);
+        const go = el("button", "adm-btn", "Y aller");
+        go.type = "button";
+        go.addEventListener("click", () => send("cshopgoto", s.i, ""));
+        const del = el("button", "adm-btn danger", "Supprimer");
+        del.type = "button";
+        del.addEventListener("click", () => {
+          openModal({ title: "Supprimer le magasin #" + s.i + " ?", text: "Il disparaît pour tous les joueurs." }, { fn: () => send("cshopdel", s.i, "") });
+        });
+        row.appendChild(go);
+        row.appendChild(del);
+        shopList.appendChild(row);
+      });
+      c.appendChild(shopList);
+    }));
   }
 
   function setTab(name) {
@@ -630,6 +660,7 @@ function renderFactions() {
     $("tabServer").classList.toggle("hidden", name !== "server");
     $("tabWorld").classList.toggle("hidden", name !== "world");
     if (name === "world") send("worldinfo", 0, "");
+    if (name === "factions") send("cshoplist", 0, "");   // liste des magasins de vêtements (réponse : {"x":"cshop"})
     $("tabStaff").classList.toggle("hidden", name !== "staff");
     $("tabCmds").classList.toggle("hidden", name !== "cmds");
     $("tabReports").classList.toggle("hidden", name !== "reports");

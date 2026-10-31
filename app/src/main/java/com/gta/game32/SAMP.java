@@ -468,9 +468,22 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         // Vetements : ids 9550 (appliquer l'apparence sauvegardee), 9551 (ouvrir l'editeur), 9552 (fermer),
         // titre "@clothes", contenu JSON. Rien n'est affiche en dialogue : le panneau natif prend le relais.
-        // [v15b] systemes de vetements supprimes : les anciens dialogues "@clothes" (9550-9554) sont ignores.
         if (dialogId >= 9550 && dialogId <= 9554) {
-            return;
+            final String capCloth = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            final boolean clothJson = looksJson(content);
+            if (capCloth.startsWith("@clothes") || clothJson) {
+                String rawCloth = content == null ? "{}" : content.replace("\u0000", "").trim();
+                int cs = rawCloth.indexOf('{');
+                int ce = rawCloth.lastIndexOf('}');
+                final String clothPayload = (cs >= 0 && ce > cs) ? rawCloth.substring(cs, ce + 1) : "{}";
+                final int clothId = dialogId;
+                try {
+                    onClothesDialog(clothId, clothPayload);
+                } catch (UnsatisfiedLinkError e) {
+                    Log.e(TAG, "[clothes] natif indisponible : " + e.getMessage());
+                }
+                return;
+            }
         }
         // Inventaire : ids 9530 (ouvrir), 9531 (mise a jour), 9532 (fermer), titre "@inv", contenu JSON.
         if (dialogId >= 9530 && dialogId <= 9532) {

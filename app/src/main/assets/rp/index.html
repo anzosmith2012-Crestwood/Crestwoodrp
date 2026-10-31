@@ -381,6 +381,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     tile(t2, "Mes papiers", "i-id", "#3db5ff", () => send("go", "papers"));
     tile(t2, "Mes permis", "i-badge", "#3ad070", () => send("go", "lic"));
     tile(t2, "Véhicule", "i-car", "#ffb84d", () => send("go", "veh"), { lock: Number(S.hub.veh) ? "" : "Aucun véhicule à proximité." });
+    tile(t2, "Tenues", "i-shirt", "#ff7ac6", () => send("go", "outfit"));
     tile(t2, "Garage", "i-car", "#1ec8ff", () => send("go", "garage"));
     tile(t2, "Ma faction", "i-shield", "#4d82ff", () => send("go", "fac"), { lock: Number(S.me.inFac) ? "" : "Tu ne fais partie d'aucune faction." });
     if (Number(S.hub.gov)) tile(t2, "Gouvernement", "i-gov", "#ffcc33", () => send("go", "gov"));
