@@ -3,8 +3,6 @@
 //
 
 #include "Streaming.h"
-#include <unordered_map>
-#include <dlfcn.h>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -18,73 +16,43 @@
 #include "game/Collision/ColStore.h"
 #include "IplStore.h"
 #include "Camera.h"
+#include "Renderer.h"
 #include <algorithm>
 #include <functional>
 #include <vector>
 #include <iostream>
 
 extern UI *pUI;
-
+extern CGame* pGame;
 bool CStreaming::TryLoadModel(int modelId) {
-    if (modelId < 0 || modelId >= RESOURCE_ID_TOTAL) return false;
-    if (CStreaming::GetInfo(modelId).IsLoaded()) return true;
+    Log("TryLoadModel %d", modelId);
+    if(!pGame->IsModelLoaded(modelId)) {
+        Log("TryLoadModel 1");
+        pGame->RequestModel(modelId, 1);
+        Log("TryLoadModel 11");
+        pGame->LoadRequestedModels();
+        Log("TryLoadModel 2");
+        uint32 count = 0;
+        while (!pGame->IsModelLoaded(modelId)) {
+            count++;
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
-    // [fix] un modele qui a deja echoue n'est pas reessaye pendant 60 s : avant, chaque objet 1913 / 18631
-    // bloquait le jeu ~2 s (+2 s pour l'objet de secours), en boucle -> jeu fige, le login n'arrivait jamais.
-    static std::unordered_map<int, uint32_t> s_failedAt;
-    {
-        auto it = s_failedAt.find(modelId);
-        if (it != s_failedAt.end()) {
-            if (GetTickCount() - it->second < 60000) return false;
-            s_failedAt.erase(it);
+            if (count > 30) {
+                pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
+                return false;
+            }
         }
+        Log("TryLoadModel 3");
     }
-    FLog("TryLoadModel %d", modelId);
-
-    // [fix 31/10] On passe par les fonctions D'ORIGINE du moteur (libGTASA) : la version reecrite en C++
-    // (RequestModel / LoadAllRequestedModels de ce fichier) ne chargeait rien en 64 bits
-    // ("Error loading model 1913 / 18631", skins, vehicules...). Le moteur, lui, charge bien le monde.
-    using ReqFn = void (*)(int, int);
-    using LoadFn = void (*)(bool);
-    static ReqFn s_request = (ReqFn)dlsym(CHook::lib, "_ZN10CStreaming12RequestModelEii");
-    static LoadFn s_loadAll = (LoadFn)dlsym(CHook::lib, "_ZN10CStreaming22LoadAllRequestedModelsEb");
-
-    for (int attempt = 0; attempt < 20; ++attempt) {
-        ms_disableStreaming = false;   // le moteur coupe le streaming pendant la connexion
-        if (s_request && s_loadAll) {
-            s_request(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
-            s_loadAll(false);
-        } else {
-            CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
-            CStreaming::LoadAllRequestedModels(false);
-        }
-        if (CStreaming::GetInfo(modelId).IsLoaded()) {
-            if (attempt) FLog("TryLoadModel %d : charge apres %d essais", modelId, attempt + 1);
-            return true;
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(25));
-    }
-
-    const CStreamingInfo& si = CStreaming::GetInfo(modelId);
-    const int img = si.m_nImgId;
-    FLog("[stream] ECHEC modele %d : etat=%d img=%d (handle=%d) cdPos=%u cdSize=%u flags=0x%x | streamingCoupe=%d demandes=%d canal0=%d canal1=%d buffer=%p/%u memoire=%u/%u moteur=%d",
-         modelId, (int)si.m_nLoadState, img, (img >= 0 && img < TOTAL_IMG_ARCHIVES) ? (int)ms_files[img].m_StreamHandle : -999,
-         (unsigned)si.m_nCdPosn, (unsigned)si.m_nCdSize, (unsigned)si.m_nFlags,
-         (int)ms_disableStreaming, (int)ms_numModelsRequested,
-         (int)ms_channel[0].LoadStatus, (int)ms_channel[1].LoadStatus,
-         (void*)ms_pStreamingBuffer[0], (unsigned)ms_streamingBufferSize,
-         (unsigned)(ms_memoryUsed / 1024 / 1024), (unsigned)(ms_memoryAvailable / 1024 / 1024),
-         (int)(s_request && s_loadAll));
-    s_failedAt[modelId] = GetTickCount();
-    if (pUI) pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
-    return false;
+    Log("TryLoadModel 4");
+    return true;
 }
 
 // Finishes loading all channels. (So both channels will be `IDLE` after it returns)
 // Blocking. (Calls `CdStreamSync`)
 void CStreaming::FlushChannels()
 {
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D4878 + 1 : 0x396D1C));
+    CHook::CallFunction<void>(g_libGTASA + 0x3B3014);
 }
 
 void CStreaming::ClearFlagForAll(uint32 streamingFlag) {
@@ -127,15 +95,12 @@ void CStreaming::RemoveModelIfNoRefs(int32 modelId) {
 }
 
 void CStreaming::SetModelIsDeletable(int32 modelId) {
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D6788 + 1 : 0x399090), modelId);
+    CHook::CallFunction<void>(g_libGTASA + 0x3B52E8, modelId);
 }
 
 void CStreaming::RemoveModel(int32 modelId) {
     if(modelId == MODEL_MALE01)
         return;
-
-    // Force streaming to always be active
-    ms_disableStreaming = false;
 
     CStreamingInfo& streamingInfo = GetInfo(modelId);
     if (streamingInfo.m_nLoadState == LOADSTATE_NOT_LOADED)
@@ -161,7 +126,7 @@ void CStreaming::RemoveModel(int32 modelId) {
                 break;
             }
             case eModelType::DAT: {
-              //  ThePaths.UnLoadPathFindData(ModelIdToDAT(modelId));
+                //  ThePaths.UnLoadPathFindData(ModelIdToDAT(modelId));
                 break;
             }
             case eModelType::IFP: {
@@ -169,7 +134,7 @@ void CStreaming::RemoveModel(int32 modelId) {
                 break;
             }
             case eModelType::SCM: {
-             //   CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(ModelIdToSCM(modelId));
+                //   CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(ModelIdToSCM(modelId));
                 break;
             }
         }
@@ -213,7 +178,7 @@ void CStreaming::RemoveModel(int32 modelId) {
                 CAnimManager::RemoveAnimBlock(ModelIdToIFP(modelId));
                 break;
             case eModelType::SCM:
-             //   CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(ModelIdToSCM(modelId));
+                //   CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(ModelIdToSCM(modelId));
                 break;
         }
     }
@@ -233,95 +198,38 @@ void CStreaming::RemoveBigBuildings() {
 }
 
 void CStreaming::RemoveBuildingsNotInArea(eAreaCodes areaCode) {
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x002D5328 + 1 : 0x3979AC), areaCode);
+    CHook::CallFunction<void>(g_libGTASA + 0x3B3C5C, areaCode);
 
 }
 
 void CStreaming::InjectHooks() {
 
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x677D04 : 0x84DA38), &ms_pEndRequestedList);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x6766C0 : 0x84ADF0), &ms_pStartRequestedList);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x678458 : 0x84E8D8), &ms_pEndLoadedList);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x677238 : 0x84C4B8), &ms_startLoadedList);
+    CHook::Write(g_libGTASA + 0x8382D0, &ms_pEndRequestedList);
+    CHook::Write(g_libGTASA + 0x8382C8, &ms_pStartRequestedList);
+    CHook::Write(g_libGTASA + 0x8384B8, &ms_pEndLoadedList);
+    CHook::Write(g_libGTASA + 0x8382D8, &ms_startLoadedList);
 
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x676464 : 0x84A938), &ms_bEnableRequestListPurge);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x6767DC : 0x84B028), &ms_disableStreaming);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x67832C : 0x84E680), &ms_channel);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x676280 : 0x84A580), &ms_numModelsRequested);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x678E40 : 0x84FCB0), &ms_numPriorityRequests);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x677D50 : 0x84DAD0), &ms_bLoadingBigModel);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x676CE0 : 0x84BA20), &ms_channelError);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x676214 : 0x84A4A8), &ms_pStreamingBuffer);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x67962C : 0x850C78), &ms_streamingBufferSize);
+    CHook::Write(g_libGTASA + 0x838340, &ms_bEnableRequestListPurge);
+    CHook::Write(g_libGTASA + 0x838258, &ms_disableStreaming);
+    CHook::Write(g_libGTASA + 0x838320, &ms_channel);
+    CHook::Write(g_libGTASA + 0x837D60, &ms_numModelsRequested);
+    CHook::Write(g_libGTASA + 0x838318, &ms_numPriorityRequests);
+    CHook::Write(g_libGTASA + 0x838400, &ms_bLoadingBigModel);
+    CHook::Write(g_libGTASA + 0x838408, &ms_channelError);
+    CHook::Write(g_libGTASA + 0x8382A8, &ms_pStreamingBuffer);
+    CHook::Write(g_libGTASA + 0x8382B8, &ms_streamingBufferSize);
 
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x00679EB4 : 0x851D80), &CStreaming::ms_memoryUsed);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x006791EC : 0x850408), &CStreaming::ms_memoryAvailable);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x006795A4 : 0x850B68), &CStreaming::desiredNumVehiclesLoaded);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x00676AB8 : 0x84B5D0), &CStreaming::ms_files);
+    CHook::Write(g_libGTASA + 0x838310, &CStreaming::ms_memoryUsed);
+    CHook::Write(g_libGTASA + 0x838410, &CStreaming::ms_memoryAvailable);
+    CHook::Write(g_libGTASA + 0x8383A0, &CStreaming::desiredNumVehiclesLoaded);
+    CHook::Write(g_libGTASA + 0x838298, &CStreaming::ms_files);
 
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x00677564 : 0x84CB10), &CStreaming::ms_rwObjectInstances);
-    CHook::Write(g_libGTASA + (VER_x32 ? 0x00677DD0 : 0x84DBD0), &CStreaming::ms_aInfoForModel);
+    CHook::Write(g_libGTASA + 0x8384C0, &CStreaming::ms_rwObjectInstances);
+    CHook::Write(g_libGTASA + 0x837B40, &CStreaming::ms_aInfoForModel);
 
     CHook::Redirect("_ZN10CStreaming13InitImageListEv", &CStreaming::InitImageList);
-    InstallImgSafety();
     CHook::Redirect("_ZN10CStreaming12MakeSpaceForEi", &CStreaming::MakeSpaceFor);
     //CHook::Redirect("_ZN10CStreaming22LoadAllRequestedModelsEb", &CStreaming::LoadAllRequestedModels);
-}
-
-// ------------------------------------------------------------------------------------------------
-// [fix 31/10] Archives IMG : le moteur garde les fichiers ouverts dans gImgHandleArray (32 entrees,
-// symbole local : 32 bits 0x70BE60, 64 bits 0x8EAA40). CdStreamRead prend le fichier dans ce tableau
-// SANS verifier qu'il existe : une archive qui n'a pas pu s'ouvrir = CdStreamThread -> OS_FileSetPosition(NULL)
-// = crash (SIGSEGV 0x8, log du 31/10 20:14). Et CdStreamOpen renvoie 0 en cas d'echec, c'est-a-dire...
-// le handle de GTA3.IMG : le jeu lisait alors la mauvaise archive.
-// ------------------------------------------------------------------------------------------------
-static void** CwImgHandles() { return (void**)(g_libGTASA + (VER_x32 ? 0x70BE60 : 0x8EAA40)); }
-
-static int32 (*CdStreamRead_orig)(int32 channel, void* buffer, uint32 offset, uint32 size) = nullptr;
-static int32 CdStreamRead_hook(int32 channel, void* buffer, uint32 offset, uint32 size)
-{
-    const uint32 idx = offset >> 24;
-    void** arr = CwImgHandles();
-    if (idx >= 32 || !arr[idx]) {
-        static uint32 s_logged = 0;
-        if (idx < 32 && !(s_logged & (1u << idx))) {
-            s_logged |= (1u << idx);
-            FLog("[stream] lecture REFUSEE : archive IMG %u non ouverte (le modele ne se charge pas, pas de crash)", idx);
-        }
-        return 0;
-    }
-    return CdStreamRead_orig(channel, buffer, offset, size);
-}
-
-// Ouvre une archive et dit vraiment si ca a marche (slot rempli dans gImgHandleArray).
-static int32 CwOpenImg(const char* name, bool& ok)
-{
-    void** arr = CwImgHandles();
-    int freeSlot = -1;
-    for (int i = 0; i < 32; ++i) if (!arr[i]) { freeSlot = i; break; }
-    ok = false;
-    if (freeSlot < 0) return 0;
-
-    char variants[4][64];
-    snprintf(variants[0], sizeof(variants[0]), "%s", name);
-    snprintf(variants[1], sizeof(variants[1]), "%s", name);
-    for (char* c = variants[1]; *c; ++c) if (*c == '\\') *c = '/';
-    snprintf(variants[2], sizeof(variants[2]), "%s", name);
-    for (char* c = variants[2]; *c; ++c) *c = (char)tolower((unsigned char)*c);
-    snprintf(variants[3], sizeof(variants[3]), "%s", variants[2]);
-    for (char* c = variants[3]; *c; ++c) if (*c == '\\') *c = '/';
-
-    for (int v = 0; v < 4; ++v) {
-        if (v > 0 && !strcmp(variants[v], variants[v - 1])) continue;
-        CdStreamOpen(variants[v]);
-        if (arr[freeSlot]) {
-            ok = true;
-            if (v) FLog("IMG %s : ouverte sous le nom '%s'", name, variants[v]);
-            return freeSlot << 24;
-        }
-    }
-    // echec : on garde un handle qui pointe sur le slot VIDE (les lectures seront refusees, pas de crash)
-    return freeSlot << 24;
 }
 
 int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
@@ -333,26 +241,40 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
     }
 
     if (fileIndex >= TOTAL_IMG_ARCHIVES) {
-        FLog("IMG %s : plus de place dans la liste des archives", pFileName);
-        return 0;
+        assert("AddImageToList");
     }
 
+    // free slot found, load the IMG file
     strcpy(ms_files[fileIndex].m_szName, pFileName);
-    bool ok = false;
-    ms_files[fileIndex].m_StreamHandle = CwOpenImg(pFileName, ok);
+    // [Crestwood] Avant d'ouvrir l'archive : on verifie qu'elle existe dans le dossier data (chemin tel quel, puis
+    // en minuscules : certains telephones recents ont un stockage sensible a la casse). Si seul le nom en
+    // minuscules existe, c'est lui qu'on ouvre. Resultat ecrit dans svlog.txt : une archive absente = ses objets
+    // (mappings) ne s'affichent pas.
+    const char* openName = pFileName;
+    char lowerName[64];
+    {
+        extern char* g_pszStorage;
+        char full[512], low[512];
+        snprintf(full, sizeof(full), "%s%s", g_pszStorage ? g_pszStorage : "", pFileName);
+        for (char* c = full; *c; ++c) if (*c == '\\') *c = '/';
+        snprintf(low, sizeof(low), "%s", full);
+        size_t root = g_pszStorage ? strlen(g_pszStorage) : 0;
+        for (char* c = low + root; *c; ++c) *c = (char)tolower((unsigned char)*c);
+        const char* state = "ABSENTE du dossier data";
+        FILE* f = fopen(full, "rb");
+        if (f) state = "presente";
+        else if ((f = fopen(low, "rb")) != nullptr) {
+            state = "presente en minuscules : ouverte sous ce nom";
+            snprintf(lowerName, sizeof(lowerName), "%s", pFileName);
+            for (char* c = lowerName; *c; ++c) *c = (char)tolower((unsigned char)*c);
+            openName = lowerName;
+        }
+        if (f) fclose(f);
+        Log("IMG %s : %s", pFileName, state);
+    }
+    ms_files[fileIndex].m_StreamHandle = CdStreamOpen(openName);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
-    FLog("IMG %s : slot %d, handle %d -> %s", pFileName, fileIndex, (int)ms_files[fileIndex].m_StreamHandle,
-         ok ? "OUVERTE" : "ECHEC D'OUVERTURE (ses modeles ne se chargeront pas)");
     return fileIndex;
-}
-
-void CStreaming::InstallImgSafety() {
-    static bool s_done = false;
-    if (s_done) return;
-    s_done = true;
-    CHook::InlineHook("_Z12CdStreamReadiPvjj", &CdStreamRead_hook, &CdStreamRead_orig);
-    // les archives ajoutees par gta.dat passent aussi par notre version robuste
-    CHook::Redirect("_ZN10CStreaming14AddImageToListEPKcb", &CStreaming::AddImageToList);
 }
 
 void CStreaming::InitImageList() {
@@ -361,25 +283,15 @@ void CStreaming::InitImageList() {
         ms_file.m_StreamHandle = 0;
     }
 
-#if VER_SAMP
-    CStreaming::AddImageToList("TEXDB\\GTA3.IMG", true);
-    CStreaming::AddImageToList("TEXDB\\GTA_INT.IMG", true);
-//    CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
-//    CStreaming::AddImageToList("TEXDB\\SAMPCOL.IMG", true);
-#else
     CStreaming::AddImageToList("TEXDB\\GTA3.IMG", true);
     CStreaming::AddImageToList("TEXDB\\GTA_INT.IMG", true);
     CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
     CStreaming::AddImageToList("TEXDB\\SAMPCOL.IMG", true);
-#endif
 }
 
 // Request a given model to be loaded.
 // Can be called on an already requested model to add `PRIORITY_REQUEST` flag
 void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
-    // Force streaming to always be active
-    ms_disableStreaming = false;
-
     CStreamingInfo& info = GetInfo(modelId);
 
     switch (info.m_nLoadState) {
@@ -437,7 +349,7 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
                 }
                 case eModelType::DFF: { // Request TXD and (if any) IFP
                     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(modelId);
-                  //  RequestTxdModel(modelInfo->m_nTxdIndex, streamingFlags);
+                    //  RequestTxdModel(modelInfo->m_nTxdIndex, streamingFlags);
 
                     const int32 animFileIndex = modelInfo->GetAnimFileIndex();
                     if (animFileIndex != -1)
@@ -459,96 +371,17 @@ void CStreaming::RequestModel(int32 modelId, int32 streamingFlags) {
 }
 
 void CStreaming::AddLodsToRequestList(const CVector* point, int32 streamingFlags) {
-    // Force streaming to always be active
-    ms_disableStreaming = false;
-
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D0C00 + 1 : 0x392B6C), point, streamingFlags);
+    CHook::CallFunction<void>(g_libGTASA + 0x3AF024, point, streamingFlags);
 }
 
 void CStreaming::AddModelsToRequestList(const CVector* point, int32 streamingFlags) {
-    // Force streaming to always be active
-    ms_disableStreaming = false;
-
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D0900 + 1 : 0x392874), point, streamingFlags);
+    CHook::CallFunction<void>(g_libGTASA + 0x3AED04, point, streamingFlags);
 }
 
 #include "Textures/TextureDatabaseRuntime.h"
 extern CNetGame *pNetGame;
 void CStreaming::Update() {
-
-    if (CTimer::GetIsPaused())
-        return;
-
-    if(!CStreaming::GetInfo(MODEL_MALE01).IsLoaded()) {
-        RequestModel(MODEL_MALE01, STREAMING_KEEP_IN_MEMORY);
-        CStreaming::LoadAllRequestedModels(false);
-    }
-    CModelInfo::GetModelInfo(MODEL_MALE01)->m_nRefCount = 999;
-
-    if(CTimer::m_snTimeInMillisecondsNonClipped % 100 == 0)
-        RemoveLeastUsedModel(STREAMING_KEEP_IN_MEMORY);
-
-
-    static double previousTime{};
-    const double currentTimeInSeconds = CTimer::m_snTimeInMillisecondsNonClipped / 1000.0;
-    const double deltaTime = currentTimeInSeconds - previousTime;
-    previousTime = currentTimeInSeconds;
-    const double clampedDeltaTime = std::min(0.1, deltaTime);
-    // Avoid aggressively flushing streamed textures each frame; this can evict UI atlases (buttons)
-    TextureDatabaseRuntime::UpdateStreaming(clampedDeltaTime, false);
-
-    CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
-
-    const auto& camPos = TheCamera.GetPosition();
-    const float fCamDistanceToGroundZ = camPos.z - TheCamera.CalculateGroundHeight(eGroundHeightType::ENTITY_BB_BOTTOM);
-
-//    if (CTimer::GetFrameCounter() % 128 == 106) {
-//        m_bBoatsNeeded = false;
-//        if (camPos.z < 500.0f) {
-//            m_bBoatsNeeded = ThePaths.IsWaterNodeNearby(camPos, 80.0f);
-//        }
-//    }
-    if(!pNetGame || !pNetGame->GetPlayerPool()->GetLocalPlayer())
-        return;
-
-    auto pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->m_pPed;
-    const CVector& playerPos = pLocalPed->GetPosition();
-//    if (!ms_disableStreaming
-//        && !CCutsceneMgr::IsCutsceneProcessing()
-//        && CGame::CanSeeOutSideFromCurrArea()
-//        && CReplay::Mode != MODE_PLAYBACK
-//        && fCamDistanceToGroundZ < 50.0f
-//            ) {
-//        StreamVehiclesAndPeds_Always(playerPos);
-//        if (!IsVeryBusy()) {
-//            StreamVehiclesAndPeds();
-//            StreamZoneModels(playerPos);
-//        }
-//    }
-    LoadRequestedModels();
-
-    if (pLocalPed->IsInVehicle()) {
-        CVehicleGTA* remoteVehicle = pLocalPed->pVehicle;
-
-        CColStore::AddCollisionNeededAtPosn(&playerPos);
-        CIplStore::AddIplsNeededAtPosn(&playerPos);
-
-        const auto& removeVehiclePos = remoteVehicle->GetPosition();
-        CColStore::LoadCollision(removeVehiclePos, false);
-        CColStore::EnsureCollisionIsInMemory(&removeVehiclePos);
-        CIplStore::LoadIpls(removeVehiclePos, false);
-        CIplStore::EnsureIplsAreInMemory(&removeVehiclePos);
-    }
-    else {
-        CColStore::LoadCollision(playerPos, false);
-        CColStore::EnsureCollisionIsInMemory(&playerPos);
-        CIplStore::LoadIpls(playerPos, false);
-        CIplStore::EnsureIplsAreInMemory(&playerPos);
-    }
-
-    if (ms_bEnableRequestListPurge) {
-        PurgeRequestList();
-    }
+    CHook::CallFunction<void>(g_libGTASA + 0x3AE8EC);
 }
 
 // Call `RemoveModel` on all models in the request list except
@@ -565,17 +398,14 @@ void CStreaming::PurgeRequestList() {
 }
 
 void CStreaming::LoadRequestedModels() {
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D2104 + 1 : 0x394008));
+    CHook::CallFunction<void>(g_libGTASA + 0x3B03AC);
 }
 
 // There are only 2 streaming channels within CStreaming::ms_channel. In this function,
 // if your current channelIndex is zero then "1 - channelIndex" will give you the other
 // streaming channel within CStreaming::ms_channel which is 1 (second streaming channel).
 void CStreaming::LoadAllRequestedModels(bool bOnlyPriorityRequests) {
-   static bool m_bLoadingAllRequestedModels{};
-
-    // Force streaming to always be active
-    ms_disableStreaming = false;
+    static bool m_bLoadingAllRequestedModels{};
 
     if (m_bLoadingAllRequestedModels) {
         return;
@@ -639,7 +469,7 @@ void CStreaming::LoadAllRequestedModels(bool bOnlyPriorityRequests) {
 }
 
 int32 CStreaming::GetNextFileOnCd(uint32 streamLastPosn, bool bNotPriority) {
-  //  ZoneScoped;
+    //  ZoneScoped;
 
     uint32 nextRequestModelPos    = UINT32_MAX;
     uint32 firstRequestModelCdPos = UINT32_MAX;
@@ -876,7 +706,7 @@ void CStreaming::RequestModelStream(int32 chIdx) {
     ch.offsetAndHandle = posn;       // And from where to read
     ch.totalTries = 0;
 
-    bool& m_bModelStreamNotLoaded = *reinterpret_cast<bool*>(g_libGTASA + (VER_x32 ? 0x792FBC : 0x972E80));
+    bool& m_bModelStreamNotLoaded = *reinterpret_cast<bool*>(g_libGTASA + 0x964FD0);
     if (m_bModelStreamNotLoaded)
         m_bModelStreamNotLoaded = false;
 }
@@ -886,7 +716,7 @@ void CStreaming::RequestModelStream(int32 chIdx) {
 bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
     tStreamingChannel& ch = ms_channel[chIdx];
 
-   // Log("ProcessLoadingChannel");
+    // Log("ProcessLoadingChannel");
     const eCdStreamStatus streamStatus = CdStreamGetStatus(chIdx);
     switch (streamStatus) {
         case eCdStreamStatus::READING_SUCCESS:
@@ -911,7 +741,7 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
             return true;
         }
     }
-  //  Log("ProcessLoadingChannel1");
+    //  Log("ProcessLoadingChannel1");
     const bool isStarted = ch.IsStarted();
     ch.LoadStatus = eChannelState::IDLE;
     if (isStarted) {
@@ -932,12 +762,11 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
 
             if (!IsModelDFF(modelId)
                 || baseModelInfo->GetModelType() != MODEL_INFO_VEHICLE /* It's a DFF, check if its a vehicle */
-              //  || ms_vehiclesLoaded.CountMembers() < desiredNumVehiclesLoaded /* It's a vehicle, so lets check if we can load more */
-              //  || RemoveLoadedVehicle() /* no, so try to remove one, and load this in its place */
+                //  || ms_vehiclesLoaded.CountMembers() < desiredNumVehiclesLoaded /* It's a vehicle, so lets check if we can load more */
+                //  || RemoveLoadedVehicle() /* no, so try to remove one, and load this in its place */
                 || info.IsMissionOrGameRequired() /* failed, lets check if its absolutely mission critical */
                     ) {
                 if (!IsModelIPL(modelId)) {
-
                     MakeSpaceFor(info.GetCdSize() * STREAMING_SECTOR_SIZE); // IPL's dont require any memory themselves
                 }
                 const auto bufferOffsetInSectors = ch.modelStreamingBufferOffsets[i];
@@ -985,18 +814,19 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
 }
 
 bool CStreaming::ConvertBufferToObject(uint8* fileBuffer, int32 modelId) {
-    return CHook::CallFunction<bool>(g_libGTASA + (VER_x32 ? 0x2D2FD0 + 1 : 0x395114), fileBuffer, modelId);
+    return CHook::CallFunction<bool>(g_libGTASA + 0x3B14EC, fileBuffer, modelId);
 }
 
 // Finishes loading a big model by loading the second half of the file
 // residing at `pFileBuffer`.
 void CStreaming::FinishLoadingLargeFile(uint8* pFileBuffer, int32 modelId) {
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D36B0 + 1 : 0x395948), pFileBuffer, modelId);
+    CHook::CallFunction<void>(g_libGTASA + 0x3B1CEC, pFileBuffer, modelId);
 }
 
 void CStreaming::RetryLoadFile(int32 chIdx) {
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x2D2314 + 1 : 0x394220), chIdx);
+    CHook::CallFunction<void>(g_libGTASA + 0x3B0674, chIdx);
 }
+
 
 // [Crestwood] Memoire de streaming. Par defaut GTA mobile ne reserve que 50 Mo (15 Mo si IsLowSpecDevice) :
 // le jeu jette alors les modeles en permanence et les objets du mapping DISPARAISSENT (surtout sur les
@@ -1024,7 +854,7 @@ void CStreaming::MakeSpaceFor(size_t memoryToCleanInBytes) {
     while (ms_memoryUsed >= ms_memoryAvailable - memoryToCleanInBytes) {
         lastmemused = ms_memoryUsed;
         if (!RemoveLeastUsedModel(0) || lastmemused == ms_memoryUsed) {
-          //  DeleteRwObjectsBehindCamera(ms_memoryAvailable - memoryToCleanInBytes);
+            //  DeleteRwObjectsBehindCamera(ms_memoryAvailable - memoryToCleanInBytes);
             return;
         }
     }
@@ -1032,12 +862,12 @@ void CStreaming::MakeSpaceFor(size_t memoryToCleanInBytes) {
 
 //
 void CStreaming::DeleteRwObjectsBehindCamera(size_t memoryToCleanInBytes) {
-    CHook::CallFunction<void>(g_libGTASA + (VER_x32 ? 0x002D5CD8 + 1 : 0x3984F0), memoryToCleanInBytes);
+    CHook::CallFunction<void>(g_libGTASA + 0x3B4714, memoryToCleanInBytes);
 }
 
 // Function name is a little misleading, as it deletes the first entity it can.
 bool CStreaming::DeleteLeastUsedEntityRwObject(bool bNotOnScreen, int32 streamingFlags) {
-    return CHook::CallFunction<bool>(g_libGTASA + (VER_x32 ? 0x2D5A80 + 1 : 0x39825C), bNotOnScreen, streamingFlags);
+    return CHook::CallFunction<bool>(g_libGTASA + 0x3B4490, bNotOnScreen, streamingFlags);
 }
 
 // The name is misleading: It just removes the first model with no references.
@@ -1083,7 +913,7 @@ bool CStreaming::RemoveLeastUsedModel(int32 streamingFlags) {
         }
     }
 
-    CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
+    CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + 0x9F86F8);
     if (TheCamera.GetPosition().z - TheCamera.CalculateGroundHeight(eGroundHeightType::ENTITY_BB_BOTTOM) <= 50.0f){
         return DeleteLeastUsedEntityRwObject(false, streamingFlags);
     }
@@ -1091,7 +921,7 @@ bool CStreaming::RemoveLeastUsedModel(int32 streamingFlags) {
 }
 
 bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId) {
-    return CHook::CallFunction<bool>(g_libGTASA + (VER_x32 ? 0x002D2F74 + 1 : 0x395098), modelId);
+    return CHook::CallFunction<bool>(g_libGTASA + 0x3B1470, modelId);
 //    if (!GetInfo(modelId).IsLoaded())
 //        return false;
 //
@@ -1127,5 +957,75 @@ CLink<CEntityGTA*>* CStreaming::AddEntity(CEntityGTA* entity) {
 
 
 char *CStreaming::GetModelCDName(int32 index) {
-    return CHook::CallFunction<char*>(g_libGTASA + (VER_x32 ? 0x2CF5D0 + 1 : 0x391320), index);
+    return CHook::CallFunction<char*>(g_libGTASA + 0x3AD8E4, index);
+}
+
+// ---------------------------------------------------------------------------
+// Diagnostic appele par le handler de crash (main.cpp). Lecture seule, aucun effet sur le jeu.
+// Affiche : les archives .img (ms_files), les fichiers ouverts par le moteur (CdStreamOpen)
+// et, pour chaque canal du thread de streaming, la ressource en cours de lecture.
+// Crash "OS_FileSetPosition <- CdStreamThread" = lecture dans une archive dont le handle est nul.
+// ---------------------------------------------------------------------------
+static const char* DiagResourceType(int m, int &rel)
+{
+    if (m >= RESOURCE_ID_SCM) { rel = m - RESOURCE_ID_SCM; return "SCM"; }
+    if (m >= RESOURCE_ID_RRR) { rel = m - RESOURCE_ID_RRR; return "RRR"; }
+    if (m >= RESOURCE_ID_IFP) { rel = m - RESOURCE_ID_IFP; return "IFP"; }
+    if (m >= RESOURCE_ID_DAT) { rel = m - RESOURCE_ID_DAT; return "DAT"; }
+    if (m >= RESOURCE_ID_IPL) { rel = m - RESOURCE_ID_IPL; return "IPL"; }
+    if (m >= RESOURCE_ID_COL) { rel = m - RESOURCE_ID_COL; return "COL"; }
+    if (m >= RESOURCE_ID_TXD) { rel = m - RESOURCE_ID_TXD; return "TXD"; }
+    rel = m;
+    return "DFF";
+}
+
+void DumpStreamingState()
+{
+    static volatile int s_busy = 0;
+    if (s_busy) return;
+    s_busy = 1;
+
+    Log("---- STREAMING : archives (ms_files) ----");
+    for (int i = 0; i < (int)TOTAL_IMG_ARCHIVES; i++)
+    {
+        auto &f = CStreaming::ms_files[i];
+        if (f.m_szName[0])
+            Log("IMG[%d] '%.39s' handle=0x%08x notPlayerImg=%d", i, f.m_szName, (unsigned)f.m_StreamHandle, (int)f.m_bNotPlayerImg);
+    }
+
+    // Table des fichiers ouverts par CdStreamOpen (32 pointeurs) : un slot vide = archive non ouverte
+    auto **slots = reinterpret_cast<void **>(g_libGTASA + 0x8E41C8);
+    for (int i = 0; i < 32; i++)
+        if (slots[i]) Log("slot de stream %d : fichier ouvert", i);
+
+    // Canaux du thread de streaming (CdStreamThread)
+    int nStreams = *reinterpret_cast<int *>(g_libGTASA + 0x8E4198);
+    auto *streams = *reinterpret_cast<uint8_t **>(g_libGTASA + 0x8E41A0);
+    Log("---- STREAMING : %d canaux de lecture ----", nStreams);
+    if (streams && nStreams > 0 && nStreams <= 8)
+    {
+        for (int i = 0; i < nStreams; i++)
+        {
+            uint8_t *st = streams + i * 0x30;
+            uint32_t sector = *reinterpret_cast<uint32_t *>(st + 0x00);
+            uint32_t count  = *reinterpret_cast<uint32_t *>(st + 0x04);
+            void *hFile     = *reinterpret_cast<void **>(st + 0x28);
+            Log("canal %d : secteur=0x%x nb_secteurs=%u hFile=%p", i, sector, count, hFile);
+            if (count == 0) continue;
+
+            int shown = 0;
+            for (int m = 0; m < (int)RESOURCE_ID_TOTAL && shown < 6; m++)
+            {
+                auto &info = CStreaming::GetInfo(m);
+                if (info.m_nCdSize == count && info.m_nCdPosn == sector)
+                {
+                    int rel = 0;
+                    const char *type = DiagResourceType(m, rel);
+                    Log("   -> ressource %d (%s #%d) imgId=%d etat=%d", m, type, rel, (int)info.m_nImgId, (int)info.m_nLoadState);
+                    shown++;
+                }
+            }
+        }
+    }
+    s_busy = 0;
 }

@@ -7,6 +7,8 @@
 
 #include "../vendor/raknet/SAMP/SAMPRPC.h"
 
+class CGangZonePool;
+
 typedef unsigned short PLAYERID;
 typedef unsigned short VEHICLEID;
 typedef unsigned short OBJECTID;
@@ -56,12 +58,13 @@ typedef unsigned short OBJECTID;
 #include "menupool.h"
 #include "playerbubblepool.h"
 #include "../gui/ClothesCustomization.h"
+#include <string>
 
 class CNetGame
 {
 public:
 	CNetGame(const char* szHostOrIp, int iPort,
-		const char* szPlayerName, const char* szPass);
+			 const char* szPlayerName, const char* szPass);
 	~CNetGame();
 
 	void Process();
@@ -111,30 +114,32 @@ public:
 	RakClientInterface* GetRakClient() { return m_pRakClient; }
 	CPlayerPool* GetPlayerPool() { return m_pPools->pPlayerPool; }
 	CVehiclePool* GetVehiclePool() { return m_pPools->pVehiclePool; }
+	CObjectPool* GetObjectPool() { return m_pPools->pObjectPool; }
+	CMenuPool* GetMenuPool() { return m_pPools->pMenuPool; }
+	C3DTextLabelPool* GetTextLabelPool() { return m_pPools->pTextLabelPool; }
+	CActorPool* GetActorPool() { return m_pPools->pActorPool; }
+	CTextDrawPool* GetTextDrawPool() { return m_pPools->pTextDrawPool; }
 	CGangZonePool* GetGangZonePool() { return m_pPools->pGangZonePool; }
 	CPickupPool* GetPickupPool() { return m_pPools->pPickupPool; }
-	CObjectPool* GetObjectPool() { return m_pPools->pObjectPool; }
-	C3DTextLabelPool* GetTextLabelPool() { return m_pPools->pTextLabelPool; }
-	CTextDrawPool* GetTextDrawPool() { return m_pPools->pTextDrawPool; }
-	CActorPool* GetActorPool() { return m_pPools->pActorPool; }
-	CMenuPool* GetMenuPool() { return m_pPools->pMenuPool; }
 	CPlayerBubblePool* GetPlayerBubblePool() { return m_pPools->pPlayerBubblePool; }
 
 	void SendDialogResponse(uint16_t wDialogID, uint8_t byteButtonID, uint16_t wListBoxItem, const char* szInput);
 	void SendChatMessage(const char* szMsg);
 	void SendChatCommand(const char* szMsg);
 
-	// [Crestwood] creation de personnage / vetements (packet 253, identique au client 64 bits)
-	void SendCharCreateRequest(uint8_t gender, const char* name, const char* lastName, uint8_t day, uint8_t month, uint16_t year);
-	void SendCharSave(const ClothesLook& look);
-	void SendCharSkinRequest(uint16_t skinId);
-	void SendCharSpawnRequest();
-
 	void SendPrevClass();
 	void SendSpawn();
 	void SendNextClass();
 
-    void Packet_CustomRPC(Packet *p);
+	void Packet_CustomRPC(Packet *p);
+
+	// Criacao de personagem / clothes (packet 253)
+	void Packet_CharacterCreator(Packet *p);
+	void SendCharCreateRequest(uint8_t gender, const char* name, const char* lastName,
+			uint8_t day, uint8_t month, uint16_t year);
+	void SendCharSave(const ClothesLook& look);
+	void SendCharSpawnRequest();
+	void SendCharSkinRequest(uint16_t skinId);
 
 private:
 	void InitializePools();
@@ -160,7 +165,6 @@ private:
 	void Packet_BulletSync(Packet* pkt);
 	void Packet_MarkerSync(Packet* pkt);
 	void Packet_TrailerSync(Packet *pkt);
-	void Packet_CharacterCreator(Packet *p);
 
 	/* voice */
 	void Packet_VoiceChannelOpenReply(Packet* pkt);
@@ -186,16 +190,16 @@ private:
 	struct NET_POOLS
 	{
 		CPlayerPool			*pPlayerPool;
-		CVehiclePool		*pVehiclePool;
-		CGangZonePool		*pGangZonePool;
 		CPickupPool			*pPickupPool;
-		CObjectPool			*pObjectPool;
+		CGangZonePool		*pGangZonePool;
+		CVehiclePool		*pVehiclePool;
 		C3DTextLabelPool	*pTextLabelPool;
-		CTextDrawPool		*pTextDrawPool;
 		CActorPool			*pActorPool;
+		CTextDrawPool		*pTextDrawPool;
 		CMenuPool			*pMenuPool;
 		CPlayerBubblePool	*pPlayerBubblePool;
+		CObjectPool			*pObjectPool;
 	} *m_pPools;
 
-    void Packet_UnoccupiedSync(Packet *pkt);
+	void Packet_UnoccupiedSync(Packet *pkt);
 };

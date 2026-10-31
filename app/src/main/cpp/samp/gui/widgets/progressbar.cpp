@@ -1,4 +1,4 @@
-#include "../gui.h"
+#include "gui/gui.h"
 
 ProgressBar::ProgressBar(const ImColor& color_empty, const ImColor& color_filled, bool border)
 {

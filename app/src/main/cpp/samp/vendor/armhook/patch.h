@@ -44,8 +44,6 @@ extern "C" bool MSHookFunction(void* symbol, void* replace, void** result);
 class CHook {
 public:
     static inline void* lib;
-    // [Crestwood] moteur 2.10 "libGTASA.so" en 32 ET 64 bits (structure CAMPINA)
-    static inline const char* GameLibName = "libGTASA.so";
 
 public:
 
@@ -67,8 +65,7 @@ public:
     }
 
     static void InitHookStuff() {
-        lib = dlopen("libGTASA.so", RTLD_LAZY);
-        GameLibName = "libGTASA.so";
+        lib = dlopen("libGame.so", RTLD_LAZY);
     }
 
     // [Crestwood] Taille de page REELLE (4 Ko ou 16 Ko : Android 15+ / appareils recents peuvent tourner en 16 Ko).
@@ -198,7 +195,7 @@ public:
 
         auto res = (uintptr_t)dlsym(lib, sym);
         if(res == 0) {
-            FLog("[ERROR]: Failed to search for libraries: %s", sym);
+            Log("[ERROR]: Failed to search for libraries: %s", sym);
             exit(0);
             return 0;
         }
@@ -235,7 +232,7 @@ public:
         if (it == addr_map.end()) {
             addr = (uintptr_t)dlsym(lib, sym);
             if (addr == 0) {
-                FLog("[ERROR]: Function not found: %s", sym);
+                Log("[ERROR]: Function not found: %s", sym);
                 exit(0);
             }
             addr_map[sym] = addr;
@@ -267,7 +264,7 @@ public:
     static void InlineHook(const char* sym, Func func, Orig orig)
     {
         shadowhook_hook_sym_name(
-                GameLibName,
+                "libGame.so",
                 sym,
                 (void *)func,
                 (void **)orig);

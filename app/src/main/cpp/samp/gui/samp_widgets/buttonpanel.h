@@ -3,12 +3,17 @@
 class ButtonPanel : public Layout
 {
 public:
-	ButtonPanel();
+    ButtonPanel();
 
-	CButton* m_bH;
+    void performLayout() override;
+
+    CButton* m_bH;
+    OButton* m_bOpen;
+    Button* m_bTab;
+    Button* m_bAlt;
+    Button* m_bSV;
+
 private:
-	Button* m_bAlt;
-	Button* m_bY;
-	Button* m_bN;
-
+    Button* m_bY;
+    Button* m_bN;
 };

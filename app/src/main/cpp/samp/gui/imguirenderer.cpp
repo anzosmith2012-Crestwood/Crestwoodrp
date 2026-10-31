@@ -13,16 +13,15 @@ void ImGuiRenderer::drawLine(const ImVec2& a, const ImVec2& b, const ImColor& co
 	m_drawList->AddLine(a, b, color, thickness);
 }
 
-void ImGuiRenderer::drawRect(const ImVec2& a, const ImVec2& b, const ImColor& color, bool fill, float thickness)
+void ImGuiRenderer::drawRect(const ImVec2& a, const ImVec2& b, const ImColor& color, bool fill, float radius, float thickness)
 {
-	fill ? m_drawList->AddRectFilled(a, b, color) :
-		m_drawList->AddRect(a, b, color, 0.0f, 15, thickness);
+    if (fill)
+        m_drawList->AddRectFilled(a, b, color, radius);
+    else
+        m_drawList->AddRect(a, b, color, radius, 0, thickness);
 }
 
-void ImGuiRenderer::drawRectRounded(const ImVec2& a, const ImVec2& b, const ImColor& color, float radius)
-{
-	m_drawList->AddRectFilled(a, b, color, radius);
-}
+
 
 void ImGuiRenderer::drawRectFilledMulticolor(const ImVec2& a, const ImVec2& b,
 	const ImColor& col_upr_left, const ImColor& col_upr_right,
@@ -190,7 +189,7 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 		{
 			if (text_cur != text_start)
 			{
-				// текст до колор-кода
+				// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅ
 				ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);
 				cur_size.x += sz.x;
 				if (cur_size.y == 0.0f) cur_size.y = sz.y;
@@ -203,13 +202,13 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 		{
 			if (text_cur != text_start)
 			{
-				// текст до \n
+				// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ \n
 				ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);
 				cur_size.x += sz.x;
 				if (cur_size.y == 0.0f) cur_size.y = sz.y;
 			}
 
-			// обновляем text_size
+			// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ text_size
 			text_size.x = ImMax(text_size.x, cur_size.x);
 			cur_size.y += font_size;
 			cur_size.x = 0.0f;
@@ -220,7 +219,7 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 		{
 			if (text_cur != text_start)
 			{
-				// текст до \t
+				// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ \t
 				ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);
 				cur_size.x += sz.x;
 				if (cur_size.y == 0.0f) cur_size.y = sz.y;
@@ -235,7 +234,7 @@ ImVec2 ImGuiRenderer::calculateTextSize(const std::string& text, float font_size
 
 	if (text_cur != text_start)
 	{
-		// текст без форматирования
+		// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);
 		cur_size.x += sz.x;
 		if (cur_size.y == 0.0f) cur_size.y = sz.y;

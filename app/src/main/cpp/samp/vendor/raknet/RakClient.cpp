@@ -39,6 +39,7 @@ RakClient::RakClient()
 RakClient::~RakClient()
 {}
 
+#include "../../CServerManager.h"
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: 'depreciated' : unreferenced formal parameter
 #endif

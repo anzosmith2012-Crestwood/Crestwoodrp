@@ -6,9 +6,12 @@ include_directories(
 
 find_package(shadowhook REQUIRED CONFIG)
 add_subdirectory(opus)
-# Un seul client natif pour les deux architectures (meme structure que CAMPINA) :
-# moteur GTA SA 2.10 (libGTASA.so) en armeabi-v7a ET en arm64-v8a.
-# Les offsets 32/64 bits sont choisis par VER_x32 (defini dans samp/CMakeLists.txt).
-add_subdirectory(samp)
+# arm64-v8a : client Crestwood (moteur 2.11, libGame.so)
+# armeabi-v7a : client 32 bits base kuzian (moteur 2.10, libGTASA.so + classes Java Nv/Wardrum), voir samp32/
+if(${ANDROID_ABI} STREQUAL "armeabi-v7a")
+    add_subdirectory(samp32)
+else()
+    add_subdirectory(samp)
+endif()
 
 target_compile_options(opus PRIVATE -O3)

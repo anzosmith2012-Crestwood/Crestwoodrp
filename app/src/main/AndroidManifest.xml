@@ -76,7 +76,34 @@
             </intent-filter>
         </activity>
 
-        <!-- Client du jeu : un seul pour armeabi-v7a ET arm64-v8a (moteur 2.10, libGTASA.so) -->
+        <activity
+            android:theme="@style/GameActivity"
+            android:name="com.rockstargames.gtasa.DownloaderActivity"
+            android:exported="true"
+            android:screenOrientation="userLandscape"
+            android:resizeableActivity="false">
+        </activity>
+
+        <activity
+            android:theme="@style/GameActivity"
+            android:name="com.rockstargames.gtasa.GameActivity"
+            android:launchMode="singleTask"
+            android:screenOrientation="userLandscape"
+            android:configChanges="fontScale|layoutDirection|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|keyboardHidden|keyboard|locale"
+            android:documentLaunchMode="never"
+            android:exported="true"
+            android:resizeableActivity="false" />
+
+        <activity
+            android:name="com.gta.game.SAMP"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.Crestwood.Game"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustPan"
+            android:exported="true" />
+
+        <!-- Client 32 bits (armeabi-v7a) : moteur 2.10 -->
         <activity
             android:name="com.gta.game32.SAMP"
             android:screenOrientation="landscape"

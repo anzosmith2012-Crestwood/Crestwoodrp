@@ -312,12 +312,14 @@ public class MainActivity extends AppCompatActivity {
             writeServerSettings(nickname);
             startButton.setEnabled(false);
             startButton.setText("...");
-            // Un seul client (meme structure que CAMPINA) : moteur 2.10 (libGTASA.so) en 32 ET en 64 bits.
-            Class<?> gameClass = com.gta.game32.SAMP.class;
-            com.gta.game32.CrashLog.bind(this);
-            com.gta.game32.CrashLog.startSession("launcher");
-            com.gta.game32.CrashLog.log("Lancement du client " + (android.os.Process.is64Bit() ? "64" : "32")
-                    + " bits, donnees : " + DataInstaller.getTargetDirectory(this));
+            // 64 bits : moteur 2.11 (com.gta.game.SAMP, libGame.so) ; 32 bits : moteur 2.10 (com.gta.game32.SAMP, libGTASA.so)
+            // (essai du moteur 2.10 en 64 bits abandonne le 31/10 : incompatible avec la data 2.11)
+            Class<?> gameClass = android.os.Process.is64Bit() ? com.gta.game.SAMP.class : com.gta.game32.SAMP.class;
+            if (!android.os.Process.is64Bit()) {
+                com.gta.game32.CrashLog.bind(this);
+                com.gta.game32.CrashLog.startSession("launcher");
+                com.gta.game32.CrashLog.log("Lancement du client 32 bits, donnees : " + DataInstaller.getTargetDirectory(this));
+            }
             Intent gameIntent = new Intent(this, gameClass);
             gameIntent.putExtra("nickname", nickname);
             gameIntent.putExtra("server_host", SERVER_HOST);

@@ -9,16 +9,17 @@ extern CGame *pGame;
 
 CSettings::CSettings()
 {
-	FLog("Loading settings..");	
+	Log("Loading settings..");	
 
-	char buff[0x7F];
-	sprintf(buff, "%sSAMP/settings.ini", g_pszStorage);
+	char buff[512];
+	const char* storage = (g_pszStorage && g_pszStorage[0]) ? g_pszStorage : "/storage/emulated/0/data/";
+	snprintf(buff, sizeof(buff), "%sSAMP/settings.ini", storage);
 
 	INIReader reader(buff);
 
 	if(reader.ParseError() < 0)
 	{
-		FLog("Error: can't load %s", buff);
+		Log("Error: can't load %s", buff);
 		std::terminate();
 		return;
 	}
@@ -28,13 +29,13 @@ CSettings::CSettings()
 	sprintf(buff, "__android_%d%d", rand() % 1000, rand() % 1000);
 	length = reader.Get("client", "name", buff).copy(m_Settings.szNickName, 24);
 	m_Settings.szNickName[length] = '\0';
-	length = reader.Get("client", "host", "127.0.0.1").copy(m_Settings.szHost, MAX_SETTINGS_STRING);
+	length = reader.Get("client", "host", "51.38.205.167").copy(m_Settings.szHost, MAX_SETTINGS_STRING);
 	m_Settings.szHost[length] = '\0';
 	length = reader.Get("client", "password", "").copy(m_Settings.szPassword, MAX_SETTINGS_STRING);
 	m_Settings.szPassword[length] = '\0';
     length = reader.Get("client", "version", "0.3.7").copy(m_Settings.szVersion, MAX_SETTINGS_STRING);
     m_Settings.szVersion[length] = '\0';
-	m_Settings.iPort = reader.GetInteger("client", "port", 7777);
+	m_Settings.iPort = reader.GetInteger("client", "port", 15118);
     m_Settings.bAutoAim = reader.GetBoolean("client", "autoaim", false);
 
 	// debug
@@ -42,7 +43,7 @@ CSettings::CSettings()
 	m_Settings.bOnline = reader.GetBoolean("debug", "online", true);
 
 	// gui
-	length = reader.Get("gui", "Font", "arial.ttf").copy(m_Settings.szFont, MAX_SETTINGS_STRING);
+	length = reader.Get("gui", "Font", "arial.ttf").copy(m_Settings.szFont, sizeof(m_Settings.szFont) - 1);
 	m_Settings.szFont[length] = '\0';
 	m_Settings.fFontSize = reader.GetReal("gui", "FontSize", 30.0f);
 	m_Settings.iFontOutline = reader.GetInteger("gui", "FontOutline", 2);
@@ -76,7 +77,7 @@ CSettings::CSettings()
 
 	m_Settings.iDialog = reader.GetBoolean("gui", "Dialog", true);
 
-	m_Settings.bVoiceChatEnable = reader.GetBoolean("gui", "VoiceChatEnable", true);
+	m_Settings.bVoiceChatEnable = reader.GetBoolean("gui", "VoiceChatEnable", false);
 	m_Settings.iVoiceChatKey = reader.GetInteger("gui", "VoiceChatKey", 66);
 	m_Settings.fVoiceChatSize = reader.GetReal("gui", "VoiceChatSize", 30.0f);
 	m_Settings.fVoiceChatPosX = reader.GetReal("gui", "VoiceChatPosX", 1520.0f);
@@ -93,7 +94,7 @@ CSettings::CSettings()
 	m_Settings.iRadarRect = reader.GetBoolean("gui", "radarrect", false);
 	m_Settings.iSkyBox = reader.GetBoolean("gui", "skybox", false);
 	m_Settings.iSnow = reader.GetBoolean("gui", "snow", false);
-	FLog("Settings loaded.");
+	Log("Settings loaded.");
 }
 
 const stSettings& CSettings::GetReadOnly()

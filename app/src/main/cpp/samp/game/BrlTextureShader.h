@@ -27,7 +27,7 @@ enum class BrlShaderTargetType : uint8_t
 class BrlTextureShader
 {
 public:
-    // [v14] texture de l'APK (chemin sous assets/, ex. "models/lspd/tex/x.jpg"), gardee en memoire pour toujours
+    // texture de l'APK (chemin sous assets/, ex. "models/buttons/car.png"), gardee en memoire
     static RwTexture* GetApkTexture(const std::string& path);
     // Verifica se a textura existe no cache de texturas do jogo (mobile).
     static bool HasTexture(const std::string& textureName);

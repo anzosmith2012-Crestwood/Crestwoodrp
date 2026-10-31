@@ -5,12 +5,16 @@ set(CMAKE_CXX_STANDARD 20)
 
 if(${ANDROID_ABI} STREQUAL "armeabi-v7a")
     add_definitions(-DVER_x32=true)
+    set(GLOSSHOOK_ABI "ARM")
+    add_definitions(-DHAS_CEF=1)
 elseif(${ANDROID_ABI} STREQUAL "arm64-v8a")
     add_definitions(-DVER_x32=false)
+    set(GLOSSHOOK_ABI "ARM64")
+    # libSAMPMobileCef.a n'existe qu'en ARM 32-bit (ELF32), pas de variante arm64.
+    # On désactive le module CEF pour cet ABI plutôt que de faire planter le lien.
 endif()
 
-# Add source files
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/*.c*
         ${CMAKE_CURRENT_LIST_DIR}/**/*.c*
         ${CMAKE_CURRENT_LIST_DIR}/**/**/*.c*
@@ -21,14 +25,14 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_LIST_DIR}/**/**/**/**/**/**/**/*.c*
         ${CMAKE_CURRENT_LIST_DIR}/**/**/**/**/**/**/**/**/*.c*
         ${CMAKE_CURRENT_LIST_DIR}/**/**/**/**/**/**/**/**/**/*.c*
-        )
+)
+
 
 # Ignore les copies "fichier(1).cpp" / "fichier (2).h" créées par un copier-coller ou un
 # téléchargement : elles définissent les mêmes symboles et provoquent "duplicate symbol" au link.
 list(FILTER SOURCES EXCLUDE REGEX "[ ]?\\([0-9]+\\)\\.[^/]*$")
 list(REMOVE_DUPLICATES SOURCES)
 
-# Add include directories
 include_directories(
         ${CMAKE_CURRENT_LIST_DIR}
         ${CMAKE_CURRENT_LIST_DIR}/util/
@@ -39,14 +43,32 @@ include_directories(
         ${CMAKE_CURRENT_LIST_DIR}/game/Core/
 )
 
-# Opus
-#add_library(libopus STATIC IMPORTED)
-#set_target_properties(libopus PROPERTIES IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/vendor/opus/libopus.a)
-
 add_library(samp SHARED ${SOURCES})
-target_link_libraries(samp log EGL GLESv3 opus shadowhook::shadowhook ${CMAKE_CURRENT_SOURCE_DIR}/vendor/bass/libs/${ANDROID_ABI}/libbass.so)
+target_link_libraries(samp
+        log
+        android
+        EGL
+        GLESv3
+        opus
+        shadowhook::shadowhook
+        ${CMAKE_CURRENT_SOURCE_DIR}/vendor/bass/libs/${ANDROID_ABI}/libbass.so
+        ${CMAKE_CURRENT_SOURCE_DIR}/vendor/bass/libs/${ANDROID_ABI}/libbass_ssl.so
+        ${CMAKE_CURRENT_SOURCE_DIR}/vendor/GlossHook/libs/${GLOSSHOOK_ABI}/libGlossHook.a
+        ${CMAKE_CURRENT_SOURCE_DIR}/vendor/GlossHook/libs/${GLOSSHOOK_ABI}/libGlossHook.so
+)
 
-# Set compilation flags
-#
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -s -g -fvisibility=hidden -pthread -Wall -O3 -fexceptions")
+if(${ANDROID_ABI} STREQUAL "armeabi-v7a")
+    add_library(SAMPMobileCef STATIC IMPORTED)
+    set_target_properties(SAMPMobileCef PROPERTIES
+            IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/vendor/cef/libSAMPMobileCef.a
+    )
+    target_link_libraries(samp SAMPMobileCef)
+endif()
+
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -s -g -fvisibility=hidden -pthread -Wall -O3 -fexceptions -fstack-protector-strong")
+target_compile_options(samp PRIVATE
+        $<$<CONFIG:Debug>:-fvisibility=default>
+        $<$<CONFIG:Release>:-fvisibility=hidden>
+)
+target_link_options(samp PRIVATE "-Wl,-z,max-page-size=16384")
 

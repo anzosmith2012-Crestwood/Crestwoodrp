@@ -299,7 +299,7 @@ std::vector<CPedGTA*> ReleasePedsUsingModel(int modelId) {
         ped->m_apBones.fill(nullptr);
     }
     if (!released.empty()) {
-        FLog("CharacterModelLoader: released %zu ped instance(s) for model %d replacement",
+        Log("CharacterModelLoader: released %zu ped instance(s) for model %d replacement",
             released.size(), modelId);
     }
     return released;
@@ -320,11 +320,11 @@ void RecreateReleasedPeds(const std::vector<CPedGTA*>& released, int modelId) {
         if (ped->m_pRwObject) {
             ++recreated;
         } else {
-            FLog("CharacterModelLoader: failed to recreate ped %p for model %d", ped, modelId);
+            Log("CharacterModelLoader: failed to recreate ped %p for model %d", ped, modelId);
         }
     }
     if (!released.empty()) {
-        FLog("CharacterModelLoader: recreated %zu/%zu ped instance(s) for model %d",
+        Log("CharacterModelLoader: recreated %zu/%zu ped instance(s) for model %d",
             recreated, released.size(), modelId);
     }
 }
@@ -447,7 +447,7 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
         if (MergeTxdFileIntoDict(path, dict, txdErr)) {
             ++mergedTxd;
         } else {
-            FLog("CharacterModelLoader: txd '%s' skipped: %s", file.c_str(), txdErr.c_str());
+            Log("CharacterModelLoader: txd '%s' skipped: %s", file.c_str(), txdErr.c_str());
         }
     }
 
@@ -491,7 +491,7 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     snprintf(msg, sizeof(msg), "model %d ready: %zu/%zu txd merged, dff '%s'", modelId, mergedTxd,
              txdFiles.size(), dffFile.c_str());
     err = msg;
-    FLog("CharacterModelLoader: %s", msg);
+    Log("CharacterModelLoader: %s", msg);
     return true;
 }
 
@@ -516,178 +516,5 @@ void SouthModelLoader::Shutdown() {
     s_models.clear();
 }
 
-// [v14] objets de l'APK (LSPD, JBL) : includes supplementaires
-#include "game/Collision/ColModel.h"
-#include "game/BrlTextureShader.h"
-#include "game/game.h"
-
-bool SouthModelLoader::PreloadBodies() {
-    // [fix] AVANT : nouvel essai toutes les 1,5 s SANS FIN, et chaque essai bloquait le thread de rendu
-    // 2 x 3 s (TryLoadModel) -> jeu fige puis plantage du pilote graphique. MAINTENANT : non bloquant,
-    // 20 essais maximum (~30 s), puis abandon propre (les objets d'origine restent).
-    // [31/10] LSPD (1862) et JBL (2226) de l'APK RETIRES a la demande d'Anzo (plantages au chargement).
-    // Plus aucun modele d'objet n'est remplace : on ne touche plus au streaming au demarrage.
-    return true;
-    static bool s_done = false;
-    static uint32_t s_next = 0;
-    static int s_tries = 0;
-    if (s_done) return true;
-    const uint32_t now = GetTickCount();
-    if (now < s_next) return false;
-    s_next = now + 1500;
-    if (PreloadObjects()) { s_done = true; return true; }
-    if (++s_tries >= 20) {
-        s_done = true;
-        FLog("[models] abandon du remplacement des objets APK apres %d essais (modeles d'origine gardes)", s_tries);
-    }
-    return s_done;
-}
-
-// ============================================================
-// [v14] Modeles d'OBJETS remplaces depuis l'APK (assets/models/<nom>/model.dff|txd|col),
-// une fois au demarrage, avant que le serveur ne cree le moindre objet (comme engineReplaceModel
-// + engineReplaceCOL de MTA). Utilise pour le batiment du nouveau LSPD (modele 1862).
-// ============================================================
-namespace {
-struct CwObjModel { int id; const char* asset; float drawDist; };
-const CwObjModel kCwObjModels[] = {
-    { 1862, "lspd", 1000.0f },   // LSPD Unity Station (Atlas Studio)
-    { 2226, "jbl", 150.0f },     // enceinte JBL (objet de l'inventaire)
-};
-std::unordered_map<int, bool> s_objDone;
-
-bool PrepareAssetDir(const char* asset, char* out, size_t outSize) {
-    if (!pJavaWrapper || !javaVM || !asset || !out) return false;
-    JNIEnv* env = nullptr;
-    if (javaVM->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK || !env) return false;
-    jclass cls = env->GetObjectClass(pJavaWrapper->activity);
-    const auto method = cls ? env->GetMethodID(cls, "prepareCustomModel", "(Ljava/lang/String;)Ljava/lang/String;") : nullptr;
-    if (env->ExceptionCheck()) env->ExceptionClear();
-    if (!method) { if (cls) env->DeleteLocalRef(cls); return false; }
-    jstring a = env->NewStringUTF(asset);
-    auto path = static_cast<jstring>(env->CallObjectMethod(pJavaWrapper->activity, method, a));
-    env->DeleteLocalRef(a); env->DeleteLocalRef(cls);
-    if (env->ExceptionCheck()) { env->ExceptionClear(); if (path) env->DeleteLocalRef(path); return false; }
-    if (!path) return false;
-    const char* chars = env->GetStringUTFChars(path, nullptr);
-    if (!chars) { env->DeleteLocalRef(path); return false; }
-    const int length = snprintf(out, outSize, "%s/", chars);
-    env->ReleaseStringUTFChars(path, chars); env->DeleteLocalRef(path);
-    return length > 0 && static_cast<size_t>(length) < outSize;
-}
-
-RpAtomic* FirstAtomicCB(RpAtomic* atomic, void* data) {
-    auto** out = static_cast<RpAtomic**>(data);
-    if (!*out) *out = atomic;
-    return atomic;
-}
-
-bool LoadColInto(const char* path, CBaseModelInfo* mi, std::string& err) {
-    std::vector<uint8_t> blob;
-    if (!ReadEntireFile(path, blob, err)) return false;
-    if (blob.size() < 40) { err = "col trop petit"; return false; }
-    const uint32 size = (uint32)blob[4] | ((uint32)blob[5] << 8) | ((uint32)blob[6] << 16) | ((uint32)blob[7] << 24);
-    if (size < 24 || size + 8 > blob.size()) { err = "col : taille invalide"; return false; }
-    const char* fourcc = reinterpret_cast<const char*>(blob.data());
-    const char* sym = nullptr;
-    if (!strncmp(fourcc, "COL3", 4)) sym = "_ZN11CFileLoader22LoadCollisionModelVer3EPhjR9CColModelPKc";
-    else if (!strncmp(fourcc, "COL2", 4)) sym = "_ZN11CFileLoader22LoadCollisionModelVer2EPhjR9CColModelPKc";
-    else if (!strncmp(fourcc, "COL4", 4)) sym = "_ZN11CFileLoader22LoadCollisionModelVer4EPhjR9CColModelPKc";
-    if (!sym) { err = "col : format non gere (COLL)"; return false; }
-#if VER_x32
-    void* mem = CHook::CallFunction<void*>("_ZN9CColModelnwEj", (uint32)sizeof(CColModel));
-#else
-    void* mem = CHook::CallFunction<void*>("_ZN9CColModelnwEm", (size_t)sizeof(CColModel));
-#endif
-    if (!mem) { err = "col : allocation impossible"; return false; }
-    CHook::CallFunction<void>("_ZN9CColModelC1Ev", mem);
-    auto* col = static_cast<CColModel*>(mem);
-    // le tampon doit vivre aussi longtemps que le jeu (le chargeur peut y faire reference)
-    auto* data = new uint8_t[size - 24];
-    memcpy(data, blob.data() + 32, size - 24);
-    CHook::CallFunction<void>(sym, data, (uint32)(size - 24), col, mi->m_modelName);
-    col->m_nColSlot = 0;   // slot "generique" : jamais decharge par le streaming des collisions
-    CHook::CallFunction<void>("_ZN14CBaseModelInfo11SetColModelEP9CColModelb", mi, col, true);
-    return true;
-}
-} // namespace
-
-bool SouthModelLoader::ReplaceObjectModel(int modelId, const char* asset, float drawDist, std::string& err) {
-    char dir[640];
-    if (!PrepareAssetDir(asset, dir, sizeof(dir))) { err = std::string("assets models/") + asset + " introuvables"; return false; }
-    // non bloquant : on demande le modele au streaming et on revient au prochain essai s'il n'est pas pret
-    if (!CStreaming::GetInfo(modelId).IsLoaded()) {
-        CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
-        err = "modele d'origine pas encore charge (attente du streaming)";
-        return false;
-    }
-    CStreaming::GetInfo(modelId).m_nFlags = (uint8)(CStreaming::GetInfo(modelId).m_nFlags | STREAMING_KEEP_IN_MEMORY | STREAMING_GAME_REQUIRED);
-    CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
-    if (!mi) { err = "pas de model info"; return false; }
-    if (mi->m_pRwObject && *reinterpret_cast<uint8_t*>(mi->m_pRwObject) != 1) { err = "ce modele n'est pas un objet simple (atomic)"; return false; }
-    // Textures : le TXD PC (D3D9) n'est pas lisible par le moteur mobile -> textures converties en
-    // PNG/JPG (assets/models/<nom>/tex) et posees materiau par materiau (materials.txt = 1 ligne par materiau).
-    char path[900];
-    CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(mi->m_nTxdIndex);
-    snprintf(path, sizeof(path), "%smodel.dff", dir);
-    std::string dffErr;
-    RpClump* clump = LoadDffFile(path, dffErr);
-    CTxdStore::PopCurrentTxd();
-    if (!clump) { err = "dff : " + dffErr; return false; }
-
-    RpAtomic* atomic = nullptr;
-    RpClumpForAllAtomics(clump, FirstAtomicCB, &atomic);
-    if (!atomic) { RpClumpDestroy(clump); err = "dff sans atomic"; return false; }
-    CHook::CallFunction<RpClump*>("_Z19RpClumpRemoveAtomicP7RpClumpP8RpAtomic", clump, atomic);
-    CHook::CallFunction<RpAtomic*>("_Z16RpAtomicSetFrameP8RpAtomicP7RwFrame", atomic, RwFrameCreate());
-    CHook::CallFunction<void>("_ZN18CVisibilityPlugins23SetAtomicRenderCallbackEP8RpAtomicPFS1_S1_E", atomic, nullptr);
-    // textures des materiaux (dans l'ordre du DFF)
-    int texOk = 0, texWanted = 0;
-    {
-        std::vector<uint8_t> list;
-        std::string lerr;
-        snprintf(path, sizeof(path), "%smaterials.txt", dir);
-        if (ReadEntireFile(path, list, lerr) && atomic->geometry && atomic->geometry->matList.materials) {
-            std::string all(list.begin(), list.end());
-            size_t pos = 0;
-            for (int i = 0; i < atomic->geometry->matList.numMaterials && pos <= all.size(); ++i) {
-                size_t end = all.find('\n', pos);
-                if (end == std::string::npos) end = all.size();
-                std::string file = all.substr(pos, end - pos);
-                pos = end + 1;
-                while (!file.empty() && (file.back() == '\r' || file.back() == ' ')) file.pop_back();
-                if (file.empty()) continue;
-                ++texWanted;
-                RwTexture* t = BrlTextureShader::GetApkTexture(std::string("models/") + asset + "/tex/" + file);
-                RpMaterial* mat = atomic->geometry->matList.materials[i];
-                if (t && mat) { mat->texture = t; ++texOk; }
-            }
-        }
-    }
-    CHook::CallFunction<void>("_ZN16CAtomicModelInfo9SetAtomicEP8RpAtomic", mi, atomic);
-    RpClumpDestroy(clump);
-    if (drawDist > 0.0f) mi->m_fDrawDistance = drawDist;
-
-    snprintf(path, sizeof(path), "%smodel.col", dir);
-    std::string colErr = "ok";
-    bool colOk = false;
-    if (FILE* probe = fopen(path, "rb")) { fclose(probe); colOk = LoadColInto(path, mi, colErr); }
-    else colErr = "absente (collision d'origine gardee)";
-    char msg[300];
-    snprintf(msg, sizeof(msg), "objet %d <- APK '%s' : textures %d/%d, dff ok, col %s", modelId, asset,
-             texOk, texWanted, colOk ? "ok" : colErr.c_str());
-    err = msg;
-    return true;
-}
-
-bool SouthModelLoader::PreloadObjects() {
-    bool all = true;
-    for (const auto& m : kCwObjModels) {
-        if (s_objDone[m.id]) continue;
-        std::string err;
-        if (ReplaceObjectModel(m.id, m.asset, m.drawDist, err)) { s_objDone[m.id] = true; FLog("[models] %s", err.c_str()); }
-        else { all = false; FLog("[models] objet %d (%s) : %s", m.id, m.asset, err.c_str()); }
-    }
-    return all;
-}
+// [31/10] LSPD (1862) et JBL (2226) MTA retires : plus aucun modele d'objet n'est remplace au demarrage.
+bool SouthModelLoader::PreloadBodies() { return true; }

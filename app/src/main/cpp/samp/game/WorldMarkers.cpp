@@ -45,7 +45,7 @@ namespace
     {
         CVector pos, scr;
         pos.x = x; pos.y = y; pos.z = z;
-        ((void (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x6E9DF8)))(&pos, &scr, 0, 0, 0, 0);
+        ((void (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x5F449C)))(&pos, &scr, 0, 0, 0, 0);
         if (scr.z < 0.5f) return false;   // derriere la camera
         out = ImVec2(scr.x, scr.y);
         depth = scr.z;
