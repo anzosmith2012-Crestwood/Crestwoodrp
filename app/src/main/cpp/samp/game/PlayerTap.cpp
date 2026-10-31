@@ -49,7 +49,7 @@ namespace
     bool ToScreen(CVector pos, float& sx, float& sy)
     {
         CVector out;
-        ((void (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x5F449C)))(&pos, &out, 0, 0, 0, 0);
+        ((void (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x6E9DF8)))(&pos, &out, 0, 0, 0, 0);
         if (out.z < 1.0f) return false;   // derriere la camera
         sx = out.x;
         sy = out.y;

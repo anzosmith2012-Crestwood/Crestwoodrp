@@ -1,5 +1,6 @@
 package com.gta.game32;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
@@ -63,7 +64,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     private AttachEdit mAttachEdit;
     private LoadingScreen mLoadingScreen;
+    // [WebView fluide] deux couches, comme CAMPINA : le HUD reste charge en permanence (hudMain) et les
+    // panneaux (banque, garage, admin...) s'ouvrent dans une 2e WebView (hudPanel) au-dessus.
+    // hudWebView = la couche active (celle qui recoit loadUrl / evaluateJavascript / modes tactiles).
     private HudWebView hudWebView;
+    private HudWebView hudMain;
+    private HudWebView hudPanel;
+    private String hudMainUrl;
+    private static final String HUD_PAGE = "file:///android_asset/hud/index.html";
     private EditText chatInput;
     private boolean configOpen;
     private boolean pharmacyOpen;
@@ -688,8 +696,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public void onResume() {
         Log.i(TAG, "**** onResume");
         super.onResume();
+        if (hudPanel != null) hudPanel.onResume();
+        if (hudMain != null) hudMain.onResume();
         if (hudWebView != null) {
-            hudWebView.onResume();
             hudWebView.setVisibility(View.VISIBLE);
             hudWebView.evaluateJavascript("window.HudBridge && HudBridge.setVisible(true)", null);
         }
@@ -700,7 +709,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         Log.i(TAG, "**** onPause");
         if (hudWebView != null) {
             hudWebView.evaluateJavascript("window.HudBridge && HudBridge.setVisible(false)", null);
-            hudWebView.onPause();
+            if (hudPanel != null) hudPanel.onPause();
+            if (hudMain != null) hudMain.onPause();
         }
         super.onPause();
     }
@@ -715,11 +725,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
         if (hudWebView != null) {
-            hudWebView.loadUrl("about:blank");
-            hudWebView.removeJavascriptInterface("AndroidHUD");
-            hudWebView.removeJavascriptInterface("AndroidClothes");
-            hudWebView.destroy();
-            hudWebView = null;
+            for (HudWebView v : new HudWebView[] { hudPanel, hudMain }) {
+                if (v == null) continue;
+                v.setMirror(null);
+                v.loadUrl("about:blank");
+                v.removeJavascriptInterface("AndroidHUD");
+                v.removeJavascriptInterface("AndroidClothes");
+                v.destroy();
+            }
+            hudWebView = null; hudMain = null; hudPanel = null;
         }
         super.onDestroy();
     }
@@ -775,8 +789,20 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private void initializeHudWebView() {
-        // [32] pas de layout game.xml : la WebView du HUD est creee ici, plein ecran, au-dessus du jeu
-        hudWebView = new HudWebView(this);
+        // [32] pas de layout game.xml : les WebView sont creees ici, plein ecran, au-dessus du jeu
+        hudMain = buildWebLayer();
+        hudPanel = buildWebLayer();
+        hudPanel.setMirror(hudMain);
+        hudPanel.setVisibility(View.GONE);
+        hudPanel.loadUrl("about:blank");   // prechauffe le moteur de rendu du panneau
+        hudWebView = hudMain;
+        navigate(HUD_PAGE);
+    }
+
+    /** Une couche WebView transparente, accelere materiellement, avec tous les ponts JS. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private HudWebView buildWebLayer() {
+        final HudWebView hudWebView = new HudWebView(this);
         addContentView(hudWebView, new FrameLayout.LayoutParams(-1, -1));
         hudWebView.setBackgroundColor(Color.TRANSPARENT);
         hudWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -794,7 +820,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         hudWebView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {
-                Log.i("HUD-JS", m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                // [fluide] seules les erreurs / avertissements JS vont dans le journal (avant : chaque console.log)
+                ConsoleMessage.MessageLevel lvl = m.messageLevel();
+                if (lvl == ConsoleMessage.MessageLevel.ERROR || lvl == ConsoleMessage.MessageLevel.WARNING) {
+                    Log.w("HUD-JS", m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                }
                 return true;
             }
         });
@@ -803,11 +833,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 Log.e(TAG, "[webview] processus de rendu perdu (crash=" + (detail != null && detail.didCrash()) + ")");
                 runOnUiThread(() -> {
                     rpOpen = false; rpReady = false; reportOpen = false; reportReady = false; configOpen = false;
-                    if (hudWebView != null) {
-                        hudWebView.setFullscreenPage(false);
-                        hudWebView.setPhonePage(false);
-                        hudWebView.loadUrl("file:///android_asset/hud/index.html");
-                    }
+                    // une WebView dont le moteur de rendu est mort n'est plus utilisable : on recree les deux couches
+                    rebuildWebLayers();
                 });
                 return true;
             }
@@ -938,7 +965,12 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         settings.setUseWideViewPort(false);
         // La musique de l'ecran de connexion doit pouvoir demarrer sans toucher l'ecran
         settings.setMediaPlaybackRequiresUserGesture(false);
-        hudWebView.addJavascriptInterface(new HudAndroidBridge(), "AndroidHUD");
+        // [fluide] taille de texte fixe (le zoom systeme cassait la mise en page) + moteur de rendu prioritaire
+        settings.setTextZoom(100);
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            hudWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
+        }
+        hudWebView.addJavascriptInterface(new HudAndroidBridge(hudWebView), "AndroidHUD");
         hudWebView.addJavascriptInterface(new SampAuthBridge(), "SampAuth");
         hudWebView.addJavascriptInterface(new SampInvBridge(), "SampInv");
         hudWebView.addJavascriptInterface(new SampAdminBridge(), "SampAdmin");
@@ -960,11 +992,77 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampNpcBridge(), "SampNpc");
         hudWebView.addJavascriptInterface(new SampPhoneBridge(), "SampPhone");
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
-        hudWebView.addJavascriptInterface(new SampHudBridge(), "SampHud");
+        hudWebView.addJavascriptInterface(new SampHudBridge(hudWebView), "SampHud");
         hudWebView.addJavascriptInterface(new SampBankBridge(), "SampBank");
-        hudWebView.addJavascriptInterface(new SampClothesBridge(), "AndroidClothes");
+        hudWebView.addJavascriptInterface(new SampClothesBridge(hudWebView), "AndroidClothes");
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/hud/index.html");
+        return hudWebView;
+    }
+
+    /**
+     * Navigation entre le HUD et les panneaux SANS recharger le HUD (avant : chaque fermeture de panneau
+     * rechargeait hud/index.html = ecran vide + minimap reconstruite = saccade).
+     */
+    private void navigate(String url) {
+        if (hudMain == null || url == null) return;
+        if (url.equals(HUD_PAGE)) {
+            boolean fromPanel = hudWebView != hudMain;
+            hudWebView = hudMain;
+            if (hudPanel != null && hudPanel.getVisibility() != View.GONE) {
+                hudPanel.setVisibility(View.GONE);
+                hudPanel.resetHudMode();
+                hudPanel.setTouchBounds(null);
+                hudPanel.loadUrl("about:blank");   // libere la page (musique, timers) ; le HUD reste intact
+            }
+            hudMain.resetHudMode();
+            hudMain.setVisibility(View.VISIBLE);
+            if (HUD_PAGE.equals(hudMainUrl)) {
+                if (fromPanel) onHudShownAgain();
+                return;
+            }
+            hudMainUrl = HUD_PAGE;
+            hudMain.loadUrl(HUD_PAGE);
+            return;
+        }
+        if (url.startsWith("about:")) { navigate(url); return; }
+        if (hudPanel == null) { hudMainUrl = url; hudMain.loadUrl(url); return; }
+        if (hudWebView == hudMain) {
+            // les modes (plein ecran, telephone, camera) viennent d'etre regles sur la couche HUD : on les deplace
+            hudPanel.copyModeFrom(hudMain);
+            hudMain.resetHudMode();
+        }
+        hudWebView = hudPanel;
+        hudPanel.setVisibility(View.VISIBLE);
+        hudPanel.loadUrl(url);
+        hudMain.setVisibility(View.INVISIBLE);   // reste charge (pas de rechargement a la fermeture)
+    }
+
+    private void rebuildWebLayers() {
+        if (isFinishing()) return;
+        for (HudWebView v : new HudWebView[] { hudPanel, hudMain }) {
+            if (v == null) continue;
+            try {
+                v.setMirror(null);
+                android.view.ViewParent parent = v.getParent();
+                if (parent instanceof android.view.ViewGroup) ((android.view.ViewGroup) parent).removeView(v);
+                v.destroy();
+            } catch (Throwable error) {
+                Log.e(TAG, "[webview] destruction", error);
+            }
+        }
+        hudWebView = null; hudMain = null; hudPanel = null; hudMainUrl = null;
+        initializeHudWebView();
+    }
+
+    /** Le HUD redevient visible apres un panneau : on lui renvoie l'etat qui a pu changer. */
+    private void onHudShownAgain() {
+        if (hudMain == null) return;
+        replayMapState();
+        final String hot = lastHotbarJson;
+        if (hot != null) hudMain.evaluateJavascript("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hot) + ")", null);
+        final String obj = lastObjJson;
+        if (obj != null) hudMain.evaluateJavascript("window.ObjTracker && ObjTracker.set(" + JSONObject.quote(obj) + ")", null);
+        hudMain.evaluateJavascript("window.HudBridge && HudBridge.setVisible && HudBridge.setVisible(true)", null);
     }
 
     private String payloadValue(String payload) {
@@ -1035,7 +1133,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setWheelOpen(false);
             hudWebView.setFullscreenPage(true);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/config/index.html?s=" + android.net.Uri.encode(gameSettingsJson()));
+            navigate("file:///android_asset/config/index.html?s=" + android.net.Uri.encode(gameSettingsJson()));
         });
     }
 
@@ -1048,7 +1146,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setPhonePage(false);
             hudWebView.setFullscreenPage(true);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/" + assetPath);
+            navigate("file:///android_asset/" + assetPath);
         });
     }
 
@@ -1062,7 +1160,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(true);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/phone/index.html");
+            navigate("file:///android_asset/phone/index.html");
         });
     }
 
@@ -1078,7 +1176,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(true);
             hudWebView.setVisibility(View.VISIBLE);
             String url = "file:///android_asset/pharmacy/index.html?balance=" + Math.max(0, balance) + "&hunger=" + Math.max(0, hunger) + "&thirst=" + Math.max(0, thirst);
-            hudWebView.loadUrl(url);
+            navigate(url);
         });
     }
 
@@ -1088,7 +1186,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             pharmacyOpen = false;
             hudWebView.setFullscreenPage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             sendChatInput("/farmclose");
         });
     }
@@ -1128,7 +1226,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/inventory/index.html");
+        navigate("file:///android_asset/inventory/index.html");
         if (invWatchdog != null) authHandler.removeCallbacks(invWatchdog);
         invWatchdog = () -> {
             if (invOpen && !invReady) {
@@ -1151,7 +1249,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/invact close x 0");
         });
     }
@@ -1243,7 +1341,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/admin/index.html");
+        navigate("file:///android_asset/admin/index.html");
         if (adminWatchdog != null) authHandler.removeCallbacks(adminWatchdog);
         adminWatchdog = () -> {
             if (adminOpen && !adminReady) {
@@ -1266,7 +1364,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/adminact close 0");
         });
     }
@@ -1337,7 +1435,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/police/index.html");
+        navigate("file:///android_asset/police/index.html");
         if (policeWatchdog != null) authHandler.removeCallbacks(policeWatchdog);
         policeWatchdog = () -> {
             if (policeOpen && !policeReady) {
@@ -1360,7 +1458,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/policeact close");
         });
     }
@@ -1517,7 +1615,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/report/index.html");
+        navigate("file:///android_asset/report/index.html");
         if (reportWatchdog != null) authHandler.removeCallbacks(reportWatchdog);
         reportWatchdog = () -> {
             if (reportOpen && !reportReady) {
@@ -1541,7 +1639,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/repact hide");
         });
     }
@@ -1655,7 +1753,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/shop/index.html");
+        navigate("file:///android_asset/shop/index.html");
         if (shopWatchdog != null) authHandler.removeCallbacks(shopWatchdog);
         shopWatchdog = () -> {
             if (shopOpen && !shopReady) {
@@ -1678,7 +1776,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/shopact close");
         });
     }
@@ -1744,7 +1842,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/jbl/index.html");
+        navigate("file:///android_asset/jbl/index.html");
         if (jblWatchdog != null) authHandler.removeCallbacks(jblWatchdog);
         jblWatchdog = () -> { if (jblOpen && !jblReady) closeJblPage(true); };
         authHandler.postDelayed(jblWatchdog, 5000);
@@ -1763,7 +1861,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/jblact close");
         });
     }
@@ -1830,7 +1928,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/mapadmin/index.html");
+        navigate("file:///android_asset/mapadmin/index.html");
         if (mapsWatchdog != null) authHandler.removeCallbacks(mapsWatchdog);
         mapsWatchdog = () -> { if (mapsOpen && !mapsReady) closeMapsPage(true); };
         authHandler.postDelayed(mapsWatchdog, 5000);
@@ -1848,7 +1946,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/mapact close");
         });
     }
@@ -1920,7 +2018,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/svc/index.html");
+        navigate("file:///android_asset/svc/index.html");
         if (svcWatchdog != null) authHandler.removeCallbacks(svcWatchdog);
         svcWatchdog = () -> { if (svcOpen && !svcReady) closeSvcPage(true); };
         authHandler.postDelayed(svcWatchdog, 5000);
@@ -1938,7 +2036,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/svcact close");
         });
     }
@@ -2002,7 +2100,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/ui/index.html");
+        navigate("file:///android_asset/ui/index.html");
         if (uiWatchdog != null) authHandler.removeCallbacks(uiWatchdog);
         uiWatchdog = () -> {
             if (uiOpen && !uiReady) {
@@ -2025,7 +2123,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/uiact close");
         });
     }
@@ -2093,7 +2191,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/gov/index.html");
+        navigate("file:///android_asset/gov/index.html");
         if (govWatchdog != null) authHandler.removeCallbacks(govWatchdog);
         govWatchdog = () -> {
             if (govOpen && !govReady) {
@@ -2119,7 +2217,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/govact close");
         });
     }
@@ -2334,7 +2432,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/rp/index.html");
+        navigate("file:///android_asset/rp/index.html");
         if (rpWatchdog != null) authHandler.removeCallbacks(rpWatchdog);
         rpWatchdog = () -> {
             if (rpOpen && !rpReady) {
@@ -2364,7 +2462,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/rpact close");
         });
     }
@@ -2403,7 +2501,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/npc/index.html");
+        navigate("file:///android_asset/npc/index.html");
         // Securite : si la page ne s'affiche pas, on rend la main au joueur (sinon il resterait fige).
         authHandler.postDelayed(() -> {
             if (npcOpen && !npcReady) {
@@ -2426,7 +2524,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 hudWebView.setFullscreenPage(false);
                 hudWebView.setPhonePage(false);
                 hudWebView.setVisibility(View.VISIBLE);
-                hudWebView.loadUrl("file:///android_asset/hud/index.html");
+                navigate("file:///android_asset/hud/index.html");
             }
             if (notifyServer && wasOpen) sendHudCommand("/npcact close");
         });
@@ -2446,7 +2544,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 if (hudWebView != null && curUrl != null && curUrl.endsWith("npc/index.html")) {
                     configOpen = false;
                     hudWebView.setFullscreenPage(false);
-                    hudWebView.loadUrl("file:///android_asset/hud/index.html");
+                    navigate("file:///android_asset/hud/index.html");
                 }
                 sendHudCommand(cmd);
             });
@@ -2598,7 +2696,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/faction/index.html");
+        navigate("file:///android_asset/faction/index.html");
         if (facWatchdog != null) authHandler.removeCallbacks(facWatchdog);
         facWatchdog = () -> {
             if (facOpen && !facReady) {
@@ -2624,7 +2722,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/facact close");
         });
     }
@@ -2723,7 +2821,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/house/index.html");
+        navigate("file:///android_asset/house/index.html");
         if (houseWatchdog != null) authHandler.removeCallbacks(houseWatchdog);
         houseWatchdog = () -> {
             if (houseOpen && !houseReady) {
@@ -2748,7 +2846,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/houseact close");
         });
     }
@@ -2845,7 +2943,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/fish/index.html");
+        navigate("file:///android_asset/fish/index.html");
         if (fishWatchdog != null) authHandler.removeCallbacks(fishWatchdog);
         fishWatchdog = () -> {
             if (fishOpen && !fishReady) {
@@ -2870,7 +2968,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/fishact close");
         });
     }
@@ -2964,7 +3062,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/garage/index.html");
+        navigate("file:///android_asset/garage/index.html");
         if (garageWatchdog != null) authHandler.removeCallbacks(garageWatchdog);
         garageWatchdog = () -> {
             if (garageOpen && !garageReady) {
@@ -2989,7 +3087,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/garact close");
         });
     }
@@ -3114,7 +3212,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/gang/index.html");
+        navigate("file:///android_asset/gang/index.html");
         if (gangWatchdog != null) authHandler.removeCallbacks(gangWatchdog);
         gangWatchdog = () -> {
             if (gangOpen && !gangReady) {
@@ -3140,7 +3238,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/gangact close");
         });
     }
@@ -3228,7 +3326,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/job/index.html");
+        navigate("file:///android_asset/job/index.html");
         if (jobWatchdog != null) authHandler.removeCallbacks(jobWatchdog);
         jobWatchdog = () -> {
             if (jobOpen && !jobReady) {
@@ -3251,7 +3349,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/jobact close");
         });
     }
@@ -3318,7 +3416,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/locker/index.html");
+        navigate("file:///android_asset/locker/index.html");
         if (lockerWatchdog != null) authHandler.removeCallbacks(lockerWatchdog);
         lockerWatchdog = () -> {
             if (lockerOpen && !lockerReady) {
@@ -3341,7 +3439,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/lockeract close");
         });
     }
@@ -3413,7 +3511,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/login/index.html");
+        navigate("file:///android_asset/login/index.html");
 
         // Garde-fou : si la page ne s affiche pas en 6 s, on la ferme pour ne pas laisser un ecran vide
         // (le serveur peut la rouvrir : voir Auth_OnRequestClass).
@@ -3463,7 +3561,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
             // recharger le HUD arrete aussi la musique de la page de connexion
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
         });
     }
 
@@ -3566,7 +3664,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setPhonePage(false);
         hudWebView.setFullscreenPage(true);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/bank/index.html");
+        navigate("file:///android_asset/bank/index.html");
 
         // Garde-fou : si la page n'a pas confirme son affichage en 5 s, on la ferme et on previent le
         // serveur (/bankact close) pour que le joueur ne reste JAMAIS fige (TogglePlayerControllable).
@@ -3600,7 +3698,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/bankact close 0 0 0");
         });
     }
@@ -3689,7 +3787,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     public byte[] loadClothesTexture(String path) {
-        if (path == null || !(path.startsWith("south/") || path.startsWith("utg/") || path.startsWith("models/")) || path.contains("..") || path.contains("\\")) return null;
+        if (path == null || !(path.startsWith("south/") || path.startsWith("models/")) || path.contains("..") || path.contains("\\")) return null;
         // [v14] "models/..." = textures des modeles d'objets (assets/models), le reste = vetements (assets/clothes)
         try (java.io.InputStream input = getAssets().open(path.startsWith("models/") ? path : "clothes/" + path)) {
             android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
@@ -3755,7 +3853,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setInteractive(false);
         hudWebView.setTouchBounds(null);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/clothes/index.html");
+        navigate("file:///android_asset/clothes/index.html");
 
         // Garde-fou : si la page ne s'affiche pas en 5 s, on la ferme et le moteur retombe sur le panneau natif.
         cancelClothesWatchdog();
@@ -3792,7 +3890,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.setFullscreenPage(false);
         hudWebView.setPhonePage(false);
         hudWebView.setVisibility(View.VISIBLE);
-        hudWebView.loadUrl("file:///android_asset/hud/index.html");
+        navigate("file:///android_asset/hud/index.html");
     }
 
     private void sendClothesCommand(int type, String key, int value) {
@@ -3804,6 +3902,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private final class SampClothesBridge {
+        private final HudWebView owner;   // couche WebView qui a cree ce pont
+        SampClothesBridge(HudWebView owner) { this.owner = owner; }
         @JavascriptInterface public void camera(String action, int value) {
             if (!clothesPageOpen) return;
             if (!"rotate".equals(action) && !"focus".equals(action) && !"zoom".equals(action)) return;
@@ -3833,7 +3933,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         // Zones tactiles du panneau ("viewport=W,H;panel=l,t,r,b") : le reste de l'ecran reste jouable.
         @JavascriptInterface public void setTouchBounds(String raw) {
-            if (hudWebView != null && clothesPageOpen) hudWebView.setTouchBounds(raw);
+            if (owner != null && clothesPageOpen) owner.setTouchBounds(raw);
         }
 
         // Appele par la page quand elle est prete : annule le garde-fou et envoie l'etat en attente.
@@ -3878,7 +3978,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setPhonePage(false);
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html");
+            navigate("file:///android_asset/hud/index.html");
         });
     }
 
@@ -4065,6 +4165,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private final class HudAndroidBridge {
+        private final HudWebView owner;
+        HudAndroidBridge(HudWebView owner) { this.owner = owner; }
         /** [Crestwood] joystick du HUD (appel direct, sans JSON : jusqu'a 60 fois / seconde). */
         @JavascriptInterface
         public void padStick(int x, int y, boolean active) {
@@ -4161,7 +4263,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             if ("vehicle:mode".equals(action)) {
                 boolean active = payload != null && payload.contains("\"active\":true");
-                if (hudWebView != null) hudWebView.setVehicleMode(active);
+                if (owner != null) owner.setVehicleMode(active);
                 return;
             }
             if ("vehicle:control".equals(action)) {
@@ -4179,9 +4281,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 for (String k : GAME_SETTING_KEYS) applyGameSettingPref(k, String.valueOf(gameSettingDefault(k)), false);
                 return;
             }
-            if (hudWebView != null) {
-                if ("wheel:open".equals(action)) hudWebView.setWheelOpen(true);
-                if ("wheel:close".equals(action) || "wheel:select".equals(action)) hudWebView.setWheelOpen(false);
+            if (owner != null) {
+                if ("wheel:open".equals(action)) owner.setWheelOpen(true);
+                if ("wheel:close".equals(action) || "wheel:select".equals(action)) owner.setWheelOpen(false);
             }
             Log.d(TAG, "HUD action=" + action + " payload=" + payload);
         }
@@ -4202,7 +4304,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setFullscreenPage(false);
             hudWebView.setCameraPage(true); // viseur transparent : le tactile passe au jeu (glisser pour regarder)
             hudWebView.setVisibility(View.VISIBLE);
-            hudWebView.loadUrl("file:///android_asset/hud/index.html?camera=phone");
+            navigate("file:///android_asset/hud/index.html?camera=phone");
         });
     }
 
@@ -4409,6 +4511,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private final class SampHudBridge {
+        private final HudWebView owner;
+        SampHudBridge(HudWebView owner) { this.owner = owner; }
         // Bouton micro du HUD (vocal de proximite) : appuyer = parler, relacher = couper
         @JavascriptInterface public void voiceTalk(boolean on) {
             if (on && !hasMicPermission()) {
@@ -4451,31 +4555,31 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
 
         @JavascriptInterface public void setTouchBounds(String raw) {
-            if (hudWebView != null) hudWebView.setTouchBounds(raw);
+            if (owner != null) owner.setTouchBounds(raw);
         }
 
         @JavascriptInterface public void setInteractionState(boolean chatOpen, boolean menuOpen) {
-            if (hudWebView != null) hudWebView.setInteractive(chatOpen || menuOpen);
+            if (owner != null) owner.setInteractive(chatOpen || menuOpen);
         }
 
         @JavascriptInterface public void setHudEditorOpen(boolean open) {
-            if (hudWebView != null) hudWebView.setInteractive(open);
+            if (owner != null) owner.setInteractive(open);
         }
 
         @JavascriptInterface public void setIdentityOpen(boolean open) {
-            if (hudWebView != null) hudWebView.setInteractive(open);
+            if (owner != null) owner.setInteractive(open);
         }
 
         @JavascriptInterface public void setIdentitySigning(boolean signing) {
-            if (hudWebView != null) hudWebView.setInteractive(signing);
+            if (owner != null) owner.setInteractive(signing);
         }
 
         @JavascriptInterface public void showAndroidKeyboard() {
-            runOnUiThread(() -> { if (hudWebView != null) hudWebView.showKeyboard(); });
+            runOnUiThread(() -> { if (owner != null) owner.showKeyboard(); });
         }
 
         @JavascriptInterface public void hideAndroidKeyboard() {
-            runOnUiThread(() -> { if (hudWebView != null) hudWebView.hideKeyboard(); });
+            runOnUiThread(() -> { if (owner != null) owner.hideKeyboard(); });
         }
 
         @JavascriptInterface public void sendChatMessage(String message) {
@@ -4499,7 +4603,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 case "records": openInteractionPage("blazer/index.html"); break;
                 // bouton RP du HUD : ouvre la tablette RP (le serveur la remplit)
                 case "rp": runOnUiThread(() -> { openRpPage("{\"v\":\"hub\",\"loading\":1}"); sendHudCommand("/rpact open"); }); break;
-                // (ancien bouton TENUE / panneau de test supprimé : les vêtements passent uniquement par les boutiques Utgawa)
+                case "clothes": runOnUiThread(() -> { try { openClothesTest(); } catch (UnsatisfiedLinkError e) { Toast.makeText(SAMP.this, "Vêtements indisponibles sur cette version.", Toast.LENGTH_SHORT).show(); } }); break;
                 default: Log.d(TAG, "menuAction inconnue: " + action);
             }
         }

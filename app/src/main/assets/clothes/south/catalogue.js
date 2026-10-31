@@ -2,7 +2,7 @@ window.SouthCatalogue = [
   {
     "model": 7,
     "key": "southTop",
-    "label": "Hauts (South)",
+    "label": "Camisas",
     "tab": "haut",
     "items": [
       {
@@ -990,7 +990,7 @@ window.SouthCatalogue = [
   {
     "model": 7,
     "key": "southBottom",
-    "label": "Pantalons (South)",
+    "label": "Calças",
     "tab": "bas",
     "items": [
       {
@@ -2356,7 +2356,7 @@ window.SouthCatalogue = [
   {
     "model": 7,
     "key": "southShoes",
-    "label": "Chaussures (South)",
+    "label": "Calçados",
     "tab": "chaussures",
     "items": [
       {
@@ -3701,7 +3701,7 @@ window.SouthCatalogue = [
   {
     "model": 7,
     "key": "southBackpack",
-    "label": "Sacs (South)",
+    "label": "Mochilas",
     "tab": "sacs",
     "items": [
       {
@@ -4220,7 +4220,7 @@ window.SouthCatalogue = [
   {
     "model": 7,
     "key": "southMask",
-    "label": "Masques (South)",
+    "label": "Máscaras",
     "tab": "tete",
     "items": [
       {
@@ -4487,7 +4487,7 @@ window.SouthCatalogue = [
   {
     "model": 7,
     "key": "southEar",
-    "label": "Boucles d'oreilles (South)",
+    "label": "Brincos",
     "tab": "bijoux",
     "items": [
       {
@@ -4600,7 +4600,7 @@ window.SouthCatalogue = [
   {
     "model": 7,
     "key": "southClock",
-    "label": "Montres (South)",
+    "label": "Relógios",
     "tab": "bijoux",
     "items": [
       {
@@ -4678,7 +4678,7 @@ window.SouthCatalogue = [
   {
     "model": 9,
     "key": "southTop",
-    "label": "Hauts (South)",
+    "label": "Camisas",
     "tab": "haut",
     "items": [
       {
@@ -5687,7 +5687,7 @@ window.SouthCatalogue = [
   {
     "model": 9,
     "key": "southBottom",
-    "label": "Pantalons (South)",
+    "label": "Calças",
     "tab": "bas",
     "items": [
       {
@@ -6514,7 +6514,7 @@ window.SouthCatalogue = [
   {
     "model": 9,
     "key": "southShoes",
-    "label": "Chaussures (South)",
+    "label": "Calçados",
     "tab": "chaussures",
     "items": [
       {
@@ -7754,7 +7754,7 @@ window.SouthCatalogue = [
   {
     "model": 9,
     "key": "southBackpack",
-    "label": "Sacs (South)",
+    "label": "Mochilas",
     "tab": "sacs",
     "items": [
       {
@@ -8245,7 +8245,7 @@ window.SouthCatalogue = [
   {
     "model": 9,
     "key": "southMask",
-    "label": "Masques (South)",
+    "label": "Máscaras",
     "tab": "tete",
     "items": [
       {
@@ -8512,7 +8512,7 @@ window.SouthCatalogue = [
   {
     "model": 9,
     "key": "southEar",
-    "label": "Boucles d'oreilles (South)",
+    "label": "Brincos",
     "tab": "bijoux",
     "items": [
       {
@@ -8597,7 +8597,7 @@ window.SouthCatalogue = [
   {
     "model": 9,
     "key": "southClock",
-    "label": "Montres (South)",
+    "label": "Relógios",
     "tab": "bijoux",
     "items": [
       {
@@ -8668,593 +8668,6 @@ window.SouthCatalogue = [
         "material": "fantasy_f_clock2",
         "texture": "7/clock/2/5.png",
         "apply": "",
-        "remove": ""
-      }
-    ]
-  },
-  {
-    "model": 7,
-    "key": "utgHat",
-    "label": "Chapeaux (Utgawa)",
-    "tab": "tete",
-    "items": [
-      {
-        "name": "lv_hat_1",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_louisvuitton/hat_1_1.jpg",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "lv_hat_2",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_louisvuitton/hat_1_2.jpg",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_1",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_1.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_2",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_2.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_3",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_3.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_4",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_4.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_5",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_5.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_6",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_6.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_7",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_7.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_8",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_8.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_9",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_9.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_10",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_10.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_11",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_11.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_12",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_12.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_13",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_13.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_14",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_14.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_15",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_15.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_16",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_16.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_17",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_17.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "hat_18",
-        "material": "fantasy_m_hat1",
-        "texture": "utg/cs7_hat/1_18.jpg",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      }
-    ]
-  },
-  {
-    "model": 7,
-    "key": "utgGlasse",
-    "label": "Lunettes (Utgawa)",
-    "tab": "tete",
-    "items": [
-      {
-        "name": "glasse_1",
-        "material": "fantasy_m_glasse1",
-        "texture": "utg/cs7_glasse/1_1.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_2",
-        "material": "fantasy_m_glasse1",
-        "texture": "utg/cs7_glasse/1_2.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_3",
-        "material": "fantasy_m_glasse1",
-        "texture": "utg/cs7_glasse/1_3.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_4",
-        "material": "fantasy_m_glasse1",
-        "texture": "utg/cs7_glasse/1_4.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_5",
-        "material": "fantasy_m_glasse1",
-        "texture": "utg/cs7_glasse/1_5.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_6",
-        "material": "fantasy_m_glasse1",
-        "texture": "utg/cs7_glasse/1_6.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_7",
-        "material": "fantasy_m_glasse1",
-        "texture": "utg/cs7_glasse/1_7.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_8",
-        "material": "fantasy_m_glasse1",
-        "texture": "utg/cs7_glasse/1_8.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_9",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_1.jpg",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_10",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_2.jpg",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_11",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_3.jpg",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_12",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_4.jpg",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_13",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_5.jpg",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_14",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_6.jpg",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_15",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_7.jpg",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_16",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_8.jpg",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "glasse_17",
-        "material": "fantasy_m_glasse2",
-        "texture": "utg/cs7_glasse/2_9.jpg",
-        "apply": "",
-        "remove": ""
-      }
-    ]
-  },
-  {
-    "model": 7,
-    "key": "utgNecklace",
-    "label": "Colliers (Utgawa)",
-    "tab": "bijoux",
-    "items": [
-      {
-        "name": "necklace_1",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_1.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_2",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_2.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_3",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_3.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_4",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_4.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_5",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_5.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_6",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_6.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_7",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_7.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_8",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_8.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_9",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_9.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_10",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_10.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_11",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_11.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_12",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_12.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_13",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_13.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_14",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_14.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_15",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_15.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_16",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_16.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_17",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_17.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_18",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_18.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_19",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_19.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "necklace_20",
-        "material": "fantasy_m_necklace1",
-        "texture": "utg/cs7_necklace/1_20.png",
-        "apply": "",
-        "remove": ""
-      }
-    ]
-  },
-  {
-    "model": 7,
-    "key": "utgTatShoulderL",
-    "label": "Tatouage epaule gauche (Utgawa)",
-    "tab": "tatouages",
-    "items": [
-      {
-        "name": "tattooshoulderl_1",
-        "material": "fantasy_tatto_shoulder_l",
-        "texture": "utg/cs7_tattoo/torso_arm_top_1.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderl_2",
-        "material": "fantasy_tatto_shoulder_l",
-        "texture": "utg/cs7_tattoo/torso_arm_top_2.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderl_3",
-        "material": "fantasy_tatto_shoulder_l",
-        "texture": "utg/cs7_tattoo/torso_arm_top_3.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderl_4",
-        "material": "fantasy_tatto_shoulder_l",
-        "texture": "utg/cs7_tattoo/torso_arm_top_4.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderl_5",
-        "material": "fantasy_tatto_shoulder_l",
-        "texture": "utg/cs7_tattoo/torso_arm_top_5.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderl_6",
-        "material": "fantasy_tatto_shoulder_l",
-        "texture": "utg/cs7_tattoo/torso_arm_top_6.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderl_7",
-        "material": "fantasy_tatto_shoulder_l",
-        "texture": "utg/cs7_tattoo/torso_arm_top_7.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      }
-    ]
-  },
-  {
-    "model": 7,
-    "key": "utgTatShoulderR",
-    "label": "Tatouage epaule droite (Utgawa)",
-    "tab": "tatouages",
-    "items": [
-      {
-        "name": "tattooshoulderr_1",
-        "material": "fantasy_tatto_shoulder_r",
-        "texture": "utg/cs7_tattoo/torso_arm_top_1.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderr_2",
-        "material": "fantasy_tatto_shoulder_r",
-        "texture": "utg/cs7_tattoo/torso_arm_top_2.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderr_3",
-        "material": "fantasy_tatto_shoulder_r",
-        "texture": "utg/cs7_tattoo/torso_arm_top_3.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderr_4",
-        "material": "fantasy_tatto_shoulder_r",
-        "texture": "utg/cs7_tattoo/torso_arm_top_4.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderr_5",
-        "material": "fantasy_tatto_shoulder_r",
-        "texture": "utg/cs7_tattoo/torso_arm_top_5.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderr_6",
-        "material": "fantasy_tatto_shoulder_r",
-        "texture": "utg/cs7_tattoo/torso_arm_top_6.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      },
-      {
-        "name": "tattooshoulderr_7",
-        "material": "fantasy_tatto_shoulder_r",
-        "texture": "utg/cs7_tattoo/torso_arm_top_7.png",
-        "apply": "!fantasy_m_torso2,fantasy_m_torso3,fantasy_m_torso4",
-        "remove": ""
-      }
-    ]
-  },
-  {
-    "model": 9,
-    "key": "utgTop",
-    "label": "Hauts (Utgawa)",
-    "tab": "haut",
-    "items": [
-      {
-        "name": "cropped_21",
-        "material": "fantasy_f_torso2",
-        "texture": "",
-        "apply": "body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
-        "remove": ""
-      },
-      {
-        "name": "cropped_22",
-        "material": "fantasy_f_torso2",
-        "texture": "",
-        "apply": "body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
-        "remove": ""
-      },
-      {
-        "name": "cropped_23",
-        "material": "fantasy_f_torso2",
-        "texture": "",
-        "apply": "body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
-        "remove": ""
-      },
-      {
-        "name": "cropped_24",
-        "material": "fantasy_f_torso2",
-        "texture": "",
-        "apply": "body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
-        "remove": ""
-      },
-      {
-        "name": "cropped_25",
-        "material": "fantasy_f_torso2",
-        "texture": "",
-        "apply": "body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
-        "remove": ""
-      },
-      {
-        "name": "cropped_26",
-        "material": "fantasy_f_torso2",
-        "texture": "",
-        "apply": "body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
         "remove": ""
       }
     ]

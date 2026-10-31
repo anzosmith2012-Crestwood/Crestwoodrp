@@ -38,7 +38,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.gta.game.R;
-import com.gta.game.SAMP;
 import com.gta.launcher.ui.IntroOverlay;
 import com.rockstargames.oswrapper.DataInstaller;
 
@@ -313,13 +312,12 @@ public class MainActivity extends AppCompatActivity {
             writeServerSettings(nickname);
             startButton.setEnabled(false);
             startButton.setText("...");
-            // 64 bits : moteur 2.11 (com.gta.game.SAMP) ; 32 bits : moteur 2.10 base kuzian (com.gta.game32.SAMP)
-            Class<?> gameClass = android.os.Process.is64Bit() ? SAMP.class : com.gta.game32.SAMP.class;
-            if (!android.os.Process.is64Bit()) {
-                com.gta.game32.CrashLog.bind(this);
-                com.gta.game32.CrashLog.startSession("launcher");
-                com.gta.game32.CrashLog.log("Lancement du client 32 bits, donnees : " + DataInstaller.getTargetDirectory(this));
-            }
+            // Un seul client (meme structure que CAMPINA) : moteur 2.10 (libGTASA.so) en 32 ET en 64 bits.
+            Class<?> gameClass = com.gta.game32.SAMP.class;
+            com.gta.game32.CrashLog.bind(this);
+            com.gta.game32.CrashLog.startSession("launcher");
+            com.gta.game32.CrashLog.log("Lancement du client " + (android.os.Process.is64Bit() ? "64" : "32")
+                    + " bits, donnees : " + DataInstaller.getTargetDirectory(this));
             Intent gameIntent = new Intent(this, gameClass);
             gameIntent.putExtra("nickname", nickname);
             gameIntent.putExtra("server_host", SERVER_HOST);

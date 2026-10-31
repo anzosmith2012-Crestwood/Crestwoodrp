@@ -5,20 +5,12 @@
 #include "../audiostream.h"
 
 // voice
-#include "../voice/MicroIcon.h"
-#include "../voice/SpeakerList.h"
-#include "../voice/Network.h"
+#include "../voice_new/MicroIcon.h"
+#include "../voice_new/SpeakerList.h"
+#include "../voice_new/Network.h"
 #include "java/jniutil.h"
-#include "CServerManager.h"
-#include "CLocalisation.h"
-#include "textdrawpool.h"
-#include "gangzonepool.h"
 #include "../gui/CharacterCreator.h"
-#ifdef HAS_CEF
-#include "../vendor/cef/SAMPMobileCef.h"
-#endif
 
-#define ID_CUSTOM_CEF 252
 #define ID_CUSTOM_CHAR 253
 
 //#define AUTH_BS "39FB2DEEDB49ACFB8D4EECE6953D2507988CCCF4410"//main
@@ -56,14 +48,16 @@ extern CJavaWrapper *pJavaWrapper;
 
 CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char *szPlayerName, const char* szPass)
 {
-	Log("CNetGame initializing..");
+	FLog("CNetGame initializing..");
+
+	// voice
+	//Network::OnRaknetConnect(szHostOrIp, iPort);
+
+	//MyLog2("Voice connect %s:%d", szHostOrIp, iPort);
+	//MyLog2("Voice connect %s:%d", szHostOrIp, iPort);
+	//MyLog2("Voice connect %s:%d", szHostOrIp, iPort);
 
 	m_pNetSet = new NET_SETTINGS;
-	//if(g_sEncryptedAddresses[CServerInstance::iServer].getPort() != iPort) {
-	//	iPort = g_sEncryptedAddresses[CServerInstance::iServer].getPort();
-	//	szHostOrIp = g_sEncryptedAddresses[CServerInstance::iServer].decrypt();
-	//}
-
 	memset(m_szHostName, 0, 256);
 	memset(m_szHostOrIp, 0, 256);
 
@@ -73,10 +67,6 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char *szPlayerName, 
 
 	m_pRakClient = RakNetworkFactory::GetRakClientInterface();
 	InitializePools();
-
-#ifdef HAS_CEF
-	cef::initNetwork(m_pRakClient, ID_CUSTOM_CEF);
-#endif
 
 	GetPlayerPool()->SetLocalPlayerName(szPlayerName);
 
@@ -109,12 +99,13 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char *szPlayerName, 
 	SetGameState(GAMESTATE_WAIT_CONNECT);
 	m_bLanMode = false;
 
+    pJavaWrapper->HideLoadingScreen();
 
-	//pJavaWrapper->HideLoadingScreen();
+    const char* sampVer = SAMP_VERSION;
+    if(pSettings)
+        sampVer = pSettings->Get().szVersion;
 
-	const char* sampVer = SAMP_VERSION;
-	if (pUI)
-	    pUI->chat()->addDebugMessage(localisation_started);
+	if (pUI) pUI->chat()->addDebugMessage("{FFFFFF}2.1 Client started", sampVer);
 }
 // 0.3.7
 CNetGame::~CNetGame()
@@ -137,17 +128,17 @@ CNetGame::~CNetGame()
 
 void CNetGame::InitializePools()
 {
-    m_pPools = new NET_POOLS;
-    m_pPools->pPlayerPool = new CPlayerPool();
-    m_pPools->pVehiclePool = new CVehiclePool();
-    m_pPools->pGangZonePool = new CGangZonePool();
-    m_pPools->pPickupPool = new CPickupPool();
-    m_pPools->pObjectPool = new CObjectPool();
-    m_pPools->pTextLabelPool = new C3DTextLabelPool();
-    m_pPools->pTextDrawPool = new CTextDrawPool();
-    m_pPools->pActorPool = new CActorPool();
-    m_pPools->pMenuPool = new CMenuPool();
-    m_pPools->pPlayerBubblePool = new CPlayerBubblePool();
+	m_pPools = new NET_POOLS;
+	m_pPools->pPlayerPool = new CPlayerPool();
+	m_pPools->pVehiclePool = new CVehiclePool();
+	m_pPools->pGangZonePool = new CGangZonePool();
+	m_pPools->pPickupPool = new CPickupPool();
+	m_pPools->pObjectPool = new CObjectPool();
+	m_pPools->pTextLabelPool = new C3DTextLabelPool();
+	m_pPools->pTextDrawPool = new CTextDrawPool();
+	m_pPools->pActorPool = new CActorPool();
+	m_pPools->pMenuPool = new CMenuPool();
+	m_pPools->pPlayerBubblePool = new CPlayerBubblePool();
 }
 
 void CNetGame::UninitializePools()
@@ -244,6 +235,7 @@ void CNetGame::Process()
 
 void CNetGame::UpdateNetwork()
 {
+	bool breakStatus = false;
 	Packet *pkt = nullptr;
 	unsigned char packetIdentifier;
 
@@ -252,259 +244,155 @@ void CNetGame::UpdateNetwork()
 		packetIdentifier = GetPacketID(pkt);
 
 		switch (packetIdentifier) {
-			case ID_AUTH_KEY:
-				Packet_AuthKey(pkt);
-				break;
+            case ID_AUTH_KEY:
+                Packet_AuthKey(pkt);
+                break;
 
-			case ID_CONNECTION_ATTEMPT_FAILED:
-				Packet_ConnectAttemptFailed(pkt);
-				break;
+            case ID_CONNECTION_ATTEMPT_FAILED:
+                Packet_ConnectAttemptFailed(pkt);
+                break;
 
-			case ID_NO_FREE_INCOMING_CONNECTIONS:
-				Packet_NoFreeIncomingConnections(pkt);
-				break;
+            case ID_NO_FREE_INCOMING_CONNECTIONS:
+                Packet_NoFreeIncomingConnections(pkt);
+                break;
 
-			case ID_DISCONNECTION_NOTIFICATION:
-				Packet_DisconnectionNotification(pkt);
-				//SetGameState(GAMESTATE_WAIT_CONNECT);
-				break;
+            case ID_DISCONNECTION_NOTIFICATION:
+                Packet_DisconnectionNotification(pkt);
+                //SetGameState(GAMESTATE_WAIT_CONNECT);
+                break;
 
-			case ID_CONNECTION_LOST:
-				Packet_ConnectionLost(pkt);
-				break;
+            case ID_CONNECTION_LOST:
+                Packet_ConnectionLost(pkt);
+                break;
 
-			case ID_CONNECTION_REQUEST_ACCEPTED:
-				Packet_ConnectionSucceeded(pkt);
-				break;
+            case ID_CONNECTION_REQUEST_ACCEPTED:
+                Packet_ConnectionSucceeded(pkt);
+                break;
 
-			case ID_FAILED_INITIALIZE_ENCRIPTION:
-				Packet_FailedInitializeEncription(pkt);
-				break;
+            case ID_FAILED_INITIALIZE_ENCRIPTION:
+                Packet_FailedInitializeEncription(pkt);
+                break;
 
-			case ID_CONNECTION_BANNED:
-				Packet_ConnectionBanned(pkt);
-				SetGameState(GAMESTATE_WAIT_CONNECT);
-				break;
+            case ID_CONNECTION_BANNED:
+                Packet_ConnectionBanned(pkt);
+                SetGameState(GAMESTATE_WAIT_CONNECT);
+                break;
 
-			case ID_INVALID_PASSWORD:
-				Packet_InvalidPassword(pkt);
-				break;
+            case ID_INVALID_PASSWORD:
+                Packet_InvalidPassword(pkt);
+                break;
 
-			case ID_VEHICLE_SYNC:
-				Packet_VehicleSync(pkt);
-				break;
+            case ID_VEHICLE_SYNC:
+                Packet_VehicleSync(pkt);
+                break;
 
-			case ID_AIM_SYNC:
-				Packet_AimSync(pkt);
-				break;
+            case ID_AIM_SYNC:
+                Packet_AimSync(pkt);
+                break;
 
-			case ID_BULLET_SYNC:
-				Packet_BulletSync(pkt);
-				break;
+            case ID_BULLET_SYNC:
+                Packet_BulletSync(pkt);
+                break;
 
-			case ID_PLAYER_SYNC:
-				Packet_PlayerSync(pkt);
-				break;
+            case ID_PLAYER_SYNC:
+                Packet_PlayerSync(pkt);
+                break;
 
-			case ID_MARKERS_SYNC:
-				Packet_MarkerSync(pkt);
-				break;
-			case ID_PASSENGER_SYNC:
-				Packet_PassengerSync(pkt);
-				break;
-			case ID_UNOCCUPIED_SYNC:
-				Packet_UnoccupiedSync(pkt);
-				break;
+            case ID_MARKERS_SYNC:
+                Packet_MarkerSync(pkt);
+                break;
 
-			case ID_TRAILER_SYNC:
-				Packet_TrailerSync(pkt);
-				break;
+            case ID_UNOCCUPIED_SYNC:
+                Packet_UnoccupiedSync(pkt);
+                break;
 
-			case ID_CUSTOM_CHAR:
-				Packet_CharacterCreator(pkt);
-				break;
+            case ID_TRAILER_SYNC:
+                Packet_TrailerSync(pkt);
+                break;
 
-			case ID_CUSTOM_CEF:
-#ifdef HAS_CEF
-				cef::handlePacket(pkt);
-#endif
-				break;
-		}
+            case ID_CUSTOM_CHAR:   // [Crestwood] creation de personnage / vetements
+                Packet_CharacterCreator(pkt);
+                break;
+
+            case ID_PASSENGER_SYNC:
+                Packet_PassengerSync(pkt);
+                break;
+
+            case Network::kRaknetPacketId: {
+                Network::OnRaknetReceive(pkt);
+                break;
+            }
+
+            case 251:
+                Packet_CustomRPC(pkt);
+                break;
+        }
+
 		// voice
-		bool breakStatus = false;
-		if(!Network::OnRaknetReceive(*pkt)) breakStatus = true;
-		if(breakStatus) return;
+		/*if (!Network::OnRaknetReceive(*pkt)) {
+			return;
+		}*/
 
 		m_pRakClient->DeallocatePacket(pkt);
-
 	}
 }
-
-#define RPC_CUSTOM_SET_HUNGRY	   0x29
-#define RPC_CUSTOM_SET_BANK        0x2A
 
 void CNetGame::Packet_CustomRPC(Packet *p) {
 
-	RakNet::BitStream bs((unsigned char *) p->data, p->length, false);
-	bs.IgnoreBits(8); // skip packet id
+    RakNet::BitStream bs((unsigned char *) p->data, p->length, false);
+    bs.IgnoreBits(8); // skip packet id
 
-	uint32_t rpcID;
-	bs.Read(rpcID);
+    uint32_t rpcID;
+    bs.Read(rpcID);
 
-	switch (rpcID) {
-		case 99: {
-			Log("RPC_CHECK_CASH");
-			uint8_t bLen, bLen1;
-			uint16_t bVersion;
-			char szText[30];
-			char szText1[30];
+    switch (rpcID) {
+        case 99: {
+            FLog("RPC_CHECK_CASH");
+            uint8_t bLen, bLen1;
+            uint16_t bVersion;
+            char szText[30];
+            char szText1[30];
 
-			memset(szText, 0, 30);
-			memset(szText1, 0, 30);
+            memset(szText, 0, 30);
+            memset(szText1, 0, 30);
 
-			bs.Read(bLen);
-			if (bLen >= sizeof(szText) - 1)
-				return;
+            bs.Read(bLen);
+            if (bLen >= sizeof(szText) - 1)
+                return;
 
-			bs.Read(&szText[0], bLen);
+            bs.Read(&szText[0], bLen);
 
-			bs.Read(bLen1);
-			if (bLen1 >= sizeof(szText1) - 1)
-				return;
+            bs.Read(bLen1);
+            if (bLen1 >= sizeof(szText1) - 1)
+                return;
 
-			bs.Read(&szText1[0], bLen1);
+            bs.Read(&szText1[0], bLen1);
 
-			bs.Read(bVersion);
+            bs.Read(bVersion);
 
-			RwTexture *pCashTexture = nullptr;
-			pCashTexture = (RwTexture *) CUtil::LoadTextureFromDB(szText1, szText);
+            RwTexture *pCashTexture = nullptr;
+            pCashTexture = (RwTexture *) CUtil::LoadTextureFromDB(szText1, szText);
 
-			int iVersion;
-			if (pCashTexture) {
-				iVersion = bVersion;
-				RwTextureDestroy(pCashTexture);
-			} else iVersion = 0;
+            int iVersion;
+            if (pCashTexture) {
+                iVersion = bVersion;
+                RwTextureDestroy(pCashTexture);
+            } else iVersion = 0;
 
-			RakNet::BitStream bsParams;
+            RakNet::BitStream bsParams;
 
-			bsParams.Write((uint8_t) 251);
-			bsParams.Write((uint32_t) 99);
+            bsParams.Write((uint8_t) 251);
+            bsParams.Write((uint32_t) 99);
 
-			bsParams.Write(iVersion);
+            bsParams.Write(iVersion);
 
-			m_pRakClient->Send(&bsParams, SYSTEM_PRIORITY, RELIABLE, 0);
+            m_pRakClient->Send(&bsParams, SYSTEM_PRIORITY, RELIABLE, 0);
 
 //			bsParams.Write(iVersion);
 //			m_pRakClient->RPC(&RPC_CustomHash, &bsParams, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, NULL);
-			break;
-		}
-	}
-}
-
-// ============================================================
-// Criacao de personagem (packet 253)
-// servidor -> cliente: [uint8 253][uint32 rpcID][uint16 len][json...]
-// cliente -> servidor: [uint8 253][uint32 cmd][...]
-// ============================================================
-void CNetGame::Packet_CharacterCreator(Packet *p)
-{
-	RakNet::BitStream bs((unsigned char *) p->data, p->length, false);
-	bs.IgnoreBits(8); // packet id
-
-	uint32_t rpcID = 0;
-	uint16_t len = 0;
-	if (!bs.Read(rpcID)) return;
-	if (!bs.Read(len)) return;
-
-	std::string json;
-	if (len > 0) {
-		if ((int) len > (int) (bs.GetNumberOfUnreadBits() / 8)) return;
-		json.resize(len);
-		for (uint16_t i = 0; i < len; i++) {
-			uint8_t c = 0;
-			bs.Read(c);
-			json[i] = (char) c;
-		}
-	}
-
-	switch (rpcID) {
-		case CharacterCreator::kCmdSelect:    CharacterCreator::OpenSelect(json); break;
-		case CharacterCreator::kCmdCreate:    CharacterCreator::OpenCreate(); break;
-		case CharacterCreator::kCmdApplyLook: CharacterCreator::ApplyLook(json); break;
-		case CharacterCreator::kCmdClose:     CharacterCreator::CloseAll(); break;
-		default: break;
-	}
-}
-
-static void WriteString8(RakNet::BitStream& bs, const char* str)
-{
-	uint8_t n = 0;
-	if (str) {
-		size_t l = strlen(str);
-		n = (uint8_t) (l > 31 ? 31 : l);
-	}
-	bs.Write(n);
-	for (uint8_t i = 0; i < n; i++) bs.Write((uint8_t) str[i]);
-}
-
-void CNetGame::SendCharCreateRequest(uint8_t gender, const char* name, const char* lastName,
-		uint8_t day, uint8_t month, uint16_t year)
-{
-	RakNet::BitStream bs;
-	bs.Write((uint8_t) ID_CUSTOM_CHAR);
-	bs.Write((uint32_t) CharacterCreator::kCmdCreateReq);
-	bs.Write(gender);
-	WriteString8(bs, name);
-	WriteString8(bs, lastName);
-	bs.Write(day);
-	bs.Write(month);
-	bs.Write(year);
-	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
-}
-
-void CNetGame::SendCharSave(const ClothesLook& l)
-{
-	RakNet::BitStream bs;
-	bs.Write((uint8_t) ID_CUSTOM_CHAR);
-	bs.Write((uint32_t) CharacterCreator::kCmdSave);
-	// ordem EXATA lida pela GM (39 x uint8 : 25 de base + 14 accessoires)
-	const uint8_t v[52] = {
-		l.skinTone, l.face,
-		l.hairStyle, l.hairColor,
-		l.eyebrowStyle, l.eyebrowColor,
-		l.beardStyle, l.beardColor,
-		l.makeupStyle, l.makeupColor,
-		l.topStyle, l.topColor,
-		l.bottomStyle, l.bottomColor,
-		l.shoesStyle, l.shoesColor,
-		l.tattooArmLeft, l.tattooArmRight,
-		l.tattooLegLeft, l.tattooLegRight,
-		l.tattooBack, l.tattooFront,
-		l.policeBelt, l.policeVest, l.policeHat,
-		l.hatStyle, l.hatColor, l.glasseStyle, l.glasseColor, l.maskStyle, l.maskColor, l.earStyle, l.earColor,
-		l.necklaceStyle, l.necklaceColor, l.clockStyle, l.clockColor, l.backpackStyle, l.backpackColor,
-        l.southTop, l.southBottom, l.southShoes, l.southBackpack, l.southMask, l.southEar, l.southClock,
-			l.utgHat, l.utgGlasse, l.utgNecklace, l.utgTop, l.utgTatShoulderL, l.utgTatShoulderR
-	};
-	for (int i = 0; i < 52; i++) bs.Write(v[i]);
-	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
-}
-
-void CNetGame::SendCharSkinRequest(uint16_t skinId)
-{
-	RakNet::BitStream bs;
-	bs.Write((uint8_t) ID_CUSTOM_CHAR);
-	bs.Write((uint32_t) CharacterCreator::kCmdSkinReq);
-	bs.Write(skinId);
-	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
-}
-
-void CNetGame::SendCharSpawnRequest()
-{
-	RakNet::BitStream bs;
-	bs.Write((uint8_t) ID_CUSTOM_CHAR);
-	bs.Write((uint32_t) CharacterCreator::kCmdSpawnReq);
-	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
+            break;
+        }
+    }
 }
 
 // 0.3.7
@@ -589,11 +477,10 @@ void CNetGame::ProcessPools()
 		GetVehiclePool()->Process();
 	}
 
-    if (GetPickupPool()) {
-        GetPickupPool()->Process();
-    }
-
-}
+	if (GetPickupPool()) {
+		GetPickupPool()->Process();
+	}
+}	
 // 0.3.7
 void CNetGame::ProcessLoadingScreen()
 {
@@ -619,7 +506,7 @@ void CNetGame::ProcessConnecting()
 		if (pUI) pUI->chat()->addDebugMessage("Connecting to Server...");
 
 		m_pRakClient->Connect(m_szHostOrIp, m_iPort, 0, 0, 2);
-
+		
 		// voice fix voice not connect when restart
 		Network::OnRaknetConnect(m_szHostOrIp, m_iPort);
 
@@ -713,8 +600,8 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	uint8_t byteNameLen = strlen(GetPlayerPool()->GetLocalPlayerName());
 	uint8_t byteAuthBSLen = strlen(AUTH_BS);
 	uint8_t byteClientVerLen = strlen(SAMP_VERSION);
-	if(pSettings)
-		byteClientVerLen = strlen(pSettings->Get().szVersion);
+    if(pSettings)
+        byteClientVerLen = strlen(pSettings->Get().szVersion);
 
 
 	RakNet::BitStream bsSend;
@@ -727,10 +614,10 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	bsSend.Write(AUTH_BS, byteAuthBSLen);
 	bsSend.Write(byteClientVerLen);
 	//bsSend.Write(SAMP_VERSION, byteClientVerLen);
-	if(pSettings)
-		bsSend.Write(pSettings->Get().szVersion, byteClientVerLen);
-	else
-		bsSend.Write(SAMP_VERSION, byteClientVerLen);
+    if(pSettings)
+        bsSend.Write(pSettings->Get().szVersion, byteClientVerLen);
+    else
+        bsSend.Write(SAMP_VERSION, byteClientVerLen);
 
 	Network::OnRaknetRpc(RPC_ClientJoin, bsSend);
 
@@ -739,10 +626,6 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	// voice
 	SpeakerList::Hide();
 	MicroIcon::Hide();
-
-#ifdef HAS_CEF
-	cef::handleServerConnection();
-#endif
 }
 // 0.3.7
 void CNetGame::Packet_FailedInitializeEncription(Packet *pkt)
@@ -824,7 +707,7 @@ void CNetGame::Packet_PlayerSync(Packet *pkt)
 
 	uint8_t byteHealthArmour;
 	uint8_t byteArmTemp = 0, byteHlTemp = 0;
-
+	
 	bsData.Read(byteHealthArmour);
 	byteArmTemp = (byteHealthArmour & 0x0F);
 	byteHlTemp = (byteHealthArmour >> 4);
@@ -893,7 +776,7 @@ void CNetGame::Packet_VehicleSync(Packet* pkt)
 	float w, x, y, z;
 	bsData.ReadNormQuat(w, x, y, z);
 	icSync.quat.Set(x, y, z, w);
-
+	
 	bsData.Read((char*)& icSync.vecPos, sizeof(CVector));
 	bsData.ReadVector(icSync.vecMoveSpeed.x, icSync.vecMoveSpeed.y, icSync.vecMoveSpeed.z);
 
@@ -947,7 +830,7 @@ void CNetGame::Packet_VehicleSync(Packet* pkt)
 void CNetGame::Packet_AimSync(Packet* pkt)
 {
 	RakNet::BitStream bsData(pkt->data, pkt->length, false);
-
+	
 	uint8_t bytePacketId;
 	PLAYERID PlayerId;
 	AIM_SYNC_DATA aimSync;
@@ -1048,7 +931,7 @@ void CNetGame::Packet_MarkerSync(Packet *pkt)
 /*
 void CNetGame::Packet_VoiceChannelOpenReply(Packet* pkt)
 {
-	Log("Packet_VoiceChannelOpenReply");
+	FLog("Packet_VoiceChannelOpenReply");
 
 	if (!pVoice || !GetGameState() == GAMESTATE_CONNECTED) return;
 
@@ -1200,11 +1083,11 @@ void CNetGame::ResetMapIcons()
 // 0.3.7
 void CNetGame::ResetPickupPool()
 {
-    if (m_pPools->pPickupPool) {
-        delete m_pPools->pPickupPool;
-    }
+	if (m_pPools->pPickupPool) {
+		delete m_pPools->pPickupPool;
+	}
 
-    m_pPools->pPickupPool = new CPickupPool();
+	m_pPools->pPickupPool = new CPickupPool();
 }
 // 0.3.7
 void CNetGame::ResetObjectPool()
@@ -1254,6 +1137,7 @@ void CNetGame::SendSpawn()
 		pPlayerPool->GetLocalPlayer()->SendSpawn();
 	}
 }
+
 void CNetGame::SendNextClass()
 {
 	CPlayerPool* pPlayerPool = GetPlayerPool();
@@ -1266,7 +1150,7 @@ void CNetGame::SendNextClass()
 void CNetGame::Packet_TrailerSync(Packet *pkt)
 {
 	if(GetGameState() != GAMESTATE_CONNECTED) return;
-
+	
 	uint8_t bytePacketId;
 	PLAYERID playerId;
 
@@ -1278,7 +1162,7 @@ void CNetGame::Packet_TrailerSync(Packet *pkt)
 	bsTrailerSync.Read(playerId);
 	bsTrailerSync.Read((char*)&trSync, sizeof(TRAILER_SYNC_DATA));
 
-	if(GetPlayerPool())
+	if(GetPlayerPool()) 
 	{
 		CRemotePlayer *pPlayer = GetPlayerPool()->GetAt(playerId);
 		if(pPlayer)
@@ -1308,3 +1192,108 @@ void CNetGame::Packet_UnoccupiedSync(Packet *pkt)
 			pPlayer->StoreUnoccupiedSyncData(&unocSync);
 	}
 }
+// ============================================================
+// Criacao de personagem (packet 253)
+// servidor -> cliente: [uint8 253][uint32 rpcID][uint16 len][json...]
+// cliente -> servidor: [uint8 253][uint32 cmd][...]
+// ============================================================
+void CNetGame::Packet_CharacterCreator(Packet *p)
+{
+	RakNet::BitStream bs((unsigned char *) p->data, p->length, false);
+	bs.IgnoreBits(8); // packet id
+
+	uint32_t rpcID = 0;
+	uint16_t len = 0;
+	if (!bs.Read(rpcID)) return;
+	if (!bs.Read(len)) return;
+
+	std::string json;
+	if (len > 0) {
+		if ((int) len > (int) (bs.GetNumberOfUnreadBits() / 8)) return;
+		json.resize(len);
+		for (uint16_t i = 0; i < len; i++) {
+			uint8_t c = 0;
+			bs.Read(c);
+			json[i] = (char) c;
+		}
+	}
+
+	switch (rpcID) {
+		case CharacterCreator::kCmdSelect:    CharacterCreator::OpenSelect(json); break;
+		case CharacterCreator::kCmdCreate:    CharacterCreator::OpenCreate(); break;
+		case CharacterCreator::kCmdApplyLook: CharacterCreator::ApplyLook(json); break;
+		case CharacterCreator::kCmdClose:     CharacterCreator::CloseAll(); break;
+		default: break;
+	}
+}
+
+static void WriteString8(RakNet::BitStream& bs, const char* str)
+{
+	uint8_t n = 0;
+	if (str) {
+		size_t l = strlen(str);
+		n = (uint8_t) (l > 31 ? 31 : l);
+	}
+	bs.Write(n);
+	for (uint8_t i = 0; i < n; i++) bs.Write((uint8_t) str[i]);
+}
+
+void CNetGame::SendCharCreateRequest(uint8_t gender, const char* name, const char* lastName,
+		uint8_t day, uint8_t month, uint16_t year)
+{
+	RakNet::BitStream bs;
+	bs.Write((uint8_t) ID_CUSTOM_CHAR);
+	bs.Write((uint32_t) CharacterCreator::kCmdCreateReq);
+	bs.Write(gender);
+	WriteString8(bs, name);
+	WriteString8(bs, lastName);
+	bs.Write(day);
+	bs.Write(month);
+	bs.Write(year);
+	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
+}
+
+void CNetGame::SendCharSave(const ClothesLook& l)
+{
+	RakNet::BitStream bs;
+	bs.Write((uint8_t) ID_CUSTOM_CHAR);
+	bs.Write((uint32_t) CharacterCreator::kCmdSave);
+	// ordem EXATA lida pela GM (39 x uint8 : 25 de base + 14 accessoires)
+	const uint8_t v[46] = {
+		l.skinTone, l.face,
+		l.hairStyle, l.hairColor,
+		l.eyebrowStyle, l.eyebrowColor,
+		l.beardStyle, l.beardColor,
+		l.makeupStyle, l.makeupColor,
+		l.topStyle, l.topColor,
+		l.bottomStyle, l.bottomColor,
+		l.shoesStyle, l.shoesColor,
+		l.tattooArmLeft, l.tattooArmRight,
+		l.tattooLegLeft, l.tattooLegRight,
+		l.tattooBack, l.tattooFront,
+		l.policeBelt, l.policeVest, l.policeHat,
+		l.hatStyle, l.hatColor, l.glasseStyle, l.glasseColor, l.maskStyle, l.maskColor, l.earStyle, l.earColor,
+		l.necklaceStyle, l.necklaceColor, l.clockStyle, l.clockColor, l.backpackStyle, l.backpackColor,
+        l.southTop, l.southBottom, l.southShoes, l.southBackpack, l.southMask, l.southEar, l.southClock
+	};
+	for (int i = 0; i < 46; i++) bs.Write(v[i]);
+	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
+}
+
+void CNetGame::SendCharSkinRequest(uint16_t skinId)
+{
+	RakNet::BitStream bs;
+	bs.Write((uint8_t) ID_CUSTOM_CHAR);
+	bs.Write((uint32_t) CharacterCreator::kCmdSkinReq);
+	bs.Write(skinId);
+	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
+}
+
+void CNetGame::SendCharSpawnRequest()
+{
+	RakNet::BitStream bs;
+	bs.Write((uint8_t) ID_CUSTOM_CHAR);
+	bs.Write((uint32_t) CharacterCreator::kCmdSpawnReq);
+	m_pRakClient->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
+}
+

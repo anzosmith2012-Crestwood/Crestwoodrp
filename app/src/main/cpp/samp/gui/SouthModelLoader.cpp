@@ -7,8 +7,6 @@
 //
 
 #include "SouthModelLoader.h"
-#include "SkinBodies.h"
-#include "game/Collision/ColModel.h"
 
 #include <cstdio>
 #include <cstring>
@@ -33,11 +31,8 @@
 #include "game/TxdDef.h"
 #include "game/TxdStore.h"
 #include "main.h"
-#include "game/BrlTextureShader.h"
-#include "game/game.h"
 #include "java/jniutil.h"
 extern CJavaWrapper* pJavaWrapper;
-extern CGame* pGame;
 #include "vendor/armhook/patch.h"
 
 namespace {
@@ -214,34 +209,18 @@ RwTexDictionary* EnsureModelDictionary(CBaseModelInfo* modelInfo) {
         return nullptr;
     }
     const int16 txdIndex = modelInfo->m_nTxdIndex;
-    if (txdIndex < 0) {
+    if (txdIndex < 0 || !CTxdStore::ms_pTxdPool) {
         return nullptr;
     }
-    // [fix connexion] CTxdStore::ms_pTxdPool (notre copie) n'etait JAMAIS renseigne : il restait a nullptr,
-    // donc le corps APK 289/12 echouait toujours avec "no texture dictionary" et le jeu gardait les corps
-    // d'origine de la data (qui font planter au spawn apres la connexion). On lit le VRAI pool du moteur.
-    CTxdPool* pool = CTxdStore::ms_pTxdPool;
-    if (!pool && CHook::lib) {
-        if (auto** gamePool = reinterpret_cast<CTxdPool**>(dlsym(CHook::lib, "_ZN9CTxdStore11ms_pTxdPoolE"))) {
-            pool = *gamePool;
-            CTxdStore::ms_pTxdPool = pool;
-        }
+    TxdDef* def = CTxdStore::ms_pTxdPool->GetAt(txdIndex);
+    if (!def) {
+        return nullptr;
     }
-    if (pool) {
-        if (TxdDef* def = pool->GetAt(txdIndex)) {
-            if (!def->m_pRwDictionary) {
-                def->m_pRwDictionary =
-                    reinterpret_cast<uintptr*>(CHook::CallFunction<RwTexDictionary*>("_Z21RwTexDictionaryCreatev"));
-            }
-            return reinterpret_cast<RwTexDictionary*>(def->m_pRwDictionary);
-        }
+    if (!def->m_pRwDictionary) {
+        def->m_pRwDictionary =
+            reinterpret_cast<uintptr*>(CHook::CallFunction<RwTexDictionary*>("_Z21RwTexDictionaryCreatev"));
     }
-    // Secours : dictionnaire courant RenderWare apres SetCurrentTxd (ne depend d'aucune structure interne).
-    CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(txdIndex);
-    RwTexDictionary* current = CHook::CallFunction<RwTexDictionary*>("_Z25RwTexDictionaryGetCurrentv");
-    CTxdStore::PopCurrentTxd();
-    return current;
+    return reinterpret_cast<RwTexDictionary*>(def->m_pRwDictionary);
 }
 
 // MTA CRenderWareSA::ReplacePedModel: hierarchy check, double clone (render
@@ -286,8 +265,7 @@ bool ReplacePedModel(CBaseModelInfo* modelInfo, RpClump* source, std::string& er
         return false;
     }
     if (oldClump && oldClump != clone && oldClump != source) {
-        // [fix crash GPU] pas de destruction immediate : le rendu asynchrone peut encore referencer ce clump.
-        Crestwood_DeferDestroyClump(oldClump);
+        RpClumpDestroy(oldClump);
     }
     err = "ok (mta ReplacePedModel)";
     return true;
@@ -315,15 +293,13 @@ std::vector<CPedGTA*> ReleasePedsUsingModel(int modelId) {
             continue;
         }
         if (ped->m_pRwObject) {
-            if (CPlayerPed* local = pGame ? pGame->FindPlayerPed() : nullptr; local && local->m_pPed == ped)
-                BrlTextureShader::ResetLocalPlayer();   // anciens materiaux bientot liberes
             ped->DeleteRwObject();
             released.push_back(ped);
         }
         ped->m_apBones.fill(nullptr);
     }
     if (!released.empty()) {
-        Log("CharacterModelLoader: released %zu ped instance(s) for model %d replacement",
+        FLog("CharacterModelLoader: released %zu ped instance(s) for model %d replacement",
             released.size(), modelId);
     }
     return released;
@@ -338,19 +314,17 @@ void RecreateReleasedPeds(const std::vector<CPedGTA*>& released, int modelId) {
         if (!ped || (int)ped->m_nModelIndex != modelId) {
             continue;
         }
-        // [v12c] SetModelIndex (virtuel -> CPed::SetModelIndex du jeu) et PAS un simple
-        // CreateRwObject : il recree le clump ET reinitialise le squelette (m_apBones),
-        // l'animation et l'IK. Avec CreateRwObject seul, les os restaient a nullptr et le
-        // perso devenait INVISIBLE au spawn (corps 163/7/9/12 remplace depuis l'APK).
-        ped->SetModelIndex(static_cast<uint32_t>(modelId));
+        // CEntityGTA::DeleteRwObject uses slot 9; CreateRwObject is slot 8.
+        const auto table = *reinterpret_cast<uintptr_t**>(ped);
+        reinterpret_cast<void (*)(CPedGTA*)>(table[8])(ped);
         if (ped->m_pRwObject) {
             ++recreated;
         } else {
-            Log("CharacterModelLoader: failed to recreate ped %p for model %d", ped, modelId);
+            FLog("CharacterModelLoader: failed to recreate ped %p for model %d", ped, modelId);
         }
     }
     if (!released.empty()) {
-        Log("CharacterModelLoader: recreated %zu/%zu ped instance(s) for model %d",
+        FLog("CharacterModelLoader: recreated %zu/%zu ped instance(s) for model %d",
             recreated, released.size(), modelId);
     }
 }
@@ -366,7 +340,7 @@ bool EndsWithIgnoreCase(const char* name, const char* ext) {
 } // namespace
 
 bool SouthModelLoader::GetSkinDir(int modelId, char* out, size_t outSize) {
-    const char* gender = (modelId == 7 || modelId == 163 || modelId == SkinBodies::kMale) ? "male" : (modelId == 9 || modelId == SkinBodies::kFemale) ? "female" : nullptr;
+    const char* gender = (modelId == 7 || modelId == 163) ? "male" : (modelId == 9 || modelId == 12) ? "female" : nullptr;
     if (!gender || !out) {
         return false;
     }
@@ -396,7 +370,7 @@ bool SouthModelLoader::IsLoaded(int modelId) {
 }
 
 bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
-    if (!(modelId == 7 || modelId == 9 || modelId == 163 || modelId == SkinBodies::kMale || modelId == SkinBodies::kFemale)) {
+    if (!(modelId == 7 || modelId == 9 || modelId == 12 || modelId == 163)) {
         err = "unsupported model " + std::to_string(modelId);
         return false;
     }
@@ -473,7 +447,7 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
         if (MergeTxdFileIntoDict(path, dict, txdErr)) {
             ++mergedTxd;
         } else {
-            Log("CharacterModelLoader: txd '%s' skipped: %s", file.c_str(), txdErr.c_str());
+            FLog("CharacterModelLoader: txd '%s' skipped: %s", file.c_str(), txdErr.c_str());
         }
     }
 
@@ -517,7 +491,7 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     snprintf(msg, sizeof(msg), "model %d ready: %zu/%zu txd merged, dff '%s'", modelId, mergedTxd,
              txdFiles.size(), dffFile.c_str());
     err = msg;
-    Log("CharacterModelLoader: %s", msg);
+    FLog("CharacterModelLoader: %s", msg);
     return true;
 }
 
@@ -542,46 +516,20 @@ void SouthModelLoader::Shutdown() {
     s_models.clear();
 }
 
-// [v13] corps de l'APK dans leurs emplacements dedies, charges une fois au demarrage
+// [v14] objets de l'APK (LSPD, JBL) : includes supplementaires
+#include "game/Collision/ColModel.h"
+#include "game/BrlTextureShader.h"
+#include "game/game.h"
+
 bool SouthModelLoader::PreloadBodies() {
-    // [fix crash connexion] Avant : essais SANS LIMITE toutes les 1,5 / 3 s depuis MainLoop. Un echec ("no anim
-    // hierarchy on DFF") relancait a chaque fois TryLoadModel + fusion des TXD + lecture du DFF + liberation des
-    // peds, puis PreloadObjects() (LSPD 2,5 Mo / JBL 3,4 Mo) : plantage dans le moteur juste apres la connexion.
-    // Maintenant : interrupteurs de compilation, attente que le jeu soit pret, et au plus 3 essais.
-#if !CW_APK_PRELOAD_BODIES && !CW_APK_PRELOAD_OBJECTS
-    return true;
-#else
-    static int s_tries = 0;
     static bool s_done = false;
     static uint32_t s_next = 0;
-    static uint32_t s_firstSeen = 0;
     if (s_done) return true;
     const uint32_t now = GetTickCount();
-    if (!s_firstSeen) s_firstSeen = now;
-    if (now - s_firstSeen < 20000) return false;   // laisse la connexion + le premier spawn se terminer
     if (now < s_next) return false;
-    s_next = now + 5000;
-    if (++s_tries > 3) {
-        Log("[clothes] chargement APK abandonne apres 3 essais");
-        s_done = true;
-        return true;
-    }
-    bool ok = true;
-#if CW_APK_PRELOAD_BODIES
-    const int models[2] = { SkinBodies::kMale, SkinBodies::kFemale };
-    for (int m : models) {
-        if (IsLoaded(m)) continue;
-        std::string err;
-        if (LoadForModel(m, err)) Log("[clothes] corps APK installe sur le skin %d : %s", m, err.c_str());
-        else { ok = false; Log("[clothes] corps APK skin %d : essai %d echoue : %s", m, s_tries, err.c_str()); }
-    }
-#endif
-#if CW_APK_PRELOAD_OBJECTS
-    if (!PreloadObjects()) ok = false;   // [v14] modeles d'objets de l'APK (LSPD...)
-#endif
-    if (ok) s_done = true;
+    s_next = now + 1500;
+    if (PreloadObjects()) s_done = true;
     return s_done;
-#endif
 }
 
 // ============================================================
@@ -656,9 +604,6 @@ bool LoadColInto(const char* path, CBaseModelInfo* mi, std::string& err) {
 bool SouthModelLoader::ReplaceObjectModel(int modelId, const char* asset, float drawDist, std::string& err) {
     char dir[640];
     if (!PrepareAssetDir(asset, dir, sizeof(dir))) { err = std::string("assets models/") + asset + " introuvables"; return false; }
-    // [fix crash connexion] ne jamais demander au moteur de streamer un modele sans model info / sans entree IMG valide
-    if (!CModelInfo::GetModelInfo(modelId)) { err = "modele absent de la data (pas de model info)"; return false; }
-    if (!CStreaming::GetInfo(modelId).HasCdPosnAndSize()) { err = "modele absent des IMG (taille 0)"; return false; }
     if (!CStreaming::TryLoadModel(modelId)) { err = "TryLoadModel a echoue"; return false; }
     CStreaming::GetInfo(modelId).m_nFlags = (uint8)(CStreaming::GetInfo(modelId).m_nFlags | STREAMING_KEEP_IN_MEMORY | STREAMING_GAME_REQUIRED);
     CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
@@ -725,8 +670,8 @@ bool SouthModelLoader::PreloadObjects() {
     for (const auto& m : kCwObjModels) {
         if (s_objDone[m.id]) continue;
         std::string err;
-        if (ReplaceObjectModel(m.id, m.asset, m.drawDist, err)) { s_objDone[m.id] = true; Log("[models] %s", err.c_str()); }
-        else { all = false; Log("[models] objet %d (%s) : %s", m.id, m.asset, err.c_str()); }
+        if (ReplaceObjectModel(m.id, m.asset, m.drawDist, err)) { s_objDone[m.id] = true; FLog("[models] %s", err.c_str()); }
+        else { all = false; FLog("[models] objet %d (%s) : %s", m.id, m.asset, err.c_str()); }
     }
     return all;
 }

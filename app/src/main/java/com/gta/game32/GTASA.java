@@ -43,7 +43,7 @@ public class GTASA extends WarMedia {
         CrashLog.loadLibrary("samp", true);
         if (CrashLog.sLibError != null) {
             // on garde le comportement d'avant (le jeu ne peut pas demarrer) mais avec la cause dans le journal
-            throw new UnsatisfiedLinkError("Crestwood 32 bits : " + CrashLog.sLibError);
+            throw new UnsatisfiedLinkError("Crestwood : " + CrashLog.sLibError);
         }
     }
 

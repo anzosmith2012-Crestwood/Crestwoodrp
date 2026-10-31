@@ -1,5 +1,5 @@
-#include "gui/gui.h"
-#include "game/game.h"
+#include "../gui.h"
+#include "../../game/game.h"
 
 Image::Image(const std::string& arch_name, const std::string& name)
 {

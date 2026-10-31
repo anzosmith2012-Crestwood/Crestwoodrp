@@ -2,6 +2,7 @@
   const root = document.querySelector(".hud-root");
   const cornerAction = document.querySelector(".corner-action");
   const chatAction = document.querySelector(".chat-action");
+  const clothesTestAction = document.getElementById("cwClothesBtn");   // bouton TENUE (systeme de vetements du RAR)
   const chatComposer = document.querySelector(".floating-chat-composer");
   const chatInput = chatComposer?.querySelector("input");
   const radialMenu = document.querySelector(".radial-menu");
@@ -2229,7 +2230,7 @@
     event.stopPropagation();
   }
 
-  [cornerAction, chatAction, chatComposer].forEach((element) => {
+  [cornerAction, chatAction, clothesTestAction, chatComposer].forEach((element) => {
     element?.addEventListener("pointerdown", holdHudTouch);
     element?.addEventListener("touchstart", holdHudTouch, { passive: false });
     element?.addEventListener("mousedown", holdHudTouch);
@@ -2255,6 +2256,16 @@
       return;
     }
     setChatComposer(!state.chatOpen);
+  });
+
+  // Bouton TENUE : ouvre l'editeur de vetements (comme dans le RAR)
+  clothesTestAction?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (state.hudEditing) return;
+    setRadialMenu(false);
+    setChatComposer(false);
+    bridge?.menuAction?.("clothes");
   });
 
   // Bouton RP : ouvre la tablette RP (animations, factures, annonces, urgences, personnage...)

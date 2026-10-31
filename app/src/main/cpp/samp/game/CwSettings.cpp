@@ -30,7 +30,7 @@ static void* Cw_GameSym(const char* sym)
 {
 	static void* s_lib = nullptr;
 	if (!s_lib) {
-		const char* libs[] = { "libGame.so", "libGTASA.so" };
+		const char* libs[] = { "libGTASA.so" };
 		for (const char* name : libs) {
 			s_lib = dlopen(name, RTLD_NOLOAD | RTLD_LAZY);
 			if (s_lib) break;

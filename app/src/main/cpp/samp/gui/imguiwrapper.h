@@ -1,10 +1,10 @@
 #pragma once
 
 #include "imguirenderer.h"
-#include "game/RW/RenderWare.h"
+#include "../game/RW/RenderWare.h"
 
 /*
-	пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ imgui пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	класс-прослойка между imgui и рендер-движком
 */
 
 class ImGuiWrapper
@@ -13,28 +13,28 @@ public:
 	ImGuiWrapper(const ImVec2& display_size, const std::string& font_path);
 
 	/*
-		пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ imgui
-		- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ imgui
-		- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
-		- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		инициализирует imgui
+		- создание контекста imgui
+		- установка размера экрана
+		- загрузка файла шрифта
 	*/
 	virtual bool initialize();
 
 	/*
-		пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ drawList пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		рендерит построенные в drawList примитивы
 	*/
 	virtual void render();
 
 	/*
-		пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		освобождает все созданные объекты в классе
 	*/
 	virtual void shutdown();
 
 	ImGuiRenderer* renderer() const { return m_renderer; }
-	// Fonte compacta (usada pelo CharacterCreator). Pode ser nullptr.
+	// [Crestwood] police compacte des fenetres de creation de personnage / vetements
 	ImFont* fontSmall() const { return m_fontSmall; }
 	/*
-		пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ API пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		Выводит массив вертексов средствами API движка рендера
 	*/
 	void renderDrawData(ImDrawData* draw_data);
 
@@ -42,7 +42,7 @@ protected:
 	virtual ~ImGuiWrapper();
 
 	/*
-		пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		Метод должен быть перегружен. Здесь строятся все примитивы
 	*/
 	virtual void drawList() = 0;
 
@@ -50,19 +50,19 @@ protected:
 
 private:
 	/*
-		пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ renderstate пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 2D пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		Устанавливает renderstate для вывода 2D графики
 	*/
 	void setupRenderState(ImDrawData* draw_data);
 	/*
-		пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		Следит за размером буффера и перевыделяет память при необходимости
 	*/
 	void checkVertexBuffer(ImDrawData* draw_data);
 	/*
-		пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		Создает текстуру шрифта
 	*/
 	bool createFontTexture();
 	/*
-		пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		Удаляет текстуру шрифта
 	*/
 	void destroyFontTexture();
 
@@ -71,8 +71,8 @@ private:
 	std::string m_fontPath;
 
 	ImGuiRenderer* m_renderer;
-	ImFont* m_fontSmall = nullptr;
 	RwRaster* m_fontRaster;
+	ImFont* m_fontSmall = nullptr;
 
 	RwIm2DVertex* m_vertexBuffer;
 	int m_vertexBufferSize;

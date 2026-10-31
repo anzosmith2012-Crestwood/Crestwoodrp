@@ -2,19 +2,16 @@
 #include "BrlTextureShader.h"
 
 #include <algorithm>
-#include <chrono>
 #include <mutex>
 #include <optional>
 #include <sstream>
 #include <set>
 #include <unordered_map>
 #include <vector>
-#include <strings.h>
 
 #include "../main.h"
 #include "../java/jniutil.h"
 #include "RW/RenderWare.h"
-#include "../gui/UtgBrlMap.h"
 #include "game.h"
 #include "playerped.h"
 #include "vehicle.h"
@@ -31,68 +28,6 @@
 extern CGame* pGame;
 extern CJavaWrapper* pJavaWrapper;
 extern CNetGame* pNetGame;
-
-// ============================================================
-// [fix crash GPU] Destruction differee des clumps / textures
-// ------------------------------------------------------------
-// Le rendu est asynchrone (RenderQueue / GraphicsThread) : detruire tout de suite un clump ou une
-// texture que des commandes en attente referencent donne un use-after-free (SIGSEGV dans
-// libGLES_mali.so, SIGBUS pc=0x13 dans RenderQueue::ProcessAll, adresses de faute = pixels).
-// On met donc l objet en file et on ne le detruit qu apres >= 12 images ET >= 500 ms.
-// ============================================================
-namespace {
-	struct DeferredDestroy {
-		RpClump* clump;
-		RwTexture* texture;
-		uint32_t frame;
-		std::chrono::steady_clock::time_point time;
-	};
-	std::mutex g_deferredMutex;
-	std::vector<DeferredDestroy> g_deferredList;
-	uint32_t g_deferredFrame = 0;
-	constexpr uint32_t kDeferredMinFrames = 12;
-	constexpr int64_t kDeferredMinMs = 500;
-
-	void PushDeferred(RpClump* clump, RwTexture* texture)
-	{
-		std::lock_guard<std::mutex> lock(g_deferredMutex);
-		for (const auto& d : g_deferredList) {
-			if ((clump && d.clump == clump) || (texture && d.texture == texture)) return;   // deja en attente
-		}
-		g_deferredList.push_back({clump, texture, g_deferredFrame, std::chrono::steady_clock::now()});
-	}
-}
-
-void Crestwood_DeferDestroyClump(RpClump* clump)
-{
-	if (clump) PushDeferred(clump, nullptr);
-}
-
-void Crestwood_DeferDestroyTexture(RwTexture* texture)
-{
-	if (texture) PushDeferred(nullptr, texture);
-}
-
-void Crestwood_ProcessDeferredDestroy()
-{
-	std::vector<DeferredDestroy> ready;
-	{
-		std::lock_guard<std::mutex> lock(g_deferredMutex);
-		++g_deferredFrame;
-		if (g_deferredList.empty()) return;
-		const auto now = std::chrono::steady_clock::now();
-		for (auto it = g_deferredList.begin(); it != g_deferredList.end();) {
-			const bool framesOk = (g_deferredFrame - it->frame) >= kDeferredMinFrames;
-			const bool timeOk = std::chrono::duration_cast<std::chrono::milliseconds>(now - it->time).count() >= kDeferredMinMs;
-			if (framesOk && timeOk) { ready.push_back(*it); it = g_deferredList.erase(it); }
-			else ++it;
-		}
-	}
-	for (const auto& d : ready) {
-		if (d.clump) RpClumpDestroy(d.clump);
-		if (d.texture && RwTextureDestroy) RwTextureDestroy(d.texture);
-	}
-}
 
 namespace {
 	constexpr uint16_t kLocalPlayerShaderId = 0xFFFF;
@@ -133,17 +68,11 @@ namespace {
 		std::string sourceTexture;
 	};
 
-	// recursif : LoadSouthTexture (nettoyage du cache) lit g_rules et peut etre appele depuis BeginPedRender,
-	// qui tient deja ce verrou.
-	std::recursive_mutex g_shaderMutex;
+	std::mutex g_shaderMutex;
 	std::unordered_map<ShaderKey, std::vector<ShaderRule>, ShaderKeyHash> g_rules;
 	std::unordered_map<std::string, RwTexture*> g_textureCache;
 	std::unordered_map<RpMaterial*, RwTexture*> g_originalMaterialTextures;
 	std::unordered_map<RpMaterial*, std::string> g_originalMaterialNames;
-	// [fix connexion] le thread de jeu (pose des regles de vetements) et le thread de rendu (BeginPedRender) lisent et
-	// modifient ces tables : sans verrou, la corruption du tas faisait planter le jeu juste apres la connexion.
-	// Verrou court : jamais tenu pendant la creation d'une texture (evite tout blocage avec le thread de rendu).
-	std::mutex g_mapMutex;
 
 	std::string NormalizeName(std::string value)
 	{
@@ -176,16 +105,9 @@ namespace {
 
 		const std::string normalizedSource = MaterialKey(sourceTexture);
 
-		std::string originalName;
-		bool hasOriginal = false;
-		{
-			std::lock_guard<std::mutex> mapLock(g_mapMutex);
-			if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) {
-				originalName = it->second;
-				hasOriginal = true;
-			}
+		if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) {
+			if (MaterialKey(it->second) == normalizedSource) return true;
 		}
-		if (hasOriginal && MaterialKey(originalName) == normalizedSource) return true;
 
 		if (TextureMatches(material->texture, sourceTexture)) return true;
 
@@ -196,15 +118,6 @@ namespace {
     // APK assets, decoded lazily on the game thread. No external cache installation.
     std::unordered_map<std::string, size_t> g_southBytes;
     size_t g_southTotal = 0;
-    RwTexture* CacheGet(const std::string& key) {
-        std::lock_guard<std::mutex> mapLock(g_mapMutex);
-        auto it = g_textureCache.find(key);
-        return it != g_textureCache.end() ? it->second : nullptr;
-    }
-    void CachePut(const std::string& key, RwTexture* tex) {
-        std::lock_guard<std::mutex> mapLock(g_mapMutex);
-        g_textureCache[key] = tex;
-    }
     RwTexture* LoadSouthTexture(const std::string& name) {
         if (!pJavaWrapper || !RwImageCreate || !RwImageAllocatePixels || !RwImageFindRasterFormat ||
             !RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate) return nullptr;
@@ -229,19 +142,15 @@ namespace {
         }
         // Reclaim old previews, retaining every texture referenced by a live player's rules.
         if (g_southTotal + w * h * 4 > 64u * 1024u * 1024u) {
-            std::lock_guard lockRules(g_shaderMutex);   // g_rules est lu ci-dessous
             for (auto it = g_southBytes.begin(); it != g_southBytes.end();) {
                 bool used = false;
                 for (const auto& [key, rules] : g_rules)
                     for (const auto& rule : rules) if (rule.replacementTexture == it->first) used = true;
                 if (used) { ++it; continue; }
-                {
-                    std::lock_guard<std::mutex> mapLock(g_mapMutex);
-                    auto cached = g_textureCache.find(it->first);
-                    if (cached != g_textureCache.end()) {
-                        Crestwood_DeferDestroyTexture(cached->second);   // jamais immediat (rendu asynchrone)
-                        g_textureCache.erase(cached);
-                    }
+                auto cached = g_textureCache.find(it->first);
+                if (cached != g_textureCache.end()) {
+                    RwTextureDestroy(cached->second);
+                    g_textureCache.erase(cached);
                 }
                 g_southTotal -= it->second;
                 it = g_southBytes.erase(it);
@@ -276,38 +185,15 @@ namespace {
 		if (textureName.empty()) return nullptr;
 
 		const std::string normalized = NormalizeName(textureName);
-		if (RwTexture* cachedTex = CacheGet(normalized)) {
-			return cachedTex;
+		if (auto it = g_textureCache.find(normalized); it != g_textureCache.end()) {
+			return it->second;
 		}
 
 		if (textureName.rfind("south/", 0) == 0) {
             RwTexture* loaded = LoadSouthTexture(textureName);
-            if (loaded) CachePut(normalized, loaded);
+            if (loaded) g_textureCache[normalized] = loaded;
             return loaded;
         }
-
-		// [Crestwood] textures du pack Utgawa embarquees dans l APK (assets/clothes/south/...) :
-		// prioritaires sur la texdb, la data du jeu n est plus necessaire pour les vetements.
-		if (const char* apkPath = UtgBrlMap::Find(textureName.c_str())) {
-			RwTexture* loaded = LoadSouthTexture(apkPath);
-			if (loaded) {
-				// garde en memoire (non liberable) : cle de cache = nom brl_ utilise par les regles
-				if (auto it = g_southBytes.find(apkPath); it != g_southBytes.end()) {
-					g_southTotal -= it->second;
-					g_southBytes.erase(it);
-				}
-				CachePut(normalized, loaded);
-				return loaded;
-			}
-		}
-		// [Crestwood] vetements / peau / visage : UNIQUEMENT l APK, jamais la data du jeu.
-		// (seuls les uniformes de police brl_m271_police_ / brl_f272_police_ viennent encore de la data :
-		//  ils ne sont dans aucun des deux packs)
-		if (textureName.size() > 4 && strncasecmp(textureName.c_str(), "brl_", 4) == 0 &&
-			strncasecmp(textureName.c_str(), "brl_m271_police_", 16) != 0 &&
-			strncasecmp(textureName.c_str(), "brl_f272_police_", 16) != 0) {
-			return nullptr;
-		}
 
 		RwTexture* texture = TextureDatabaseRuntime::GetTexture(textureName.c_str());
 		if (!texture && normalized != textureName) {
@@ -320,7 +206,7 @@ namespace {
 		}
 
 		if (texture) {
-			CachePut(normalized, texture);
+			g_textureCache[normalized] = texture;
 		}
 		return texture;
 	}
@@ -342,12 +228,9 @@ namespace {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material || !MaterialMatches(material, context->modelId, i, rule->sourceTexture)) continue;
 
-			{
-				std::lock_guard<std::mutex> mapLock(g_mapMutex);
-				if (!g_originalMaterialTextures.contains(material)) {
-					g_originalMaterialTextures[material] = material->texture;
-					g_originalMaterialNames[material] = material->texture ? material->texture->name : rule->sourceTexture;
-				}
+			if (!g_originalMaterialTextures.contains(material)) {
+				g_originalMaterialTextures[material] = material->texture;
+				g_originalMaterialNames[material] = material->texture ? material->texture->name : rule->sourceTexture;
 			}
 			material->texture = replacement;
 		}
@@ -366,15 +249,12 @@ namespace {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material) continue;
 
-			{
-				std::lock_guard<std::mutex> mapLock(g_mapMutex);
-				auto it = g_originalMaterialTextures.find(material);
-				if (it != g_originalMaterialTextures.end()) {
-					material->texture = it->second;
-					g_originalMaterialTextures.erase(it);
-				}
-				g_originalMaterialNames.erase(material);
+			auto it = g_originalMaterialTextures.find(material);
+			if (it != g_originalMaterialTextures.end()) {
+				material->texture = it->second;
+				g_originalMaterialTextures.erase(it);
 			}
+			g_originalMaterialNames.erase(material);
 		}
 
 		return atomic;
@@ -392,15 +272,12 @@ namespace {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material || !MaterialMatches(material, context->modelId, i, context->sourceTexture)) continue;
 
-			{
-				std::lock_guard<std::mutex> mapLock(g_mapMutex);
-				auto it = g_originalMaterialTextures.find(material);
-				if (it != g_originalMaterialTextures.end()) {
-					material->texture = it->second;
-					g_originalMaterialTextures.erase(it);
-				}
-				g_originalMaterialNames.erase(material);
+			auto it = g_originalMaterialTextures.find(material);
+			if (it != g_originalMaterialTextures.end()) {
+				material->texture = it->second;
+				g_originalMaterialTextures.erase(it);
 			}
+			g_originalMaterialNames.erase(material);
 		}
 
 		return atomic;
@@ -427,29 +304,29 @@ namespace {
 		}
 	}
 
-bool SetRule(const ShaderKey& key, const std::string& sourceTexture, const std::string& replacementTexture, uint16_t modelId)
-{
-	if (sourceTexture.empty() || replacementTexture.empty()) return false;
-	if (!ResolveTexture(replacementTexture)) {
-		Log("[BrlShader] replacement texture '%s' not found; skipping rule.", replacementTexture.c_str());
-		return false;
-	}
+	bool SetRule(const ShaderKey& key, const std::string& sourceTexture, const std::string& replacementTexture, uint16_t modelId)
+	{
+		if (sourceTexture.empty() || replacementTexture.empty()) return false;
+		if (!ResolveTexture(replacementTexture)) {
+			FLog("[BrlShader] replacement texture '%s' not found; skipping rule.", replacementTexture.c_str());
+			return false;
+		}
 
-	std::lock_guard lock(g_shaderMutex);
-	auto& rules = g_rules[key];
-	auto it = std::find_if(rules.begin(), rules.end(), [&](const ShaderRule& rule) {
-		return NormalizeName(rule.sourceTexture) == NormalizeName(sourceTexture) && rule.modelId == modelId;
-	});
+		std::lock_guard lock(g_shaderMutex);
+		auto& rules = g_rules[key];
+		auto it = std::find_if(rules.begin(), rules.end(), [&](const ShaderRule& rule) {
+			return NormalizeName(rule.sourceTexture) == NormalizeName(sourceTexture) && rule.modelId == modelId;
+		});
 
-	if (it != rules.end()) {
-		it->replacementTexture = replacementTexture;
-	}
-	else {
-		rules.push_back({sourceTexture, replacementTexture, modelId});
-	}
+		if (it != rules.end()) {
+			it->replacementTexture = replacementTexture;
+		}
+		else {
+			rules.push_back({sourceTexture, replacementTexture, modelId});
+		}
 
-	return true;
-}
+		return true;
+	}
 
 	bool ClearRuleGroup(const ShaderKey& key)
 	{
@@ -564,18 +441,6 @@ bool SetRule(const ShaderKey& key, const std::string& sourceTexture, const std::
 		}
 		return kAnyShaderModelId;
 	}
-}
-
-RwTexture* BrlTextureShader::GetApkTexture(const std::string& path)
-{
-	if (path.empty()) return nullptr;
-	const std::string key = NormalizeName(path);
-	if (RwTexture* cachedTex = CacheGet(key)) return cachedTex;
-	RwTexture* t = LoadSouthTexture(path);
-	if (!t) return nullptr;
-	if (auto it = g_southBytes.find(path); it != g_southBytes.end()) { g_southTotal -= it->second; g_southBytes.erase(it); }   // jamais libere
-	CachePut(key, t);
-	return t;
 }
 
 bool BrlTextureShader::HasTexture(const std::string& textureName)
@@ -710,10 +575,9 @@ void BrlTextureShader::ClearAll()
 
 	std::lock_guard lock(g_shaderMutex);
 	g_rules.clear();
-	std::lock_guard<std::mutex> mapLockAll(g_mapMutex);
     for (const auto& [name, bytes] : g_southBytes) {
         const auto it = g_textureCache.find(name);
-        if (it != g_textureCache.end()) Crestwood_DeferDestroyTexture(it->second);
+        if (it != g_textureCache.end()) RwTextureDestroy(it->second);
     }
     g_southBytes.clear(); g_southTotal = 0;
 	g_textureCache.clear();
@@ -778,45 +642,6 @@ namespace {
 	}
 }
 
-namespace {
-	struct AllMaterialNames { std::set<std::string> keys; };
-	RpAtomic* CollectAllMaterialsCallback(RpAtomic* atomic, void* data)
-	{
-		auto* out = static_cast<AllMaterialNames*>(data);
-		if (!atomic || !out || *(uint8_t*) atomic != rpATOMIC) return atomic;
-		RpGeometry* geometry = atomic->geometry;
-		if (!geometry || geometry->matList.numMaterials <= 0 || !geometry->matList.materials) return atomic;
-		for (int i = 0; i < geometry->matList.numMaterials; ++i) {
-			RpMaterial* material = geometry->matList.materials[i];
-			if (!material) continue;
-			{
-				std::lock_guard<std::mutex> mapLock(g_mapMutex);
-				auto it = g_originalMaterialNames.find(material);
-				if (it != g_originalMaterialNames.end()) out->keys.insert(MaterialKey(it->second));
-			}
-			if (material->texture) out->keys.insert(MaterialKey(material->texture->name));
-		}
-		return atomic;
-	}
-}
-
-std::string BrlTextureShader::MissingMaterials(RwObject* rwObject, const char* const* names, int count, int* found)
-{
-	if (found) *found = 0;
-	if (!rwObject || !names || count <= 0) return "sem RwObject";
-	AllMaterialNames all;
-	ForEachAtomic(rwObject, CollectAllMaterialsCallback, &all);
-	std::string missing;
-	int ok = 0;
-	for (int i = 0; i < count; ++i) {
-		if (all.keys.count(MaterialKey(names[i]))) { ++ok; continue; }
-		if (!missing.empty()) missing += ", ";
-		missing += names[i];
-	}
-	if (found) *found = ok;
-	return missing.empty() ? std::string("aucune") : missing;
-}
-
 std::string BrlTextureShader::DebugRwObjectTextures(RwObject* rwObject, int maxTextures)
 {
 	if (!rwObject) return "sem RwObject";
@@ -874,10 +699,8 @@ namespace {
 		RpMaterial* material;
 		RwTexture* original;
 	};
-	// [fix connexion] par thread : Begin/EndPedRender sont appeles par paire sur le meme thread de rendu ; un vecteur
-	// global partage etait corrompu quand deux threads dessinaient un ped en meme temps.
-	thread_local std::vector<PedSwap> g_pedSwaps;
-	thread_local std::vector<size_t> g_pedSwapMarks;
+	std::vector<PedSwap> g_pedSwaps;
+	std::vector<size_t> g_pedSwapMarks;
 
 	struct PedRenderContext {
 		const std::vector<ShaderRule>* lists[2]{};
@@ -977,26 +800,31 @@ void BrlTextureShader::EndPedRender()
 	}
 }
 
-// [v15] Texture d'interface embarquee dans l'APK (assets/models/...), ex. icones des boutons tactiles
-// (assets/models/buttons/*.png). Chargee une seule fois puis gardee en memoire (jamais recyclee).
+
+// [v14/v15] textures embarquees dans l'APK hors vetements (modeles d'objets LSPD / JBL, icones des boutons)
 RwTexture* Crestwood_LoadApkTexture(const char* path)
 {
 	if (!path || !*path) return nullptr;
-	static std::unordered_map<std::string, RwTexture*> s_apkTextures;
 	struct Retry { int tries = 0; int wait = 0; };
+	static std::unordered_map<std::string, RwTexture*> s_apkTextures;
 	static std::unordered_map<std::string, Retry> s_apkFails;
 	const std::string key(path);
 	auto it = s_apkTextures.find(key);
 	if (it != s_apkTextures.end()) return it->second;
-	if (!pJavaWrapper) return nullptr;                 // jeu pas encore pret : on reessaiera
+	if (!pJavaWrapper) return nullptr;
 	Retry& r = s_apkFails[key];
-	if (r.tries >= 10) return nullptr;                 // fichier absent : on abandonne
-	if (r.wait > 0) { r.wait--; return nullptr; }      // un essai toutes les ~120 images
+	if (r.tries >= 10) return nullptr;
+	if (r.wait > 0) { r.wait--; return nullptr; }
 	RwTexture* tex = LoadSouthTexture(key);
 	if (!tex) { r.tries++; r.wait = 120; return nullptr; }
 	auto bytes = g_southBytes.find(key);
 	if (bytes != g_southBytes.end()) { g_southTotal -= bytes->second; g_southBytes.erase(bytes); }
-	tex->refCount += 1000;   // le moteur ne doit jamais la detruire (partagee par plusieurs boutons)
+	tex->refCount += 1000;
 	s_apkTextures[key] = tex;
 	return tex;
+}
+
+RwTexture* BrlTextureShader::GetApkTexture(const std::string& path)
+{
+	return Crestwood_LoadApkTexture(path.c_str());
 }

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.ValueCallback;
 import android.webkit.WebView;
 
 import java.util.ArrayList;
@@ -27,6 +28,8 @@ public class HudWebView extends WebView {
     private boolean cameraPage;
     private volatile boolean interactive;
     private volatile List<float[]> bounds = new ArrayList<>();
+    /** Couche "panneau" : les scripts recus sont aussi envoyes au HUD (qui reste charge en dessous). */
+    private HudWebView mirror;
 
     public HudWebView(Context context) { super(context); configure(); }
     public HudWebView(Context context, AttributeSet attrs) { super(context, attrs); configure(); }
@@ -49,6 +52,36 @@ public class HudWebView extends WebView {
     }
 
     public void setWheelOpen(boolean value) { wheelOpen = value; }
+
+    /** HUD permanent qui recoit aussi les scripts envoyes au panneau (les appels sont tous gardes par "window.X &&"). */
+    public void setMirror(HudWebView hud) { mirror = hud; }
+
+    @Override public void evaluateJavascript(String script, ValueCallback<String> resultCallback) {
+        super.evaluateJavascript(script, resultCallback);
+        HudWebView m = mirror;
+        if (m != null && getVisibility() == VISIBLE && script != null) m.evaluateJavascript(script, null);
+    }
+
+    /** Reprend le mode tactile (plein ecran, telephone, camera) regle juste avant l'ouverture d'un panneau. */
+    public void copyModeFrom(HudWebView other) {
+        if (other == null) return;
+        fullscreenPage = other.fullscreenPage;
+        phonePage = other.phonePage;
+        cameraPage = other.cameraPage;
+        wheelOpen = false;
+        touchGrabbed = false;
+        interactive = false;
+        bounds = new ArrayList<>();
+    }
+
+    /** Remet le HUD dans son mode normal (seules les zones du HUD captent le tactile). */
+    public void resetHudMode() {
+        fullscreenPage = false;
+        phonePage = false;
+        cameraPage = false;
+        wheelOpen = false;
+        touchGrabbed = false;
+    }
     public void setFullscreenPage(boolean value) { fullscreenPage = value; cameraPage = false; }
     public void setVehicleMode(boolean value) { vehicleMode = value; }
     public void setPhonePage(boolean value) { phonePage = value; cameraPage = false; }

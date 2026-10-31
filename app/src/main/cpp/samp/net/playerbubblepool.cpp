@@ -4,6 +4,7 @@
 #include "../game/RW/RenderWare.h"
 #include "../gui/gui.h"
 #include "playerbubblepool.h"
+#include "../vendor/encoding/encoding.h"
 #include <string>
 #include <vector>
 #include <algorithm>
@@ -338,7 +339,7 @@ void CPlayerBubblePool::Draw(ImGuiRenderer* renderer)
         }
 
         CVector Out;
-        ((void (*)(CVector *, CVector *, float *, float *, bool, bool)) (g_libGTASA + 0x5F449C))(&TagPos, &Out, 0, 0, 0, 0);
+        ((void (*)(CVector *, CVector *, float *, float *, bool, bool)) (g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x6E9DF8)))(&TagPos, &Out, 0, 0, 0, 0);
 
         if (Out.z < 1.0f) continue;   // derriere la camera : on passe au joueur suivant
 
@@ -372,7 +373,7 @@ void CPlayerBubblePool::Draw(ImGuiRenderer* renderer)
         // bords bizarres). Presque opaque + pointe qui chevauche d'1 px le corps : aucune couture visible.
         ImColor bg(8, 8, 8, 235);
 
-        renderer->drawRect(a, c, bg, true, rounding);
+        renderer->drawRectRounded(a, c, bg, rounding);
         renderer->drawTriangle(ImVec2(Out.x - tail * 0.7f, bottom - 1.0f), ImVec2(Out.x + tail * 0.7f, bottom - 1.0f),
                                ImVec2(Out.x, tipY), bg, true);
         renderer->drawText(ImVec2(a.x + pad, a.y + pad), ImColor(255, 255, 255, 255), text, false, fs);

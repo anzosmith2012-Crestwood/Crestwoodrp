@@ -38,7 +38,7 @@ namespace ClothesAvz
     constexpr Opt kMaleBottom[] = {
         { "fantasy_m_pants1", "fantasy_m_pants1", 17 },
         { "fantasy_m_short1", "fantasy_m_short1", 34 },
-        { "fantasy_m_underwear", "fantasy_m_underwear", 5 },
+        { "fantasy_m_underwear", "fantasy_m_underwear", 17 },
         { "fantasy_m_pants2", "fantasy_m_pants2", 31 },
         { "fantasy_m_pants3", "fantasy_m_pants3", 11 },
         { "fantasy_m_pants4", "fantasy_m_pants4", 40 },
@@ -49,7 +49,7 @@ namespace ClothesAvz
         { "fantasy_m_boot1", "fantasy_m_boot1", 18 },
         { "fantasy_m_boot2", "fantasy_m_boot2", 55 },
         { "fantasy_m_boot3", "fantasy_m_boot3", 23 },
-        { "fantasy_m_boot4", "fantasy_m_boot4", 31 },
+        { "fantasy_m_boot4", "fantasy_m_boot4", 40 },
         { "fantasy_m_slipper1", "fantasy_m_slipper1", 24 },
         { "fantasy_m_slipper2", "fantasy_m_slipper2", 19 },
         { "fantasy_m_slipper3", "fantasy_m_slipper3", 21 },

@@ -3,57 +3,56 @@
 #include <cstdint>
 
 // ============================================================
-// SkinBodies - corps du systeme de vetements.
+// SkinBodies - corps de creation de personnage (boutons du panneau / page clothes).
 //
-// [v13] Les corps Homme / Femme du pack Utgawa (assets/clothes/south/maleskin|femaleskin)
-// ont leurs PROPRES emplacements : ils sont charges au demarrage du jeu (SouthModelLoader::PreloadBodies),
-// avant qu'aucun perso n'existe, a la place des skins 289 (homme) et 12 (femme) de la data.
-// Les corps 163 / 9 / 7 de la data (ancien systeme) ne sont plus utilises pour les vetements :
-// le serveur convertit les anciens comptes (163/7 -> 289, 9 -> 12).
+//   genre 0 : Homme    skin 163 (bmyboun)  catalogue homme  (brl_m7_*)
+//   genre 1 : Femme    skin 9   (bfori)    catalogue femme  (brl_f9_*)
+//   genre 2 : Homme 2  skin 289 (zero)     vetements Clothes.zip (ClothesCatalog.h)
+//   genre 3 : Femme 2  skin 12  (bfyri)    corps female.dff du pack [AVZ]Customper
+//   genre 4 : Homme 3  skin 7   (male01)   corps male.dff du pack [AVZ]Customper
 //
-//   genre 0 : Homme  -> skin 289 (corps male.dff de l'APK)
-//   genre 1 : Femme  -> skin 12  (corps female.dff de l'APK)
-// Le genre est choisi a l'inscription (serveur) ; le panneau de vetements ne le change plus.
-// Pour changer d'emplacement : modifier kMale / kFemale ici ET CLOTH_SKIN_MALE / CLOTH_SKIN_FEMALE
-// dans server/basicgm/basicgm1.pwn (les deux doivent etre des skins SA-MP valides).
+// Les corps AVZ (Femme 2 / Homme 3) ont les memes materiaux que 9 / 163
+// (fantasy_f_* / fantasy_m_*, body.*) : ils utilisent le meme catalogue et les memes textures.
 // ============================================================
 
 namespace SkinBodies
 {
-    constexpr uint16_t kMale    = 289;   // corps Homme de l'APK
-    constexpr uint16_t kFemale  = 12;    // corps Femme de l'APK
-    // anciens corps (data du jeu) encore reconnus pour les comptes pas encore convertis
-    constexpr uint16_t kOldMale    = 163;
-    constexpr uint16_t kOldFemale  = 9;
-    constexpr uint16_t kOldMale2   = 7;
+    constexpr uint16_t kMale    = 163;
+    constexpr uint16_t kFemale  = 9;
+    constexpr uint16_t kMale2   = 289;
+    constexpr uint16_t kFemale2 = 12;
+    constexpr uint16_t kMale3   = 7;
 
-    constexpr int kGenderCount = 2;
+    constexpr int kGenderCount = 5;
 
     constexpr uint16_t ModelOfGender(int gender)
     {
-        return gender == 1 ? kFemale : kMale;
+        switch (gender) {
+            case 1: return kFemale;
+            case 2: return kMale2;
+            case 3: return kFemale2;
+            case 4: return kMale3;
+            default: return kMale;
+        }
     }
 
     constexpr int GenderOfModel(uint16_t model)
     {
-        return (model == kFemale || model == kOldFemale) ? 1 : 0;
+        return model == kFemale ? 1 : model == kMale2 ? 2 : model == kFemale2 ? 3 : model == kMale3 ? 4 : 0;
     }
 
     constexpr bool IsValidGender(int gender) { return gender >= 0 && gender < kGenderCount; }
-    constexpr bool IsFemaleGender(int gender) { return gender == 1; }
+    constexpr bool IsFemaleGender(int gender) { return gender == 1 || gender == 3; }
 
-    // Skins civils du systeme de vetements.
+    // Skins civils de creation (changement de genre autorise entre eux).
     constexpr bool IsCivilBody(uint16_t model)
     {
-        return model == kMale || model == kFemale || model == kOldMale || model == kOldFemale || model == kOldMale2;
+        return model == kMale || model == kFemale || model == kMale2 || model == kFemale2 || model == kMale3;
     }
 
-    // Corps charge depuis l'APK (emplacement dedie).
-    constexpr bool IsApkBody(uint16_t model) { return model == kMale || model == kFemale; }
-
-    // Catalogue utilise : homme -> catalogue 163, femme -> catalogue 9 (memes noms de pieces).
+    // Skin dont le catalogue de vetements est utilise (corps AVZ -> catalogue 9 / 163).
     constexpr uint16_t ClothesBase(uint16_t model)
     {
-        return (model == kFemale || model == kOldFemale) ? kOldFemale : (IsCivilBody(model) ? kOldMale : model);
+        return model == kFemale2 ? kFemale : model == kMale3 ? kMale : model;
     }
 }
