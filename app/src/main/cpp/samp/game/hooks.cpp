@@ -140,11 +140,13 @@ void RenderEffects() {
 }
 
 void MainLoop();
+void Crestwood_ProcessDeferredDestroy();
 void(*Render2dStuff)();
 void Render2dStuff_hook()
 {
     Render2dStuff();
     MainLoop();
+    Crestwood_ProcessDeferredDestroy();   // [fix crash GPU] destructions differees
 
     if (pNetGame && pGame && !pGame->IsGamePaused())
     {

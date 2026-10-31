@@ -750,10 +750,12 @@ extern CNetGame* pNetGame;
 extern UI *pUI;
 
 void MainLoop();
+void Crestwood_ProcessDeferredDestroy();
 void CGame::Process() {
     if(bIsGameExiting)return;
 
     MainLoop();
+    Crestwood_ProcessDeferredDestroy();   // [fix crash GPU] destructions differees
     if (pNetGame)
     {
         if(pGame && pGame->FindPlayerPed() && pUI && pUI->buttonpanel() && pUI->buttonpanel()->m_bH)

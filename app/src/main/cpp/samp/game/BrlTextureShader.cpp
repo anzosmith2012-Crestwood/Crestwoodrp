@@ -2,6 +2,7 @@
 #include "BrlTextureShader.h"
 
 #include <algorithm>
+#include <chrono>
 #include <mutex>
 #include <optional>
 #include <sstream>
@@ -30,6 +31,68 @@
 extern CGame* pGame;
 extern CJavaWrapper* pJavaWrapper;
 extern CNetGame* pNetGame;
+
+// ============================================================
+// [fix crash GPU] Destruction differee des clumps / textures
+// ------------------------------------------------------------
+// Le rendu est asynchrone (RenderQueue / GraphicsThread) : detruire tout de suite un clump ou une
+// texture que des commandes en attente referencent donne un use-after-free (SIGSEGV dans
+// libGLES_mali.so, SIGBUS pc=0x13 dans RenderQueue::ProcessAll, adresses de faute = pixels).
+// On met donc l objet en file et on ne le detruit qu apres >= 12 images ET >= 500 ms.
+// ============================================================
+namespace {
+	struct DeferredDestroy {
+		RpClump* clump;
+		RwTexture* texture;
+		uint32_t frame;
+		std::chrono::steady_clock::time_point time;
+	};
+	std::mutex g_deferredMutex;
+	std::vector<DeferredDestroy> g_deferredList;
+	uint32_t g_deferredFrame = 0;
+	constexpr uint32_t kDeferredMinFrames = 12;
+	constexpr int64_t kDeferredMinMs = 500;
+
+	void PushDeferred(RpClump* clump, RwTexture* texture)
+	{
+		std::lock_guard<std::mutex> lock(g_deferredMutex);
+		for (const auto& d : g_deferredList) {
+			if ((clump && d.clump == clump) || (texture && d.texture == texture)) return;   // deja en attente
+		}
+		g_deferredList.push_back({clump, texture, g_deferredFrame, std::chrono::steady_clock::now()});
+	}
+}
+
+void Crestwood_DeferDestroyClump(RpClump* clump)
+{
+	if (clump) PushDeferred(clump, nullptr);
+}
+
+void Crestwood_DeferDestroyTexture(RwTexture* texture)
+{
+	if (texture) PushDeferred(nullptr, texture);
+}
+
+void Crestwood_ProcessDeferredDestroy()
+{
+	std::vector<DeferredDestroy> ready;
+	{
+		std::lock_guard<std::mutex> lock(g_deferredMutex);
+		++g_deferredFrame;
+		if (g_deferredList.empty()) return;
+		const auto now = std::chrono::steady_clock::now();
+		for (auto it = g_deferredList.begin(); it != g_deferredList.end();) {
+			const bool framesOk = (g_deferredFrame - it->frame) >= kDeferredMinFrames;
+			const bool timeOk = std::chrono::duration_cast<std::chrono::milliseconds>(now - it->time).count() >= kDeferredMinMs;
+			if (framesOk && timeOk) { ready.push_back(*it); it = g_deferredList.erase(it); }
+			else ++it;
+		}
+	}
+	for (const auto& d : ready) {
+		if (d.clump) RpClumpDestroy(d.clump);
+		if (d.texture && RwTextureDestroy) RwTextureDestroy(d.texture);
+	}
+}
 
 namespace {
 	constexpr uint16_t kLocalPlayerShaderId = 0xFFFF;
@@ -70,7 +133,9 @@ namespace {
 		std::string sourceTexture;
 	};
 
-	std::mutex g_shaderMutex;
+	// recursif : LoadSouthTexture (nettoyage du cache) lit g_rules et peut etre appele depuis BeginPedRender,
+	// qui tient deja ce verrou.
+	std::recursive_mutex g_shaderMutex;
 	std::unordered_map<ShaderKey, std::vector<ShaderRule>, ShaderKeyHash> g_rules;
 	std::unordered_map<std::string, RwTexture*> g_textureCache;
 	std::unordered_map<RpMaterial*, RwTexture*> g_originalMaterialTextures;
@@ -164,6 +229,7 @@ namespace {
         }
         // Reclaim old previews, retaining every texture referenced by a live player's rules.
         if (g_southTotal + w * h * 4 > 64u * 1024u * 1024u) {
+            std::lock_guard lockRules(g_shaderMutex);   // g_rules est lu ci-dessous
             for (auto it = g_southBytes.begin(); it != g_southBytes.end();) {
                 bool used = false;
                 for (const auto& [key, rules] : g_rules)
@@ -173,7 +239,7 @@ namespace {
                     std::lock_guard<std::mutex> mapLock(g_mapMutex);
                     auto cached = g_textureCache.find(it->first);
                     if (cached != g_textureCache.end()) {
-                        RwTextureDestroy(cached->second);
+                        Crestwood_DeferDestroyTexture(cached->second);   // jamais immediat (rendu asynchrone)
                         g_textureCache.erase(cached);
                     }
                 }
@@ -647,7 +713,7 @@ void BrlTextureShader::ClearAll()
 	std::lock_guard<std::mutex> mapLockAll(g_mapMutex);
     for (const auto& [name, bytes] : g_southBytes) {
         const auto it = g_textureCache.find(name);
-        if (it != g_textureCache.end()) RwTextureDestroy(it->second);
+        if (it != g_textureCache.end()) Crestwood_DeferDestroyTexture(it->second);
     }
     g_southBytes.clear(); g_southTotal = 0;
 	g_textureCache.clear();

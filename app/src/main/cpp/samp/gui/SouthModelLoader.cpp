@@ -286,7 +286,8 @@ bool ReplacePedModel(CBaseModelInfo* modelInfo, RpClump* source, std::string& er
         return false;
     }
     if (oldClump && oldClump != clone && oldClump != source) {
-        RpClumpDestroy(oldClump);
+        // [fix crash GPU] pas de destruction immediate : le rendu asynchrone peut encore referencer ce clump.
+        Crestwood_DeferDestroyClump(oldClump);
     }
     err = "ok (mta ReplacePedModel)";
     return true;

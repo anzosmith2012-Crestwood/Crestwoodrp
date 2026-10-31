@@ -79,3 +79,11 @@ public:
     static void BeginPedRender(void* gtaPed);
     static void EndPedRender();
 };
+
+// [fix crash GPU] Destruction differee : le rendu est asynchrone (RenderQueue), on ne detruit
+// jamais un clump / une texture pendant l image courante. Appeler Crestwood_ProcessDeferredDestroy()
+// a chaque image (Render2dStuff en 64 bits, CGame::Process en 32 bits).
+struct RpClump;
+void Crestwood_DeferDestroyClump(RpClump* clump);
+void Crestwood_DeferDestroyTexture(RwTexture* texture);
+void Crestwood_ProcessDeferredDestroy();
