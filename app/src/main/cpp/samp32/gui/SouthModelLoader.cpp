@@ -31,8 +31,11 @@
 #include "game/TxdDef.h"
 #include "game/TxdStore.h"
 #include "main.h"
+#include "game/BrlTextureShader.h"
+#include "game/game.h"
 #include "java/jniutil.h"
 extern CJavaWrapper* pJavaWrapper;
+extern CGame* pGame;
 #include "vendor/armhook/patch.h"
 
 namespace {
@@ -293,6 +296,8 @@ std::vector<CPedGTA*> ReleasePedsUsingModel(int modelId) {
             continue;
         }
         if (ped->m_pRwObject) {
+            if (CPlayerPed* local = pGame ? pGame->FindPlayerPed() : nullptr; local && local->m_pPed == ped)
+                BrlTextureShader::ResetLocalPlayer();   // anciens materiaux bientot liberes
             ped->DeleteRwObject();
             released.push_back(ped);
         }
@@ -314,9 +319,11 @@ void RecreateReleasedPeds(const std::vector<CPedGTA*>& released, int modelId) {
         if (!ped || (int)ped->m_nModelIndex != modelId) {
             continue;
         }
-        // CEntityGTA::DeleteRwObject uses slot 9; CreateRwObject is slot 8.
-        const auto table = *reinterpret_cast<uintptr_t**>(ped);
-        reinterpret_cast<void (*)(CPedGTA*)>(table[8])(ped);
+        // [v12c] SetModelIndex (virtuel -> CPed::SetModelIndex du jeu) et PAS un simple
+        // CreateRwObject : il recree le clump ET reinitialise le squelette (m_apBones),
+        // l'animation et l'IK. Avec CreateRwObject seul, les os restaient a nullptr et le
+        // perso devenait INVISIBLE au spawn (corps 163/7/9/12 remplace depuis l'APK).
+        ped->SetModelIndex(static_cast<uint32_t>(modelId));
         if (ped->m_pRwObject) {
             ++recreated;
         } else {

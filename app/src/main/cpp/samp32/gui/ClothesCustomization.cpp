@@ -1,3 +1,8 @@
+// [v12d] 0 = on garde le corps 3D de la data du jeu (deja le corps AVZ : body_torso*, fantasy_*)
+//        et seules les TEXTURES viennent de l'APK. Le remplacement du DFF a chaud rendait les persos invisibles.
+#ifndef CW_APK_BODY_REPLACE
+#define CW_APK_BODY_REPLACE 0
+#endif
 #include "ClothesCustomization.h"
 #include "SouthClothes.h"
 #include "SouthModelLoader.h"
@@ -1351,10 +1356,14 @@ bool ClothesCustomization::IsSupportedLocalSkin()
 void ClothesCustomization::ApplyCurrent()
 {
     const uint16_t realModel = RealLocalModelId();
-    if (SkinBodies::IsCivilBody(realModel) && realModel != 289) {
+    if (CW_APK_BODY_REPLACE && SkinBodies::IsCivilBody(realModel) && realModel != 289) {
         std::string error;
         // Shared model is loaded once per body, on the game thread, for local and remote players.
-        if (!SouthModelLoader::LoadForModel(realModel, error)) return;
+        if (!SouthModelLoader::LoadForModel(realModel, error)) {
+            static uint32_t s_lastLog = 0;
+            if (GetTickCount() - s_lastLog > 5000) { s_lastLog = GetTickCount(); FLog("[clothes] corps APK %u non charge : %s", (unsigned) realModel, error.c_str()); }
+            return;
+        }
     }
 	const uint16_t modelId = CurrentLocalModelId();
 	if (!IsSupportedSkin(modelId) || !CurrentLocalPedReady()) {

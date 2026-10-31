@@ -53,3 +53,9 @@ body.cw-chat-off .cw-chat { display: none; }
 
 /* main d'interaction HTML : pas de texte */
 .interact-tap-label { display: none !important; }
+
+/* v12f : bouton micro du HUD retire, on garde le bouton micro natif (SampVoice) */
+.hud-root .voice-talk-button,
+.voice-talk-button[data-hud-key="voice"] {
+  display: none !important;
+}

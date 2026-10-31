@@ -64,7 +64,8 @@ namespace
         const int w = (int)ped->GetCurrentWeapon();
         if (ped->IsInVehicle())
             return (ped->IsAPassenger() && IsSmg(w)) ? Mode::PassengerFire : Mode::None;
-        return IsFirearm(w) ? Mode::Aim : Mode::None;
+        (void) w;
+        return Mode::None;   // [v12f] bouton VISER perso retire : on garde le bouton de visee natif de GTA
     }
 
     void SetAim(bool on)
