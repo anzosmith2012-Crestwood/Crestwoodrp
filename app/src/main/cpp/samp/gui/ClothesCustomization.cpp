@@ -1339,7 +1339,12 @@ void ClothesCustomization::ApplyCurrent()
 		return;
 	}
 
-	if (modelId == 9) {
+	// Les corps AVZ 7 (homme) et 12 (femme) partagent les matériaux,
+	// textures et catalogues des corps de base 163 et 9. Avant ce correctif,
+	// ils passaient le contrôle IsSupportedSkin(), mais sortaient ensuite de
+	// ApplyCurrent() sans appliquer les vêtements : aucune sélection ne se voyait.
+	const uint16_t clothesModelId = SkinBodies::ClothesBase(modelId);
+	if (clothesModelId == 9) {
 		ApplyFemaleCurrent();
 		return;
 	}
@@ -1359,7 +1364,7 @@ void ClothesCustomization::ApplyCurrent()
 		return;
 	}
 
-	if (modelId != 163) return;
+	if (clothesModelId != 163) return;
 
 	ClampSelection();
 	const std::string torso = MobileTextureName("torso", g_look.skinTone);

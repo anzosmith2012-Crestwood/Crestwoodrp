@@ -3863,22 +3863,37 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     public synchronized String prepareClothesModel(String gender) {
         if (!"male".equals(gender) && !"female".equals(gender)) return null;
+
+        // Priorite au pack South partage : /storage/emulated/0/data/clothes/south/<gender>skin/.
+        // Le natif lit directement les DFF/TXD depuis ce dossier, sans recopier les skins dans le cache APK.
+        java.io.File sharedSouth = new java.io.File(
+                android.os.Environment.getExternalStorageDirectory(), "data/clothes/south/" + gender + "skin");
+        java.io.File sharedDff = new java.io.File(sharedSouth, gender + ".dff");
+        java.io.File sharedTxd = new java.io.File(sharedSouth, gender + ".txd");
+        if (sharedSouth.isDirectory() && sharedDff.isFile() && sharedDff.length() > 0
+                && sharedTxd.isFile() && sharedTxd.length() > 0) {
+            Log.i(TAG, "[clothes] South model depuis DATA: " + sharedSouth.getAbsolutePath());
+            return sharedSouth.getAbsolutePath();
+        }
+
+        // Repli de compatibilite si le pack partage ne contient pas encore les deux fichiers.
         java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v1/" + gender + "skin");
         if (!dir.isDirectory() && !dir.mkdirs()) return null;
         try {
             for (String extension : new String[]{"dff", "txd"}) {
                 String name = gender + "." + extension;
                 java.io.File target = new java.io.File(dir, name);
-                // Asset version is part of the cache directory; never touch the shared game cache.
                 if (target.isFile() && target.length() > 0) continue;
                 java.io.File temp = new java.io.File(dir, name + ".tmp");
                 try (java.io.InputStream input = getAssets().open("clothes/south/" + gender + "skin/" + name);
                      java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
                     byte[] buffer = new byte[65536]; int count;
                     while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                    output.getFD().sync();
                 }
                 if (!temp.renameTo(target)) throw new java.io.IOException("Cannot install clothing model");
             }
+            Log.w(TAG, "[clothes] South model DATA absent/incomplet, repli APK: " + dir.getAbsolutePath());
             return dir.getAbsolutePath();
         } catch (java.io.IOException e) {
             Log.e(TAG, "[clothes] Falha ao preparar modelo", e);
@@ -3887,34 +3902,51 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     public byte[] loadClothesTexture(String path) {
-        if (path == null || !(path.startsWith("south/") || path.startsWith("models/")) || path.contains("..") || path.contains("\\")) return null;
-        // [v14] "models/..." = textures des modeles d'objets (assets/models), le reste = vetements (assets/clothes)
-        try (java.io.InputStream input = getAssets().open(path.startsWith("models/") ? path : "clothes/" + path)) {
-            android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
-            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(input, null, options);
-            if (bitmap == null) return null;
-            int w = bitmap.getWidth(), h = bitmap.getHeight();
-            if (w > 512 || h > 512) {
-                float scale = 512f / Math.max(w, h);
-                Bitmap resized = Bitmap.createScaledBitmap(bitmap, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
-                if (resized != bitmap) bitmap.recycle();
-                bitmap = resized; w = bitmap.getWidth(); h = bitmap.getHeight();
+        if (path == null || !(path.startsWith("south/") || path.startsWith("models/"))
+                || path.contains("..") || path.contains("\\") || path.startsWith("/")) return null;
+        // South : recherche prioritaire dans /storage/emulated/0/data/clothes/south/.
+        // Les modeles d'objets models/ restent dans les assets APK.
+        try {
+            java.io.InputStream source = null;
+            if (path.startsWith("south/")) {
+                java.io.File southRoot = new java.io.File(
+                        android.os.Environment.getExternalStorageDirectory(), "data/clothes");
+                java.io.File candidate = new java.io.File(southRoot, path);
+                String rootPath = southRoot.getCanonicalPath() + java.io.File.separator;
+                if (candidate.getCanonicalPath().startsWith(rootPath) && candidate.isFile() && candidate.canRead()) {
+                    source = new java.io.FileInputStream(candidate);
+                }
             }
-            int[] pixels = new int[w * h];
-            bitmap.getPixels(pixels, 0, w, 0, 0, w, h);
-            bitmap.recycle();
-            byte[] rgba = new byte[4 + pixels.length * 4];
-            rgba[0] = (byte) w; rgba[1] = (byte) (w >> 8);
-            rgba[2] = (byte) h; rgba[3] = (byte) (h >> 8);
-            for (int i = 0, p = 4; i < pixels.length; i++) {
-                int color = pixels[i];
-                rgba[p++] = (byte) (color >> 16); rgba[p++] = (byte) (color >> 8);
-                rgba[p++] = (byte) color; rgba[p++] = (byte) (color >>> 24);
+            if (source == null) {
+                source = getAssets().open(path.startsWith("models/") ? path : "clothes/" + path);
             }
-            return rgba;
+            try (java.io.InputStream input = source) {
+                android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
+                options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(input, null, options);
+                if (bitmap == null) return null;
+                int w = bitmap.getWidth(), h = bitmap.getHeight();
+                if (w > 512 || h > 512) {
+                    float scale = 512f / Math.max(w, h);
+                    Bitmap resized = Bitmap.createScaledBitmap(bitmap, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
+                    if (resized != bitmap) bitmap.recycle();
+                    bitmap = resized; w = bitmap.getWidth(); h = bitmap.getHeight();
+                }
+                int[] pixels = new int[w * h];
+                bitmap.getPixels(pixels, 0, w, 0, 0, w, h);
+                bitmap.recycle();
+                byte[] rgba = new byte[4 + pixels.length * 4];
+                rgba[0] = (byte) w; rgba[1] = (byte) (w >> 8);
+                rgba[2] = (byte) h; rgba[3] = (byte) (h >> 8);
+                for (int i = 0, px = 4; i < pixels.length; i++) {
+                    int color = pixels[i];
+                    rgba[px++] = (byte) (color >> 16); rgba[px++] = (byte) (color >> 8);
+                    rgba[px++] = (byte) color; rgba[px++] = (byte) (color >>> 24);
+                }
+                return rgba;
+            }
         } catch (java.io.IOException | RuntimeException e) {
-            Log.e(TAG, "[clothes] Falha ao carregar " + path, e);
+            Log.e(TAG, "[clothes] Falha ao carregar " + path + " (DATA/asset)", e);
             return null;
         }
     }

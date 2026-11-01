@@ -661,6 +661,10 @@ bool CLocalPlayer::Spawn()
 
 	m_pPlayerPed->SetTargetRotation(m_SpawnInfo.fRotation);
 
+	// Le changement de skin / le repositionnement peut laisser le ped verrouille
+	// apres HandleClassSelection(). Deverrouiller en dernier, une fois le ped pret.
+	m_pPlayerPed->TogglePlayerControllable(true);
+
 	m_bIsWasted = false;
 	m_bIsActive = true;
 	m_bWaitingForSpawnRequestReply = false;

@@ -216,19 +216,23 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	uint8_t byteNoCameraCol;
 	OBJECTID AttachedObjectID;
 	VEHICLEID AttachedVehicleID;
+	if (!Data || iBitLength <= 0 || !pNetGame)
+		return;
+
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	bsData.Read(ObjectID);
-	bsData.Read(iModel);
-	bsData.Read(vecPos.x);
-	bsData.Read(vecPos.y);
-	bsData.Read(vecPos.z);
-	bsData.Read(vecRot.x);
-	bsData.Read(vecRot.y);
-	bsData.Read(vecRot.z);
-	bsData.Read(fDrawDistance);
-	bsData.Read(byteNoCameraCol);
-	bsData.Read(AttachedVehicleID);
-	bsData.Read(AttachedObjectID);
+	// A truncated/invalid object RPC must not leave uninitialised values that
+	// become array indexes or GTA object parameters on arm64.
+	if (!bsData.Read(ObjectID) || ObjectID >= MAX_OBJECTS ||
+		!bsData.Read(iModel) ||
+		!bsData.Read(vecPos.x) || !bsData.Read(vecPos.y) || !bsData.Read(vecPos.z) ||
+		!bsData.Read(vecRot.x) || !bsData.Read(vecRot.y) || !bsData.Read(vecRot.z) ||
+		!bsData.Read(fDrawDistance) || !bsData.Read(byteNoCameraCol) ||
+		!bsData.Read(AttachedVehicleID) || !bsData.Read(AttachedObjectID))
+		return;
+
+	// Reject invalid attachment references before using them in the pools.
+	if (AttachedObjectID != INVALID_OBJECT_ID && AttachedObjectID >= MAX_OBJECTS)
+		AttachedObjectID = INVALID_OBJECT_ID;
 
 	CVector vecAttachOffset;
 	CVector vecAttachRot;
@@ -236,17 +240,15 @@ void ScrCreateObject(RPCParameters* rpcParams)
 
 	if (AttachedObjectID != INVALID_OBJECT_ID || AttachedVehicleID != INVALID_VEHICLE_ID)
 	{
-		bsData.Read(vecAttachOffset.x);
-		bsData.Read(vecAttachOffset.y);
-		bsData.Read(vecAttachOffset.z);
-		bsData.Read(vecAttachRot.x);
-		bsData.Read(vecAttachRot.y);
-		bsData.Read(vecAttachRot.z);
-		bsData.Read(bSyncRotation);
+		if (!bsData.Read(vecAttachOffset.x) || !bsData.Read(vecAttachOffset.y) || !bsData.Read(vecAttachOffset.z) ||
+			!bsData.Read(vecAttachRot.x) || !bsData.Read(vecAttachRot.y) || !bsData.Read(vecAttachRot.z) ||
+			!bsData.Read(bSyncRotation))
+			return;
 	}
 
 	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
-	pObjectPool->New(ObjectID, iModel, vecPos, vecRot, fDrawDistance);
+	if (!pObjectPool || !pObjectPool->New(ObjectID, iModel, vecPos, vecRot, fDrawDistance))
+		return;
 
 	CObject* pObject = pObjectPool->GetAt(ObjectID);
 	if (AttachedObjectID != INVALID_OBJECT_ID)
@@ -262,8 +264,11 @@ void ScrCreateObject(RPCParameters* rpcParams)
 		}
 	}
 
-	uint8_t byteMaterialsCount;
-	bsData.Read(byteMaterialsCount);
+	uint8_t byteMaterialsCount = 0;
+	if (!bsData.Read(byteMaterialsCount)) {
+		pObjectPool->Delete(ObjectID);
+		return;
+	}
 	if (byteMaterialsCount > 0)
 	{
 		char txdname[256];
@@ -285,19 +290,20 @@ void ScrCreateObject(RPCParameters* rpcParams)
 		uint8_t byteAlign;
 		char szText[2048];
 
-		bsData.Read(byteType);
+		if (!bsData.Read(byteType))
+			return;
 
 		if (byteType == 1) // material
 		{
-			bsData.Read(byteMaterialIndex);
-			bsData.Read(MaterialModel);
-			bsData.Read(byteLength);
-			bsData.Read(txdname, byteLength);
+			if (!bsData.Read(byteMaterialIndex) || byteMaterialIndex >= 16 ||
+				!bsData.Read(MaterialModel) || !bsData.Read(byteLength) || byteLength >= sizeof(txdname) ||
+				!bsData.Read(txdname, byteLength))
+				return;
 			txdname[byteLength] = '\0';
-			bsData.Read(byteLength);
-			bsData.Read(texturename, byteLength);
+			if (!bsData.Read(byteLength) || byteLength >= sizeof(texturename) ||
+				!bsData.Read(texturename, byteLength) || !bsData.Read(dwColor))
+				return;
 			texturename[byteLength] = '\0';
-			bsData.Read(dwColor);
 
 			if (strlen(txdname) < 32 && strlen(texturename) < 32)
 			{
@@ -311,19 +317,18 @@ void ScrCreateObject(RPCParameters* rpcParams)
 		}
 		else if (byteType == 2) // material text
 		{
-			bsData.Read(byteMaterialIndex);
-			bsData.Read(byteMaterialSize);
-			bsData.Read(byteFontNameLength);
-			bsData.Read(szFontName, byteFontNameLength);
+			if (!bsData.Read(byteMaterialIndex) || byteMaterialIndex >= 16 ||
+				!bsData.Read(byteMaterialSize) || !bsData.Read(byteFontNameLength) ||
+				byteFontNameLength >= sizeof(szFontName) || !bsData.Read(szFontName, byteFontNameLength))
+				return;
 			szFontName[byteFontNameLength] = '\0';
-			bsData.Read(byteFontSize);
-			bsData.Read(byteFontBold);
-			bsData.Read(dwFontColor);
-			bsData.Read(dwBackgroundColor);
-			bsData.Read(byteAlign);
-			stringCompressor->DecodeString(szText, 2048, &bsData);
+			if (!bsData.Read(byteFontSize) || !bsData.Read(byteFontBold) ||
+				!bsData.Read(dwFontColor) || !bsData.Read(dwBackgroundColor) || !bsData.Read(byteAlign))
+				return;
+			if (!stringCompressor || !stringCompressor->DecodeString(szText, 2048, &bsData))
+				return;
 
-			if(strlen(szFontName) <= 32)
+			if(strlen(szFontName) < sizeof(szFontName))
 			{
 				if(pObject)
 				{

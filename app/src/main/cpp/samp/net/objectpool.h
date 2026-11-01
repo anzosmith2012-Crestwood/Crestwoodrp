@@ -15,7 +15,8 @@ public:
 
     // 0.3.7
     CObject* GetAt(OBJECTID ObjectID) {
-        if (ObjectID <= MAX_OBJECTS && m_bObjectSlotState[ObjectID])
+        // MAX_OBJECTS is a count: valid indexes are 0..MAX_OBJECTS-1.
+        if (ObjectID < MAX_OBJECTS && m_bObjectSlotState[ObjectID])
             return m_pObjects[ObjectID];
 
         return nullptr;
@@ -23,17 +24,13 @@ public:
 
     CObject *GetObjectFromGtaPtr(CEntityGTA *pGtaObject)
     {
-        uint16_t x=1;
-
-        while(x!=MAX_OBJECTS)
+        for (OBJECTID x = 0; x < MAX_OBJECTS; ++x)
         {
-            if(m_pObjects[x])
-                if(pGtaObject == m_pObjects[x]->m_pEntity) return m_pObjects[x];
-
-            x++;
+            if (m_bObjectSlotState[x] && m_pObjects[x] && m_pObjects[x]->m_pEntity == pGtaObject)
+                return m_pObjects[x];
         }
 
-        return 0;
+        return nullptr;
     }
 
     OBJECTID FindIDFromGtaPtr(CPhysical* pGtaObject);

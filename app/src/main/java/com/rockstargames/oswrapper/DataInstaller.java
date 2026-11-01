@@ -85,6 +85,9 @@ public final class DataInstaller {
             "anim", "audio", "data", "models", "texdb", "SAMP",
             "CINFO.BIN", "GTASAMP10.b", "fonts", "gta_sa.set", "stream.ini"
     };
+    // Racine facultative du pack de vetements South dans /storage/emulated/0/data/clothes.
+    // Elle est reconnue pendant l'extraction, mais n'est pas obligatoire pour valider la data GTA.
+    private static final String[] OPTIONAL_MANAGED_ROOTS = { "clothes" };
     // Structure texdb : chaque base de textures peut exister en 3 formats (dxt / etc / pvr) et le moteur
     // choisit UN format selon le GPU du telephone (voir TextureFormatProbe). On n'exige donc que le(s)
     // format(s) dont CE telephone a besoin : un pack "lite" qui n'a que le dxt est valide sur un GPU dxt,
@@ -756,6 +759,9 @@ public final class DataInstaller {
     private static boolean isManagedRoot(String segment) {
         for (String managed : MANAGED_ROOTS) {
             if (managed.equalsIgnoreCase(segment)) return true;
+        }
+        for (String optional : OPTIONAL_MANAGED_ROOTS) {
+            if (optional.equalsIgnoreCase(segment)) return true;
         }
         return false;
     }

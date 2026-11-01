@@ -26,30 +26,38 @@ CObjectPool::~CObjectPool()
 
 bool CObjectPool::New(OBJECTID ObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance)
 {
-    if (m_pObjects[ObjectID] != nullptr) {
+    // Never index the fixed pool with INVALID_OBJECT_ID or an out-of-range server ID.
+    if (ObjectID >= MAX_OBJECTS || !pGame)
+        return false;
+
+    if (m_pObjects[ObjectID] != nullptr)
         Delete(ObjectID);
+
+    CObject* pNewObject = pGame->NewObject(iModel, vecPos, vecRot, fDrawDistance);
+    // CObject can be allocated even when GTA rejected the model/entity creation.
+    // Do not register such a half-created object: Process() would later dereference it.
+    if (!pNewObject || !pNewObject->m_pEntity) {
+        delete pNewObject;
+        m_pObjects[ObjectID] = nullptr;
+        m_bObjectSlotState[ObjectID] = false;
+        return false;
     }
 
-    m_pObjects[ObjectID] = pGame->NewObject(iModel, vecPos, vecRot, fDrawDistance);
-    if (!m_pObjects[ObjectID]) return false;
-
+    m_pObjects[ObjectID] = pNewObject;
     m_bObjectSlotState[ObjectID] = true;
     return true;
 }
 
 bool CObjectPool::Delete(OBJECTID ObjectID)
 {
-    if (ObjectID < MAX_OBJECTS && m_bObjectSlotState[ObjectID])
-    {
-        CObject* pObject = m_pObjects[ObjectID];
-        if (pObject)
-        {
-            delete m_pObjects[ObjectID];
-            m_pObjects[ObjectID] = nullptr;
-            m_bObjectSlotState[ObjectID] = false;
-        }
-    }
+    if (ObjectID >= MAX_OBJECTS)
+        return false;
 
+    if (m_pObjects[ObjectID]) {
+        delete m_pObjects[ObjectID];
+        m_pObjects[ObjectID] = nullptr;
+    }
+    m_bObjectSlotState[ObjectID] = false;
     return true;
 }
 
@@ -66,7 +74,7 @@ void CObjectPool::Process()
 
     for (OBJECTID i = 0; i < MAX_OBJECTS; i++)
     {
-        if (m_bObjectSlotState[i]) {
+        if (m_bObjectSlotState[i] && m_pObjects[i] && m_pObjects[i]->m_pEntity) {
             m_pObjects[i]->Process(fElapsedTime);
         }
     }
@@ -78,7 +86,7 @@ CObject* CObjectPool::FindObjectFromGtaPtr(CPhysical* pGtaObject)
 {
     for (OBJECTID ObjectID = 0; ObjectID < MAX_OBJECTS; ObjectID++)
     {
-        if (m_pObjects[ObjectID] && m_pObjects[ObjectID]->m_pEntity && m_pObjects[ObjectID]->m_pEntity == pGtaObject)
+        if (m_bObjectSlotState[ObjectID] && m_pObjects[ObjectID] && m_pObjects[ObjectID]->m_pEntity && m_pObjects[ObjectID]->m_pEntity == pGtaObject)
             return m_pObjects[ObjectID];
     }
 
@@ -89,7 +97,7 @@ OBJECTID CObjectPool::FindIDFromGtaPtr(CPhysical* pGtaObject)
 {
     for (OBJECTID ObjectID = 0; ObjectID < MAX_OBJECTS; ObjectID++)
     {
-        if (m_pObjects[ObjectID] && m_pObjects[ObjectID]->m_pEntity && m_pObjects[ObjectID]->m_pEntity == pGtaObject)
+        if (m_bObjectSlotState[ObjectID] && m_pObjects[ObjectID] && m_pObjects[ObjectID]->m_pEntity && m_pObjects[ObjectID]->m_pEntity == pGtaObject)
             return ObjectID;
     }
 
@@ -100,7 +108,7 @@ void CObjectPool::ProcessMaterialText()
 {
     for (OBJECTID ObjectID = 0; ObjectID < MAX_OBJECTS; ObjectID++)
     {
-        if (m_pObjects[ObjectID] && m_bObjectSlotState[ObjectID] == true)
+        if (m_pObjects[ObjectID] && m_bObjectSlotState[ObjectID] && m_pObjects[ObjectID]->m_pEntity)
         {
             m_pObjects[ObjectID]->ProcessMaterialText();
         }
