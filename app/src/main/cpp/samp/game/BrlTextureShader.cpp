@@ -813,10 +813,12 @@ RwTexture* Crestwood_LoadApkTexture(const char* path)
 	if (it != s_apkTextures.end()) return it->second;
 	if (!pJavaWrapper) return nullptr;
 	Retry& r = s_apkFails[key];
-	if (r.tries >= 10) return nullptr;
+	// Ne pas verrouiller definitivement une icone apres quelques echecs transitoires
+	// (JNI pas encore pret, activite en cours de demarrage, etc.).
+	// On retente au maximum une fois toutes les 120 frames jusqu'au chargement.
 	if (r.wait > 0) { r.wait--; return nullptr; }
 	RwTexture* tex = LoadSouthTexture(key);
-	if (!tex) { r.tries++; r.wait = 120; return nullptr; }
+	if (!tex) { if (r.tries < 1000000) r.tries++; r.wait = 120; return nullptr; }
 	auto bytes = g_southBytes.find(key);
 	if (bytes != g_southBytes.end()) { g_southTotal -= bytes->second; g_southBytes.erase(bytes); }
 	tex->refCount += 1000;

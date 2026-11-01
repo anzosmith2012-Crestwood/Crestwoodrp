@@ -356,11 +356,11 @@ namespace {
 		g_look.hairStyle = ClampU8(g_look.hairStyle, 1, static_cast<int>(kFemaleHairStyles.size()));
 		g_look.topStyle = ClampU8(g_look.topStyle, 1, static_cast<int>(kFemaleTopStyles.size()));
 		g_look.bottomStyle = ClampU8(g_look.bottomStyle, 1, static_cast<int>(kFemaleBottomStyles.size()));
-		g_look.shoesStyle = ClampU8(g_look.shoesStyle, 1, static_cast<int>(kFemaleShoesStyles.size()));
+		g_look.shoesStyle = ClampU8(g_look.shoesStyle, 0, static_cast<int>(kFemaleShoesStyles.size()));
 		g_look.hairColor = ClampU8(g_look.hairColor, 1, kFemaleHairStyles[g_look.hairStyle - 1].maxValue);
 		g_look.topColor = ClampU8(g_look.topColor, 1, kFemaleTopStyles[g_look.topStyle - 1].maxValue);
 		g_look.bottomColor = ClampU8(g_look.bottomColor, 1, kFemaleBottomStyles[g_look.bottomStyle - 1].maxValue);
-		g_look.shoesColor = ClampU8(g_look.shoesColor, 1, kFemaleShoesStyles[g_look.shoesStyle - 1].maxValue);
+		if (g_look.shoesStyle > 0) g_look.shoesColor = ClampU8(g_look.shoesColor, 1, kFemaleShoesStyles[g_look.shoesStyle - 1].maxValue);
 		g_look.makeupStyle = ClampU8(g_look.makeupStyle, 0, kFemaleMakeupStyleCount);
 		g_look.makeupColor = ClampU8(g_look.makeupColor, 1, kFemaleMakeupColorCount);
 		ClampAccessories(true);
@@ -913,7 +913,9 @@ namespace {
 		WantFemaleClothing(wanted, kFemaleHairStyles[g_look.hairStyle - 1], g_look.hairColor);
 		WantFemaleClothing(wanted, kFemaleTopStyles[g_look.topStyle - 1], g_look.topColor);
 		WantFemaleClothing(wanted, kFemaleBottomStyles[g_look.bottomStyle - 1], g_look.bottomColor);
-		WantFemaleClothing(wanted, kFemaleShoesStyles[g_look.shoesStyle - 1], g_look.shoesColor);
+		if (g_look.shoesStyle > 0) {
+			WantFemaleClothing(wanted, kFemaleShoesStyles[g_look.shoesStyle - 1], g_look.shoesColor);
+		}
 		ApplyFemaleFaceAccessoriesAndTattoos(wanted);
 		WantAccessories(wanted, true);
 
@@ -1296,6 +1298,7 @@ void ClothesCustomization::Reset(int gender)
 		g_look.eyebrowStyle = 0;
 	}
 	else if (SkinBodies::IsFemaleGender(gender)) {   // Femme (9) / Femme 2 (12)
+		g_look.shoesStyle = 0; // Tenue de base type sous-vetements, sans chaussures.
 		g_look.beardStyle = 0;
 		g_look.makeupStyle = 0;
 		g_look.makeupColor = 1;
@@ -1768,7 +1771,7 @@ namespace {
 		}
 		else if (modelId == 9) {
 			AddFemaleFace(f, false);
-			AddBaseClothes(f, kFemaleHairStyles, kFemaleTopStyles, kFemaleBottomStyles, kFemaleShoesStyles, 1, 1);
+			AddBaseClothes(f, kFemaleHairStyles, kFemaleTopStyles, kFemaleBottomStyles, kFemaleShoesStyles, 1, 0);
 			AddAllTattoos(f);
 			AddAccessoryFields(f, true);
 		}
