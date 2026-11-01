@@ -93,7 +93,7 @@
     document.body.classList.add('preview');
     var mock = source.filter(function (g) { return g.model === 7; }).map(function (g) { return {key:g.key,label:g.label,tab:g.tab,min:0,max:g.items.length,val:0}; });
     mock.push({key:'skinTone',label:'Tom de pele',tab:'visage',min:1,max:6,val:1});
-    window.ClothesApp.onState({model:163,gender:0,canSwitchGender:true,supported:true,fields:mock});
+    window.ClothesApp.onState({model:7,gender:4,canSwitchGender:true,supported:true,fields:mock});
   }
   render(); bounds(); send('ready');
 })();
