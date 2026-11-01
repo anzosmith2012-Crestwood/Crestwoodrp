@@ -21,30 +21,88 @@
 #include <functional>
 #include <vector>
 #include <iostream>
+#include <unordered_map>
+#include <unordered_set>
+#include <cstdio>
 
 extern UI *pUI;
 extern CGame* pGame;
-bool CStreaming::TryLoadModel(int modelId) {
-    Log("TryLoadModel %d", modelId);
-    if(!pGame->IsModelLoaded(modelId)) {
-        Log("TryLoadModel 1");
-        pGame->RequestModel(modelId, 1);
-        Log("TryLoadModel 11");
-        pGame->LoadRequestedModels();
-        Log("TryLoadModel 2");
-        uint32 count = 0;
-        while (!pGame->IsModelLoaded(modelId)) {
-            count++;
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+// [fix crash connexion] Le jeu plantait (pilote Mali, pc corrompu) PENDANT pGame->LoadRequestedModels()
+// du modele 1913 (liasses de billets du braquage, cree par le serveur des la connexion). Trois protections :
+//  1. liste noire par defaut (1913) : le modele n'est jamais demande, CObject utilise son modele de repli ;
+//  2. auto-apprentissage : un fichier-garde SAMP/loading_model.tmp est ecrit AVANT chaque chargement et supprime
+//     APRES. S'il existe encore au lancement suivant, c'est que ce modele a plante le jeu -> il est ajoute a
+//     SAMP/crash_models.txt et plus jamais charge (objets uniquement, id >= 612, jamais skins/vehicules) ;
+//  3. un modele qui echoue n'est pas reessaye pendant 60 s (avant : 3 s de blocage par objet, en boucle).
+namespace {
+    std::unordered_set<int> s_badModels;
+    std::unordered_map<int, uint32_t> s_failedAt;
+    bool s_badLoaded = false;
 
-            if (count > 30) {
-                pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
-                return false;
-            }
+    std::string BadModelsPath() { return string_format("%sSAMP/crash_models.txt", g_pszStorage); }
+    std::string GuardPath()     { return string_format("%sSAMP/loading_model.tmp", g_pszStorage); }
+
+    void LoadBadModels() {
+        if (s_badLoaded) return;
+        s_badLoaded = true;
+        s_badModels.insert(1913);   // liasses du braquage : plantage connu pendant le chargement
+
+        if (FILE* f = fopen(BadModelsPath().c_str(), "r")) {
+            int id;
+            while (fscanf(f, "%d", &id) == 1) if (id >= 612) s_badModels.insert(id);
+            fclose(f);
         }
-        Log("TryLoadModel 3");
+        // Un fichier-garde reste = le jeu a plante en chargeant ce modele au lancement precedent
+        if (FILE* f = fopen(GuardPath().c_str(), "r")) {
+            int id = -1;
+            if (fscanf(f, "%d", &id) == 1 && id >= 612 && !s_badModels.count(id)) {
+                s_badModels.insert(id);
+                if (FILE* o = fopen(BadModelsPath().c_str(), "a")) { fprintf(o, "%d\n", id); fclose(o); }
+                Log("[stream] modele %d a plante le jeu au lancement precedent : desormais ignore", id);
+            }
+            fclose(f);
+            remove(GuardPath().c_str());
+        }
     }
-    Log("TryLoadModel 4");
+
+    void GuardBegin(int modelId) {
+        if (FILE* f = fopen(GuardPath().c_str(), "w")) { fprintf(f, "%d\n", modelId); fflush(f); fclose(f); }
+    }
+    void GuardEnd() { remove(GuardPath().c_str()); }
+}
+
+bool CStreaming::TryLoadModel(int modelId) {
+    LoadBadModels();
+    if (s_badModels.count(modelId)) {
+        Log("TryLoadModel %d ignore (liste noire)", modelId);
+        return false;
+    }
+    if (pGame->IsModelLoaded(modelId)) return true;
+
+    auto it = s_failedAt.find(modelId);
+    if (it != s_failedAt.end()) {
+        if (GetTickCount() - it->second < 60000) return false;
+        s_failedAt.erase(it);
+    }
+
+    Log("TryLoadModel %d", modelId);
+    GuardBegin(modelId);
+    pGame->RequestModel(modelId, 1);
+    pGame->LoadRequestedModels();
+    uint32 count = 0;
+    while (!pGame->IsModelLoaded(modelId)) {
+        count++;
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+        if (count > 30) {
+            GuardEnd();
+            s_failedAt[modelId] = GetTickCount();
+            pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
+            return false;
+        }
+    }
+    GuardEnd();
+    Log("TryLoadModel %d : charge", modelId);
     return true;
 }
 
