@@ -75,6 +75,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private HudWebView hudWebView;
     private HudWebView hudMain;
     private HudWebView hudPanel;
+    /** Conteneur des couches HUD (content view) : parent des vues natives plein ecran. */
+    private android.view.ViewGroup hudParent;
     private String hudMainUrl;
     private static final String HUD_PAGE = "file:///android_asset/hud/index.html";
     // [panneaux] fond = image du jeu reduite + floutee, rafraichie pendant qu'un panneau plein ecran est ouvert
@@ -866,11 +868,17 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         navigate(HUD_PAGE);
     }
 
+    /** Parametres plein ecran pour les vues natives ajoutees dans hudParent (FrameLayout du content view). */
+    private android.view.ViewGroup.LayoutParams fullScreenParams() {
+        return new FrameLayout.LayoutParams(-1, -1);
+    }
+
     /** Une couche WebView transparente, accelere materiellement, avec tous les ponts JS. */
     @SuppressLint("SetJavaScriptEnabled")
     private HudWebView buildWebLayer() {
         final HudWebView hudWebView = new HudWebView(this);
         addContentView(hudWebView, new FrameLayout.LayoutParams(-1, -1));
+        if (hudWebView.getParent() instanceof android.view.ViewGroup) hudParent = (android.view.ViewGroup) hudWebView.getParent();
         hudWebView.setBackgroundColor(Color.TRANSPARENT);
         hudWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
