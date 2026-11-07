@@ -19,15 +19,23 @@
     <script src="minimap.js" defer></script>
     <script src="objectives.js" defer></script>
     <script src="hud.js" defer></script>
+    <script src="hud-kb.js" defer></script>
     <!-- [Crestwood] controles tactiles personnalises desactives : boutons natifs SA / SA-MP reactives -->
     <script src="hud-ring.js" defer></script>
     <script src="hotbar.js" defer></script>
     <link rel="stylesheet" href="../common/cw-perf.css">
+    <link rel="stylesheet" href="hud-v18.css" />
 </head>
   <body>
     <main class="hud-root" aria-label="HUD Crestwood">
       <div class="minimap-frame" role="button" tabindex="-1" aria-label="Ouvrir la carte"><canvas class="minimap-canvas"></canvas><i></i><i></i><i></i><i></i></div>
 
+      <!-- [v18] Chat : toucher = écrire, maintenir = masquer / afficher le chat -->
+      <button class="cw18-chatpin" id="cwChatPin" type="button" aria-label="Écrire dans le chat (maintenir : masquer le chat)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path class="cw-dots" d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/><path class="cw-off" d="M3 3 21 21"/></svg>
+        <span class="cw18-hold"></span>
+      </button>
+      <div class="cw18-tip" id="cw18Tip" hidden></div>
       <!-- [v14] Barre d'objets rapides : visible des qu'un objet est place dans un emplacement rapide (hotbar.js) -->
       <nav class="cw-hotbar" id="cwHotbar" aria-label="Objets rapides" hidden></nav>
       <!-- Jauges en fondu autour de la minimap (hud-ring.js) : data-status = meme mise a jour que les anciennes jauges -->
@@ -135,22 +143,15 @@
 
       <div class="quick-actions hud-movable" data-hud-key="quick" aria-label="Actions rapides">
         <button class="corner-action" type="button" aria-label="Ouvrir le menu rapide">
-          <img class="menu-icon" src="assets/radial/slot-5-config.png" alt="" />
+          <svg class="menu-icon cw18-wheelicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2"/></svg>
           <span class="close-icon"></span>
         </button>
-        <button class="chat-action" type="button" aria-label="Ouvrir le chat">
-          <img src="assets/chat-icon.png" alt="" />
+        <!-- [v18] Paramètres + Téléphone (le chat a son petit bouton en haut, près de la carte) -->
+        <button class="clothes-test-action cw18-qa" id="cwQaSettings" type="button" aria-label="Paramètres" title="Paramètres">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
         </button>
-        <button class="clothes-test-action" id="cwClothesBtn" type="button" aria-label="Vêtements" title="Vêtements">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.2l1.7 4 2.3-.9V20h10V9.3l2.3.9 1.7-4-5.5-2.7c-.4 1.3-1.8 2.2-3.5 2.2S8.9 4.8 8.5 3.5z"/></svg>
-          <small>TENUE</small>
-        </button>
-        <button class="clothes-test-action cw-chat-toggle" id="cwChatToggle" type="button" aria-label="Afficher / masquer le chat" title="Chat">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="cw-bubble" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path class="cw-slash" d="M3 3 21 21"/></svg>
-        </button>
-        <button class="clothes-test-action rp-action" type="button" aria-label="Menu RP" title="Menu RP">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 3v13h12V5H6Zm2 2h3.5v3.5H8V7Zm4.5 0H16v3.5h-3.5V7ZM8 11.5h3.5V15H8v-3.5Zm4.5 0H16V15h-3.5v-3.5ZM11 19.2h2v1h-2z"/></svg>
-          <small>RP</small>
+        <button class="clothes-test-action cw18-qa" id="cwQaPhone" type="button" aria-label="Téléphone" title="Téléphone">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5h3M11 18.5h2"/><i class="cw18-dot" hidden></i></svg>
         </button>
         <!-- Au volant : direction au joystick ou aux fleches (touch-controls.js) -->
         <button class="clothes-test-action tc-steer-mode" id="tcSteerMode" type="button" aria-label="Direction : joystick ou flèches" title="Direction">
@@ -552,35 +553,24 @@
       </section>
 
       <section class="radial-menu" aria-label="Menu rapide">
-        <div class="radial-wheel">
-          <button class="wheel-slot s1" type="button" data-slot="inventory" aria-label="Sac à dos">
-            <img src="assets/radial/slot-1-mochila.png" alt="" />
-          </button>
-          <button class="wheel-slot s2" type="button" data-slot="phone" aria-label="Téléphone">
-            <img src="assets/radial/slot-2-smartphone.png" alt="" />
-          </button>
-          <button class="wheel-slot s3" type="button" data-slot="map" aria-label="Carte">
-            <img src="assets/radial/slot-3-mapa.png" alt="" />
-          </button>
-          <button class="wheel-slot s4" type="button" data-slot="report" aria-label="Support / Report">
-            <img src="assets/radial/slot-4-fone.png" alt="" />
-          </button>
-          <button class="wheel-slot s5" type="button" data-slot="settings" aria-label="Paramètres">
-            <img src="assets/radial/slot-5-config.png" alt="" />
-          </button>
-          <button class="wheel-slot s6" type="button" data-slot="store" aria-label="Boutique">
-            <img src="assets/radial/slot-6-loja.png" alt="" />
-          </button>
-          <button class="wheel-slot s7" type="button" data-slot="records" aria-label="Blazer">
-            <img src="assets/radial/slot-7-registros.png" alt="" />
-          </button>
-          <button class="wheel-slot s8" type="button" data-slot="id" aria-label="Identité">
-            <img src="assets/radial/slot-8-identidade.png" alt="" />
-          </button>
-          <button class="wheel-slot s9" type="button" data-slot="garage" aria-label="Garage">
-            <img src="assets/radial/slot-9-garage.png" alt="" />
-          </button>
-          <div class="wheel-center"></div>
+        <div class="radial-wheel cw18-wheel">
+          <button class="wheel-slot cw18-slot" type="button" data-slot="inventory" data-label="Sac" aria-label="Sac" style="left:50.0%;top:8.5%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5.5a4 4 0 0 1 8 0V7"/><path d="M5 9.2A2.2 2.2 0 0 1 7.2 7h9.6A2.2 2.2 0 0 1 19 9.2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path d="M9 13h6"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="phone" data-label="Téléphone" aria-label="Téléphone" style="left:74.4%;top:16.4%"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5h3M11 18.5h2"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="map" data-label="Carte" aria-label="Carte" style="left:89.5%;top:37.2%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="jobs" data-label="Tablette job" aria-label="Tablette job" style="left:89.5%;top:62.8%"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9.5 10V8.4h5V10"/><rect x="7" y="10" width="10" height="6" rx="1"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="garage" data-label="Garage" aria-label="Garage" style="left:74.4%;top:83.6%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6v10H3Z"/><path d="M7 20v-6h10v6M7 17h10"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="store" data-label="Boutique" aria-label="Boutique" style="left:50.0%;top:91.5%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 11a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="clothes" data-label="Tenue" aria-label="Tenue" style="left:25.6%;top:83.6%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.2l1.7 4 2.3-.9V20h10V9.3l2.3.9 1.7-4-5.5-2.7c-.4 1.3-1.8 2.2-3.5 2.2s-3.1-.9-3.5-2.2Z"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="rp" data-label="Tablette RP" aria-label="Tablette RP" style="left:10.5%;top:62.8%"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 7h2.5v2.5H8.5ZM13 7h2.5v2.5H13ZM8.5 11.5h2.5V14H8.5ZM13 11.5h2.5V14H13Z"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="report" data-label="Support" aria-label="Support" style="left:10.5%;top:37.2%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v5H5a1 1 0 0 1-1-1ZM20 14h-3v5h2a1 1 0 0 0 1-1Z"/><path d="M17 19c0 1.5-2 2.5-5 2.5"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="settings" data-label="Paramètres" aria-label="Paramètres" style="left:25.6%;top:16.4%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="papers" data-label="Papiers" aria-label="Papiers" style="left:62.2%;top:28.8%"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.5c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h5M14 13.5h3.5"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="anims" data-label="Animations" aria-label="Animations" style="left:74.5%;top:50.0%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="1.9"/><path d="M12 7.5v5.5l-3.2 7.5M12 13l3.2 7.5M6.5 10.5 12 9l5.5-2"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="quests" data-label="Quêtes" aria-label="Quêtes" style="left:62.2%;top:71.2%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11.5l-2.2 4 2.2 4H5"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="records" data-label="Blazer" aria-label="Blazer" style="left:37.8%;top:71.2%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5h10l4 4V20.5H4Z"/><path d="M14 3.5v4h4M7.5 12h7M7.5 15.5h7"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="minimap" data-label="Minimap" aria-label="Minimap" style="left:25.5%;top:50.0%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l5.2-3.2"/><circle cx="12" cy="12" r="1.3"/><path class="cw-off" d="M3.5 3.5 20.5 20.5"/></svg></button>
+          <button class="wheel-slot cw18-slot" type="button" data-slot="chat" data-label="Chat" aria-label="Chat" style="left:37.7%;top:28.8%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path class="cw-off" d="M3 3 21 21"/></svg></button>
+          <div class="wheel-center cw18-center"><b id="cw18Label">MENU</b><small>CRESTWOOD</small></div>
         </div>
       </section>
     </main>

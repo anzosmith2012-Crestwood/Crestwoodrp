@@ -17,7 +17,7 @@
   const state = { lvl: 0, role: "Joueur", me: -1, count: 0, players: [], lockers: [], cshops: [], chat: [], sel: null, tab: "players", filter: "",
     reports: [], repView: -1, thread: null, repFilter: "all", myName: "",
     fac: [], gangs: [], gangOnline: [], season: 1, bans: [], banNow: 0, log: [], logNow: 0,
-    world: { invis: 0, rt: 1, gz: [], pumps: [], auc: [] } };
+    world: { invis: 0, rt: 1, gz: [], pumps: [], auc: [] }, npcs: [], cjobs: [] };
   const REP_CATS = ["Question", "Bug", "Signalement", "Remboursement", "Autre"];
   const REP_QUICK = ["Salut ! Je regarde ça tout de suite.", "J'arrive vers toi.", "Peux-tu me donner plus de détails ?", "C'est réglé de mon côté, tout est bon pour toi ?"];
   // Lieux du serveur (meme ordre que /lieux : mappings puis interieurs)
@@ -414,7 +414,7 @@ function renderServer() {
   function fmtN(n) { return Number(n || 0).toLocaleString("fr-FR"); }
   function leftTxt(s) { s = Math.max(0, Number(s) || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? h + " h " + String(m).padStart(2, "0") : m + " min"; }
   function rowItem(list, dotCls, title, sub, buttons) {
-    const row = el("div", "adm-locker");
+    const row = el("div", "adm-locker" + (buttons.length > 2 ? " adm-locker-many" : ""));
     if (dotCls) row.appendChild(el("span", dotCls));
     const info = el("div", "adm-locker-info");
     info.appendChild(el("b", "", title));
@@ -433,6 +433,93 @@ function renderServer() {
     if (!box) return;
     box.replaceChildren();
     const w = state.world;
+    // [v18] PNJ vivants : vendeurs (braquables), banquiers, guides, instructeurs, coursiers, securite, ambiance
+    const NPC_ROLES = ["Ambiance", "Vendeur", "Banquier", "Guide (balade scooter)", "Instructeur (permis avion)", "Coursier (colis)", "Sécurité", "État civil (carte d'identité)"];
+    const NPC_ANIMS = ["Aucune", "Bras croisés", "Fume", "Appuyé au mur", "Au téléphone", "Discute", "Comptoir", "Assis", "Danse", "Garde", "Mécano", "Pense"];
+    box.appendChild(serverCard("PNJ · personnages", 2, (c) => {
+      c.appendChild(el("p", "adm-hint", "Place-toi exactement où le PNJ doit se tenir (derrière le comptoir pour un vendeur, en bout de piste face à la piste pour l'instructeur), regarde dans sa direction, puis crée-le. Un vendeur tenu en joue lève les mains et vide la caisse ; les joueurs lui parlent avec la main du HUD."));
+      if (state.lvl >= 4) {
+        let role = 1;
+        const roleRow = el("div", "adm-choices");
+        NPC_ROLES.forEach((r, i) => {
+          const b = el("button", "adm-btn" + (i === role ? " on" : ""), r);
+          b.type = "button";
+          b.addEventListener("click", () => { role = i; Array.prototype.forEach.call(roleRow.children, (x, j) => x.classList.toggle("on", j === i)); });
+          roleRow.appendChild(b);
+        });
+        c.appendChild(roleRow);
+        inlineForm(c, "Skin puis nom · ex : 211 Kofi", "Créer ici", (v) => {
+          const m = v.match(/^(\d{1,3})\s+(.+)$/);
+          const skin = m ? m[1] : "211";
+          const name = (m ? m[2] : v).replace(/[^A-Za-z0-9 .\-]/g, "").slice(0, 22) || NPC_ROLES[role];
+          send("npcadd", 0, role + " " + skin + " " + name);
+        });
+      }
+      const list = el("div", "adm-lockers");
+      if (!state.npcs.length) list.appendChild(el("div", "adm-empty", "Aucun PNJ pour le moment."));
+      state.npcs.forEach((n) => {
+        const [id, name, role, anim, skin, x, y, z] = n;
+        const btns = [["Y aller", "", () => send("npctp", id, "")]];
+        if (state.lvl >= 4) {
+          btns.push(["Ici", "", () => send("npchere", id, "")]);
+          btns.push(["Rôle", "", () => openModal({ title: "Rôle de " + name, text: "Choisis le rôle :", choices: NPC_ROLES }, { fn: (pick) => send("npcrole", id, String(pick)) })]);
+          btns.push(["Anim", "", () => openModal({ title: "Animation de " + name, text: "Choisis l'animation :", choices: NPC_ANIMS }, { fn: (pick) => send("npcanim", id, String(pick)) })]);
+          btns.push(["Skin", "", () => openModal({ title: "Skin de " + name, text: "Numéro du skin (0 à 311) :", value: String(skin), number: true }, { fn: (v) => send("npcskin", id, v) })]);
+          btns.push(["Nom", "", () => openModal({ title: "Nom du PNJ", text: "Nouveau nom :", value: String(name) }, { fn: (v) => send("npcname", id, v) })]);
+          btns.push(["Supprimer", "danger", () => openModal({ title: "Supprimer " + name + " ?", text: "Le PNJ disparaît tout de suite." }, { fn: () => send("npcdel", id, "") })]);
+        }
+        rowItem(list, "adm-pump-dot", name + " · #" + id, (NPC_ROLES[role] || "?") + " · " + (NPC_ANIMS[anim] || "-") + " · skin " + skin + " · " + x + ", " + y + ", " + z, btns);
+      });
+      c.appendChild(list);
+    }));
+    // [v18] emplois crees par le staff (tablette job) : type + nom, siege, points de tournee, paie, vehicule
+    const CJ_TYPES = ["Livraison (5 arrêts au hasard)", "Transport (ligne dans l'ordre)", "À pied (collecte)", "Patrouille (5 points au hasard)"];
+    const CJ_SHORT = ["Livraison", "Transport", "À pied", "Patrouille"];
+    box.appendChild(serverCard("Emplois · créés par le staff", 2, (c) => {
+      c.appendChild(el("p", "adm-hint", "1) Choisis le type et crée l'emploi à l'endroit du siège (icône mallette). 2) Déplace-toi et touche « + Point ici » à chaque arrêt (2 minimum, 16 max). 3) Règle la paie par arrêt et le véhicule. Les joueurs le trouvent dans leur tablette job (onglet EMPLOIS) ou avec /emploi au siège."));
+      if (state.lvl >= 4) {
+        let type = 0;
+        const typeRow = el("div", "adm-choices");
+        CJ_TYPES.forEach((t, i) => {
+          const b = el("button", "adm-btn" + (i === type ? " on" : ""), t);
+          b.type = "button";
+          b.addEventListener("click", () => { type = i; Array.prototype.forEach.call(typeRow.children, (x, j) => x.classList.toggle("on", j === i)); });
+          typeRow.appendChild(b);
+        });
+        c.appendChild(typeRow);
+        inlineForm(c, "Nom de l'emploi · ex : Livreur Wave", "Créer ici", (v) => {
+          const name = String(v || "").replace(/[^A-Za-z0-9 .\-]/g, "").slice(0, 22);
+          if (name.length >= 2) send("cjadd", 0, type + " " + name);
+        });
+      }
+      const list = el("div", "adm-lockers");
+      if (!state.cjobs.length) list.appendChild(el("div", "adm-empty", "Aucun emploi créé pour le moment."));
+      state.cjobs.forEach((j) => {
+        const [id, name, type, model, pay, hq, pts, on] = j;
+        const btns = [["Y aller", "", () => send("cjtp", id, "")]];
+        if (state.lvl >= 4) {
+          btns.push(["+ Point ici", "primary", () => send("cjpt", id, "")]);
+          btns.push(["↶ Point", "", () => send("cjundo", id, "")]);
+          const SET = ["Paie par arrêt", "Véhicule", "Type", "Nom", on ? "Fermer l'emploi" : "Ouvrir l'emploi", "Siège ici", "Effacer la tournée", "Supprimer l'emploi"];
+          const next = (fn) => window.setTimeout(fn, 80);
+          btns.push(["Réglages", "", () => openModal({ title: name, text: "Que veux-tu régler ?", choices: SET }, { fn: (pick) => {
+            const k = Number(pick);
+            if (k === 0) next(() => openModal({ title: "Paie de " + name, text: "FCFA par arrêt (20 à 2000) :", value: String(pay), number: true }, { fn: (v) => send("cjpay", id, v) }));
+            else if (k === 1) next(() => openModal({ title: "Véhicule de " + name, text: "Modèle SA (400 à 611), 0 = à pied :", value: String(model), number: true }, { fn: (v) => send("cjveh", id, v) }));
+            else if (k === 2) next(() => openModal({ title: "Type de " + name, text: "Choisis le type :", choices: CJ_TYPES }, { fn: (t) => send("cjtype", id, String(t)) }));
+            else if (k === 3) next(() => openModal({ title: "Nom de l'emploi", text: "Nouveau nom :", value: String(name) }, { fn: (v) => send("cjname", id, v) }));
+            else if (k === 4) send("cjtog", id, "");
+            else if (k === 5) send("cjhq", id, "");
+            else if (k === 6) next(() => openModal({ title: "Effacer la tournée de " + name + " ?", text: "Tous les points seront retirés." }, { fn: () => send("cjclr", id, "") }));
+            else if (k === 7) next(() => openModal({ title: "Supprimer " + name + " ?", text: "L'emploi disparaît de toutes les tablettes." }, { fn: () => send("cjdel", id, "") }));
+          } })]);
+        }
+        const ready = hq && pts >= 2;
+        rowItem(list, "adm-pump-dot", name + " · #" + id + (on ? "" : " · FERMÉ"),
+          (CJ_SHORT[type] || "?") + " · " + (model > 0 && type !== 2 ? "véhicule " + model : "à pied") + " · " + pay + " FCFA/arrêt · " + pts + " point(s)" + (ready ? " · prêt" : " · à compléter"), btns);
+      });
+      c.appendChild(list);
+    }));
     box.appendChild(serverCard("Mode invisible", 1, (c) => {
       c.appendChild(el("p", "adm-hint", w.invis
         ? "Tu es INVISIBLE : les joueurs ne voient ni ton personnage, ni ton pseudo, ni ton point sur la carte. Le staff te voit toujours."
@@ -664,6 +751,8 @@ function renderFactions() {
     else if (d.x === "ban") { state.bans = Array.isArray(d.bans) ? d.bans : []; state.banNow = Number(d.now) || Math.floor(Date.now() / 1000); }
     else if (d.x === "log") { state.log = Array.isArray(d.log) ? d.log : []; state.logNow = Number(d.now) || 0; }
     else if (d.x === "cshop") state.cshops = Array.isArray(d.shops) ? d.shops : [];
+    else if (d.x === "npc") { state.npcs = Array.isArray(d.l) ? d.l : []; renderWorld(); return; }
+    else if (d.x === "cjobs") { state.cjobs = Array.isArray(d.l) ? d.l : []; renderWorld(); return; }
     else if (d.x === "world") { state.world = { invis: Number(d.invis) || 0, rt: Number(d.rt) || 0, gz: d.gz || [], pumps: d.pumps || [], auc: d.auc || [] }; renderWorld(); renderHead(); return; }
     else return;
     if (d.x === "fac" || d.x === "gang") { renderList(); renderDetail(); renderFactions(); }
@@ -678,7 +767,7 @@ function renderFactions() {
   const GRANK_SEL = [["1", "1 · Recrue"], ["2", "2 · Soldat"], ["3", "3 · Lieutenant"], ["4", "4 · Chef"]];
   const HOUSE_SEL = [["1", "1 · Studio"], ["2", "2 · Appartement"], ["3", "3 · Maison"], ["4", "4 · Grande maison"], ["5", "5 · Villa"]];
   const ITEM_SEL = [["all", "Tous les objets"], ["iphone_orange", "iPhone orange"], ["iphone_noir", "iPhone noir"], ["enceinte_jbl", "Enceinte JBL"], ["apple_watch", "Apple Watch"],
-    ["liasse_billets", "Liasse de billets"], ["gilet_tactique", "Gilet tactique"], ["vody", "Vody"], ["eau_kirene", "Eau Kirène"]];
+    ["liasse_billets", "Liasse de billets"], ["gilet_tactique", "Gilet tactique"], ["tablette_job", "Tablette job"], ["vody", "Vody"], ["eau_kirene", "Eau Kirène"]];
   const FTYPE_SEL = FAC_TYPES.map((t, i) => [t, FAC_TYPE_FR[i]]);
   const FEDIT_SEL = [["name", "Nom"], ["shortname", "Sigle"], ["type", "Type"], ["color", "Couleur (RRGGBB)"], ["rankcount", "Nombre de grades"],
     ["rankname", "Nom d'un grade (grade nom)"], ["skin", "Skin (emplacement skin)"], ["paycheck", "Salaire (grade montant)"], ["leader", "Chef (pseudo)"]];

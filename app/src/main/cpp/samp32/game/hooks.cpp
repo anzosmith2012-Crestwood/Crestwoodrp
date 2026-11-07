@@ -478,7 +478,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 	if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
 	if (CombatButtons::OnTouch(type, num, posX, posY)) return;
 
-	PlayerTap::OnTouch(type, num, posX, posY);
+	if (PlayerTap::OnTouch(type, num, posX, posY)) return;   // menu 3D des joueurs
 
 	if (pUI != nullptr)
 	{

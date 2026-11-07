@@ -36,7 +36,11 @@
   function apply(json, open) {
     const d = parse(json);
     ["garage", "at", "deliv", "cash", "bank", "maxOut"].forEach((k) => { if (d[k] !== undefined) S[k] = d[k]; });
-    if (Array.isArray(d.veh)) S.veh = d.veh;
+    // [v16] le serveur GARAGE PRO envoie des cles courtes (pl, fu, o, s) : compatibilite de la page de secours
+    if (Array.isArray(d.veh)) S.veh = d.veh.map((v) => Object.assign({}, v, {
+      plate: v.plate != null ? v.plate : v.pl, fuel: v.fuel != null ? v.fuel : v.fu,
+      out: v.out != null ? v.out : v.o, sell: v.sell != null ? v.sell : v.s,
+      n: v.k ? v.k + " · " + v.n : v.n }));
     busy = false;
     $("app").hidden = false;
     if (open || !S.veh.some((v) => v.id === selId)) {

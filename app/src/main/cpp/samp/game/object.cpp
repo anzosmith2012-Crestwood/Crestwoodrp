@@ -95,7 +95,7 @@ void CObject::Process(float fElapsedTime)
 			if (pVehiclePool)
 			{
 				CVehicle* pVehicle = pVehiclePool->GetAt(m_AttachedVehicleID);
-				if (pVehicle)
+				if (pVehicle && pVehicle->m_pVehicle)
 				{
 					if (pVehicle->m_pVehicle->IsAdded()) {
 						this->AttachToVehicle(pVehicle);
@@ -413,6 +413,7 @@ void CObject::ProcessMaterialText()
 // 0.3.7
 void CObject::MoveTo(float fX, float fY, float fZ, float fSpeed, float fRotX, float fRotY, float fRotZ)
 {
+    if (!m_pEntity) return;   // [v18] objet sans entite (modele non charge)
 	RwMatrix mat;
     mat = m_pEntity->GetMatrix().ToRwMatrix();
 
@@ -484,6 +485,7 @@ void CObject::MoveTo(float fX, float fY, float fZ, float fSpeed, float fRotX, fl
 // 0.3.7
 void CObject::StopMoving()
 {
+    if (!m_pEntity) return;
 	CVector vec = { 0.0f, 0.0f, 0.0f };
 	m_pEntity->SetVelocity(vec);
 	m_pEntity->SetTurnSpeed(vec);
@@ -494,21 +496,58 @@ void CObject::StopMoving()
 // 0.3.7
 void CObject::SetAttachedObject(uint16_t ObjectID, CVector* vecPos, CVector* vecRot, bool bSyncRotation)
 {
-
+    // [v18] etait vide en 64 bits : les objets attaches a un objet restaient a leur position de creation
+    if (ObjectID == INVALID_OBJECT_ID || !vecPos || !vecRot)
+    {
+        m_AttachedObjectID = INVALID_OBJECT_ID;
+        m_vecAttachedPos = CVector(0.0f, 0.0f, 0.0f);
+        m_vecAttachedRot = CVector(0.0f, 0.0f, 0.0f);
+        m_bSyncRotation = false;
+        return;
+    }
+    m_AttachedObjectID = ObjectID;
+    m_vecAttachedPos = CVector(vecPos->x, vecPos->y, vecPos->z);
+    m_vecAttachedRot = CVector(vecRot->x, vecRot->y, vecRot->z);
+    m_bSyncRotation = bSyncRotation;
 }
 // 0.3.7
 void CObject::SetAttachedVehicle(uint16_t VehicleID, CVector* vecPos, CVector* vecRot)
 {
-
-} 
+    // [v18] etait vide en 64 bits : les objets attaches aux vehicules (gyrophares, tuning, mappings
+    // mobiles) restaient plantes au sol
+    if (VehicleID == INVALID_VEHICLE_ID || !vecPos || !vecRot)
+    {
+        m_AttachedVehicleID = INVALID_VEHICLE_ID;
+        m_vecAttachedPos = CVector(0.0f, 0.0f, 0.0f);
+        m_vecAttachedRot = CVector(0.0f, 0.0f, 0.0f);
+        return;
+    }
+    m_AttachedVehicleID = VehicleID;
+    m_vecAttachedPos = CVector(vecPos->x, vecPos->y, vecPos->z);
+    m_vecAttachedRot = CVector(vecRot->x, vecRot->y, vecRot->z);
+}
 // 0.3.7
 void CObject::AttachToVehicle(CVehicle* pVehicle)
 {
-
+    if (!m_pEntity || !pVehicle) return;
+    if (GamePool_Object_GetAt(m_dwGTAId)) {
+        if (!ScriptCommand(&is_object_attached, m_dwGTAId)) {
+            ScriptCommand(&attach_object_to_car,
+                          m_dwGTAId,
+                          pVehicle->m_dwGTAId,
+                          m_vecAttachedPos.x,
+                          m_vecAttachedPos.y,
+                          m_vecAttachedPos.z,
+                          m_vecAttachedRot.x,
+                          m_vecAttachedRot.y,
+                          m_vecAttachedRot.z);
+        }
+    }
 }
 // 0.3.7
 void CObject::AttachToObject(CObject* pObject)
 {
+    if (!m_pEntity || !pObject || !pObject->m_pEntity) return;
     if (GamePool_Object_GetAt(m_dwGTAId)) {
         if (!ScriptCommand(&is_object_attached, m_dwGTAId)) {
             ScriptCommand(&attach_object_to_object,
@@ -526,9 +565,18 @@ void CObject::AttachToObject(CObject* pObject)
 
 bool CObject::AttachedToMovingEntity()
 {
-
-
-	return false;
+    if (!m_pEntity) return false;
+    if (m_AttachedObjectID == INVALID_OBJECT_ID)
+    {
+        if (m_AttachedVehicleID != INVALID_VEHICLE_ID) return true;
+        return (m_byteMoving & 1);
+    }
+    if (m_AttachedObjectID < MAX_OBJECTS && pNetGame && pNetGame->GetObjectPool())
+    {
+        CObject* pObject = pNetGame->GetObjectPool()->GetAt(m_AttachedObjectID);
+        if (pObject) return (pObject->m_byteMoving & 1);
+    }
+    return false;
 }
 
 void CObject::SetPos(float x, float y, float z)

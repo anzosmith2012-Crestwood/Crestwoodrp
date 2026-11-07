@@ -176,6 +176,83 @@ html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<style>
+/* ===== v18 : CARTE NATIONALE D'IDENTITE · REPUBLIQUE DE CRESTWOOD ===== */
+#v-id{display:flex;align-items:center;justify-content:center}
+#v-id.hidden{display:none}
+.cni-wrap{display:flex;flex-direction:column;align-items:center;gap:1.4vh;perspective:1400px}
+.cni{position:relative;width:min(92vw,128vh,560px);aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1);cursor:pointer;
+  animation:cniIn .45s cubic-bezier(.2,.8,.2,1)}
+.cni.flip{transform:rotateY(180deg)}
+@keyframes cniIn{from{opacity:0;transform:translateY(14px) rotateX(10deg) scale(.96)}to{opacity:1;transform:none}}
+.cni-face{position:absolute;inset:0;border-radius:7px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:linear-gradient(135deg,#f3f6fb 0%,#dfe8f5 46%,#e9eef6 70%,#d6e1f1 100%);color:#0d1b36;font-family:Montserrat,system-ui,sans-serif;
+  box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.6) inset,0 0 0 2px rgba(15,42,95,.25)}
+.cni-back{transform:rotateY(180deg)}
+.cni-guil{position:absolute;inset:0;opacity:.55;pointer-events:none;
+  background:repeating-radial-gradient(circle at 18% 120%,transparent 0 6px,rgba(59,130,255,.10) 6px 7px),
+             repeating-radial-gradient(circle at 92% -20%,transparent 0 9px,rgba(15,42,95,.07) 9px 10px),
+             repeating-linear-gradient(115deg,transparent 0 3px,rgba(59,130,255,.05) 3px 4px)}
+.cni-wm{position:absolute;right:20%;top:22%;width:38%;opacity:.07;filter:grayscale(1)}
+.cni-head{position:relative;display:flex;align-items:center;gap:2.4%;padding:2.6% 3.6% 1.6%}
+.cni-arms{width:8.6%;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.cni-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15em}
+.cni-title b{font-weight:900;letter-spacing:.14em;color:#0f2a5f;font-size:clamp(10px,3.2vh,15px);white-space:nowrap}
+.cni-title span{font-weight:700;letter-spacing:.08em;color:#3b5c96;font-size:clamp(6.5px,1.9vh,9px);white-space:nowrap}
+.cni-title i,.cni-face small i{font-style:italic;font-weight:500;opacity:.8}
+.cni-cc{flex:none;background:#0f2a5f;color:#fff;font-weight:900;letter-spacing:.06em;font-size:clamp(9px,2.8vh,13px);padding:.35em .55em;border-radius:2px;box-shadow:0 0 0 2px #3b82ff inset}
+.cni-band{position:relative;height:1.6%;margin:0 3.6%;background:linear-gradient(90deg,#0f2a5f 0 33%,#3b82ff 33% 66%,#c9d4e6 66%);border-radius:1px}
+.cni-body{position:relative;display:flex;gap:3%;padding:2.6% 3.6% 0;height:70%}
+.cni-left{width:24%;flex:none;display:flex;flex-direction:column;gap:6%}
+.cni-photo{position:relative;width:100%;aspect-ratio:.78;border-radius:3px;overflow:hidden;
+  background:linear-gradient(180deg,#c9d3e3,#9fb0c9);box-shadow:0 0 0 1px rgba(15,42,95,.35),0 2px 6px rgba(0,0,0,.18)}
+.cni-photo img.ph,.cni-ghost img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cni-photo img.ph{filter:contrast(1.04) saturate(.9)}
+.cni-ghost{position:relative;overflow:hidden}
+.cni-ghost img.ph{filter:grayscale(1);opacity:.45;mix-blend-mode:multiply}
+.cni-photo.has svg,.cni-ghost.has svg{display:none}
+.cni-photo svg{position:absolute;left:8%;bottom:-6%;width:84%;height:84%;color:#41526e}
+.cni-photo em{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.08) 5px 6px)}
+.cni-chip{width:46%;aspect-ratio:1.3;border-radius:16%;display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:6%;
+  background:linear-gradient(135deg,#e6e9ee,#a9b0bb 45%,#d9dde3 60%,#8d95a1);box-shadow:0 0 0 1px rgba(0,0,0,.25) inset}
+.cni-chip i{border:1px solid rgba(40,48,60,.45);border-radius:2px}
+.cni-fields{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:3.2% 4%;align-content:start}
+.cni-fields .f{min-width:0;display:flex;flex-direction:column;gap:.1em}
+.cni-fields .w2{grid-column:span 2}
+.cni-face small{font-size:clamp(5.5px,1.65vh,8px);font-weight:700;letter-spacing:.06em;color:#4e6489;text-transform:uppercase}
+.cni-fields b{font-size:clamp(8.5px,2.75vh,13px);font-weight:800;color:#0b1730;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sigf{margin-top:1%}
+.cni-sig{display:block;height:clamp(16px,5.4vh,28px);font-family:"Segoe Script","Brush Script MT","Dancing Script",cursive;font-size:clamp(12px,3.8vh,19px);color:#0b1f4d;transform:rotate(-3deg);transform-origin:left;white-space:nowrap}
+.cni-sig img{height:100%;width:auto;max-width:100%;transform:rotate(3deg)}
+.cni-sig.none{font-family:Montserrat,sans-serif;font-size:clamp(8px,2.2vh,10px);color:#b4232c;transform:none;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.cni-side{width:15%;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7%}
+.cni-num{text-align:right}
+.cni-num b{display:block;font-family:"OCR B","OCR-B","Courier New",monospace;font-size:clamp(8px,2.4vh,12px);color:#b4232c;letter-spacing:.04em;font-weight:800}
+.cni-ghost{width:78%;aspect-ratio:.78;border-radius:2px;background:rgba(15,42,95,.08);opacity:.7}
+.cni-ghost svg{width:100%;height:100%;color:rgba(15,42,95,.35)}
+.cni-holo{width:78%;aspect-ratio:1;border-radius:50%;opacity:.55;mix-blend-mode:multiply;
+  background:conic-gradient(from 0deg,#9cc0ff,#e2b6ff,#a6f2e0,#fff3a8,#9cc0ff);animation:holo 6s linear infinite;
+  -webkit-mask:radial-gradient(circle,transparent 28%,#000 30%,#000 60%,transparent 62%,transparent 70%,#000 72%);mask:radial-gradient(circle,transparent 28%,#000 30%,#000 60%,transparent 62%,transparent 70%,#000 72%)}
+@keyframes holo{to{filter:hue-rotate(360deg)}}
+.cni-front::after{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);
+  transform:translateX(-60%);animation:cniShine 5.5s ease-in-out 0.6s infinite}
+@keyframes cniShine{0%,70%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.cni-back-top{position:relative;display:flex;gap:4%;padding:4% 4.4% 2%}
+.cni-backinfo{flex:1;display:flex;flex-direction:column;gap:.9vh}
+.cni-backinfo b{display:block;font-size:clamp(8px,2.4vh,11.5px);font-weight:800;color:#0b1730}
+.cni-stamp{width:24%;aspect-ratio:1;border-radius:50%;border:2px dashed rgba(59,130,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);color:#3b82ff}
+.cni-stamp svg{width:46%;opacity:.55}
+.cni-stamp span{font-size:clamp(5px,1.5vh,7.5px);font-weight:900;letter-spacing:.14em;margin-top:4%}
+.cni-bar{position:relative;display:flex;align-items:stretch;height:11%;margin:0 4.4%}
+.cni-bar i{display:block;background:#0b1730;flex:none}
+.cni-mrz{position:absolute;left:0;right:0;bottom:0;margin:0;padding:2.4% 4.4% 3.2%;background:rgba(255,255,255,.55);
+  font-family:"OCR B","OCR-B","Courier New",monospace;font-weight:700;color:#0b1730;letter-spacing:.16em;line-height:1.35;
+  font-size:clamp(7px,2.35vh,11.5px);white-space:pre;overflow:hidden}
+.cni-meta{width:min(92vw,128vh,560px);display:flex;justify-content:space-between;gap:10px;font-size:clamp(9px,2.2vh,11px);color:rgba(255,255,255,.72);letter-spacing:.04em}
+.cni-flip{color:#8fb6ff}
+html body .cni-wrap button.btn.btn{width:min(92vw,128vh,560px);justify-content:center;background:rgba(10,11,14,.84)!important;background-image:none!important;color:#f3f4f6!important;border:1px solid rgba(59,130,255,.55)!important;border-radius:3px!important;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+html body .cni-wrap button.btn.btn:active{background:#3b82ff!important}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -203,6 +280,7 @@ html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
     <symbol id="i-snow" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2h2v4.3l2.3-2.3 1.4 1.4L13 9.1V11h1.9l3.7-3.7 1.4 1.4-2.3 2.3H22v2h-4.3l2.3 2.3-1.4 1.4-3.7-3.7H13v1.9l3.7 3.7-1.4 1.4-2.3-2.3V22h-2v-4.3l-2.3 2.3-1.4-1.4 3.7-3.7V13H9.1l-3.7 3.7-1.4-1.4L6.3 13H2v-2h4.3L4 8.7l1.4-1.4L9.1 11H11V9.1L7.3 5.4 8.7 4 11 6.3V2Z"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 8v7h2v-7h-2Zm0-3v2h2V7h-2Z"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-9 10c0-5 4-8 9-8s9 3 9 8H3Z"/></symbol>
+    <symbol id="cw-arms" viewBox="0 0 100 110"><path d="M50 3 92 16 87 62C84 82 69 97 50 107 31 97 16 82 13 62L8 16Z" fill="#0f2a5f"/><path d="M50 3 92 16 87 62C84 82 69 97 50 107 31 97 16 82 13 62L8 16Z" fill="none" stroke="#3b82ff" stroke-width="4"/><path d="M50 14 80 23 77 60C75 75 64 86 50 94 36 86 25 75 23 60L20 23Z" fill="none" stroke="#9cc0ff" stroke-width="1.5" opacity=".7"/><path d="M50 30 54 42 67 42 57 50 61 62 50 55 39 62 43 50 33 42 46 42Z" fill="#fff"/><text x="50" y="84" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="16" fill="#fff">CW</text></symbol>
   </defs>
 </svg>
 
@@ -229,19 +307,60 @@ html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
   </div>
 </div></div>
 
-<!-- 3. Carte d'identite -->
-<div id="v-id" class="ui hidden"><div class="idcard">
-  <div class="id-top"><b>RÉPUBLIQUE DE SAN ANDREAS</b><span id="id-num">N° —</span></div>
-  <div class="id-body">
-    <div class="id-photo"><svg><use href="#i-user"/></svg></div>
-    <dl class="id-fields">
-      <dt>Nom</dt><dd id="id-nom">—</dd>
-      <dt>Prénom</dt><dd id="id-prenom">—</dd>
-      <dt>Âge</dt><dd id="id-age">—</dd>
-      <dt>Origine</dt><dd id="id-origine">—</dd>
-    </dl>
+<!-- 3. Carte d'identite : REPUBLIQUE DE CRESTWOOD (recto / verso, touche la carte pour la retourner) -->
+<div id="v-id" class="ui hidden"><div class="cni-wrap">
+  <div class="cni" id="cni">
+    <!-- RECTO -->
+    <div class="cni-face cni-front">
+      <div class="cni-guil"></div>
+      <svg class="cni-wm" viewBox="0 0 100 110"><use href="#cw-arms"/></svg>
+      <div class="cni-head">
+        <svg class="cni-arms" viewBox="0 0 100 110"><use href="#cw-arms"/></svg>
+        <div class="cni-title">
+          <b>RÉPUBLIQUE DE CRESTWOOD</b>
+          <span>CARTE NATIONALE D'IDENTITÉ · <i>IDENTITY CARD</i></span>
+        </div>
+        <div class="cni-cc">CW</div>
+      </div>
+      <div class="cni-band"></div>
+      <div class="cni-body">
+        <div class="cni-left">
+          <div class="cni-photo"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg><em></em></div>
+          <div class="cni-chip"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="cni-fields">
+          <div class="f w2"><small>Nom / <i>Surname</i></small><b id="id-nom">—</b></div>
+          <div class="f w2"><small>Prénom(s) / <i>Given names</i></small><b id="id-prenom">—</b></div>
+          <div class="f"><small>Sexe / <i>Sex</i></small><b id="id-sexe">—</b></div>
+          <div class="f"><small>Âge / <i>Age</i></small><b id="id-age">—</b></div>
+          <div class="f w2"><small>Lieu de naissance / <i>Place of birth</i></small><b id="id-origine">—</b></div>
+          <div class="f"><small>Délivrée le / <i>Issued</i></small><b id="id-issued">—</b></div>
+          <div class="f"><small>Expire le / <i>Expiry</i></small><b id="id-exp">—</b></div>
+          <div class="f w2 sigf"><small>Signature du titulaire</small><span class="cni-sig" id="id-sig"></span></div>
+        </div>
+        <div class="cni-side">
+          <div class="cni-num"><small>N°</small><b id="id-num">—</b></div>
+          <div class="cni-ghost"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></div>
+          <div class="cni-holo"></div>
+        </div>
+      </div>
+    </div>
+    <!-- VERSO -->
+    <div class="cni-face cni-back">
+      <div class="cni-guil"></div>
+      <div class="cni-back-top">
+        <div class="cni-backinfo">
+          <div><small>Autorité / <i>Authority</i></small><b>Préfecture de Crestwood · Service de l'état civil</b></div>
+          <div><small>Nationalité / <i>Nationality</i></small><b>Crestwoodienne (CRW)</b></div>
+          <div><small>Validité / <i>Validity</i></small><b>10 ans</b></div>
+        </div>
+        <div class="cni-stamp"><svg viewBox="0 0 100 110"><use href="#cw-arms"/></svg><span>ÉTAT CIVIL</span></div>
+      </div>
+      <div class="cni-bar" id="id-bar"></div>
+      <pre class="cni-mrz" id="id-mrz"></pre>
+    </div>
   </div>
-  <div class="id-foot"><span id="id-shown">Carte nationale d'identité</span><span class="sig" id="id-sig"></span></div>
+  <div class="cni-meta"><span id="id-shown">Carte nationale d'identité</span><span class="cni-flip">Touche la carte pour la retourner</span></div>
   <button class="btn" data-close>Fermer</button>
 </div></div>
 
@@ -309,6 +428,55 @@ html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
     else { el.className = "badge none"; el.textContent = "Non possédé"; }
   }
 
+  // ---- Carte nationale d'identite (Republique de Crestwood) ----
+  function mrzTxt(v, n) { v = String(v || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]+/g, "<"); return (v + "<".repeat(n)).slice(0, n); }
+  function mrzCheck(str) { const w = [7, 3, 1]; let t = 0; for (let i = 0; i < str.length; i++) { const c = str[i]; const v = c === "<" ? 0 : (c >= "0" && c <= "9" ? c.charCodeAt(0) - 48 : c.charCodeAt(0) - 55); t += v * w[i % 3]; } return String(t % 10); }
+  function renderId(d) {
+    const nom = String(d.nom || "—"), pre = String(d.prenom || "—");
+    $("id-nom").textContent = nom.toUpperCase();
+    $("id-prenom").textContent = pre;
+    $("id-sexe").textContent = d.sexe === "F" ? "F" : "M";
+    $("id-age").textContent = (Number(d.age) || 0) + " ans";
+    $("id-origine").textContent = d.origine || "Los Santos";
+    $("id-issued").textContent = d.issued || "--/--/----";
+    $("id-exp").textContent = d.exp || "--/--/----";
+    const num = "CW" + String(d.num || "000000");
+    $("id-num").textContent = num;
+    // signature : l'image dessinee au guichet (sur le telephone du titulaire), sinon l'ecriture du nom
+    const sig = $("id-sig"); sig.innerHTML = "";
+    let png = "";
+    if (Number(d.own) && bridge && typeof bridge.signature === "function") { try { png = bridge.signature(String(d.key || "")) || ""; } catch (_) {} }
+    if (png.indexOf("data:image/png") === 0) { const im = document.createElement("img"); im.src = png; im.alt = ""; sig.appendChild(im); }
+    else if (Number(d.signed) || d.signed === undefined) sig.textContent = (pre + " " + nom).trim();
+    else { sig.textContent = "Non signée"; sig.classList.add("none"); }
+    if (png || Number(d.signed) || d.signed === undefined) sig.classList.remove("none");
+    // photo : celle prise avec l'appareil du HUD (sur le telephone du titulaire)
+    let purl = "";
+    if (Number(d.own) && bridge && typeof bridge.photo === "function") { try { purl = bridge.photo() || ""; } catch (_) {} }
+    document.querySelectorAll(".cni-photo,.cni-ghost").forEach((ph) => {
+      let im = ph.querySelector("img.ph");
+      if (/^(data:image|file:|https?:|content:)/.test(purl)) {
+        if (!im) { im = document.createElement("img"); im.className = "ph"; im.alt = ""; ph.appendChild(im); }
+        im.src = purl; ph.classList.add("has");
+      } else { if (im) im.remove(); ph.classList.remove("has"); }
+    });
+    // verso : code-barres + bande MRZ (format TD1)
+    const dob = String(2026 - (Number(d.age) || 25)).slice(2) + "0101";
+    const ex = String(d.exp || "").split("/"); const exp = ex.length === 3 ? ex[2].slice(2) + ex[1] + ex[0] : "<<<<<<";
+    const docn = mrzTxt(String(d.num || ""), 9);
+    const l1 = ("IDCRW" + docn + mrzCheck(docn) + "<".repeat(30)).slice(0, 30);
+    const l2a = dob + mrzCheck(dob) + (d.sexe === "F" ? "F" : "M") + exp + mrzCheck(exp) + "CRW";
+    const l2 = (l2a + "<".repeat(30)).slice(0, 29) + mrzCheck(l2a);
+    const l3 = mrzTxt(nom + "<<" + pre.replace(/ /g, "<"), 30);
+    $("id-mrz").textContent = l1 + "\n" + l2 + "\n" + l3;
+    let bars = ""; const seed = String(d.num || "1") + nom;
+    for (let i = 0; i < 64; i++) { const c = seed.charCodeAt(i % seed.length) + i * 7; bars += '<i style="width:' + (1 + (c % 3)) + 'px;margin-right:' + (1 + ((c >> 2) % 2)) + 'px"></i>'; }
+    $("id-bar").innerHTML = bars;
+    $("id-shown").textContent = d.shownBy ? "Présentée par " + d.shownBy : "Ta carte nationale d'identité";
+    $("cni").classList.remove("flip");
+  }
+  document.addEventListener("click", (e) => { const c = e.target.closest && e.target.closest("#cni"); if (c) c.classList.toggle("flip"); });
+
   function render(d) {
     switch (d.view) {
       case "player":
@@ -324,13 +492,7 @@ html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
         setSmall("vh-doors", Number(d.doors) ? "Ouvertes" : "Fermées", Number(d.doors));
         show("v-vehicle"); break;
       case "id":
-        $("id-nom").textContent = d.nom || "—";
-        $("id-prenom").textContent = d.prenom || "—";
-        $("id-age").textContent = (Number(d.age) || 0) + " ans";
-        $("id-origine").textContent = d.origine || "Los Santos";
-        $("id-num").textContent = "N° " + (d.num || "—");
-        $("id-sig").textContent = ((d.prenom || "") + " " + (d.nom || "")).trim();
-        $("id-shown").textContent = d.shownBy ? "Présentée par " + d.shownBy : "Carte nationale d'identité";
+        renderId(d);
         show("v-id"); break;
       case "licences":
         badge("lic-drive", d.drive); badge("lic-weapon", d.weapon); badge("lic-truck", d.truck); badge("lic-boat", d.boat);

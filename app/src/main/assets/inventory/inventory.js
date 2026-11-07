@@ -19,7 +19,8 @@
     vody:           { name: "Vody Vodka Energy",  tag: "Boisson",    w: 400,  use: "Boire",     desc: "Canette de vodka énergisante (18 %). À consommer avec modération." },
     eau_kirene:     { name: "Eau Kirène",         tag: "Boisson",    w: 600,  use: "Boire",     desc: "Eau minérale naturelle : +10 de santé." },
     hamburger:      { name: "Hamburger",          tag: "Nourriture", w: 350,  use: "Manger",    desc: "Un bon burger bien chaud : +25 de santé." },
-    bandage:        { name: "Bandage",            tag: "Soins",      w: 60,   use: "Soigner",   desc: "Pansement de premiers secours : +35 de santé." }
+    bandage:        { name: "Bandage",            tag: "Soins",      w: 60,   use: "Soigner",   desc: "Pansement de premiers secours : +35 de santé." },
+    tablette_job:   { name: "Tablette Job",       tag: "Travail",    w: 650,  use: "Ouvrir",    desc: "Ta tablette d'emploi : métiers, emplois Crestwood, prise de service, GPS et quêtes. S'ouvre aussi depuis la roue." }
   };
   const info = (id) => CATALOG[id] || { name: id, tag: "Objet", w: 0, use: "", desc: "" };
   const $ = (id) => document.getElementById(id);

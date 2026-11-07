@@ -25,21 +25,21 @@ namespace SkinBodies
 
     constexpr int kGenderCount = 5;
 
-    // SEULS corps proposes : Homme alternatif (7) = genre 4, Femme alternative (12) = genre 3.
-    // Les anciens genres (0, 1, 2) sont redirigés vers ces deux corps.
     constexpr uint16_t ModelOfGender(int gender)
     {
-        return (gender == 1 || gender == 3) ? kFemale2 : kMale3;
+        switch (gender) {
+            case 1: return kFemale;
+            case 2: return kMale2;
+            case 3: return kFemale2;
+            case 4: return kMale3;
+            default: return kMale;
+        }
     }
 
-    // Les anciens modèles (163, 289, 9) sont affichés comme leur équivalent alternatif.
     constexpr int GenderOfModel(uint16_t model)
     {
-        return (model == kFemale || model == kFemale2) ? 3 : 4;
+        return model == kFemale ? 1 : model == kMale2 ? 2 : model == kFemale2 ? 3 : model == kMale3 ? 4 : 0;
     }
-
-    constexpr int kDefaultMaleGender   = 4;   // Homme alternatif (skin 7)
-    constexpr int kDefaultFemaleGender = 3;   // Femme alternative (skin 12)
 
     constexpr bool IsValidGender(int gender) { return gender >= 0 && gender < kGenderCount; }
     constexpr bool IsFemaleGender(int gender) { return gender == 1 || gender == 3; }

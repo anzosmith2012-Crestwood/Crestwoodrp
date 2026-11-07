@@ -18,7 +18,7 @@
   const START = 32;
   const END = 214;
   const GAP = 5;
-  const STROKE = 5;
+  const STROKE = 3.5;
 
   function polar(cx, cy, r, deg) {
     const a = (deg - 90) * Math.PI / 180;

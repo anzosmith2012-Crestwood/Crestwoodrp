@@ -44,6 +44,11 @@ import com.akazuki.sampmobilecef.CefClientManager;
 import com.joom.paranoid.Obfuscate;
 import com.gta.game.ui.AttachEdit;
 import com.gta.game.ui.LoadingScreen;
+import com.gta.game.ui.NativeClothesPanel;
+import com.gta.game.ui.CrestwoodTopBanner;
+import com.gta.game.ui.NativeGaragePanel;
+import com.gta.game.ui.NativeIdPanel;
+import com.gta.game.ui.NativeJobTablet;
 import com.gta.game.ui.dialog.DialogManager;
 
 @Obfuscate
@@ -204,6 +209,15 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile String pendingClothesJson;
     private final Handler clothesHandler = new Handler(Looper.getMainLooper());
     private Runnable clothesWatchdog;
+    // [natif] studio de style sans WebView (com.gta.game.ui.NativeClothesPanel)
+    private NativeClothesPanel nativeClothes;
+    // [natif] signature CRESTWOOD en haut de l'ecran (au-dessus du HUD, sous les panneaux)
+    private CrestwoodTopBanner cwTopBanner;
+    // [natif] GARAGE PRO sans WebView (com.gta.game.ui.NativeGaragePanel)
+    private NativeGaragePanel nativeGarage;
+    private NativeIdPanel nativeId;
+    private NativeJobTablet nativeTablet;
+    private volatile boolean clothesCreation;
     private boolean cameraOpen;
     private volatile int hudHunger = 100;
     private volatile int hudThirst = 100;
@@ -485,6 +499,35 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 return;
             }
         }
+        // [natif] Tablette job : ids 9890 (ouvrir), 9891 (mise a jour), 9892 (fermer), titre "@tablet", JSON
+        if (dialogId >= 9890 && dialogId <= 9892) {
+            final String capTab = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capTab.startsWith("@tablet") || looksJson(content)) {
+                handleTabletDialog(dialogId, content == null ? "{}" : content.replace("\u0000", "").trim());
+                return;
+            }
+        }
+        // [natif] Etat civil : id 9880, titre "@idform", JSON -> formulaire + signature au doigt (NativeIdPanel)
+        if (dialogId == 9880) {
+            final String capIdf = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capIdf.startsWith("@idform") || looksJson(content)) {
+                handleIdForm(content == null ? "{}" : content.replace("\u0000", "").trim());
+                return;
+            }
+        }
+        // [natif] menu 3D d'interaction joueur : id 9636, titre "@inter3d", texte "id|nom|police|gouv"
+        if (dialogId == 9636) {
+            final String capInter = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capInter.startsWith("@inter3d")) {
+                String rawInter = content == null ? "" : content.replace("\u0000", "").trim();
+                try {
+                    onInteract3D(rawInter);
+                } catch (UnsatisfiedLinkError e) {
+                    Log.e(TAG, "[inter3d] natif indisponible : " + e.getMessage());
+                }
+                return;
+            }
+        }
         // Vetements : ids 9550 (appliquer l'apparence sauvegardee), 9551 (ouvrir l'editeur), 9552 (fermer),
         // titre "@clothes", contenu JSON. Rien n'est affiche en dialogue : le panneau natif prend le relais.
         if (dialogId >= 9550 && dialogId <= 9554) {
@@ -496,6 +539,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 int ce = rawCloth.lastIndexOf('}');
                 final String clothPayload = (cs >= 0 && ce > cs) ? rawCloth.substring(cs, ce + 1) : "{}";
                 final int clothId = dialogId;
+                if (clothId == 9551) clothesCreation = clothPayload.replace(" ", "").contains("\"first\":1");
                 try {
                     onClothesDialog(clothId, clothPayload);
                 } catch (UnsatisfiedLinkError e) {
@@ -620,6 +664,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private native void openClothesTest();
     /** Dialogues "@clothes" du serveur (ids 9550 appliquer, 9551 ouvrir l'editeur, 9552 fermer, 9553/9554 apparence d'un autre joueur : appliquer/retirer). */
     private native void onClothesDialog(int dialogId, String json);
+    /** Reponse du serveur au tap sur un joueur : ouvre le menu d'interaction natif dans le monde 3D. */
+    private native void onInteract3D(String data);
     /** Commandes du panneau HTML des vetements : 0 option (key, value), 1 genre, 2 enregistrer, 3 annuler, 4 page indisponible. */
     private native void clothesCommand(int type, String key, int value);
 
@@ -751,6 +797,14 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudPanel.setVisibility(View.GONE);
         hudPanel.loadUrl("about:blank");   // prechauffe le moteur de rendu du panneau
         hudWebView = hudMain;
+        try {
+            cwTopBanner = new CrestwoodTopBanner(this);
+            hudParent.addView(cwTopBanner, hudParent.indexOfChild(hudPanel), CrestwoodTopBanner.topCenterParams(hudParent, this));
+            cwTopBanner.setVisibility(View.GONE);   // visible quand le HUD est affiche
+        } catch (Throwable t) {
+            Log.e(TAG, "[banner] " + t.getMessage());
+            cwTopBanner = null;
+        }
         navigate(HUD_PAGE);
     }
 
@@ -990,6 +1044,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             }
             hudMain.resetHudMode();
             hudMain.setVisibility(View.VISIBLE);
+            if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
             stopBackdrop();
             if (HUD_PAGE.equals(hudMainUrl)) {
                 if (fromPanel) onHudShownAgain();
@@ -999,7 +1054,13 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             hudMain.loadUrl(HUD_PAGE);
             return;
         }
-        if (url.startsWith("about:")) { navigate(url); return; }
+        if (url.startsWith("about:")) {   // (avant : navigate(url) se rappelait lui-meme a l'infini)
+            if (hudPanel != null) { hudPanel.loadUrl(url); hudPanel.setVisibility(View.GONE); }
+            hudWebView = hudMain;
+            hudMain.setVisibility(View.VISIBLE);
+            stopBackdrop();
+            return;
+        }
         if (hudPanel == null) { hudMainUrl = url; hudMain.loadUrl(url); return; }
         if (hudWebView == hudMain) {
             // les modes (plein ecran, telephone, camera) viennent d'etre regles sur la couche HUD : on les deplace
@@ -1010,6 +1071,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudPanel.setVisibility(View.VISIBLE);
         hudPanel.loadUrl(url);
         hudMain.setVisibility(View.INVISIBLE);   // reste charge (pas de rechargement a la fermeture)
+        if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
         // fond flou seulement pour les panneaux plein ecran (pas les vetements / la camera / le telephone)
         if (hudPanel.isFullscreenPage()) startBackdrop(); else stopBackdrop();
     }
@@ -1029,21 +1091,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // assombrit legerement le jeu pour que le texte des panneaux reste lisible
         backdropView.setColorFilter(0x66000000, android.graphics.PorterDuff.Mode.SRC_ATOP);
         if (android.os.Build.VERSION.SDK_INT >= 31) {
-            backdropView.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
-                    18f, 18f, android.graphics.Shader.TileMode.CLAMP));
+            backdropView.setRenderEffect(null);
         }
         // juste SOUS le HUD (donc sous les panneaux), au-dessus de la surface du jeu
         group.addView(backdropView, group.indexOfChild(hudMain), hudParent != null ? fullScreenParams() : new FrameLayout.LayoutParams(-1, -1));
     }
 
+    // Desactive : aucun flou/bloom ni capture du jeu derriere les pages HTML.
+    // La WebView reste transparente et acceleree materiellement.
     private void startBackdrop() {
-        ensureBackdrop();
-        if (backdropView == null) return;
-        if (!backdropRunning) {
-            backdropRunning = true;
-            backdropHandler.removeCallbacks(backdropTick);
-            backdropHandler.post(backdropTick);
-        }
+        stopBackdrop();
     }
 
     private void stopBackdrop() {
@@ -2219,6 +2276,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             closeUiPage(true);
         }
 
+        /** Signature (PNG data URL) dessinee par ce joueur au guichet, affichee sur SA carte. */
+        @JavascriptInterface public String signature(String key) {
+            try { return NativeIdPanel.signatureFor(SAMP.this, key); } catch (Throwable t) { return ""; }
+        }
+
+        /** Photo d'identite prise avec l'appareil du HUD (meme stockage que la carte locale). */
+        @JavascriptInterface public String photo() {
+            try { return identityPrefs().getString("photo", ""); } catch (Throwable t) { return ""; }
+        }
+
         @JavascriptInterface public void ready() {
             uiReady = true;
             Log.i(TAG, "[ui] page affichee");
@@ -3090,11 +3157,151 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
     }
 
+    // ---- Tablette job (NativeJobTablet) ----
+    private NativeJobTablet ensureNativeTablet() {
+        if (nativeTablet != null) return nativeTablet;
+        android.view.ViewGroup parent = hudParent;
+        if (parent == null && hudMain != null && hudMain.getParent() instanceof android.view.ViewGroup) parent = (android.view.ViewGroup) hudMain.getParent();
+        if (parent == null) return null;
+        nativeTablet = new NativeJobTablet(this, new NativeJobTablet.Callback() {
+            @Override public void onAction(String cmd) {
+                if (cmd == null || !cmd.matches("[a-z]{3,8}( [0-9]{1,7})?")) return;
+                sendHudCommand("/tabact " + cmd);
+            }
+            @Override public void onClose() { closeNativeTablet(true); }
+        });
+        parent.addView(nativeTablet, fullScreenParams());
+        nativeTablet.setElevation(dp(33));
+        return nativeTablet;
+    }
+
+    private void closeNativeTablet(boolean notifyServer) {
+        if (nativeTablet == null || !nativeTablet.isOpen()) return;
+        nativeTablet.close();
+        configOpen = false;
+        if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
+        if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
+        if (notifyServer) sendHudCommand("/tabact close");
+    }
+
+    private void handleTabletDialog(final int dialogId, final String raw) {
+        int js = raw.indexOf('{'), je = raw.lastIndexOf('}');
+        final String json = (js >= 0 && je > js) ? raw.substring(js, je + 1) : "{}";
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (dialogId == 9892) { closeNativeTablet(false); return; }
+            NativeJobTablet t = null;
+            try { t = ensureNativeTablet(); } catch (Throwable e) { Log.e(TAG, "[tablet] panneau natif : " + e.getMessage()); }
+            if (t == null) return;
+            if (dialogId == 9891 && t.isOpen()) { t.update(json); return; }
+            if (authOpen || adminOpen) return;
+            configOpen = true;
+            if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);
+            if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
+            t.open(json);
+            t.bringToFront();
+        });
+    }
+
+    // ---- Etat civil : carte nationale d'identite (formulaire natif + signature) ----
+    private NativeIdPanel ensureNativeId() {
+        if (nativeId != null) return nativeId;
+        android.view.ViewGroup parent = hudParent;
+        if (parent == null && hudMain != null && hudMain.getParent() instanceof android.view.ViewGroup) parent = (android.view.ViewGroup) hudMain.getParent();
+        if (parent == null) return null;
+        nativeId = new NativeIdPanel(this, new NativeIdPanel.Callback() {
+            @Override public void onSubmit(int age, String origin) {
+                String ori = origin == null ? "" : origin.replaceAll("[^A-Za-z0-9_\\-]", "");
+                if (ori.length() < 2) return;
+                if (ori.length() > 24) ori = ori.substring(0, 24);
+                sendHudCommand("/idsign " + Math.max(16, Math.min(90, age)) + " " + ori);
+                closeNativeId();
+            }
+            @Override public void onClose() { closeNativeId(); }
+        });
+        parent.addView(nativeId, fullScreenParams());
+        nativeId.setElevation(dp(34));
+        return nativeId;
+    }
+
+    private void closeNativeId() {
+        if (nativeId == null || !nativeId.isOpen()) return;
+        nativeId.close();
+        configOpen = false;
+        if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
+        if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
+    }
+
+    private void handleIdForm(final String raw) {
+        int js = raw.indexOf('{'), je = raw.lastIndexOf('}');
+        final String json = (js >= 0 && je > js) ? raw.substring(js, je + 1) : "{}";
+        runOnUiThread(() -> {
+            if (isFinishing() || authOpen || adminOpen) return;
+            NativeIdPanel p = null;
+            try { p = ensureNativeId(); } catch (Throwable t) { Log.e(TAG, "[idform] panneau natif : " + t.getMessage()); }
+            if (p == null) return;
+            configOpen = true;
+            if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);
+            if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
+            p.open(json);
+            p.bringToFront();
+        });
+    }
+
     // ---- Garage (page assets/garage/index.html) ----
+    /** Cree (une fois) le garage natif, au-dessus du HUD. */
+    private NativeGaragePanel ensureNativeGarage() {
+        if (nativeGarage != null) return nativeGarage;
+        android.view.ViewGroup parent = hudParent;
+        if (parent == null && hudMain != null && hudMain.getParent() instanceof android.view.ViewGroup) parent = (android.view.ViewGroup) hudMain.getParent();
+        if (parent == null) return null;
+        nativeGarage = new NativeGaragePanel(this, new NativeGaragePanel.Callback() {
+            @Override public void onAction(String command) {
+                // liste blanche : action [id] [mot] [nombre] ; le serveur re-verifie tout
+                if (command == null || !command.matches("[a-z]{2,10}( [0-9]{1,9})?( [A-Za-z0-9_\\-]{1,16})?( [0-9]{1,9})?")) return;
+                sendHudCommand("/garact " + command);
+            }
+            @Override public void onClose() { closeNativeGarage(true); }
+        });
+        parent.addView(nativeGarage, fullScreenParams());
+        nativeGarage.setElevation(dp(32));
+        return nativeGarage;
+    }
+
+    private void closeNativeGarage(boolean notifyServer) {
+        if (nativeGarage == null || !nativeGarage.isOpen()) return;
+        nativeGarage.close();
+        garageOpen = false;
+        configOpen = false;
+        if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
+        if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
+        if (notifyServer) sendHudCommand("/garact close");
+    }
+
     private void handleGarageDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
         runOnUiThread(() -> {
-            if (hudWebView == null || isFinishing()) return;
+            if (isFinishing()) return;
+            // [natif] GARAGE PRO : panneau Android, la page HTML ne sert plus que de secours
+            NativeGaragePanel ng = null;
+            try { ng = ensureNativeGarage(); } catch (Throwable t) { Log.e(TAG, "[garage] panneau natif : " + t.getMessage()); }
+            if (ng != null) {
+                if (dialogId == 9752) { closeNativeGarage(false); return; }
+                if (dialogId == 9750 || !ng.isOpen()) {
+                    if (dialogId != 9750) return;
+                    if (authOpen || adminOpen) return;
+                    garageOpen = true;
+                    configOpen = true;
+                    if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);
+                    if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
+                    ng.bringToFront();
+                    ng.open(json);
+                } else {
+                    ng.update(json);
+                }
+                return;
+            }
+            if (hudWebView == null) return;
             if (dialogId == 9752) {
                 closeGaragePage(false);
             } else if (dialogId == 9750) {
@@ -3150,6 +3357,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     private void closeGaragePage(final boolean notifyServer) {
         runOnUiThread(() -> {
+            if (nativeGarage != null && nativeGarage.isOpen()) { closeNativeGarage(notifyServer); return; }
             if (hudWebView == null) return;
             boolean wasOpen = garageOpen;
             if (garageWatchdog != null) { authHandler.removeCallbacks(garageWatchdog); garageWatchdog = null; }
@@ -3932,7 +4140,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     public void clothesState(final String json) {
         runOnUiThread(() -> {
-            if (!clothesPageOpen || hudWebView == null) return;
+            if (!clothesPageOpen) return;
+            if (nativeClothes != null) { nativeClothes.setState(json); return; }
+            if (hudWebView == null) return;
             if (!clothesReady) {
                 pendingClothesJson = json;
                 return;
@@ -3945,8 +4155,47 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         runOnUiThread(this::closeClothesPage);
     }
 
+    /** Cree (une fois) le studio de style natif, pose au-dessus du HUD. */
+    private NativeClothesPanel ensureNativeClothes() {
+        if (nativeClothes != null) return nativeClothes;
+        android.view.ViewGroup parent = hudParent;
+        if (parent == null && hudMain != null && hudMain.getParent() instanceof android.view.ViewGroup) parent = (android.view.ViewGroup) hudMain.getParent();
+        if (parent == null) return null;
+        nativeClothes = new NativeClothesPanel(this, new NativeClothesPanel.Callback() {
+            @Override public void onOption(String key, int value) {
+                if (key == null || !key.matches("[A-Za-z]{1,24}")) return;
+                sendClothesCommand(0, key, value);
+            }
+            @Override public void onGender(int gender) { sendClothesCommand(1, "", (gender >= 0 && gender <= 4) ? gender : 0); }
+            @Override public void onCamera(String action, int value) {
+                if ("rotate".equals(action) || "focus".equals(action) || "zoom".equals(action)) sendClothesCommand(5, action, value);
+            }
+            @Override public void onSave() { sendClothesCommand(2, "", 0); closeClothesPage(); }
+            @Override public void onCancel() { sendClothesCommand(3, "", 0); closeClothesPage(); }
+        });
+        parent.addView(nativeClothes, fullScreenParams());
+        nativeClothes.setElevation(dp(30));
+        return nativeClothes;
+    }
+
     private void openClothesPage(String json) {
-        if (hudWebView == null || isFinishing()) return;
+        if (isFinishing()) return;
+        NativeClothesPanel panel = null;
+        try { panel = ensureNativeClothes(); } catch (Throwable t) { Log.e(TAG, "[clothes] panneau natif : " + t.getMessage()); }
+        if (panel != null) {
+            Log.i(TAG, "[clothes] ouverture du studio natif" + (clothesCreation ? " (creation)" : ""));
+            clothesPageOpen = true;
+            clothesReady = true;
+            configOpen = true;
+            pendingClothesJson = null;
+            cancelClothesWatchdog();
+            if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);   // HUD masque : on voit le personnage
+            if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
+            panel.bringToFront();
+            panel.open(json, clothesCreation);
+            return;
+        }
+        if (hudWebView == null) return;
         Log.i(TAG, "[clothes] ouverture du panneau HTML");
         clothesPageOpen = true;
         clothesReady = false;
@@ -3992,6 +4241,14 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         clothesReady = false;
         pendingClothesJson = null;
         configOpen = false;
+        if (nativeClothes != null && nativeClothes.isOpen()) {
+            nativeClothes.close();
+            clothesCreation = false;
+            if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
+            if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
+            hudWebView = hudMain;
+            return;
+        }
         if (hudWebView == null) return;
         hudWebView.setTouchBounds(null);
         hudWebView.setFullscreenPage(false);
@@ -4099,6 +4356,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             // la connexion est obligatoire : le bouton retour ne ferme pas la page
             return;
         }
+        // [v18] panneaux natifs : tablette job, etat civil
+        if (nativeTablet != null && nativeTablet.isOpen()) { closeNativeTablet(true); return; }
+        if (nativeId != null && nativeId.isOpen()) { closeNativeId(); return; }
         if (adminOpen) {
             closeAdminPage(true);
             return;
@@ -4698,6 +4958,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 case "phone": openPhonePage(); break;
                 case "settings": openConfig(); break;
                 case "garage": sendHudCommand("/garage"); break;   // [v15b] roue -> garage (partout)
+                // [v18] nouvelles entrees de la roue
+                case "jobs": sendHudCommand("/tablette"); break;      // tablette de job (achetee a la boutique)
+                case "papers": sendHudCommand("/papiers"); break;     // carte d'identite (ou GPS vers l'etat civil)
+                case "anims": sendHudCommand(CMD_ANIMATIONS); break;
+                case "quests": sendHudCommand("/quetes"); break;
                 case "inventory": sendHudCommand(CMD_INVENTORY); break;
                 case "map": openInteractionPage("map/index.html"); break;
                 case "audio": sendHudCommand(CMD_AUDIO); break;

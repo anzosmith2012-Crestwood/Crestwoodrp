@@ -5,7 +5,7 @@
     --panel:rgba(21,23,28,.78); --rail:rgba(16,18,22,.74); --raised:rgba(40,43,50,.62); --field:rgba(14,16,20,.70);
     --line:#2a2e37; --line-strong:rgba(255,255,255,0.121);
     --text:#eceef2; --soft:#c4c9d4; --muted:#a0a0a0;
-    --accent:#36d1a0; --accent-ink:#06241a; --accent-soft:#16332b;
+    --accent:#3b82ff; --accent-ink:#ffffff; --accent-soft:#142544;   /* [v18] bleu Crestwood */
     --danger:#ff6370; --danger-soft:#33191d; --warn:#f2b13c;
     --r-admin:#ababab; --r-rcon:#b7b7b7; --r-dev:#ffb454;
     --radius:4px;
@@ -202,3 +202,8 @@ input{font:inherit;color:var(--text)}
 .adm-invis-on{color:#36d1a0 !important}
 .adm-gz-dot{width:10px;height:10px;border-radius:50%;background:#3ddc97;flex:none;box-shadow:0 0 8px #3ddc97}
 .adm-pump-dot{width:10px;height:10px;border-radius:50%;background:#ffb454;flex:none}
+/* [v18] lignes avec beaucoup de boutons (PNJ, emplois) : texte sur toute la largeur, boutons dessous */
+.adm-locker-many{flex-wrap:wrap;row-gap:6px}
+.adm-locker-many .adm-locker-info{flex:1 1 calc(100% - 26px)}
+.adm-locker-many .adm-locker-info small{white-space:normal}
+.adm-locker-many .adm-btn{flex:0 0 auto}

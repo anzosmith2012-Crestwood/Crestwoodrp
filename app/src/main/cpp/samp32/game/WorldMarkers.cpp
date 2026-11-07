@@ -142,9 +142,11 @@ namespace
         const float k = pressed ? 0.9f : 1.0f;
         r *= k;
         dl->AddCircleFilled(ImVec2(c.x, c.y + r * 0.08f), r * 1.08f, Col(0, 0, 0, 0.35f * alpha), 40);
-        dl->AddCircleFilled(c, r, Col(0, 0, 0, 0.72f * alpha), 40);
-        dl->AddCircle(c, r, Col(255, 255, 255, 0.95f * alpha), 40, std::fmax(2.0f, r * 0.10f));
-        const ImU32 w = Col(255, 255, 255, alpha);
+        // [v18] pastille bleue Crestwood + main noire, fin liseré blanc
+        dl->AddCircleFilled(c, r, Col(59, 130, 255, 0.96f * alpha), 40);
+        dl->AddCircleFilled(ImVec2(c.x, c.y - r * 0.35f), r * 0.62f, Col(255, 255, 255, 0.10f * alpha), 32);   // reflet
+        dl->AddCircle(c, r, Col(255, 255, 255, 0.85f * alpha), 40, std::fmax(1.5f, r * 0.07f));
+        const ImU32 w = Col(8, 10, 14, alpha);
         const float u = r / 10.0f;   // unite de dessin
         // paume
         dl->AddRectFilled(ImVec2(c.x - 3.6f * u, c.y - 0.6f * u), ImVec2(c.x + 3.4f * u, c.y + 5.4f * u), w, 2.4f * u);
@@ -159,7 +161,7 @@ namespace
         dl->AddConvexPolyFilled(th, 4, w);
         // onde "appuyer"
         const float pulse = std::fmod(NowSec() * 1.2f, 1.0f);
-        dl->AddCircle(c, r * (1.05f + 0.35f * pulse), Col(255, 255, 255, 0.5f * (1.0f - pulse) * alpha), 40, std::fmax(1.5f, r * 0.06f));
+        dl->AddCircle(c, r * (1.05f + 0.35f * pulse), Col(59, 130, 255, 0.55f * (1.0f - pulse) * alpha), 40, std::fmax(1.5f, r * 0.06f));
     }
 
 
@@ -281,6 +283,7 @@ namespace
         dl->AddCircleFilled(ImVec2(c.x, c.y + r * 0.06f), r * 1.06f, Col(0, 0, 0, 0.25f * alpha), 40);
         dl->AddCircleFilled(c, r, Col(0, 0, 0, 0.62f * alpha), 40);
         dl->AddCircle(c, r, Col(255, 255, 255, 0.85f * alpha), 40, std::fmax(1.5f, r * 0.08f));
+        dl->AddCircle(c, r * 0.86f, Col(59, 130, 255, 0.55f * alpha), 40, std::fmax(1.0f, r * 0.04f));   // [premium] filet bleu
         Glyph(dl, renderer, type, c, r * 0.78f, alpha);
     }
 
@@ -336,12 +339,14 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         {
             const float dx = me.x - m.x, dy = me.y - m.y;
             const float d2 = std::sqrt(dx * dx + dy * dy);
-            if (d2 < kHandDist2D && std::fabs(me.z - m.z) < kHandDistZ && d2 < bestD)
+            const float lim = (m.type == 18) ? 2.4f : kHandDist2D;   // PNJ derriere un comptoir
+            if (d2 < lim && std::fabs(me.z - m.z) < kHandDistZ && d2 < bestD)
             {
                 ImVec2 hc, hb, hu;
                 float dh, db, du;
                 const float bob = std::sin(t * 2.4f) * 0.05f;
-                if (ToScreen(m.x, m.y, m.z + 1.85f + bob, hc, dh) && ToScreen(m.x, m.y, m.z, hb, db) && ToScreen(m.x, m.y, m.z + 1.0f, hu, du))
+                const float hz = (m.type == 18) ? 2.25f : 1.85f;   // PNJ : au-dessus de la tete
+                if (ToScreen(m.x, m.y, m.z + hz + bob, hc, dh) && ToScreen(m.x, m.y, m.z, hb, db) && ToScreen(m.x, m.y, m.z + 1.0f, hu, du))
                 {
                     const float ppmH = std::fabs(hb.y - hu.y);
                     bestD = d2;
@@ -367,6 +372,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         const float ppm = std::fabs(base.y - up.y);
         if (ppm < 2.0f) continue;
 
+        if (m.type == 18) continue;   // [v18] PNJ : pas de pastille (la main apparait de pres)
         if (m.type == 1)
         {
             // t-shirt : flotte a ~1 m du sol, monte/descend et tourne sur lui-meme
@@ -387,7 +393,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
             // icone 3D : pastille qui flotte a ~1 m du sol + anneau au sol
             const float pulse = 0.5f + 0.5f * std::sin(t * 3.0f);
             GroundRing(dl, m, 0.55f, Col(255, 255, 255, 0.75f * alpha), std::fmax(1.5f, ppm * 0.04f));
-            GroundRing(dl, m, 0.55f + 0.25f * pulse, Col(255, 255, 255, 0.3f * (1.0f - pulse) * alpha), std::fmax(1.0f, ppm * 0.03f));
+            GroundRing(dl, m, 0.55f + 0.25f * pulse, Col(59, 130, 255, 0.4f * (1.0f - pulse) * alpha), std::fmax(1.0f, ppm * 0.03f));
             ImVec2 c;
             float dc;
             const float bob = std::sin(t * 2.0f) * 0.06f;

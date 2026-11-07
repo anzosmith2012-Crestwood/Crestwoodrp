@@ -33,6 +33,7 @@ std::atomic<bool> g_bHudVoiceTalk{false};
 void HudPad_SetControl(int control, bool pressed);   // game/pad.cpp
 void HudPad_SetStick(int x, int y, bool active);    // game/pad.cpp
 #include "game/WorldMarkers.h"
+#include "game/PlayerTap.h"
 
 #include "vendor/armhook/patch.h"
 #include "vendor/obfuscate/str_obfuscator.hpp"
@@ -341,6 +342,16 @@ extern "C" {
 		}
 
 		// Dialogues serveur "@clothes" (ids 9550-9552) : apparence sauvegardee / editeur.
+		// [Crestwood] menu 3D d'interaction joueur : reponse serveur "@inter3d" (9636) = "id|nom|police|gouv"
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_onInteract3D(JNIEnv *pEnv, jobject thiz, jstring data)
+		{
+			if (!data) return;
+			const char* text = pEnv->GetStringUTFChars(data, nullptr);
+			if (!text) return;
+			PlayerTap::OnServerMenu(text);
+			pEnv->ReleaseStringUTFChars(data, text);
+		}
+
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_onClothesDialog(JNIEnv *pEnv, jobject thiz, jint dialogId, jstring json)
 		{
 			std::string payload;

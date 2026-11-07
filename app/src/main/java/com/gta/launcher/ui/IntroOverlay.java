@@ -66,6 +66,7 @@ public final class IntroOverlay {
     private TextView presents;
     private TextView skipHint;
     private TextView copyright;
+    private View topMark;            // signature CRESTWOOD en haut de l'ecran pendant le diaporama
     private View progressFill;
     private ObjectAnimator fadeAnimator;
     private MediaPlayer player;
@@ -122,7 +123,7 @@ public final class IntroOverlay {
         view.setText(value);
         view.setTextColor(color);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        view.setTypeface(bold ? Typeface.create("sans-serif-black", Typeface.BOLD) : Typeface.create("sans-serif-light", Typeface.NORMAL));
+        view.setTypeface(bold ? com.gta.game.ui.CwUi.black(activity) : com.gta.game.ui.CwUi.medium(activity));
         view.setLetterSpacing(spacing);
         view.setShadowLayer(dp(6), 0f, dp(1), Color.argb(220, 0, 0, 0));
         view.setIncludeFontPadding(false);
@@ -194,6 +195,35 @@ public final class IntroOverlay {
         sp.topMargin = (int) dp(32);
         root.addView(studioBox, sp);
 
+        // Signature CRESTWOOD en haut, centree (filets bleus) : visible pendant tout le diaporama
+        LinearLayout mark = new LinearLayout(activity);
+        mark.setOrientation(LinearLayout.VERTICAL);
+        mark.setGravity(Gravity.CENTER_HORIZONTAL);
+        mark.setAlpha(0f);
+        LinearLayout markRow = new LinearLayout(activity);
+        markRow.setOrientation(LinearLayout.HORIZONTAL);
+        markRow.setGravity(Gravity.CENTER_VERTICAL);
+        View ruleL = new View(activity);
+        ruleL.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x003B82FF, 0xFF3B82FF}));
+        markRow.addView(ruleL, new LinearLayout.LayoutParams((int) dp(56), Math.max(1, (int) dp(1))));
+        TextView markWord = text("CRESTWOOD", 22f, Color.WHITE, true, 0.48f);
+        LinearLayout.LayoutParams mwl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mwl.leftMargin = (int) dp(14);
+        mwl.rightMargin = (int) dp(4);
+        markRow.addView(markWord, mwl);
+        View ruleR = new View(activity);
+        ruleR.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF3B82FF, 0x003B82FF}));
+        markRow.addView(ruleR, new LinearLayout.LayoutParams((int) dp(56), Math.max(1, (int) dp(1))));
+        mark.addView(markRow);
+        TextView markSub = text("ROLEPLAY  ·  SAISON 1", 8.5f, 0xFF3B82FF, true, 0.5f);
+        LinearLayout.LayoutParams msl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        msl.topMargin = (int) dp(6);
+        mark.addView(markSub, msl);
+        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        mlp.topMargin = (int) dp(36);
+        root.addView(mark, mlp);
+        topMark = mark;
+
         copyright = text(activity.getString(R.string.intro_copyright), 8.5f, Color.argb(150, 255, 255, 255), false, 0.08f);
         copyright.setAlpha(0f);
         FrameLayout.LayoutParams crp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
@@ -234,6 +264,11 @@ public final class IntroOverlay {
         startMusic();
 
         progressFill.animate().scaleX(1f).setDuration(TOTAL_MS).setInterpolator(new LinearInterpolator()).start();
+        if (topMark != null) {
+            topMark.setTranslationY(-dp(16));
+            topMark.animate().alpha(1f).translationY(0f).setStartDelay(900L).setDuration(1400L)
+                    .setInterpolator(new AccelerateDecelerateInterpolator()).start();
+        }
 
         for (int pass = 0; pass < SLIDE_PASSES; pass++) {
             final int index = pass;
@@ -312,6 +347,8 @@ public final class IntroOverlay {
         captionBox.animate().cancel();
         captionBox.animate().setStartDelay(0L).alpha(0f).setDuration(400L).start();
         showSlide(R.drawable.crestwood_intro, SLIDE_PASSES, true);
+        // l'affiche finale porte deja le logo : la signature du haut laisse la place au studio
+        if (topMark != null) topMark.animate().alpha(0f).translationY(-dp(10)).setStartDelay(0L).setDuration(700L).start();
         handler.postDelayed(() -> {
             if (finished) return;
             studioBox.animate().alpha(1f).setDuration(1000L).start();

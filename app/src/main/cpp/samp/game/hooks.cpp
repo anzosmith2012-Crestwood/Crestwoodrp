@@ -469,7 +469,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
     if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
     if (CombatButtons::OnTouch(type, num, posX, posY)) return;
 
-    PlayerTap::OnTouch(type, num, posX, posY);
+    if (PlayerTap::OnTouch(type, num, posX, posY)) return;   // menu 3D des joueurs
 
     if (pUI != nullptr)
     {
@@ -2520,6 +2520,32 @@ void InstallHooks()
     // retexture
     //CHook::InlineHook("_ZN7CEntity6RenderEv", &CEntity_Render_hook, &CEntity_Render);
     CHook::InstallPLT(g_libGTASA + 0x841A88, &CEntity_Render_hook, &CEntity_Render);
+    // [v18] BUG DES MAPPINGS EN 64 BITS : la PLT ne voit que les appels directs. Les batiments
+    // (CBuilding, CAnimatedBuilding, CDummy, CDummyObject) sont dessines par APPEL VIRTUEL
+    // (vtable, slot 21 = CEntity::Render) -> le crochet ne s'executait jamais pour eux : les
+    // RemoveBuildingForPlayer ne cachaient rien et les mappings s'affichaient dans les batiments
+    // d'origine. On remplace donc aussi ces 4 entrees de vtable (verifiees : nm/readelf libGame.so 2.11,
+    // relocations R_AARCH64_ABS64 vers _ZN7CEntity6RenderEv). Chaque entree n'est modifiee que si elle
+    // pointe bien vers CEntity::Render (protection si la libGame.so change).
+    {
+        static const uintptr_t kRenderVtSlots[] = {
+            0x81D3E0,   // _ZTV9CBuilding + 21
+            0x81D4A8,   // _ZTV17CAnimatedBuilding + 21
+            0x81E3F8,   // _ZTV6CDummy + 21
+            0x822B18,   // _ZTV12CDummyObject + 21
+        };
+        const uintptr_t renderAddr = (uintptr_t)CEntity_Render;
+        for (uintptr_t slot : kRenderVtSlots) {
+            uintptr_t* p = (uintptr_t*)(g_libGTASA + slot);
+            if (renderAddr && *p == renderAddr) {
+                void (*prev)(CEntityGTA*) = nullptr;
+                CHook::InstallPLT(g_libGTASA + slot, &CEntity_Render_hook, &prev);
+                Log("[mappings] vtable 0x%X -> CEntity_Render_hook", (unsigned)slot);
+            } else {
+                Log("[mappings] vtable 0x%X ignoree (valeur inattendue)", (unsigned)slot);
+            }
+        }
+    }
 
     //CHook::InlineHook("_ZN26CAEGlobalWeaponAudioEntity21ServiceAmbientGunFireEv", &TaskEnterVehicleHook, &TaskEnterVehicle);
     //idk what uses of this but skip for now
@@ -2546,7 +2572,7 @@ void InstallHooks()
     CHook::InlineHook("_ZN6CRadar15DrawRadarSpriteEtffh", (uintptr_t) CRadar__DrawRadarSprite_hook,
                       (uintptr_t *) &CRadar__DrawRadarSprite);
 
-    CHook::InlineHook("_ZN7CObject6RenderEv", &CObject_Render_hook, & CObject_Render);
+    // (doublon retire : CObject::Render est deja accroche plus haut)
 
     //CHook::InlineHook("_Z16_rxPacketDestroyP8RxPacket", rxPacketDestroy_hook, rxPacketDestroy);
 

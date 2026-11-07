@@ -383,6 +383,7 @@ std::atomic<bool> g_bHudVoiceTalk{false};
 void HudPad_SetControl(int control, bool pressed);   // game/pad.cpp
 void HudPad_SetStick(int x, int y, bool active);    // game/pad.cpp
 #include "game/WorldMarkers.h"
+#include "game/PlayerTap.h"
 
 // [v15] game/CwSettings.cpp
 void Crestwood_ApplyGameSetting(int key, int value);
@@ -465,6 +466,16 @@ extern "C" {
 	{
 		CharacterCreator::RequestOpenTest();
 	}
+	// [Crestwood] menu 3D d'interaction joueur : reponse serveur "@inter3d" (9636) = "id|nom|police|gouv"
+	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_onInteract3D(JNIEnv *pEnv, jobject thiz, jstring data)
+	{
+		if (!data) return;
+		const char* text = pEnv->GetStringUTFChars(data, nullptr);
+		if (!text) return;
+		PlayerTap::OnServerMenu(text);
+		pEnv->ReleaseStringUTFChars(data, text);
+	}
+
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_onClothesDialog(JNIEnv *pEnv, jobject thiz, jint dialogId, jstring json)
 	{
 		std::string payload;

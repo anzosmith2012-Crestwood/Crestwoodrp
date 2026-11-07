@@ -13,3 +13,7 @@ html, body {
 }
 /* les listes defilent avec l'inertie native */
 * { -webkit-overflow-scrolling: touch; }
+
+
+/* Crestwood: no backdrop blur on Android WebView */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

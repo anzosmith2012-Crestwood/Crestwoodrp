@@ -1,44 +1,77 @@
-// Appui long sur un autre joueur -> envoie "/interaction <id> <x> <y>" au serveur, qui ouvre le menu
-// d'interaction (assets/ui, style Reduto : boutons empiles a cote du joueur).
-//  - le doigt doit rester POSE sur le joueur pendant kHoldMs (5 s) sans glisser ;
-//  - un anneau de progression s'affiche sur le joueur des que l'appui dure un peu (pas de flash
-//    quand on fait juste tourner la camera) ;
-//  - x / y = position du joueur a l'ecran en pour-mille (0-1000) pour placer le menu a cote de lui.
+// [Crestwood] Interaction avec les joueurs ET les vehicules DANS LE MONDE 3D (natif, plus de page HTML)
+//  - un simple appui (court) sur un autre joueur -> "/interaction3d <id>" au serveur ;
+//    sur un vehicule -> "/interaction3dv <id>" ;
+//  - le serveur valide (distance, monde) et renvoie le dialogue 9636 "@inter3d" :
+//        joueur   : "id|Nom RP|police 0/1|gouv 0/1|action:Libelle;action:Libelle..."
+//        vehicule : "V|id|Modele|action:Libelle;..."
+//    (le serveur choisit les options ; sans 5e champ = liste par defaut)
+//    (SAMP.java -> JNI onInteract3D -> PlayerTap::OnServerMenu) ;
+//  - le menu est ANCRE AU JOUEUR dans le monde : carte du nom au-dessus de sa tete, boutons empiles
+//    a cote de son torse, projetes chaque image (ils suivent le joueur et la camera, taille selon la
+//    distance) ; un bouton -> "/uiact <action>" (memes actions que l'ancien menu HTML).
+//  - se ferme : joueur trop loin / plus visible, vehicule, appui hors des boutons, 25 s sans rien.
 // Projection monde -> ecran : CSprite::CalcScreenCoors (meme repere que les touches et que ImGui).
-// Fichier IDENTIQUE dans samp/ (64 bits, moteur 2.11) et samp32/ (32 bits, moteur 2.10).
+// Fichier identique dans samp/ et samp32/ a l'adresse de CalcScreenCoors pres.
 #include "main.h"
 #include "game/game.h"
 #include "net/netgame.h"
 #include "gui/gui.h"
 #include "PlayerTap.h"
 
+#include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <vector>
 
 extern CGame* pGame;
 extern CNetGame* pNetGame;
 
 namespace
 {
-    constexpr uint32_t kHoldMs        = 5000;   // duree de l'appui long
-    constexpr uint32_t kShowAfterMs   = 350;    // l'anneau n'apparait qu'apres ce delai
-    constexpr float    kMaxMove       = 48.0f;  // le doigt peut bouger de ca (px) sans annuler
-    constexpr float    kHitRadius     = 120.0f; // distance max (px) entre la touche et le joueur a l'ecran
+    constexpr uint32_t kTapMaxMs      = 380;    // appui court
+    constexpr float    kTapMaxMove    = 26.0f;  // le doigt ne doit presque pas bouger
+    constexpr float    kHitRadius     = 110.0f; // distance max (px) entre la touche et le joueur a l'ecran
     constexpr float    kMaxCamDist    = 30.0f;  // joueurs trop loin de la camera ignores
-    constexpr uint32_t kCooldownMs    = 1500;
+    constexpr float    kMenuRange     = 10.0f;  // au-dela : le menu se ferme
+    constexpr uint32_t kCooldownMs    = 900;
+    constexpr uint32_t kMenuTimeoutMs = 25000;
+    constexpr uint32_t kRequestWaitMs = 2500;   // reponse serveur attendue
 
-    struct Hold
-    {
-        bool     active = false;
-        int      finger = -1;
-        int      target = -1;
-        uint32_t startMs = 0;
-        float    x = 0.0f, y = 0.0f;
-    };
+    struct Tap { bool active = false; int finger = -1; int target = -1; uint32_t startMs = 0; float x = 0, y = 0; };
 
-    Hold     s_hold;
+    struct Option { std::string action; std::string label; };
+
+    struct Rect { float x0, y0, x1, y1; int index; };
+
+    Tap      s_tap;
+    bool     s_tapVehicle = false;     // l'appui en cours vise un vehicule
+    bool     s_vehicle = false;        // menu ouvert sur un vehicule
     uint32_t s_lastSendMs = 0;
+    int      s_pendingTarget = -1;     // demande envoyee, en attente du serveur
+    uint32_t s_pendingMs = 0;
+
+    // menu ouvert (thread du jeu) ; la reponse serveur arrive par Java (autre thread) -> s_inbox
+    std::mutex        s_inboxMutex;
+    std::string       s_inbox;
+    std::atomic<bool> s_hasInbox{false};
+
+    bool                s_open = false;
+    int                 s_target = -1;
+    std::string         s_name;
+    std::vector<Option> s_options;
+    uint32_t            s_openMs = 0;
+    float               s_anim = 0.0f;    // 0..1 apparition
+    int                 s_pressed = -1;   // bouton sous le doigt
+
+    std::mutex          s_rectMutex;
+    std::vector<Rect>   s_rects;          // zones des boutons (image precedente)
+    Rect                s_closeRect{-1, -1, -2, -2, -2};   // pas de bouton X : zone vide
 
     uint32_t NowMs()
     {
@@ -77,15 +110,48 @@ namespace
         return ped;
     }
 
-    // Position a l'ecran du haut du corps (tete) d'un joueur distant
-    bool HeadOnScreen(int id, float& sx, float& sy)
+    CVehicleGTA* VehicleEnt(int id)
     {
-        CPlayerPed* ped = RemotePed(id);
-        if (!ped) return false;
+        if (!pNetGame || id <= 0 || id >= MAX_VEHICLES) return nullptr;
+        CVehiclePool* pool = pNetGame->GetVehiclePool();
+        if (!pool) return nullptr;
+        CVehicle* v = pool->GetAt((VEHICLEID)id);
+        if (!v || !v->m_pVehicle || !v->m_pVehicle->IsAdded()) return nullptr;
+        if (v->m_pVehicle->GetDistanceFromCamera() > kMaxCamDist) return nullptr;
+        return v->m_pVehicle;
+    }
+
+    CVector VehPos(CVehicleGTA* e, float dz)
+    {
+        CVector p = e->GetPosition();
+        CVector o;
+        o.x = p.x; o.y = p.y; o.z = p.z + dz;
+        return o;
+    }
+
+    int FindVehicleAt(float x, float y)
+    {
+        if (!pNetGame || !LocalPed()) return -1;
+        int best = -1;
+        float bestDist = kHitRadius * 1.35f;
+        for (int id = 1; id < MAX_VEHICLES; id++)
+        {
+            CVehicleGTA* e = VehicleEnt(id);
+            if (!e) continue;
+            float sx, sy;
+            if (!ToScreen(VehPos(e, 0.3f), sx, sy)) continue;
+            float d = std::hypot(sx - x, sy - y);
+            if (d < bestDist) { bestDist = d; best = id; }
+        }
+        return best;
+    }
+
+    CVector Bone(CPlayerPed* ped, int bone)
+    {
         CVector p;
         p.x = 0.0f; p.y = 0.0f; p.z = 0.0f;
-        ped->GetBonePosition(8, &p);
-        return ToScreen(p, sx, sy);
+        ped->GetBonePosition(bone, &p);
+        return p;
     }
 
     int FindPlayerAt(float x, float y)
@@ -97,15 +163,11 @@ namespace
         {
             CPlayerPed* ped = RemotePed(id);
             if (!ped) continue;
-            // tete (8), torse (3), bassin (1) : on garde le point le plus proche de la touche
-            static const int bones[] = { 8, 3, 1 };
+            static const int bones[] = { 8, 3, 1 };   // tete, torse, bassin
             for (int b : bones)
             {
-                CVector p;
-                p.x = 0.0f; p.y = 0.0f; p.z = 0.0f;
-                ped->GetBonePosition(b, &p);
                 float sx, sy;
-                if (!ToScreen(p, sx, sy)) continue;
+                if (!ToScreen(Bone(ped, b), sx, sy)) continue;
                 float d = std::hypot(sx - x, sy - y);
                 if (d < bestDist) { bestDist = d; best = id; }
             }
@@ -113,105 +175,359 @@ namespace
         return best;
     }
 
-    void Cancel() { s_hold = Hold(); }
-
-    void Fire(float sx, float sy)
+    void CloseMenu()
     {
-        const int id = s_hold.target;
-        Cancel();
-        s_lastSendMs = NowMs();
-        if (!pNetGame) return;
-        const ImVec2 ds = ImGui::GetIO().DisplaySize;
-        int px = 500, py = 500;
-        if (ds.x > 1.0f && ds.y > 1.0f)
-        {
-            px = (int)(sx / ds.x * 1000.0f);
-            py = (int)(sy / ds.y * 1000.0f);
-            if (px < 0) px = 0; if (px > 1000) px = 1000;
-            if (py < 0) py = 0; if (py > 1000) py = 1000;
-        }
+        s_open = false;
+        s_vehicle = false;
+        s_target = -1;
+        s_options.clear();
+        s_pressed = -1;
+        std::lock_guard<std::mutex> lock(s_rectMutex);
+        s_rects.clear();
+        s_closeRect = Rect{-1, -1, -2, -2, -2};
+    }
+
+    void SendCmd(const char* cmd)
+    {
+        if (pNetGame) pNetGame->SendChatCommand(cmd);
+    }
+
+    void Choose(int index)
+    {
+        if (index < 0 || index >= (int)s_options.size()) return;
+        const std::string action = s_options[(size_t)index].action;
+        CloseMenu();
+        if (action == "close") { SendCmd("/uiact close"); return; }
         char cmd[48];
-        snprintf(cmd, sizeof(cmd), "/interaction %d %d %d", id, px, py);
-        pNetGame->SendChatCommand(cmd);
+        snprintf(cmd, sizeof(cmd), "/uiact %s", action.c_str());
+        SendCmd(cmd);
+    }
+
+    std::vector<std::string> Split(const std::string& raw, char sep)
+    {
+        std::vector<std::string> parts;
+        size_t start = 0;
+        for (size_t i = 0; i <= raw.size(); i++)
+        {
+            if (i == raw.size() || raw[i] == sep) { parts.push_back(raw.substr(start, i - start)); start = i + 1; }
+        }
+        return parts;
+    }
+
+    bool ValidAction(const std::string& a)
+    {
+        if (a.empty() || a.size() > 16) return false;
+        for (char c : a) if (!((c >= 'a' && c <= 'z') || c == '_')) return false;
+        return true;
+    }
+
+    // "action:Libelle;action:Libelle" -> options (actions verifiees : a-z et _ uniquement)
+    void ParseOptions(const std::string& field)
+    {
+        s_options.clear();
+        for (const std::string& item : Split(field, ';'))
+        {
+            size_t c = item.find(':');
+            if (c == std::string::npos) continue;
+            Option o;
+            o.action = item.substr(0, c);
+            o.label = item.substr(c + 1, 40);
+            if (ValidAction(o.action) && !o.label.empty()) s_options.push_back(o);
+            if (s_options.size() >= 10) break;
+        }
+        bool hasClose = false;
+        for (const Option& o : s_options) if (o.action == "close") hasClose = true;
+        if (!hasClose) s_options.push_back({"close", "Fermer"});
+    }
+
+    // joueur : "id|nom|police|gouv[|options]"   vehicule : "V|id|titre|options"
+    void OpenFromServer(const std::string& raw)
+    {
+        std::vector<std::string> parts = Split(raw, '|');
+        if (parts.size() < 2) return;
+        if (parts[0] == "V")
+        {
+            if (parts.size() < 4) return;
+            const int vid = std::atoi(parts[1].c_str());
+            if (!VehicleEnt(vid)) return;
+            ParseOptions(parts[3]);
+            s_vehicle = true;
+            s_target = vid;
+            s_name = parts[2].substr(0, 40);
+            s_open = true;
+            s_openMs = NowMs();
+            s_anim = 0.0f;
+            s_pressed = -1;
+            s_pendingTarget = -1;
+            return;
+        }
+        const int id = std::atoi(parts[0].c_str());
+        if (!RemotePed(id)) return;
+        const bool police = parts.size() > 2 && parts[2] == "1";
+        const bool gov    = parts.size() > 3 && parts[3] == "1";
+        s_vehicle = false;
+        if (parts.size() > 4 && !parts[4].empty())
+        {
+            ParseOptions(parts[4]);
+            s_target = id;
+            s_name = parts[1].substr(0, 40);
+            for (char& c : s_name) if (c == '_') c = ' ';
+            s_open = true;
+            s_openMs = NowMs();
+            s_anim = 0.0f;
+            s_pressed = -1;
+            s_pendingTarget = -1;
+            return;
+        }
+        s_options.clear();
+        s_options.push_back({"hello",  "Saluer"});
+        s_options.push_back({"money",  "Donner de l'argent"});
+        s_options.push_back({"papers", "Montrer mes papiers"});
+        if (police) s_options.push_back({"police", "Contrôle de police"});
+        if (gov)
+        {
+            s_options.push_back({"gov_check", "Vérifier ses licences"});
+            s_options.push_back({"gov_give",  "Délivrer une licence"});
+            s_options.push_back({"gov_take",  "Retirer une licence"});
+        }
+        s_options.push_back({"close", "Fermer"});
+        s_target = id;
+        s_name = parts[1].substr(0, 40);
+        for (char& c : s_name) if (c == '_') c = ' ';
+        s_open = true;
+        s_openMs = NowMs();
+        s_anim = 0.0f;
+        s_pressed = -1;
+        s_pendingTarget = -1;
+    }
+
+    int HitButton(float x, float y)
+    {
+        std::lock_guard<std::mutex> lock(s_rectMutex);
+        for (const Rect& r : s_rects)
+            if (x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) return r.index;
+        if (x >= s_closeRect.x0 && x <= s_closeRect.x1 && y >= s_closeRect.y0 && y <= s_closeRect.y1) return -2;
+        return -1;
     }
 }
 
-void PlayerTap::OnTouch(int type, int finger, int x, int y)
+void PlayerTap::OnServerMenu(const char* data)
+{
+    if (!data) return;
+    std::lock_guard<std::mutex> lock(s_inboxMutex);
+    s_inbox = data;
+    s_hasInbox = true;
+}
+
+bool PlayerTap::OnTouch(int type, int finger, int x, int y)
 {
     // type : 2 = appui, 3 = deplacement, 1 = relachement
+    const float fx = (float)x, fy = (float)y;
+
+    // ---- menu 3D ouvert : les boutons ont la priorite ----
+    if (s_open)
+    {
+        const int hit = HitButton(fx, fy);
+        if (type == 2)
+        {
+            if (hit != -1) { s_pressed = hit; return true; }   // touche reservee au menu
+            CloseMenu();                                        // appui ailleurs = fermer (la touche continue vers le jeu)
+            SendCmd("/uiact close");
+            return false;
+        }
+        if (type == 3) { if (s_pressed != -1 && hit != s_pressed) s_pressed = -1; return s_pressed != -1; }
+        if (type == 1)
+        {
+            const int pressed = s_pressed;
+            s_pressed = -1;
+            if (pressed == -1) return false;
+            if (hit == pressed)
+            {
+                if (pressed == -2) { CloseMenu(); SendCmd("/uiact close"); }
+                else Choose(pressed);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    // ---- appui court sur un joueur ----
     if (type == 2)
     {
-        if (s_hold.active) return;                       // un appui long est deja en cours (autre doigt)
-        if (NowMs() - s_lastSendMs < kCooldownMs) return;
-        const int id = FindPlayerAt((float)x, (float)y);
-        if (id < 0) return;
-        s_hold.active = true;
-        s_hold.finger = finger;
-        s_hold.target = id;
-        s_hold.startMs = NowMs();
-        s_hold.x = (float)x;
-        s_hold.y = (float)y;
-        return;
+        if (s_tap.active) return false;
+        if (NowMs() - s_lastSendMs < kCooldownMs) return false;
+        int id = FindPlayerAt(fx, fy);
+        s_tapVehicle = false;
+        if (id < 0) { id = FindVehicleAt(fx, fy); s_tapVehicle = id >= 0; }
+        if (id < 0) return false;
+        s_tap.active = true;
+        s_tap.finger = finger;
+        s_tap.target = id;
+        s_tap.startMs = NowMs();
+        s_tap.x = fx;
+        s_tap.y = fy;
+        return false;   // la camera peut encore tourner : on ne decide qu'au relachement
     }
-    if (!s_hold.active) return;
-    const bool nearHold = std::fabs((float)x - s_hold.x) <= kMaxMove * 2.0f && std::fabs((float)y - s_hold.y) <= kMaxMove * 2.0f;
+    if (!s_tap.active) return false;
+    if (type == 3)
+    {
+        if (finger == s_tap.finger && (std::fabs(fx - s_tap.x) > kTapMaxMove || std::fabs(fy - s_tap.y) > kTapMaxMove)) s_tap = Tap();
+        return false;
+    }
     if (type == 1)
     {
-        // doigt leve avant la fin : rien. Le numero de doigt n'est pas toujours fiable selon le moteur :
-        // on annule aussi si le relachement a lieu la ou l'appui a commence.
-        if (finger == s_hold.finger || nearHold) Cancel();
-        return;
+        const bool near = std::fabs(fx - s_tap.x) <= kTapMaxMove && std::fabs(fy - s_tap.y) <= kTapMaxMove;
+        const bool quick = NowMs() - s_tap.startMs <= kTapMaxMs;
+        const int id = s_tap.target;
+        s_tap = Tap();
+        const bool okTarget = s_tapVehicle ? (VehicleEnt(id) != nullptr) : (RemotePed(id) != nullptr);
+        if (near && quick && LocalPed() && okTarget)
+        {
+            char cmd[40];
+            snprintf(cmd, sizeof(cmd), s_tapVehicle ? "/interaction3dv %d" : "/interaction3d %d", id);
+            SendCmd(cmd);
+            s_lastSendMs = NowMs();
+            s_pendingTarget = id;
+            s_pendingMs = s_lastSendMs;
+        }
     }
-    if (type == 3 && finger == s_hold.finger)
-    {
-        if (std::fabs((float)x - s_hold.x) > kMaxMove || std::fabs((float)y - s_hold.y) > kMaxMove) Cancel();
-    }
+    return false;
 }
 
 void PlayerTap::Render(ImGuiRenderer* renderer)
 {
-    if (!s_hold.active) return;
-    if (!LocalPed()) { Cancel(); return; }
-
-    float sx, sy;
-    if (!HeadOnScreen(s_hold.target, sx, sy)) { Cancel(); return; }
-
-    const uint32_t elapsed = NowMs() - s_hold.startMs;
-    if (elapsed >= kHoldMs) { Fire(sx, sy); return; }
-    if (elapsed < kShowAfterMs) return;
+    // reponse du serveur (thread Java) -> ouverture sur le thread du jeu
+    if (s_hasInbox.exchange(false))
+    {
+        std::string raw;
+        { std::lock_guard<std::mutex> lock(s_inboxMutex); raw = s_inbox; }
+        OpenFromServer(raw);
+    }
 
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
-    if (!dl) return;
-
+    if (!dl || !renderer) return;
     const float fs = UISettings::fontSize();
-    const float r = fs * 1.15f;
-    const ImVec2 c(sx, sy - r * 1.6f);
-    const float k = (float)(elapsed - kShowAfterMs) / (float)(kHoldMs - kShowAfterMs);
-    const float a0 = -1.5707963f;                           // depart en haut
-    const float a1 = a0 + 6.2831853f * (k > 1.0f ? 1.0f : k);
+    const uint32_t now = NowMs();
 
-    // pastille sombre + anneau gris + arc de progression bleu Crestwood
-    dl->AddCircleFilled(c, r * 1.18f, IM_COL32(8, 12, 22, 200), 40);
-    dl->AddCircle(c, r, IM_COL32(255, 255, 255, 60), 40, r * 0.18f);
-    dl->PathClear();
-    dl->PathArcTo(c, r, a0, a1, 40);
-    dl->PathStroke(IM_COL32(59, 130, 255, 255), false, r * 0.22f);
-
-    // secondes restantes au centre
-    char sec[4];
-    const int left = (int)((kHoldMs - elapsed + 999) / 1000);
-    snprintf(sec, sizeof(sec), "%d", left);
-    if (renderer)
+    // petit halo d'attente sur le joueur touche (le temps que le serveur reponde)
+    if (!s_open && s_pendingTarget >= 0)
     {
-        const float tf = fs * 0.95f;
-        ImVec2 ts = renderer->calculateTextSize(sec, tf);
-        renderer->drawText(ImVec2(c.x - ts.x / 2.0f, c.y - ts.y / 2.0f), ImColor(255, 255, 255, 255), sec, false, tf);
-
-        const char* hint = "Maintiens pour interagir";
-        const float hf = fs * 0.62f;
-        ImVec2 hs = renderer->calculateTextSize(hint, hf);
-        ImVec2 ha(c.x - hs.x / 2.0f - 8.0f, c.y + r * 1.35f);
-        dl->AddRectFilled(ha, ImVec2(ha.x + hs.x + 16.0f, ha.y + hs.y + 8.0f), IM_COL32(8, 12, 22, 190), 6.0f);
-        renderer->drawText(ImVec2(ha.x + 8.0f, ha.y + 4.0f), ImColor(232, 238, 252, 255), hint, false, hf);
+        float sx, sy;
+        bool okPos = false;
+        if (s_tapVehicle) { CVehicleGTA* e = VehicleEnt(s_pendingTarget); okPos = e && ToScreen(VehPos(e, 1.4f), sx, sy); }
+        else { CPlayerPed* ped = RemotePed(s_pendingTarget); okPos = ped && ToScreen(Bone(ped, 8), sx, sy); }
+        if (!okPos || now - s_pendingMs > kRequestWaitMs) { s_pendingTarget = -1; return; }
+        const float r = fs * 0.75f;
+        const float a0 = (float)(now % 1000) / 1000.0f * 6.2831853f;
+        dl->PathClear();
+        dl->PathArcTo(ImVec2(sx, sy - r * 2.2f), r, a0, a0 + 4.2f, 32);
+        dl->PathStroke(IM_COL32(227, 194, 111, 230), false, r * 0.2f);
+        return;
     }
+    if (!s_open) return;
+
+    CPlayerPed* local = LocalPed();
+    CPlayerPed* ped = s_vehicle ? nullptr : RemotePed(s_target);
+    CVehicleGTA* veh = s_vehicle ? VehicleEnt(s_target) : nullptr;
+    if (!local || (!ped && !veh) || now - s_openMs > kMenuTimeoutMs) { CloseMenu(); return; }
+
+    const CVector me = Bone(local, 1);
+    const CVector head = veh ? VehPos(veh, 1.3f) : Bone(ped, 8);
+    const CVector chest = veh ? VehPos(veh, 0.5f) : Bone(ped, 3);
+    const float dx = chest.x - me.x, dy = chest.y - me.y, dz = chest.z - me.z;
+    if (std::sqrt(dx * dx + dy * dy + dz * dz) > kMenuRange) { CloseMenu(); SendCmd("/uiact close"); return; }
+
+    // repere du menu dans le monde : a droite du joueur vu depuis nous (horizontal)
+    float hl = std::sqrt(dx * dx + dy * dy);
+    float rx = 1.0f, ry = 0.0f;
+    if (hl > 0.01f) { rx = dy / hl; ry = -dx / hl; }
+
+    s_anim = std::min(1.0f, s_anim + 0.12f);
+    const float ease = 1.0f - (1.0f - s_anim) * (1.0f - s_anim);
+
+    // echelle : hauteur a l'ecran de 0.20 m a la position du menu (perspective)
+    CVector anchor;
+    const float side = s_vehicle ? 1.6f : 0.55f;   // un vehicule est plus large
+    anchor.x = chest.x + rx * side; anchor.y = chest.y + ry * side; anchor.z = head.z + 0.05f;
+    CVector anchorLow = anchor;
+    anchorLow.z -= 0.20f;
+    float ax, ay, bx, by;
+    if (!ToScreen(anchor, ax, ay) || !ToScreen(anchorLow, bx, by)) return;   // derriere la camera : on attend
+    float unit = std::fabs(by - ay);
+    const float minH = fs * 1.55f, maxH = fs * 2.6f;
+    float btnH = std::max(minH, std::min(maxH, unit));
+    const float gap = btnH * 0.16f;
+    const float txt = btnH * 0.42f;
+    const ImVec2 ds = ImGui::GetIO().DisplaySize;
+
+    // largeur selon le libelle le plus long
+    float btnW = 0.0f;
+    for (const Option& o : s_options) btnW = std::max(btnW, renderer->calculateTextSize(o.label, txt).x);
+    btnW += btnH * 1.35f;
+    btnW = std::max(btnW, btnH * 5.2f);
+
+    // pile verticale centree sur le point d'ancrage (decalee pendant l'apparition)
+    const float total = s_options.size() * btnH + (s_options.size() - 1) * gap;
+    float x0 = ax + (1.0f - ease) * btnH * 0.8f;
+    float y0 = ay - btnH * 0.4f;
+    if (x0 + btnW > ds.x - 8.0f) x0 = ds.x - 8.0f - btnW;
+    if (y0 + total > ds.y - 8.0f) y0 = ds.y - 8.0f - total;
+    if (y0 < 8.0f) y0 = 8.0f;
+    const int alpha = (int)(255.0f * ease);
+
+    // ---- carte du nom au-dessus de la tete (ancree a la tete) ----
+    float hx, hy;
+    CVector top = head;
+    top.z += 0.42f;
+    if (ToScreen(top, hx, hy))
+    {
+        const float nf = btnH * 0.46f, sf = btnH * 0.30f;
+        char idLine[32];
+        snprintf(idLine, sizeof(idLine), s_vehicle ? "VÉHICULE  #%d" : "JOUEUR  #%d", s_target);
+        ImVec2 ns = renderer->calculateTextSize(s_name, nf);
+        ImVec2 is = renderer->calculateTextSize(std::string(idLine), sf);
+        const float cw = std::max(ns.x, is.x) + btnH * 0.9f;
+        const float ch = ns.y + is.y + btnH * 0.45f;
+        ImVec2 p0(hx - cw * 0.5f, hy - ch);
+        ImVec2 p1(hx + cw * 0.5f, hy);
+        dl->AddRectFilled(p0, p1, IM_COL32(10, 11, 14, (int)(214 * ease)), 3.0f);
+        dl->AddRect(p0, p1, IM_COL32(255, 255, 255, (int)(40 * ease)), 3.0f);
+        dl->AddRectFilled(ImVec2(p0.x, p1.y - 2.0f), ImVec2(p1.x, p1.y), IM_COL32(227, 194, 111, alpha));
+        renderer->drawText(ImVec2(hx - is.x * 0.5f, p0.y + btnH * 0.18f), ImColor(227, 194, 111, alpha), std::string(idLine), false, sf);
+        renderer->drawText(ImVec2(hx - ns.x * 0.5f, p0.y + btnH * 0.22f + is.y), ImColor(245, 246, 248, alpha), s_name, false, nf);
+        // petit trait vers la tete
+        float tx, ty;
+        if (ToScreen(head, tx, ty)) dl->AddLine(ImVec2(hx, hy), ImVec2(tx, ty - btnH * 0.2f), IM_COL32(227, 194, 111, (int)(120 * ease)), 1.5f);
+    }
+
+    // ---- boutons ----
+    std::vector<Rect> rects;
+    for (size_t i = 0; i < s_options.size(); i++)
+    {
+        const float y = y0 + i * (btnH + gap);
+        ImVec2 p0(x0, y), p1(x0 + btnW, y + btnH);
+        const bool pressed = s_pressed == (int)i;
+        const bool isClose = s_options[i].action == "close";
+        dl->AddRectFilled(p0, p1, pressed ? IM_COL32(227, 194, 111, alpha) : IM_COL32(10, 11, 14, (int)(206 * ease)), 3.0f);
+        dl->AddRect(p0, p1, IM_COL32(255, 255, 255, (int)(34 * ease)), 3.0f);
+        if (!pressed && !isClose) dl->AddRectFilled(p0, ImVec2(p0.x + 3.0f, p1.y), IM_COL32(227, 194, 111, alpha));
+        ImVec2 ts = renderer->calculateTextSize(s_options[i].label, txt);
+        const ImColor tc = pressed ? ImColor(11, 11, 13, alpha) : (isClose ? ImColor(160, 166, 174, alpha) : ImColor(243, 244, 246, alpha));
+        renderer->drawText(ImVec2(p0.x + btnH * 0.5f, y + (btnH - ts.y) * 0.5f), tc, s_options[i].label, false, txt);
+        // chevron
+        if (!isClose)
+        {
+            const float cx = p1.x - btnH * 0.42f, cy = y + btnH * 0.5f, k = btnH * 0.12f;
+            const ImU32 cc = pressed ? IM_COL32(11, 11, 13, alpha) : IM_COL32(227, 194, 111, alpha);
+            dl->AddLine(ImVec2(cx - k * 0.6f, cy - k), ImVec2(cx + k * 0.4f, cy), cc, 2.0f);
+            dl->AddLine(ImVec2(cx + k * 0.4f, cy), ImVec2(cx - k * 0.6f, cy + k), cc, 2.0f);
+        }
+        rects.push_back(Rect{p0.x, p0.y, p1.x, p1.y, (int)i});
+    }
+    // fil reliant la pile au joueur
+    float cx, cy;
+    if (ToScreen(chest, cx, cy)) dl->AddLine(ImVec2(cx, cy), ImVec2(x0, y0 + btnH * 0.5f), IM_COL32(227, 194, 111, (int)(90 * ease)), 1.5f);
+
+    std::lock_guard<std::mutex> lock(s_rectMutex);
+    s_rects.swap(rects);
 }

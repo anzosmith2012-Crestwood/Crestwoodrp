@@ -24,7 +24,7 @@
 .mm-arc.energy { --c: #ffd84a; --g: rgba(255, 216, 74, 0.6); }
 .mm-arc path {
   fill: none;
-  stroke-width: 5;
+  stroke-width: 3.5;
   stroke-linecap: round;
 }
 .mm-arc .trk { stroke: var(--c); opacity: 0.16; }

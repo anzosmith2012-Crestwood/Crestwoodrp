@@ -257,7 +257,7 @@ namespace {
 	}
 
 	// Campos do modal
-	int g_gender = SkinBodies::kDefaultMaleGender; // 4 = homme alternatif (skin 7), 3 = femme alternative (skin 12)
+	int g_gender = 0; // 0 = masculino, 1 = feminino
 
 	// Changement de corps (editeur HTML) en deux temps, pour ne pas detruire/recreer le modele du ped
 	// et lui reposer les textures dans la meme image (plantage vu apres SetModelIndex(7) : _rwFrameSyncDirty / CRealTimeShadow).
@@ -420,10 +420,14 @@ namespace {
 	// pelo sistema de clothes.
 	void PreviewGender(int gender, bool dressed = false, bool deferApply = false)
 	{
-		// Tout changement de corps repart EN SOUS-VÊTEMENTS (homme : slip ; femme : bikini ; pieds nus),
-		// y compris dans l'éditeur : le joueur ajoute ensuite ses vêtements. (Le paramètre "dressed" est ignoré.)
-		(void) dressed;
 		ClothesCustomization::Reset(gender);
+		if (dressed) {
+			// Éditeur : on ne repart pas en sous-vêtements, on habille le personnage.
+			ClothesLook& l = ClothesCustomization::Look();
+			if (l.topStyle == 0) l.topStyle = 1;
+			if (l.bottomStyle == 0 || l.bottomStyle == 3) l.bottomStyle = 1;
+			if (l.shoesStyle == 0) l.shoesStyle = 1;
+		}
 		CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
 		if (ped && ped->m_pPed && ped->m_pPed->IsAdded() && ped->m_pPed->m_pRwObject && !ped->IsInVehicle()) {
 			// Retire les textures posees sur l'ancien modele AVANT de le remplacer
@@ -439,22 +443,28 @@ namespace {
 		if (!deferApply) ClothesCustomization::ApplyCurrent();
 	}
 
-	// Boutons de genre : HOMME (corps alternatif, skin 7) / FEMME (corps alternatif, skin 12) - voir SkinBodies.h.
-	// Les deux corps repartent en sous-vetements (voir PreviewGender).
+	// Boutons de genre : ligne 1 HOMME / HOMME 2 / HOMME 3, ligne 2 FEMME / FEMME 2 (SkinBodies.h).
+	// dressed = editeur de vetements (on garde le personnage habille).
 	void GenderButtons(float width, float height, bool dressed)
 	{
 		struct Btn { const char* label; int gender; };
-		static constexpr Btn kButtons[2] = { { "HOMME", SkinBodies::kDefaultMaleGender }, { "FEMME", SkinBodies::kDefaultFemaleGender } };
-		const float w = (width - ImGui::GetStyle().ItemSpacing.x) / 2.0f;
-		for (int col = 0; col < 2; ++col) {
-			const Btn& b = kButtons[col];
-			if (col > 0) ImGui::SameLine();
-			ImGui::PushStyleColor(ImGuiCol_Button, g_gender == b.gender ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
-			if (ImGui::Button(b.label, ImVec2(w, height))) {
-				if (!dressed || g_gender != b.gender) { g_gender = b.gender; PreviewGender(b.gender, dressed); }
+		static constexpr Btn kRows[2][3] = {
+			{ { "HOMME", 0 }, { "HOMME 2", 2 }, { "HOMME 3", 4 } },
+			{ { "FEMME", 1 }, { "FEMME 2", 3 }, { nullptr, -1 } },
+		};
+		const float w = (width - 2.0f * ImGui::GetStyle().ItemSpacing.x) / 3.0f;
+		for (int row = 0; row < 2; ++row) {
+			for (int col = 0; col < 3; ++col) {
+				const Btn& b = kRows[row][col];
+				if (!b.label) continue;
+				if (col > 0) ImGui::SameLine();
+				ImGui::PushStyleColor(ImGuiCol_Button, g_gender == b.gender ? ImVec4(0.0f, 0.72f, 0.38f, 1.0f) : ImVec4(0.015f, 0.025f, 0.023f, 1.0f));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.55f, 0.30f, 1.0f));
+				if (ImGui::Button(b.label, ImVec2(w, height))) {
+					if (!dressed || g_gender != b.gender) { g_gender = b.gender; PreviewGender(b.gender, dressed); }
+				}
+				ImGui::PopStyleColor(2);
 			}
-			ImGui::PopStyleColor(2);
 		}
 	}
 
@@ -493,8 +503,8 @@ namespace {
 		const bool supported = SkinBodies::IsCivilBody(model) || model == 246 || model == 280;
 		if (!supported) {
 			// Modèle non géré (ex. skin par défaut) : on passe en homme habillé.
-			g_gender = SkinBodies::kDefaultMaleGender;
-			PreviewGender(g_gender);
+			g_gender = 0;
+			PreviewGender(0, true);
 			model = LocalModelId();
 		}
 		else {
@@ -676,7 +686,7 @@ namespace {
 						ImGui::PushID("plus");
 						if (ImGui::Button("+", ImVec2(slotW, slotH))) {
 							g_state = State::NewCharModal;
-							g_gender = SkinBodies::kDefaultMaleGender;
+							g_gender = 0;
 							g_nameBuf[0] = 0;
 							g_lastNameBuf[0] = 0;
 							g_day = g_month = g_year = 0;
@@ -684,7 +694,7 @@ namespace {
 							// O "+" mostra o boneco (preview do gênero no modal).
 							g_pedHidden = false;
 							SetPedVisible(true);
-							PreviewGender(g_gender);
+							PreviewGender(0);
 						}
 						ImGui::PopID();
 					}

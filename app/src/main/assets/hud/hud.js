@@ -606,10 +606,11 @@
     add("quick", document.querySelector(".quick-actions"));
     add("weapon", document.querySelector(".weapon-panel"));
     add("steps", firstStepsPanel);
-    add("minimap", document.querySelector(".minimap-frame"));
+    if (!document.body.classList.contains("cw-minimap-off")) add("minimap", document.querySelector(".minimap-frame"));
+    add("chatpin", document.querySelector("#cwChatPin"));
     add("mmWeapon", document.querySelector("#mmWeapon"));
     add("hotbar", document.querySelector("#cwHotbar"));
-    if (state.chatOpen) { add("chat", chatComposer); add("chatlog", document.querySelector("#cwChat")); }
+    if (state.chatOpen) { add("chat", chatComposer); add("chatlog", document.querySelector("#cwChat")); add("kb", document.querySelector("#cwKb")); }
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));
       add("pcBottom", document.querySelector("#pcBottom"));
@@ -634,6 +635,7 @@
 
   function focusChatInput() {
     if (!chatInput || !state.chatOpen) return;
+    if (window.CwKb?.isOpen?.()) return;   // clavier de jeu : pas de focus (sinon le clavier Android s'ouvre)
     try {
       chatInput.focus({ preventScroll: true });
     } catch (_) {
@@ -663,16 +665,21 @@
     document.body.classList.toggle("cw-chat-typing", state.chatOpen);
     if (state.chatOpen && cwChat) cwChat.scrollTop = cwChat.scrollHeight;
     chatAction?.classList.toggle("chat-open", state.chatOpen);
+    document.querySelector("#cwChatPin")?.classList.toggle("chat-open", state.chatOpen);
     chatAction?.setAttribute("aria-label", state.chatOpen ? "Fermer le chat" : "Ouvrir le chat");
     updateBridgeInteraction();
 
     if (state.chatOpen) {
       setRadialMenu(false);
-      showKeyboard();
+      // [v18] clavier de jeu Crestwood (hud-kb.js) ; le clavier Android ne sert que si on le demande (touche ⌨)
+      if (!(window.CwKb && window.CwKb.open())) showKeyboard();
     } else {
+      window.CwKb?.close?.();
       hideKeyboard();
     }
+    window.setTimeout(syncTouchBounds, 40);
   }
+  window.CwHudChat = { close: () => setChatComposer(false), open: () => setChatComposer(true) };
 
   function renderRadio() {
     if (!radioButton) return;
@@ -772,6 +779,8 @@
       cwChatToggle.classList.toggle("off", !cwChatOn);
       cwChatToggle.setAttribute("aria-pressed", String(cwChatOn));
     }
+    document.querySelector("#cwChatPin")?.classList.toggle("off", !cwChatOn);
+    document.querySelector('.wheel-slot[data-slot="chat"]')?.classList.toggle("off", !cwChatOn);
   }
 
   function cwChatSpans(target, text, baseColor) {
@@ -2598,18 +2607,105 @@
     bridge?.menuAction?.("map");
   });
 
+  // [v18] roue : 16 entrées (2 anneaux), le nom s'affiche au centre quand on touche une icône
+  const cw18Label = document.querySelector("#cw18Label");
+  const wheelLabel = (txt) => { if (cw18Label) cw18Label.textContent = txt || "MENU"; };
   document.querySelectorAll(".wheel-slot").forEach((slot) => {
+    slot.addEventListener("pointerdown", () => { wheelLabel(slot.dataset.label); slot.classList.add("hot"); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => slot.addEventListener(ev, () => slot.classList.remove("hot")));
     slot.addEventListener("click", () => {
       const action = slot.dataset.slot || "";
       if (action === "id") {
         showIdentity(true);
+      } else if (action === "minimap") {
+        cw18SetMinimap(!cw18MinimapOn);
+      } else if (action === "chat") {
+        cw18SetChatFeed(!cwChatOn);
       } else {
         bridge?.menuAction?.(action);
       }
+      wheelLabel("");
       setRadialMenu(false);
       window.setTimeout(() => setRadialMenu(false), 90);
     });
   });
+
+  // [v18] minimap masquable (roue -> Minimap), mémorisé sur le téléphone
+  let cw18MinimapOn = true;
+  try { cw18MinimapOn = window.localStorage.getItem("cw.minimap.on") !== "0"; } catch (_) { cw18MinimapOn = true; }
+  function cw18SetMinimap(on) {
+    cw18MinimapOn = Boolean(on);
+    try { window.localStorage.setItem("cw.minimap.on", cw18MinimapOn ? "1" : "0"); } catch (_) {}
+    document.body.classList.toggle("cw-minimap-off", !cw18MinimapOn);
+    document.querySelector('.wheel-slot[data-slot="minimap"]')?.classList.toggle("off", !cw18MinimapOn);
+    cw18Tip(cw18MinimapOn ? "Minimap affichée" : "Minimap masquée");
+    window.setTimeout(syncTouchBounds, 30);
+  }
+  function cw18SetChatFeed(on) {
+    cwChatOn = Boolean(on);
+    try { window.localStorage.setItem("cw.chat.on", cwChatOn ? "1" : "0"); } catch (_) {}
+    cwChatApply();
+    cw18Tip(cwChatOn ? "Chat affiché" : "Chat masqué · maintiens le bouton pour le réafficher");
+  }
+  let cw18TipTimer = 0;
+  function cw18Tip(text) {
+    const t = document.querySelector("#cw18Tip");
+    if (!t) return;
+    t.textContent = text;
+    t.hidden = false;
+    t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+    window.clearTimeout(cw18TipTimer);
+    cw18TipTimer = window.setTimeout(() => { t.classList.remove("show"); t.hidden = true; }, 2200);
+  }
+
+  // [v18] petit bouton chat près de la carte : toucher = écrire / envoyer, maintenir = masquer / afficher le chat
+  const cw18Pin = document.querySelector("#cwChatPin");
+  if (cw18Pin) {
+    let holdTimer = 0, held = false;
+    const startHold = (event) => {
+      holdHudTouch(event);
+      if (state.hudEditing) return;
+      held = false;
+      cw18Pin.classList.add("holding");
+      window.clearTimeout(holdTimer);
+      holdTimer = window.setTimeout(() => {
+        held = true;
+        cw18Pin.classList.remove("holding");
+        if (navigator.vibrate) { try { navigator.vibrate(28); } catch (_) {} }
+        if (state.chatOpen) setChatComposer(false);
+        cw18SetChatFeed(!cwChatOn);
+      }, 520);
+    };
+    const endHold = () => { window.clearTimeout(holdTimer); cw18Pin.classList.remove("holding"); };
+    cw18Pin.addEventListener("pointerdown", startHold);
+    cw18Pin.addEventListener("touchstart", (e) => holdHudTouch(e), { passive: false });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => cw18Pin.addEventListener(ev, endHold));
+    cw18Pin.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (state.hudEditing) { selectHudItem(cw18Pin); return; }
+      if (held) { held = false; return; }
+      if (!cwChatOn) cw18SetChatFeed(true);
+      setChatComposer(!state.chatOpen);
+    });
+  }
+  // [v18] rangée rapide : paramètres, téléphone
+  [["#cwQaSettings", "settings"], ["#cwQaPhone", "phone"]].forEach(([sel, action]) => {
+    const b = document.querySelector(sel);
+    if (!b) return;
+    ["pointerdown", "mousedown"].forEach((ev) => b.addEventListener(ev, holdHudTouch));
+    b.addEventListener("touchstart", holdHudTouch, { passive: false });
+    b.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (state.hudEditing) return;
+      setRadialMenu(false);
+      setChatComposer(false);
+      bridge?.menuAction?.(action);
+    });
+  });
+  document.body.classList.toggle("cw-minimap-off", !cw18MinimapOn);
+  document.querySelector('.wheel-slot[data-slot="minimap"]')?.classList.toggle("off", !cw18MinimapOn);
 
   document.querySelectorAll("[data-id-close]").forEach((item) => {
     item.addEventListener("click", hideIdentity);
