@@ -35,8 +35,21 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK
+      -
+           - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" app/build/outputs/apk/debug/*.apk \
+            --repo "${{ github.repository }}" \
+            --title "Crestwood debug $TAG" \
+            --notes "Run #${{ github.run_number }} (${{ github.sha }})"
+
+      - name: Upload APK (artifact)
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: crestwood-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          retention-days: 1
