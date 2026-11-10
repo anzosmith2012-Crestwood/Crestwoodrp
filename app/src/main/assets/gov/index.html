@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-th="grey">
+<html lang="fr" data-th="grey" data-sg>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -19,7 +19,7 @@
 :root{
   --frame:#33353e; --side:#2a2c34; --main:#363841; --card:#474953; --card2:#4f515b; --right1:#5a5c66; --right2:#45474f;
   --line:rgba(255,255,255,.07); --text:#f4f5f8; --soft:#c9ccd6; --muted:#9a9eab;
-  --blue:#8b8b8b; --green:#3ad070; --cyan:#a6a6a6; --amber:#ffb84d; --red:#ff5a6a; --gold:#e8c06a;
+  --blue:#8b8b8b; --green:#3ad070; --cyan:#a6a6a6; --amber:#ffb84d; --red:#ff5a6a; --gold:#9cc1ff;
   --r-xl:4px; --r-lg:4px; --r-md:4px;
   --font:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif;
 }
@@ -131,6 +131,7 @@ textarea{resize:none;height:clamp(48px,14vh,80px)}
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -150,7 +151,7 @@ textarea{resize:none;height:clamp(48px,14vh,80px)}
 <main class="ov">
   <div class="frame"><div class="panel">
     <aside class="side">
-      <div class="logo"><svg viewBox="0 0 64 64"><path d="M32 3l24 8v18c0 16-10 27-24 32C18 56 8 45 8 29V11l24-8z" fill="#e8c06a"/><path d="M32 9l18 6v14c0 12-7 21-18 25C21 50 14 41 14 29V15l18-6z" fill="#0d0b06"/><path d="M32 20l3.6 7.3 8 1.2-5.8 5.6 1.4 8L32 38.4l-7.2 3.7 1.4-8-5.8-5.6 8-1.2L32 20z" fill="#f3d98f"/></svg></div>
+      <div class="logo"><svg viewBox="0 0 64 64"><path d="M32 3l24 8v18c0 16-10 27-24 32C18 56 8 45 8 29V11l24-8z" fill="#3b82ff"/><path d="M32 9l18 6v14c0 12-7 21-18 25C21 50 14 41 14 29V15l18-6z" fill="#0d0b06"/><path d="M32 20l3.6 7.3 8 1.2-5.8 5.6 1.4 8L32 38.4l-7.2 3.7 1.4-8-5.8-5.6 8-1.2L32 20z" fill="#dbe8ff"/></svg></div>
       <div class="fname">Gouvernement</div>
       <nav class="nav" id="nav">
         <button type="button" data-view="cit" class="on"><svg><use href="#i-user"/></svg>Citoyen</button>
@@ -190,7 +191,7 @@ textarea{resize:none;height:clamp(48px,14vh,80px)}
   function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
   function use(id) { const ns = "http://www.w3.org/2000/svg"; const s = document.createElementNS(ns, "svg"); const u = document.createElementNS(ns, "use"); u.setAttribute("href", "#" + id); s.appendChild(u); return s; }
   function nice(s) { return String(s || "").replace(/_/g, " "); }
-  function money(n) { return (Number(n) || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " FCFA"; }
+  function money(n) { return (Number(n) || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " $"; }
   function dateFr(ts) { const d = new Date((Number(ts) || 0) * 1000); return Number(ts) && !isNaN(d) ? d.toLocaleDateString("fr-FR") : "—"; }
   function initials(n) { return nice(n).split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?"; }
   function send(type, arg) {
@@ -261,11 +262,11 @@ textarea{resize:none;height:clamp(48px,14vh,80px)}
     const sb = el("div", "box"); sb.style.padding = "clamp(8px,2.2vh,14px)";
     if (Number(S.me.cSub)) {
       const row = el("div", "row");
-      const inp = el("input"); inp.type = "number"; inp.min = "1"; inp.max = "500000"; inp.placeholder = "Montant (FCFA)"; inp.inputMode = "numeric";
+      const inp = el("input"); inp.type = "number"; inp.min = "1"; inp.max = "500000"; inp.placeholder = "Montant ($)"; inp.inputMode = "numeric";
       const go = el("button", "btn", "Verser"); go.type = "button";
       go.addEventListener("click", () => {
         const v = Math.floor(Number(inp.value) || 0);
-        if (v < 1 || v > 500000) { toast("Montant : 1 à 500 000 FCFA.", false); return; }
+        if (v < 1 || v > 500000) { toast("Montant : 1 à 500 000 $.", false); return; }
         send("subsidy", v); inp.value = ""; inp.blur();
       });
       row.appendChild(inp); row.appendChild(go); sb.appendChild(row);

@@ -301,6 +301,72 @@ namespace
         s_pendingTarget = -1;
     }
 
+
+    // [v20] pictogrammes de la roue d'interaction vehicule (blancs, traits simples)
+    void ActionGlyph(ImDrawList* dl, const std::string& a, ImVec2 c, float r, int alpha)
+    {
+        const ImU32 w = IM_COL32(255, 255, 255, alpha);
+        const float u = r / 10.0f;
+        const float th = std::max(1.6f, u * 1.3f);
+        auto P = [&](float x, float y) { return ImVec2(c.x + x * u, c.y + y * u); };
+        if (a == "engine")            // bouton marche / arret
+        {
+            dl->PathClear();
+            dl->PathArcTo(c, 7.0f * u, -1.05f, 4.19f, 28);
+            dl->PathStroke(w, false, th);
+            dl->AddLine(P(0.0f, -9.0f), P(0.0f, -1.5f), w, th);
+        }
+        else if (a == "lock")         // cadenas
+        {
+            dl->AddRectFilled(P(-6.0f, -1.0f), P(6.0f, 8.0f), w, 1.2f * u);
+            dl->PathClear();
+            dl->PathArcTo(P(0.0f, -1.0f), 4.2f * u, 3.14159f, 6.28318f, 16);
+            dl->PathStroke(w, false, th);
+            dl->AddCircleFilled(P(0.0f, 3.2f), 1.3f * u, IM_COL32(17, 20, 25, alpha), 10);
+        }
+        else if (a == "lights")       // phare + faisceau
+        {
+            dl->PathClear();
+            dl->PathArcTo(P(-2.0f, 0.0f), 5.5f * u, 1.5708f, 4.7124f, 16);
+            dl->PathStroke(w, true, th);
+            for (int i = -1; i <= 1; i++) dl->AddLine(P(2.0f, i * 3.6f), P(8.5f, i * 4.4f), w, th);
+        }
+        else if (a == "boot" || a == "bonnet")   // voiture de profil, coffre ou capot souleve
+        {
+            const float k = (a == "boot") ? 1.0f : -1.0f;
+            dl->AddRectFilled(P(-8.0f, 0.0f), P(8.0f, 4.0f), w, 1.0f * u);
+            const ImVec2 cab[4] = { P(-4.5f, 0.0f), P(-3.0f, -3.6f), P(3.0f, -3.6f), P(4.5f, 0.0f) };
+            dl->AddConvexPolyFilled(cab, 4, w);
+            dl->AddLine(P(5.5f * k, 0.0f), P(9.0f * k, -4.5f), w, th * 1.2f);
+            dl->AddCircleFilled(P(-5.0f, 4.6f), 1.8f * u, IM_COL32(17, 20, 25, alpha), 12);
+            dl->AddCircleFilled(P(5.0f, 4.6f), 1.8f * u, IM_COL32(17, 20, 25, alpha), 12);
+        }
+        else if (a == "doors")        // portiere
+        {
+            const ImVec2 d[5] = { P(-6.0f, -7.0f), P(4.0f, -7.0f), P(6.0f, -2.0f), P(6.0f, 7.0f), P(-6.0f, 7.0f) };
+            dl->AddPolyline(d, 5, w, true, th);
+            dl->AddLine(P(-6.0f, -1.0f), P(6.0f, -1.0f), w, th * 0.8f);
+            dl->AddLine(P(1.0f, 2.0f), P(4.0f, 2.0f), w, th);
+        }
+        else if (a == "enter")        // siege conducteur
+        {
+            dl->AddLine(P(-3.0f, -8.0f), P(-4.5f, 5.0f), w, th * 1.6f);
+            dl->AddLine(P(-4.5f, 5.0f), P(5.5f, 5.0f), w, th * 1.6f);
+            dl->AddLine(P(5.5f, 5.0f), P(5.5f, 8.0f), w, th);
+        }
+        else if (a == "vinfo")        // plaque
+        {
+            dl->AddRect(P(-8.0f, -4.5f), P(8.0f, 4.5f), w, 1.0f * u, ImDrawCornerFlags_All, th);
+            dl->AddLine(P(-5.0f, 0.0f), P(5.0f, 0.0f), w, th * 1.3f);
+        }
+        else if (a == "vcheck")       // bouclier
+        {
+            const ImVec2 sh6[6] = { P(0.0f, -8.0f), P(7.0f, -5.0f), P(6.0f, 3.0f), P(0.0f, 8.0f), P(-6.0f, 3.0f), P(-7.0f, -5.0f) };
+            dl->AddPolyline(sh6, 6, w, true, th);
+        }
+        else dl->AddCircleFilled(c, 2.4f * u, w, 12);
+    }
+
     int HitButton(float x, float y)
     {
         std::lock_guard<std::mutex> lock(s_rectMutex);
@@ -421,7 +487,7 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
         const float a0 = (float)(now % 1000) / 1000.0f * 6.2831853f;
         dl->PathClear();
         dl->PathArcTo(ImVec2(sx, sy - r * 2.2f), r, a0, a0 + 4.2f, 32);
-        dl->PathStroke(IM_COL32(227, 194, 111, 230), false, r * 0.2f);
+        dl->PathStroke(IM_COL32(59, 130, 255, 230), false, r * 0.2f);
         return;
     }
     if (!s_open) return;
@@ -475,6 +541,60 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
     if (y0 < 8.0f) y0 = 8.0f;
     const int alpha = (int)(255.0f * ease);
 
+    // ---- [v20] VEHICULE : roue d'interaction autour du vehicule (et plus une pile de boutons) ----
+    if (s_vehicle && veh)
+    {
+        float vx, vy;
+        if (!ToScreen(VehPos(veh, 0.9f), vx, vy)) return;
+        int n = 0, closeIndex = -1;
+        for (size_t i = 0; i < s_options.size(); i++) { if (s_options[i].action == "close") closeIndex = (int)i; else n++; }
+        const float rb = std::max(fs * 1.45f, std::min(fs * 2.15f, btnH * 0.95f));   // rayon d'un bouton
+        const float R = rb * (n > 6 ? 2.85f : 2.5f) * (0.82f + 0.18f * ease);
+        const float hubR = rb * 1.2f;
+        const float margin = R + rb + 6.0f;
+        const float cx = std::max(margin, std::min(ds.x - margin, vx));
+        const float cy = std::max(margin, std::min(ds.y - margin, vy));
+        const ImVec2 cc(cx, cy);
+        dl->AddCircleFilled(cc, R + rb * 1.22f, IM_COL32(10, 12, 16, (int)(96 * ease)), 64);
+        dl->AddCircle(cc, R, IM_COL32(255, 255, 255, (int)(26 * ease)), 64, 1.5f);
+        if (std::hypot(cx - vx, cy - vy) > hubR) dl->AddLine(ImVec2(vx, vy), cc, IM_COL32(59, 130, 255, (int)(110 * ease)), 1.5f);
+        std::vector<Rect> rects;
+        int k = 0;
+        for (size_t i = 0; i < s_options.size(); i++)
+        {
+            if ((int)i == closeIndex) continue;
+            const float a = -1.5707963f + 6.2831853f * (float)k / (float)std::max(1, n);
+            k++;
+            const ImVec2 c(cx + std::cos(a) * R, cy + std::sin(a) * R);
+            const bool pressed = s_pressed == (int)i;
+            dl->AddCircleFilled(c, rb, pressed ? IM_COL32(59, 130, 255, alpha) : IM_COL32(17, 20, 25, (int)(228 * ease)), 40);
+            dl->AddCircle(c, rb, IM_COL32(255, 255, 255, pressed ? (int)(170 * ease) : (int)(44 * ease)), 40, 1.5f);
+            ActionGlyph(dl, s_options[i].action, ImVec2(c.x, c.y - rb * 0.2f), rb * 0.42f, alpha);
+            float lf = rb * 0.29f;
+            ImVec2 ls = renderer->calculateTextSize(s_options[i].label, lf);
+            const float maxW = rb * 1.82f;
+            if (ls.x > maxW) { lf *= maxW / ls.x; ls = renderer->calculateTextSize(s_options[i].label, lf); }
+            renderer->drawText(ImVec2(c.x - ls.x * 0.5f, c.y + rb * 0.34f), ImColor(238, 241, 245, alpha), s_options[i].label, false, lf);
+            rects.push_back(Rect{c.x - rb, c.y - rb, c.x + rb, c.y + rb, (int)i});
+        }
+        // moyeu : plaque bleue avec le nom du vehicule ; toucher = fermer
+        const bool hubPressed = closeIndex >= 0 && s_pressed == closeIndex;
+        dl->AddCircleFilled(cc, hubR, hubPressed ? IM_COL32(255, 90, 106, alpha) : IM_COL32(59, 130, 255, alpha), 48);
+        dl->AddCircle(cc, hubR - 3.0f, IM_COL32(255, 255, 255, (int)(160 * ease)), 48, 1.2f);
+        float nf = rb * 0.36f;
+        ImVec2 ns = renderer->calculateTextSize(s_name, nf);
+        if (ns.x > hubR * 1.7f) { nf *= hubR * 1.7f / ns.x; ns = renderer->calculateTextSize(s_name, nf); }
+        renderer->drawText(ImVec2(cx - ns.x * 0.5f, cy - ns.y * 0.85f), ImColor(255, 255, 255, alpha), s_name, false, nf);
+        const std::string closeLbl = closeIndex >= 0 ? s_options[(size_t)closeIndex].label : std::string("Fermer");
+        const float cf = rb * 0.25f;
+        ImVec2 cs = renderer->calculateTextSize(closeLbl, cf);
+        renderer->drawText(ImVec2(cx - cs.x * 0.5f, cy + ns.y * 0.15f), ImColor(220, 230, 255, alpha), closeLbl, false, cf);
+        if (closeIndex >= 0) rects.push_back(Rect{cx - hubR, cy - hubR, cx + hubR, cy + hubR, closeIndex});
+        std::lock_guard<std::mutex> lock(s_rectMutex);
+        s_rects.swap(rects);
+        return;
+    }
+
     // ---- carte du nom au-dessus de la tete (ancree a la tete) ----
     float hx, hy;
     CVector top = head;
@@ -492,12 +612,12 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
         ImVec2 p1(hx + cw * 0.5f, hy);
         dl->AddRectFilled(p0, p1, IM_COL32(10, 11, 14, (int)(214 * ease)), 3.0f);
         dl->AddRect(p0, p1, IM_COL32(255, 255, 255, (int)(40 * ease)), 3.0f);
-        dl->AddRectFilled(ImVec2(p0.x, p1.y - 2.0f), ImVec2(p1.x, p1.y), IM_COL32(227, 194, 111, alpha));
-        renderer->drawText(ImVec2(hx - is.x * 0.5f, p0.y + btnH * 0.18f), ImColor(227, 194, 111, alpha), std::string(idLine), false, sf);
+        dl->AddRectFilled(ImVec2(p0.x, p1.y - 2.0f), ImVec2(p1.x, p1.y), IM_COL32(59, 130, 255, alpha));
+        renderer->drawText(ImVec2(hx - is.x * 0.5f, p0.y + btnH * 0.18f), ImColor(120, 166, 255, alpha), std::string(idLine), false, sf);
         renderer->drawText(ImVec2(hx - ns.x * 0.5f, p0.y + btnH * 0.22f + is.y), ImColor(245, 246, 248, alpha), s_name, false, nf);
         // petit trait vers la tete
         float tx, ty;
-        if (ToScreen(head, tx, ty)) dl->AddLine(ImVec2(hx, hy), ImVec2(tx, ty - btnH * 0.2f), IM_COL32(227, 194, 111, (int)(120 * ease)), 1.5f);
+        if (ToScreen(head, tx, ty)) dl->AddLine(ImVec2(hx, hy), ImVec2(tx, ty - btnH * 0.2f), IM_COL32(59, 130, 255, (int)(120 * ease)), 1.5f);
     }
 
     // ---- boutons ----
@@ -508,9 +628,9 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
         ImVec2 p0(x0, y), p1(x0 + btnW, y + btnH);
         const bool pressed = s_pressed == (int)i;
         const bool isClose = s_options[i].action == "close";
-        dl->AddRectFilled(p0, p1, pressed ? IM_COL32(227, 194, 111, alpha) : IM_COL32(10, 11, 14, (int)(206 * ease)), 3.0f);
+        dl->AddRectFilled(p0, p1, pressed ? IM_COL32(59, 130, 255, alpha) : IM_COL32(10, 11, 14, (int)(206 * ease)), 3.0f);
         dl->AddRect(p0, p1, IM_COL32(255, 255, 255, (int)(34 * ease)), 3.0f);
-        if (!pressed && !isClose) dl->AddRectFilled(p0, ImVec2(p0.x + 3.0f, p1.y), IM_COL32(227, 194, 111, alpha));
+        if (!pressed && !isClose) dl->AddRectFilled(p0, ImVec2(p0.x + 3.0f, p1.y), IM_COL32(59, 130, 255, alpha));
         ImVec2 ts = renderer->calculateTextSize(s_options[i].label, txt);
         const ImColor tc = pressed ? ImColor(11, 11, 13, alpha) : (isClose ? ImColor(160, 166, 174, alpha) : ImColor(243, 244, 246, alpha));
         renderer->drawText(ImVec2(p0.x + btnH * 0.5f, y + (btnH - ts.y) * 0.5f), tc, s_options[i].label, false, txt);
@@ -518,7 +638,7 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
         if (!isClose)
         {
             const float cx = p1.x - btnH * 0.42f, cy = y + btnH * 0.5f, k = btnH * 0.12f;
-            const ImU32 cc = pressed ? IM_COL32(11, 11, 13, alpha) : IM_COL32(227, 194, 111, alpha);
+            const ImU32 cc = pressed ? IM_COL32(11, 11, 13, alpha) : IM_COL32(59, 130, 255, alpha);
             dl->AddLine(ImVec2(cx - k * 0.6f, cy - k), ImVec2(cx + k * 0.4f, cy), cc, 2.0f);
             dl->AddLine(ImVec2(cx + k * 0.4f, cy), ImVec2(cx - k * 0.6f, cy + k), cc, 2.0f);
         }
@@ -526,7 +646,7 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
     }
     // fil reliant la pile au joueur
     float cx, cy;
-    if (ToScreen(chest, cx, cy)) dl->AddLine(ImVec2(cx, cy), ImVec2(x0, y0 + btnH * 0.5f), IM_COL32(227, 194, 111, (int)(90 * ease)), 1.5f);
+    if (ToScreen(chest, cx, cy)) dl->AddLine(ImVec2(cx, cy), ImVec2(x0, y0 + btnH * 0.5f), IM_COL32(59, 130, 255, (int)(90 * ease)), 1.5f);
 
     std::lock_guard<std::mutex> lock(s_rectMutex);
     s_rects.swap(rects);

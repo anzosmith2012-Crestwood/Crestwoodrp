@@ -504,7 +504,7 @@ function renderServer() {
           const next = (fn) => window.setTimeout(fn, 80);
           btns.push(["Réglages", "", () => openModal({ title: name, text: "Que veux-tu régler ?", choices: SET }, { fn: (pick) => {
             const k = Number(pick);
-            if (k === 0) next(() => openModal({ title: "Paie de " + name, text: "FCFA par arrêt (20 à 2000) :", value: String(pay), number: true }, { fn: (v) => send("cjpay", id, v) }));
+            if (k === 0) next(() => openModal({ title: "Paie de " + name, text: "$ par arrêt (20 à 2000) :", value: String(pay), number: true }, { fn: (v) => send("cjpay", id, v) }));
             else if (k === 1) next(() => openModal({ title: "Véhicule de " + name, text: "Modèle SA (400 à 611), 0 = à pied :", value: String(model), number: true }, { fn: (v) => send("cjveh", id, v) }));
             else if (k === 2) next(() => openModal({ title: "Type de " + name, text: "Choisis le type :", choices: CJ_TYPES }, { fn: (t) => send("cjtype", id, String(t)) }));
             else if (k === 3) next(() => openModal({ title: "Nom de l'emploi", text: "Nouveau nom :", value: String(name) }, { fn: (v) => send("cjname", id, v) }));
@@ -516,7 +516,7 @@ function renderServer() {
         }
         const ready = hq && pts >= 2;
         rowItem(list, "adm-pump-dot", name + " · #" + id + (on ? "" : " · FERMÉ"),
-          (CJ_SHORT[type] || "?") + " · " + (model > 0 && type !== 2 ? "véhicule " + model : "à pied") + " · " + pay + " FCFA/arrêt · " + pts + " point(s)" + (ready ? " · prêt" : " · à compléter"), btns);
+          (CJ_SHORT[type] || "?") + " · " + (model > 0 && type !== 2 ? "véhicule " + model : "à pied") + " · " + pay + " $/arrêt · " + pts + " point(s)" + (ready ? " · prêt" : " · à compléter"), btns);
       });
       c.appendChild(list);
     }));
@@ -565,13 +565,13 @@ function renderServer() {
       c.appendChild(list);
     }));
     box.appendChild(serverCard("Enchères immobilières", 4, (c) => {
-      c.appendChild(el("p", "adm-hint", "24 h après la 1re offre · de 500 000 à 50 000 000 FCFA · l'argent est bloqué, l'ancien enchérisseur est remboursé."));
+      c.appendChild(el("p", "adm-hint", "24 h après la 1re offre · de 500 000 à 50 000 000 $ · l'argent est bloqué, l'ancien enchérisseur est remboursé."));
       const list = el("div", "adm-lockers");
       if (!w.auc.length) list.appendChild(el("div", "adm-empty", "Aucune enchère en cours."));
       w.auc.forEach((a) => {
         const [hid, bid, who, left] = a;
-        const btns = state.lvl >= 6 ? [["Annuler", "danger", () => openModal({ title: "Annuler l'enchère de la maison #" + hid + " ?", text: String(who).replace(/_/g, " ") + " sera remboursé de " + fmtN(bid) + " FCFA." }, { fn: () => send("aucstop", hid, "") })]] : [];
-        rowItem(list, "", "Maison #" + hid + " · " + fmtN(bid) + " FCFA", String(who).replace(/_/g, " ") + " · fin dans " + leftTxt(left), btns);
+        const btns = state.lvl >= 6 ? [["Annuler", "danger", () => openModal({ title: "Annuler l'enchère de la maison #" + hid + " ?", text: String(who).replace(/_/g, " ") + " sera remboursé de " + fmtN(bid) + " $." }, { fn: () => send("aucstop", hid, "") })]] : [];
+        rowItem(list, "", "Maison #" + hid + " · " + fmtN(bid) + " $", String(who).replace(/_/g, " ") + " · fin dans " + leftTxt(left), btns);
       });
       c.appendChild(list);
     }));
@@ -775,7 +775,7 @@ function renderFactions() {
     id: { ph: "ID joueur", num: true, w: 90 },
     who: { ph: "ID ou pseudo", w: 130 },
     msg: { ph: "Message", w: 260 },
-    amount: { ph: "Montant (± FCFA)", num: true, signed: true, w: 140 },
+    amount: { ph: "Montant (± $)", num: true, signed: true, w: 140 },
     n: { ph: "Numéro", num: true, w: 90 }
   };
   const CMDS = [
@@ -798,7 +798,7 @@ function renderFactions() {
     { cat: "Factions", c: "/createfaction", lvl: 6, d: "Créer une faction.", p: [{ sel: FTYPE_SEL }, { ph: "Nom de la faction", w: 220 }] },
     { cat: "Factions", c: "/removefaction", lvl: 6, d: "Supprimer une faction (ses membres redeviennent civils).", p: [{ ph: "ID faction", num: true, w: 100 }], danger: true },
     { cat: "Gangs", c: "/setgang", lvl: 4, d: "Mettre un joueur dans un gang avec un grade.", p: [P.who, { sel: GANG_SEL }, { sel: GRANK_SEL }] },
-    { cat: "Immobilier", c: "/creermaison", lvl: 6, d: "Créer une maison à vendre, porte à ta position.", p: [{ sel: HOUSE_SEL }, { ph: "Prix (FCFA)", num: true, w: 130 }] },
+    { cat: "Immobilier", c: "/creermaison", lvl: 6, d: "Créer une maison à vendre, porte à ta position.", p: [{ sel: HOUSE_SEL }, { ph: "Prix ($)", num: true, w: 130 }] },
     { cat: "Immobilier", c: "/allermaison", lvl: 4, d: "Se téléporter devant une maison.", p: [{ ph: "ID maison", num: true, w: 100 }] },
     { cat: "Immobilier", c: "/supprmaison", lvl: 6, d: "Supprimer une maison.", p: [{ ph: "ID maison", num: true, w: 100 }], danger: true },
     { cat: "Pêche", c: "/creerpeche", lvl: 6, d: "Créer un ponton de pêche à ta position." },
@@ -814,7 +814,7 @@ function renderFactions() {
     { cat: "Monde", c: "/creerzoneverte", lvl: 6, d: "Créer une zone verte centrée sur ta position.", p: [{ ph: "Rayon (m)", num: true, w: 90 }, { ph: "Nom", w: 180 }] },
     { cat: "Monde", c: "/supprzoneverte", lvl: 6, d: "Supprimer une zone verte.", p: [{ ph: "ID zone", num: true, w: 90 }], danger: true },
     { cat: "Monde", c: "/heurereelle", lvl: 5, d: "Activer / couper l'heure réelle (Abidjan) dans le jeu." },
-    { cat: "Immobilier", c: "/encheres", lvl: 0, d: "Encheres en cours (24 h, 500 000 à 50 000 000 FCFA)." },
+    { cat: "Immobilier", c: "/encheres", lvl: 0, d: "Encheres en cours (24 h, 500 000 à 50 000 000 $)." },
     { cat: "Médical", c: "/blesses", lvl: 1, d: "Liste des joueurs inconscients (GPS vers le premier)." },
     { cat: "Médical", c: "/reanimer", lvl: 2, d: "Réanimer un joueur inconscient.", p: [P.id] },
     { cat: "Divers", c: "/vocal", lvl: 1, d: "État du vocal de proximité (micro)." },

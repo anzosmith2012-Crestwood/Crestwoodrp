@@ -1,5 +1,5 @@
 /* =====================================================================
-   Crestwood v18 · CLAVIER DE JEU + PHRASES ENREGISTRÉES (macros)
+   Crestwood v18/v20 · CLAVIER DE JEU (v20 : lettre ecrite au toucher, ecouteurs delegues) + PHRASES ENREGISTRÉES (macros)
    - s'ouvre avec le chat (bouton chat près de la carte) à la place du clavier Android ;
    - AZERTY, majuscules, chiffres / accents, appui long sur e a u i o c = accent (é à ù î ô ç),
      appui long sur ⌫ = effacement continu ;
@@ -28,6 +28,7 @@
   macros = macros.filter((m) => typeof m === "string" && m.trim()).slice(0, MAX_MACROS);
 
   let layer = 0, shift = 0, editMode = false, isOpen = false, nativeOnce = false;
+  const T = (k, d) => (window.CwI18n ? window.CwI18n.t(k, d) : d);
 
   const kb = document.createElement("section");
   kb.className = "cw-kb";
@@ -36,7 +37,7 @@
   kb.setAttribute("aria-label", "Clavier Crestwood");
   kb.innerHTML = `
     <div class="cw-kb-macros">
-      <span class="cw-kb-tag">PHRASES</span>
+      <span class="cw-kb-tag">Phrases</span>
       <div class="cw-kb-chips" id="cwKbChips"></div>
       <button type="button" class="cw-kb-mbtn" data-kb="save" aria-label="Enregistrer la phrase">+</button>
       <button type="button" class="cw-kb-mbtn" data-kb="edit" aria-label="Gérer les phrases">✎</button>
@@ -48,25 +49,45 @@
   const chips = kb.querySelector("#cwKbChips");
 
   const save = () => { try { window.localStorage.setItem(KEY, JSON.stringify(macros)); } catch (_) {} };
-  const buzz = (ms) => { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} } };
+  const canBuzz = typeof navigator.vibrate === "function";
+  const buzz = (ms) => { if (canBuzz) { try { navigator.vibrate(ms); } catch (_) {} } };
   const hold = (e) => { e.stopPropagation(); };
 
+  // [v20] saisie plus rapide : la lettre s'ecrit AU TOUCHER (pointerdown) et pas au relachement,
+  // l'evenement "input" est regroupe sur une image, une seule bulle d'apercu partagee.
+  let inputQueued = false;
+  function notifyInput() {
+    if (inputQueued) return;
+    inputQueued = true;
+    window.requestAnimationFrame(() => {
+      inputQueued = false;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.scrollLeft = 1e6;
+    });
+  }
   function insert(txt) {
     const v = input.value;
     if (v.length + txt.length > MAX_LEN) return;
     input.value = v + txt;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.scrollLeft = input.scrollWidth;
-    if (shift === 1) { shift = 0; render(); }
+    notifyInput();
+    if (shift === 1) { shift = 0; relabel(); }
+  }
+  function replaceLast(txt) {
+    const chars = Array.from(input.value);
+    if (!chars.length) return insert(txt);
+    chars[chars.length - 1] = txt;
+    input.value = chars.join("");
+    notifyInput();
   }
   function backspace() {
     const v = input.value;
     if (!v) return;
     input.value = Array.from(v).slice(0, -1).join("");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    notifyInput();
   }
   function submit() {
     if (!input.value.trim()) return;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
     if (typeof form.requestSubmit === "function") form.requestSubmit();
     else form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
   }
@@ -75,54 +96,119 @@
     submit();
   }
 
-  function keyBtn(label, cls, onTap, onLong) {
+  // bulle d'apercu au-dessus de la touche (comme un vrai clavier), un seul element pour tout le clavier
+  const pop = document.createElement("b");
+  pop.className = "cw-kb-pop";
+  pop.hidden = true;
+  kb.appendChild(pop);
+  function showPop(b) {
+    if (!b.classList.contains("letter")) return;
+    const r = b.getBoundingClientRect();
+    const k = kb.getBoundingClientRect();
+    pop.textContent = b.textContent;
+    pop.style.transform = "translate(" + Math.round(r.left - k.left + r.width / 2) + "px," + Math.round(r.top - k.top) + "px)";
+    pop.hidden = false;
+  }
+  function hidePop() { pop.hidden = true; }
+
+  // une touche = { label, cls, tap(b), long(b, repeat) } ; un seul jeu d'ecouteurs sur le conteneur (delegation)
+  const keyDefs = new WeakMap();
+  function keyBtn(label, cls, onTap, onLong, commitOnDown) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "cw-kb-key" + (cls ? " " + cls : "");
     b.textContent = label;
-    let t = 0, longDone = false, rep = 0;
-    const clear = () => { window.clearTimeout(t); window.clearInterval(rep); b.classList.remove("down"); };
-    b.addEventListener("pointerdown", (e) => {
-      hold(e);
-      e.preventDefault();
-      longDone = false;
-      b.classList.add("down");
-      if (onLong) t = window.setTimeout(() => { longDone = true; onLong(b, (fn) => { rep = window.setInterval(fn, 60); }); }, 380);
-    });
-    b.addEventListener("pointerup", (e) => { hold(e); const wasLong = longDone; clear(); if (!wasLong) { buzz(8); onTap(b); } });
-    b.addEventListener("pointerleave", clear);
-    b.addEventListener("pointercancel", clear);
-    b.addEventListener("touchstart", hold, { passive: true });
-    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
+    keyDefs.set(b, { onTap, onLong, down: commitOnDown !== false });
     return b;
   }
+  let active = null;   // { b, def, t, rep, longDone, pid }
+  function release() {
+    if (!active) return;
+    window.clearTimeout(active.t);
+    window.clearInterval(active.rep);
+    active.b.classList.remove("down");
+    active = null;
+    hidePop();
+  }
+  keys.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".cw-kb-key");
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const def = keyDefs.get(b);
+    if (!def) return;
+    release();
+    active = { b, def, t: 0, rep: 0, longDone: false, pid: e.pointerId };
+    b.classList.add("down");
+    buzz(6);
+    if (def.down) { def.onTap(b); showPop(b); }       // lettre ecrite tout de suite
+    if (def.onLong) {
+      const a = active;
+      a.t = window.setTimeout(() => {
+        if (active !== a) return;
+        a.longDone = true;
+        def.onLong(b, (fn) => { a.rep = window.setInterval(fn, 55); });
+      }, 380);
+    }
+  });
+  const up = (e) => {
+    if (!active || (e.pointerId !== undefined && e.pointerId !== active.pid)) return;
+    e.stopPropagation();
+    const a = active;
+    release();
+    if (!a.def.down && !a.longDone) a.def.onTap(a.b);   // touches de fonction : au relachement
+  };
+  keys.addEventListener("pointerup", up);
+  keys.addEventListener("pointercancel", () => release());
+  keys.addEventListener("pointerleave", () => release());
+  keys.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
 
   function row(cls) { const r = document.createElement("div"); r.className = "cw-kb-row" + (cls ? " " + cls : ""); keys.appendChild(r); return r; }
 
+  // [v19b] le clavier est construit UNE fois par couche (lettres / chiffres) ; Maj ne change que les libelles
+  let letterKeys = [];
+  let shiftKey = null;
+  let builtLayer = -1;
+  const cur = (ch) => (layer === 0 && shift ? ch.toUpperCase() : ch);
+  function relabel() {
+    for (let k = 0; k < letterKeys.length; k++) letterKeys[k].b.textContent = cur(letterKeys[k].ch);
+    if (shiftKey) {
+      shiftKey.textContent = shift === 2 ? "⇪" : "⇧";
+      shiftKey.classList.toggle("on", shift > 0);
+    }
+  }
   function render() {
+    if (builtLayer === layer) { relabel(); return; }
+    builtLayer = layer;
+    letterKeys = [];
+    shiftKey = null;
     keys.replaceChildren();
     const src = layer === 0 ? L1 : L2;
     src.forEach((line, i) => {
       const r = row("r" + i);
       if (i === 2) {
-        if (layer === 0) r.appendChild(keyBtn(shift === 2 ? "⇪" : "⇧", "fn" + (shift ? " on" : ""), () => { shift = shift === 0 ? 1 : (shift === 1 ? 2 : 0); render(); }));
-        else r.appendChild(keyBtn("=+", "fn", () => insert("+")));
+        if (layer === 0) {
+          shiftKey = keyBtn("⇧", "fn", () => { shift = shift === 0 ? 1 : (shift === 1 ? 2 : 0); relabel(); }, null, true);
+          r.appendChild(shiftKey);
+        } else r.appendChild(keyBtn("=+", "fn", () => insert("+")));
       }
       Array.from(line).forEach((ch) => {
-        const c = layer === 0 && shift ? ch.toUpperCase() : ch;
-        const acc = ACCENT[c];
-        r.appendChild(keyBtn(c, "", () => insert(c), acc ? (b) => { buzz(14); insert(acc); } : null));
+        const hasAccent = Boolean(ACCENT[ch] || ACCENT[ch.toUpperCase()]);
+        const b = keyBtn(cur(ch), "letter", () => insert(cur(ch)), hasAccent ? () => { const a = ACCENT[cur(ch)]; if (a) { buzz(14); replaceLast(a); } } : null);
+        letterKeys.push({ b, ch });
+        r.appendChild(b);
       });
-      if (i === 2) r.appendChild(keyBtn("⌫", "fn wide1", () => backspace(), (b, repeat) => { backspace(); repeat(backspace); }));
+      if (i === 2) r.appendChild(keyBtn("⌫", "fn wide1", () => backspace(), (b, repeat) => { backspace(); repeat(backspace); }, true));
     });
     const r = row("r3");
-    r.appendChild(keyBtn(layer === 0 ? "?123" : "ABC", "fn wide1", () => { layer = layer ? 0 : 1; render(); }));
-    r.appendChild(keyBtn("/", "", () => insert("/")));
-    r.appendChild(keyBtn(",", "", () => insert(",")));
-    r.appendChild(keyBtn("espace", "space", () => insert(" ")));
-    r.appendChild(keyBtn(".", "", () => insert(".")));
-    r.appendChild(keyBtn("⌨", "fn", () => useAndroidKeyboard()));
-    r.appendChild(keyBtn("ENVOYER", "send", () => submit()));
+    r.appendChild(keyBtn(layer === 0 ? "?123" : "ABC", "fn wide1", () => { layer = layer ? 0 : 1; render(); }, null, false));
+    r.appendChild(keyBtn("/", "letter", () => insert("/")));
+    r.appendChild(keyBtn(",", "letter", () => insert(",")));
+    r.appendChild(keyBtn(T("kb.space", "espace"), "space", () => insert(" ")));
+    r.appendChild(keyBtn(".", "letter", () => insert(".")));
+    r.appendChild(keyBtn("⌨", "fn", () => useAndroidKeyboard(), null, false));
+    r.appendChild(keyBtn(T("kb.send", "Envoyer"), "send", () => submit(), null, false));
+    relabel();
   }
 
   function renderChips() {
@@ -213,7 +299,7 @@
     document.body.classList.add("cw-kb-open");
     editMode = false;
     layer = 0; shift = 0;
-    render();
+    render();                 // reutilise les touches deja construites
     renderChips();
     window.setTimeout(() => window.crestwoodSyncTouchBounds?.(), 30);
     return true;

@@ -22,7 +22,7 @@
     return "car";
   };
   const num = (n) => Math.round(Number(n) || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ");
-  const fcfa = (n) => num(n) + " FCFA";
+  const fcfa = (n) => num(n) + " $";
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   const S = { garage: "Mes véhicules", at: 0, deliv: 500, cash: 0, bank: 0, maxOut: 2, veh: [] };

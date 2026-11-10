@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-th="grey">
+<html lang="fr" data-th="grey" data-sg>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -171,6 +171,7 @@ button.card:active{transform:scale(.985)}
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -229,8 +230,8 @@ button.card:active{transform:scale(.985)}
 <div class="sheet hidden" id="sheet"><div class="sheet-in">
   <h3>Coffre de la faction</h3>
   <p id="sheetSub">Dépose ton argent liquide ; le retrait est réservé aux grades de gestion.</p>
-  <div class="big" id="sheetBal">0 FCFA</div>
-  <input id="sheetAmt" type="number" inputmode="numeric" min="1" placeholder="Montant (FCFA)">
+  <div class="big" id="sheetBal">0 $</div>
+  <input id="sheetAmt" type="number" inputmode="numeric" min="1" placeholder="Montant ($)">
   <div class="row"><button type="button" class="btn" id="dep">Déposer</button><button type="button" class="btn ghost" id="wd">Retirer</button></div>
   <div class="row"><button type="button" class="btn ghost" id="sheetClose">Fermer</button></div>
 </div></div>
@@ -250,7 +251,7 @@ button.card:active{transform:scale(.985)}
   function use(id) { const ns = "http://www.w3.org/2000/svg"; const s = document.createElementNS(ns, "svg"); const u = document.createElementNS(ns, "use"); u.setAttribute("href", "#" + id); s.appendChild(u); return s; }
   function nice(n) { return String(n || "").replace(/_/g, " "); }
   function initials(n) { return nice(n).split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?"; }
-  function money(n) { return (Number(n) || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " FCFA"; }
+  function money(n) { return (Number(n) || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " $"; }
   function ago(ts) {
     const s = Math.max(0, Date.now() / 1000 - Number(ts || 0));
     if (s < 60) return "à l'instant"; if (s < 3600) return Math.floor(s / 60) + " min";
@@ -500,7 +501,7 @@ button.card:active{transform:scale(.985)}
       fac: { id: 1, n: "Bataillon des operations speciales", s: "BOPE", t: "police", c: "2b5cff", rc: 8 },
       me: { n: "Tupac_Shakur", r: 3, rn: "2e Sergent", mg: 1, ld: 0, cash: 12500 },
       st: { m: 50, on: 4, bal: 0, ev: 2 },
-      log: [[now - 300, "Marc Kone a rejoint la faction (Recrue)"], [now - 3600, "Tupac Shakur a depose 2000 FCFA au coffre"], [now - 7200, "Awa Diallo promu Caporal"]],
+      log: [[now - 300, "Marc Kone a rejoint la faction (Recrue)"], [now - 3600, "Tupac Shakur a depose 2000 $ au coffre"], [now - 7200, "Awa Diallo promu Caporal"]],
       next: [[1, now + 86400, "Entrainement au stand de tir", "Chef_Bope"], [2, now + 3 * 86400, "Patrouille Grove Street", "Tupac_Shakur"]]
     });
   }

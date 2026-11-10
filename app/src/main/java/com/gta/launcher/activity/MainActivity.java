@@ -52,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String LAUNCHER_PREFERENCES = "crestwood_launcher";
     private static final String SAVED_NICKNAME_KEY = "saved_nickname";
     private static final String LOADING_URL = "file:///android_asset/loading/index.html";
+    private static int sRenderGoneCount = 0;   // [v19] recreations apres perte du moteur de rendu WebView
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Button startButton;
@@ -141,6 +142,19 @@ public class MainActivity extends AppCompatActivity {
         updateWebView.addJavascriptInterface(new LauncherUpdateBridge(), "AndroidLoading");
         updateWebView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) { renderUpdateState(); }
+            // [v19] moteur de rendu perdu : on recree l'ecran (2 fois max) au lieu de laisser Android fermer l'appli
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                Log.e("Launcher", "[webview] moteur de rendu perdu");
+                runOnUiThread(() -> {
+                    try {
+                        ViewGroup parent = (ViewGroup) view.getParent();
+                        if (parent != null) parent.removeView(view);
+                        view.destroy();
+                    } catch (Throwable ignored) { }
+                    if (!isFinishing() && sRenderGoneCount++ < 2) recreate();
+                });
+                return true;
+            }
         });
         updateOverlay.addView(updateWebView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

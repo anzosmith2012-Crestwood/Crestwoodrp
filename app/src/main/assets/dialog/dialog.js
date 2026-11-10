@@ -27,6 +27,27 @@
   /* ---------- Codes couleur SA-MP -> HTML ---------- */
   const COLOR_RE = /\{([0-9A-Fa-f]{6})\}/g;
   function stripColors(s) { return String(s || "").replace(COLOR_RE, ""); }
+  /* Charte Crestwood (gris / noir / bleu, pas d'or) : les jaunes, ors et oranges du serveur passent
+     en bleu clair, le cyan SA-MP passe au bleu Crestwood. Rouge, vert, blanc et gris gardent leur sens. */
+  const TONE_CACHE = {};
+  function tone(hex) {
+    const k = hex.toLowerCase();
+    if (TONE_CACHE[k]) return TONE_CACHE[k];
+    const n = parseInt(k, 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let out = "#" + k;
+    if (d > 0.001) {
+      const s = d / (1 - Math.abs(2 * l - 1));
+      let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h = (h * 60 + 360) % 360;
+      if (s > 0.35 && l > 0.3) {
+        if (h >= 20 && h < 66) out = "#9cc1ff";          // or, jaune, orange -> bleu clair
+        else if (h >= 180 && h < 212) out = "#6aa5ff";   // cyan -> bleu Crestwood lisible
+      }
+    }
+    TONE_CACHE[k] = out;
+    return out;
+  }
   function colored(text, base) {
     const frag = document.createDocumentFragment();
     let color = base || DEFAULT_COLOR, last = 0, m;
@@ -41,7 +62,7 @@
     };
     while ((m = COLOR_RE.exec(src)) !== null) {
       push(src.slice(last, m.index));
-      color = "#" + m[1];
+      color = tone(m[1]);
       last = COLOR_RE.lastIndex;
     }
     push(src.slice(last));
@@ -51,7 +72,7 @@
   function lastColor(text, base) {
     let c = base || "", m;
     COLOR_RE.lastIndex = 0;
-    while ((m = COLOR_RE.exec(String(text || ""))) !== null) c = "#" + m[1];
+    while ((m = COLOR_RE.exec(String(text || ""))) !== null) c = tone(m[1]);
     return c;
   }
 
@@ -101,8 +122,6 @@
       r.className = "dg-row" + (k === state.sel ? " on" : "");
       r.setAttribute("role", "option");
       let color = "";
-      const first = (String(row.cells[0] || "").match(/^\{([0-9A-Fa-f]{6})\}/) || [])[1];
-      if (first) r.style.setProperty("--accent", "#" + first);
       row.cells.forEach((c) => {
         const cell = document.createElement("span");
         cell.appendChild(colored(c, color));
@@ -184,7 +203,7 @@
       if (parsed.header) parsed.header.forEach((h) => { const s = document.createElement("span"); s.appendChild(colored(h)); head.appendChild(s); });
       $("dgSearchWrap").classList.toggle("hidden", state.rows.length <= 10);
       $("dgHint").classList.toggle("hidden", false);
-      $("dgHint").textContent = state.rows.length + " choix" + " · touche deux fois pour valider";
+      $("dgHint").textContent = state.rows.length + " choix, touche deux fois pour valider";
       renderRows();
     } else {
       state.rows = [];
@@ -248,7 +267,7 @@
       1: { caption: "Renommer", text: "Entre le nouveau nom de ta faction :", left: "Valider", right: "Annuler" },
       2: { caption: "{33CCFF}Crestwood RP {FFFFFF}- Aide", text: "{FFFFFF}Général\n{33CC33}Argent & banque\n{FFB454}Boutique & inventaire\n{FFCC33}Emplois\n{7DB4FF}Véhicules\n{BDF38B}Factions\n{FF6B72}Lieux & GPS", left: "Ouvrir", right: "Fermer" },
       3: { caption: "Connexion", text: "Entre ton mot de passe :", left: "Connexion", right: "Quitter" },
-      4: { caption: "Armes", text: "Desert Eagle\t{33CC33}1500 FCFA\t70 balles\nM4\t{33CC33}5000 FCFA\t200 balles\nShotgun\t{33CC33}2500 FCFA\t40 balles", left: "Acheter", right: "Fermer" },
+      4: { caption: "Armes", text: "Desert Eagle\t{33CC33}1500 $\t70 balles\nM4\t{33CC33}5000 $\t200 balles\nShotgun\t{33CC33}2500 $\t40 balles", left: "Acheter", right: "Fermer" },
       5: { caption: "{33CCFF}Aide {FFFFFF}- Emplois", text: "Commande\tDescription\n{FFCC33}/emplois\tAgence pour l'emploi (liste des métiers + GPS)\n{FFCC33}/contrat\tContrat de travail (au siège d'un métier)\n{FFCC33}/travail\tPrendre son service\n{FFCC33}/finservice\tTerminer son service\n{FFCC33}/demissionner\tQuitter son emploi", left: "Retour", right: "Fermer" }
     };
     show(Object.assign({ id: 1, style: st }, samples[st] || samples[5]));

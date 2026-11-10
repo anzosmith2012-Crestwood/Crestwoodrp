@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-th="royal">
+<html lang="fr" data-th="royal" data-sg>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
 <main class="sh">
@@ -21,8 +22,8 @@
                 </div>
             </div>
             <div class="sh-wallet">
-                <span class="sh-chip"><small>Liquide</small><b id="shCash">0 FCFA</b></span>
-                <span class="sh-chip"><small>Banque</small><b id="shBank">0 FCFA</b></span>
+                <span class="sh-chip"><small>Liquide</small><b id="shCash">0 $</b></span>
+                <span class="sh-chip"><small>Banque</small><b id="shBank">0 $</b></span>
             </div>
             <button class="sh-close" id="shClose" type="button" aria-label="Fermer">&#10005;</button>
         </header>
@@ -47,7 +48,7 @@
                     <button type="button" class="sh-seg-btn on" data-pay="cash">Espèces</button>
                     <button type="button" class="sh-seg-btn" data-pay="card">Carte</button>
                 </div>
-                <div class="sh-total"><span>Total</span><b id="shTotal">0 FCFA</b></div>
+                <div class="sh-total"><span>Total</span><b id="shTotal">0 $</b></div>
                 <button type="button" class="sh-buy" id="shBuy" disabled>Acheter</button>
             </aside>
         </div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-th="grey">
+<html lang="fr" data-th="grey" data-sg>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -197,6 +197,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -258,8 +259,8 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
         <div class="me-n" id="meN">—</div>
         <div class="me-r" id="meR">Citoyen</div>
         <div class="wallet">
-          <div class="wl"><small>Liquide</small><b id="wCash">0 FCFA</b></div>
-          <div class="wl"><small>Banque</small><b id="wBank">0 FCFA</b></div>
+          <div class="wl"><small>Liquide</small><b id="wCash">0 $</b></div>
+          <div class="wl"><small>Banque</small><b id="wBank">0 $</b></div>
         </div>
         <div class="now" id="now"><span class="pulse ok" id="nowDot"></span><p id="nowTxt">Prêt pour le RP.</p></div>
       </aside>
@@ -293,7 +294,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
 
   /* ---------- utilitaires ---------- */
   function parse(raw) { if (!raw) return {}; if (typeof raw === "object") return raw; try { return JSON.parse(raw); } catch (_) { return {}; } }
-  function money(v) { return (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR") + " FCFA"; }
+  function money(v) { return (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR") + " $"; }
   function nm(s) { return String(s || "").replace(/_/g, " "); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
   function initials(s) { const p = nm(s).trim().split(/\s+/); return ((p[0] || "?")[0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
@@ -352,8 +353,8 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
       st.appendChild(b);
     };
     const num = (v) => (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR");
-    stat("Liquide (FCFA)", num(S.me.cash), "#3ad070");
-    stat("Banque (FCFA)", num(S.me.bank), "#3db5ff");
+    stat("Liquide ($)", num(S.me.cash), "#3ad070");
+    stat("Banque ($)", num(S.me.bank), "#3db5ff");
     stat("Factures à régler", String(Number(S.cnt.bills) || 0), "#ffb84d", "bill");
     if (S.me.svc) stat("Appels " + (SVC[S.me.svc] ? SVC[S.me.svc][0] : ""), String(Number(S.cnt.calls) || 0), "#ff5a6a", "sos");
     else stat("Urgences", "Appeler", "#ff5a6a", "sos");
@@ -386,7 +387,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     tile(t2, "Tenues", "i-shirt", "#ff7ac6", () => send("go", "outfit"));
     tile(t2, "Garage", "i-car", "#1ec8ff", () => send("go", "garage"));
     tile(t2, "Ma faction", "i-shield", "#4d82ff", () => send("go", "fac"), { lock: Number(S.me.inFac) ? "" : "Tu ne fais partie d'aucune faction." });
-    if (Number(S.hub.gov)) tile(t2, "Gouvernement", "i-gov", "#ffcc33", () => send("go", "gov"));
+    if (Number(S.hub.gov)) tile(t2, "Gouvernement", "i-gov", "#6aa5ff", () => send("go", "gov"));
     tile(t2, "Immobilier", "i-home", "#33ccff", () => send("go", "house"));
     tile(t2, "Pêche", "i-fish", "#3db5ff", () => send("go", "fish"));
     tile(t2, "Carte / GPS", "i-map", "#3ad070", () => send("go", "map"));
@@ -481,7 +482,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
     });
     f.appendChild(who);
     f.appendChild(el("div", "lbl", "Montant"));
-    const amt = el("input", "in"); amt.type = "number"; amt.inputMode = "numeric"; amt.min = "1"; amt.max = String(S.max); amt.placeholder = "Montant en FCFA";
+    const amt = el("input", "in"); amt.type = "number"; amt.inputMode = "numeric"; amt.min = "1"; amt.max = String(S.max); amt.placeholder = "Montant en dollars";
     f.appendChild(amt);
     f.appendChild(el("div", "lbl", "Motif"));
     const rs = el("input", "in"); rs.maxLength = 48; rs.placeholder = "Ex. Réparation moteur, soins, course taxi…";
@@ -652,7 +653,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
   /* ---------- Codes promo ---------- */
   const PACKS = {
     1: { n: "Économique", veh: "Tampa", days: 3, money: 300000, com: 20000, c: "#3ad070" },
-    2: { n: "Medium", veh: "Sabre", days: 12, money: 5000000, com: 35000, c: "#3db5ff" },
+    2: { n: "Medium", veh: "Sabre", days: 12, money: 500000, com: 35000, c: "#3db5ff" },
     3: { n: "Premium", veh: "NRG-500", days: 30, money: 300000, com: 50000, c: "#f5d142" }
   };
   function packTag(p) { const k = PACKS[Number(p)]; return '<span class="tag" style="--c:' + (k ? k.c : "#fff") + '">' + esc(k ? k.n : "?") + "</span>"; }
@@ -921,7 +922,7 @@ textarea.in{resize:none;height:clamp(52px,15vh,84px)}
       anim: { v: "anim", me, cnt, cur: "danse2" },
       bill: { v: "bill", me, cnt, in: [[4, "Marc_Kone", 3500, "Reparation moteur", now - 600, "Garage Mecano"], [5, "Ibra_Ndiaye", 1500, "Course taxi aeroport", now - 7200, ""]],
         out: [[2, "Moussa_Sow", 8000, "Soins urgence", now - 3600, 1], [3, "Fatou_Ba", 2000, "Consultation", now - 400, 0]], near: [[3, "Moussa Sow"], [7, "Fatou Ba"]], to: -1, for: "Hopital de Crestwood", max: 1000000 },
-      ads: { v: "ads", me, cnt, list: [[9, "vente", "Ibra_Ndiaye", "Vends Sultan noir tres propre, 45 000 FCFA, appelez-moi", now - 120], [8, "emploi", "Marc_Kone", "Le garage recrute 2 mecaniciens motives, passez au garage", now - 3000], [7, "event", "Fatou_Ba", "Soiree plage samedi 21h a Santa Maria, venez nombreux", now - 9000]], price: 150, cd: 0 },
+      ads: { v: "ads", me, cnt, list: [[9, "vente", "Ibra_Ndiaye", "Vends Sultan noir tres propre, 45 000 $, appelez-moi", now - 120], [8, "emploi", "Marc_Kone", "Le garage recrute 2 mecaniciens motives, passez au garage", now - 3000], [7, "event", "Fatou_Ba", "Soiree plage samedi 21h a Santa Maria, venez nombreux", now - 9000]], price: 150, cd: 0 },
       sos: { v: "sos", me, cnt, calls: [[12, 2, "Moussa_Sow", "Blesse par balle pres de la banque", now - 90, 420, "", 0], [11, 2, "Fatou_Ba", "Malaise au marche", now - 600, 1800, "Awa_Diallo", 1]], my: 0 },
       law: { v: "law", me, cnt, law: { ok: 1, type: 6, tn: "FBI", agents: [[2, "Awa_Diallo", "FBI", "Agent special", 0], [5, "Marc_Kone", "Police", "Sergent", 840]], wanted: [[9, "Ibra_Ndiaye", 3, "Braquage mini-banque", "Marc_Kone"]], backup: [[5, "Marc_Kone", now - 60, 840]], notes: [[1, "Ibra_Ndiaye", "Awa_Diallo", "Vu au port avec une Sultan noire", now - 3600]], alert: "", alertTs: 0, bar: 1 } },
       promo: { v: "promo", me, cnt, pr: { adm: 1, used: "", usedPack: 0, codes: [["ANZO", 3, "Anzo_Diman", 12, 600000], ["KOFI10", 1, "Kofi_Mensah", 4, 80000]], log: [[now - 300, "ANZO", "Anzo_Diman", "Awa_Diallo", 3], [now - 5000, "KOFI10", "Kofi_Mensah", "Ibra_Ndiaye", 1]] } },

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-th="royal" data-flat>
+<html lang="fr" data-th="royal" data-flat data-sg>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -253,6 +253,7 @@ html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
 html body .cni-wrap button.btn.btn{width:min(92vw,128vh,560px);justify-content:center;background:rgba(10,11,14,.84)!important;background-image:none!important;color:#f3f4f6!important;border:1px solid rgba(59,130,255,.55)!important;border-radius:3px!important;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 html body .cni-wrap button.btn.btn:active{background:#3b82ff!important}
 </style>
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -303,7 +304,8 @@ html body .cni-wrap button.btn.btn:active{background:#3b82ff!important}
     <button class="btn" data-act="lock" id="vh-lock"><svg><use href="#i-lock"/></svg>Portières<small></small></button>
     <button class="btn" data-act="boot" id="vh-boot"><svg><use href="#i-box"/></svg>Coffre<small></small></button>
     <button class="btn" data-act="bonnet" id="vh-bonnet"><svg><use href="#i-wrench"/></svg>Capot<small></small></button>
-    <button class="btn span" data-act="doors" id="vh-doors"><svg><use href="#i-door"/></svg>Ouvrir les portes<small></small></button>
+    <button class="btn" data-act="lights" id="vh-lights"><svg><use href="#i-star"/></svg>Phares<small></small></button>
+    <button class="btn" data-act="doors" id="vh-doors"><svg><use href="#i-door"/></svg>Ouvrir les portes<small></small></button>
   </div>
 </div></div>
 
@@ -484,10 +486,11 @@ html body .cni-wrap button.btn.btn:active{background:#3b82ff!important}
       case "vehicle":
         $("vh-name").textContent = (VEH[d.model] || ("Modèle " + d.model)) + (Number(d.driver) ? " · au volant" : "");
         setSmall("vh-engine", Number(d.engine) ? "Allumé" : "Éteint", Number(d.engine));
-        $("vh-engine").disabled = !Number(d.driver);
+        $("vh-engine").disabled = !Number(d.driver) && !Number(d.own);
         setSmall("vh-lock", Number(d.locked) ? "Verrouillé" : "Ouvert", !Number(d.locked));
         setSmall("vh-boot", Number(d.boot) ? "Ouvert" : "Fermé", Number(d.boot));
         setSmall("vh-bonnet", Number(d.bonnet) ? "Ouvert" : "Fermé", Number(d.bonnet));
+        setSmall("vh-lights", Number(d.lights) ? "Allumés" : "Éteints", Number(d.lights));
         $("vh-doors").firstChild.nextSibling.textContent = Number(d.doors) ? "Fermer les portes" : "Ouvrir les portes";
         setSmall("vh-doors", Number(d.doors) ? "Ouvertes" : "Fermées", Number(d.doors));
         show("v-vehicle"); break;

@@ -410,6 +410,15 @@ extern "C" {
 			HudPad_SetStick((int)x, (int)y, active == JNI_TRUE);
 		}
 		// [Crestwood] marqueurs 3D flottants : "type,x,y,z,libelle;..." (voir game/WorldMarkers.h)
+		// [v20] GPS 3D (itineraire de la minimap) : chevrons au sol + balise d'arrivee (WorldMarkers::SetGps)
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setGpsWorld(JNIEnv *pEnv, jobject thiz, jstring data)
+		{
+			if (!data) { WorldMarkers::SetGps(nullptr); return; }
+			const char* text = pEnv->GetStringUTFChars(data, nullptr);
+			WorldMarkers::SetGps(text);
+			if (text) pEnv->ReleaseStringUTFChars(data, text);
+		}
+
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setWorldMarkers(JNIEnv *pEnv, jobject thiz, jstring data)
 		{
 			if (!data) { WorldMarkers::Set(nullptr); return; }

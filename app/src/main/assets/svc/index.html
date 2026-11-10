@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-sg>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -63,6 +63,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </style>
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
 <main class="ov">
@@ -86,7 +87,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     rent: '<svg viewBox="0 0 24 24"><path d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4H22v4h-2v2h-3v-2h-4.4a5.5 5.5 0 1 1 0-4Z"/></svg>'
   };
   const S = { view: "", d: {}, pick: 100, model: 0, bank: 0 };
-  const money = (v) => (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR") + " FCFA";
+  const money = (v) => (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR") + " $";
   function send(t, a) { if (!bridge || typeof bridge.action !== "function") { console.log("[svc]", t, a); return; } try { bridge.action(t, JSON.stringify({ arg: a == null ? "" : String(a) })); } catch (_) {} }
   let tt = 0;
   function toast(m, ok) { if (!m) return; const t = $("toast"); t.textContent = m; t.className = "toast show" + (ok ? "" : " err"); clearTimeout(tt); tt = setTimeout(() => { t.className = "toast"; }, 2600); }
@@ -109,7 +110,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   function renderFuel(b) {
     $("ic").innerHTML = ICONS.fuel; $("title").textContent = "Station-service";
     const d = S.d, fuel = Math.max(0, Math.min(100, Number(d.fuel) || 0)), price = Number(d.price) || 6;
-    $("sub").textContent = d.vid ? (d.veh || "Véhicule") + " · " + price + " FCFA par %" : "Gare ton véhicule à côté de la pompe";
+    $("sub").textContent = d.vid ? (d.veh || "Véhicule") + " · " + price + " $ par %" : "Gare ton véhicule à côté de la pompe";
     wallet(b);
     if (!Number(d.vid)) { b.appendChild(el("p", "note", "Aucun véhicule à remplir à côté de toi. Gare-le près de la pompe, descends, puis touche la main.")); return; }
     if (Number(d.bike)) { b.appendChild(el("p", "note", "Un vélo n'a pas besoin d'essence !")); return; }

@@ -44,7 +44,7 @@
   }
   function parse(raw) { try { return JSON.parse(raw || "{}") || {}; } catch (_) { return {}; } }
   function nice(name) { return String(name || "").replace(/_/g, " "); }
-  function money(n) { return (Number(n) || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA"; }
+  function money(n) { return (Number(n) || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " $"; }
   function dateFr(ts) {
     const d = new Date((Number(ts) || 0) * 1000);
     if (!Number(ts) || isNaN(d.getTime())) return "—";

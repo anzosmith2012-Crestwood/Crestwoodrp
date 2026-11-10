@@ -27,7 +27,7 @@ function showToast(message, type) {
     t._timer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 function formatMoney(v) {
-    return Math.floor(Number(v) || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " FCFA";
+    return Math.floor(Number(v) || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " $";
 }
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -178,7 +178,7 @@ function openActionModal(type) {
     document.getElementById("btnModalConfirm").innerText = L.btn;
     amount.value = ""; pass.value = "";
     pass.style.display = type === "virer" ? "block" : "none";
-    amount.placeholder = "Montant en FCFA";
+    amount.placeholder = "Montant en dollars";
     const max = type === "deposer" ? lastCash : lastBalance;
     const q = document.getElementById("quickAmounts");
     q.innerHTML = "";

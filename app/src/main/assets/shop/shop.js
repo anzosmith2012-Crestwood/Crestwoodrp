@@ -10,8 +10,9 @@
   const bridge = window.SampShop || null;
 
   const CATALOG = {
-    eau_kirene:     { name: "Eau Kirène",         cat: "Boissons",    desc: "Eau minérale naturelle. Redonne un peu de santé." },
+    eau_kirene:     { name: "Eau Kirène",         cat: "Boissons",    desc: "Eau minérale naturelle. Étanche la soif (+40) et redonne un peu de santé." },
     vody:           { name: "Vody Vodka Energy",  cat: "Boissons",    desc: "Canette de vodka énergisante (18 %). À consommer avec modération." },
+    hamburger:      { name: "Hamburger",          cat: "Nourriture",  desc: "Burger bien garni. Calme la faim (+35) et redonne de la santé." },
     iphone_orange:  { name: "iPhone Orange",      cat: "Téléphonie",  desc: "Smartphone haut de gamme, finition orange cuivré." },
     iphone_noir:    { name: "iPhone Titane Noir", cat: "Téléphonie",  desc: "Smartphone haut de gamme, finition titane noir." },
     enceinte_jbl:   { name: "Enceinte JBL",       cat: "Accessoires", desc: "Enceinte Bluetooth portable et étanche." },
@@ -21,11 +22,11 @@
     tablette_job:   { name: "Tablette Job",       cat: "Accessoires", desc: "Trouve un emploi, prends ton service et suis tes missions où que tu sois (inventaire ou roue)." },
     liasse_billets: { name: "Liasse de billets",  cat: "Divers",      desc: "Une liasse de billets." }
   };
-  const CATS = ["Tout", "Boissons", "Téléphonie", "Accessoires", "Équipement"];
+  const CATS = ["Tout", "Nourriture", "Boissons", "Téléphonie", "Accessoires", "Équipement"];
 
   const state = { shopName: "", cash: 0, balance: 0, card: 0, max: 10, items: [], cat: "Tout", sel: null, qty: 1, pay: "cash", busy: false };
   const $ = (id) => document.getElementById(id);
-  const money = (v) => (Number(v) || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " FCFA";
+  const money = (v) => (Number(v) || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " $";
   const info = (id) => CATALOG[id] || { name: id, cat: "Divers", desc: "" };
   const img = (id) => "../inventory/items/" + id + ".png";
 

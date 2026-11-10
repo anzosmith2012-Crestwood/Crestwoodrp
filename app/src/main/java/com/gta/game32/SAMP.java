@@ -235,8 +235,21 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile boolean gameSettingsApplied = false;
     private volatile String lastHudvJson = null;
     private volatile int pharmacyBalance = 0;
-    private String lastHudJson = "";
-    private long lastHudDispatchMs;
+    private volatile String lastHudJson = "";
+    private volatile long lastHudDispatchMs;
+    // [v19] etat du joueur : 15 envois par seconde maximum vers la WebView (le moteur appelle a chaque image)
+    private static final long HUD_MIN_INTERVAL_MS = 66L;
+    // [v19b] commandes autorisees depuis la roue du HUD (familles / sous-menus)
+    private static final java.util.Set<String> WHEEL_COMMANDS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "/besoins", "/niveau", "/loto", "/ceinture", "/rendrelocation", "/emploi", "/aide", "/papiers", "/garage", "/course", "/mairie", "/vmenu", "/sim"));
+    private volatile String pendingHudJson = null;
+    private volatile boolean hudFlushPosted = false;
+    private final Runnable hudFlush = () -> {
+        hudFlushPosted = false;
+        final String j = pendingHudJson;
+        pendingHudJson = null;
+        if (j != null) dispatchHudState(j, SystemClock.uptimeMillis());
+    };
     // true des que le jeu est vivant (dialogue serveur recu ou HUD alimente) : l'ecran de chargement a ete ferme
     private volatile boolean loadingClosedByGame;
 
@@ -301,6 +314,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             try {
                 JSONObject o = new JSONObject(hv.isEmpty() ? "{}" : hv);
                 if (o.has("fuel")) hudFuel = Math.max(0, Math.min(100, o.optInt("fuel", 100)));
+                // [v19] faim / soif envoyees par le serveur (module VIE RP) : sinon updateHudState les remet a 100
+                if (o.has("hunger")) hudHunger = Math.max(0, Math.min(100, o.optInt("hunger", 100)));
+                if (o.has("thirst")) hudThirst = Math.max(0, Math.min(100, o.optInt("thirst", 100)));
             } catch (Exception ignored) { }
             if (looksJson(hv)) {
                 lastHudvJson = hv;
@@ -659,6 +675,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private native void setHudStick(int x, int y, boolean active);
     /** [Crestwood] marqueurs 3D flottants : "type,x,y,z,libelle;..." (game/WorldMarkers.cpp) */
     private native void setWorldMarkers(String data);
+    private native void setGpsWorld(String data);   // [v20] GPS 3D dans le monde
     private volatile boolean hudStickUnavailable;
     // [32] ouvre la saisie du chat SA-MP natif
     private native void openChatNative();
@@ -919,112 +936,13 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             @Override public void onPageFinished(WebView view, String url) {
                 Log.i(TAG, "[webview] page chargee : " + url);
-                String invJson = pendingInvJson;
-                if (invJson != null && url != null && url.endsWith("inventory/index.html")) {
-                    pendingInvJson = null;
-                    view.evaluateJavascript("window.InvApp && InvApp.openFromNative(" + JSONObject.quote(invJson) + ")", null);
+                if (view instanceof HudWebView && url != null && url.equals(((HudWebView) view).loadedUrl)) ((HudWebView) view).pageFinished = true;
+                // [v20] champs de saisie des panneaux (admin, banque, police...) : le clavier s'ouvre au toucher
+                if (url != null && !url.startsWith("about:") && !url.contains("/hud/index.html")) {
+                    if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(PANEL_KEYBOARD_JS);
+                    else view.evaluateJavascript(PANEL_KEYBOARD_JS, null);
                 }
-                String admJson = pendingAdminJson;
-                if (admJson != null && url != null && url.endsWith("admin/index.html")) {
-                    pendingAdminJson = null;
-                    view.evaluateJavascript("window.AdminApp && AdminApp.openFromNative(" + JSONObject.quote(admJson) + ")", null);
-                }
-                String policeJson = pendingPoliceJson;
-                if (policeJson != null && url != null && url.endsWith("police/index.html")) {
-                    pendingPoliceJson = null;
-                    view.evaluateJavascript("window.PoliceApp && PoliceApp.openFromNative(" + JSONObject.quote(policeJson) + ")", null);
-                }
-                String shopJson = pendingShopJson;
-                if (shopJson != null && url != null && url.endsWith("shop/index.html")) {
-                    pendingShopJson = null;
-                    view.evaluateJavascript("window.ShopApp && ShopApp.openFromNative(" + JSONObject.quote(shopJson) + ")", null);
-                }
-                String jobJson = pendingJobJson;
-                if (jobJson != null && url != null && url.endsWith("job/index.html")) {
-                    pendingJobJson = null;
-                    view.evaluateJavascript("window.JobApp && JobApp.openFromNative(" + JSONObject.quote(jobJson) + ")", null);
-                }
-                String facJsonPending = pendingFacJson;
-                if (facJsonPending != null && url != null && url.endsWith("faction/index.html")) {
-                    pendingFacJson = null;
-                    view.evaluateJavascript("window.FacApp && FacApp.openFromNative(" + JSONObject.quote(facJsonPending) + ")", null);
-                }
-                String houseJsonPending = pendingHouseJson;
-                if (houseJsonPending != null && url != null && url.endsWith("house/index.html")) {
-                    pendingHouseJson = null;
-                    view.evaluateJavascript("window.HouseApp && HouseApp.openFromNative(" + JSONObject.quote(houseJsonPending) + ")", null);
-                }
-                String garageJsonPending = pendingGarageJson;
-                if (garageJsonPending != null && url != null && url.endsWith("garage/index.html")) {
-                    pendingGarageJson = null;
-                    view.evaluateJavascript("window.GarageApp && GarageApp.openFromNative(" + JSONObject.quote(garageJsonPending) + ")", null);
-                }
-                String fishJsonPending = pendingFishJson;
-                if (fishJsonPending != null && url != null && url.endsWith("fish/index.html")) {
-                    pendingFishJson = null;
-                    view.evaluateJavascript("window.FishApp && FishApp.openFromNative(" + JSONObject.quote(fishJsonPending) + ")", null);
-                }
-                String gangJsonPending = pendingGangJson;
-                if (gangJsonPending != null && url != null && url.endsWith("gang/index.html")) {
-                    pendingGangJson = null;
-                    view.evaluateJavascript("window.GangApp && GangApp.openFromNative(" + JSONObject.quote(gangJsonPending) + ")", null);
-                }
-                String govJsonPending = pendingGovJson;
-                if (govJsonPending != null && url != null && url.endsWith("gov/index.html")) {
-                    pendingGovJson = null;
-                    view.evaluateJavascript("window.GovApp && GovApp.openFromNative(" + JSONObject.quote(govJsonPending) + ")", null);
-                }
-                String mapsJsonPending = pendingMapsJson;
-                if (mapsJsonPending != null && url != null && url.endsWith("mapadmin/index.html")) {
-                    pendingMapsJson = null;
-                    view.evaluateJavascript("window.MapAdmin && MapAdmin.openFromNative(" + JSONObject.quote(mapsJsonPending) + ")", null);
-                }
-                String svcJsonPending = pendingSvcJson;
-                if (svcJsonPending != null && url != null && url.endsWith("svc/index.html")) {
-                    pendingSvcJson = null;
-                    view.evaluateJavascript("window.SvcApp && SvcApp.openFromNative(" + JSONObject.quote(svcJsonPending) + ")", null);
-                }
-                String uiJsonPending = pendingUiJson;
-                if (uiJsonPending != null && url != null && url.endsWith("ui/index.html")) {
-                    pendingUiJson = null;
-                    view.evaluateJavascript("window.UiApp && UiApp.openFromNative(" + JSONObject.quote(uiJsonPending) + ")", null);
-                }
-                if (url != null && (url.endsWith("hud/index.html") || url.endsWith("map/index.html"))) {
-                    replayMapState();
-                }
-                String repJson = pendingReportJson;
-                if (repJson != null && url != null && url.endsWith("report/index.html")) {
-                    pendingReportJson = null;
-                    view.evaluateJavascript("window.ReportApp && ReportApp.openFromNative(" + JSONObject.quote(repJson) + ")", null);
-                }
-                final String hotJson = lastHotbarJson;
-                if (hotJson != null && url != null && url.endsWith("hud/index.html")) {
-                    view.evaluateJavascript("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hotJson) + ")", null);
-                }
-                String jblJsonPending = pendingJblJson;
-                if (jblJsonPending != null && url != null && url.endsWith("jbl/index.html")) {
-                    pendingJblJson = null;
-                    view.evaluateJavascript("window.JblApp && JblApp.openFromNative(" + JSONObject.quote(jblJsonPending) + ")", null);
-                }
-                final String objJson = lastObjJson;
-                if (objJson != null && url != null && url.endsWith("hud/index.html")) {
-                    view.evaluateJavascript("window.ObjTracker && ObjTracker.set(" + JSONObject.quote(objJson) + ")", null);
-                }
-                String lockerJson = pendingLockerJson;
-                if (lockerJson != null && url != null && url.endsWith("locker/index.html")) {
-                    pendingLockerJson = null;
-                    view.evaluateJavascript("window.LockerApp && LockerApp.openFromNative(" + JSONObject.quote(lockerJson) + ")", null);
-                }
-                String authJson = pendingAuthJson;
-                if (authJson != null && url != null && url.endsWith("login/index.html")) {
-                    pendingAuthJson = null;
-                    view.evaluateJavascript("window.DXAuth && DXAuth.openFromNative(" + JSONObject.quote(authJson) + ")", null);
-                }
-                String json = pendingBankJson;
-                if (json != null && url != null && url.endsWith("bank/index.html")) {
-                    pendingBankJson = null;
-                    view.evaluateJavascript("window.BankApp && BankApp.openFromNative(" + JSONObject.quote(json) + ")", null);
-                }
+                deliverPendingPanelJson(view, url);
             }
         });
         WebSettings settings = hudWebView.getSettings();
@@ -1074,6 +992,117 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         return hudWebView;
     }
 
+
+    /** [v20] envoie a une page de panneau les donnees arrivees pendant son chargement (ou a sa reouverture depuis le cache). */
+    private void deliverPendingPanelJson(WebView view, String url) {
+        String invJson = pendingInvJson;
+        if (invJson != null && url != null && url.endsWith("inventory/index.html")) {
+            pendingInvJson = null;
+            view.evaluateJavascript("window.InvApp && InvApp.openFromNative(" + JSONObject.quote(invJson) + ")", null);
+        }
+        String admJson = pendingAdminJson;
+        if (admJson != null && url != null && url.endsWith("admin/index.html")) {
+            pendingAdminJson = null;
+            view.evaluateJavascript("window.AdminApp && AdminApp.openFromNative(" + JSONObject.quote(admJson) + ")", null);
+        }
+        String policeJson = pendingPoliceJson;
+        if (policeJson != null && url != null && url.endsWith("police/index.html")) {
+            pendingPoliceJson = null;
+            view.evaluateJavascript("window.PoliceApp && PoliceApp.openFromNative(" + JSONObject.quote(policeJson) + ")", null);
+        }
+        String shopJson = pendingShopJson;
+        if (shopJson != null && url != null && url.endsWith("shop/index.html")) {
+            pendingShopJson = null;
+            view.evaluateJavascript("window.ShopApp && ShopApp.openFromNative(" + JSONObject.quote(shopJson) + ")", null);
+        }
+        String jobJson = pendingJobJson;
+        if (jobJson != null && url != null && url.endsWith("job/index.html")) {
+            pendingJobJson = null;
+            view.evaluateJavascript("window.JobApp && JobApp.openFromNative(" + JSONObject.quote(jobJson) + ")", null);
+        }
+        String facJsonPending = pendingFacJson;
+        if (facJsonPending != null && url != null && url.endsWith("faction/index.html")) {
+            pendingFacJson = null;
+            view.evaluateJavascript("window.FacApp && FacApp.openFromNative(" + JSONObject.quote(facJsonPending) + ")", null);
+        }
+        String houseJsonPending = pendingHouseJson;
+        if (houseJsonPending != null && url != null && url.endsWith("house/index.html")) {
+            pendingHouseJson = null;
+            view.evaluateJavascript("window.HouseApp && HouseApp.openFromNative(" + JSONObject.quote(houseJsonPending) + ")", null);
+        }
+        String garageJsonPending = pendingGarageJson;
+        if (garageJsonPending != null && url != null && url.endsWith("garage/index.html")) {
+            pendingGarageJson = null;
+            view.evaluateJavascript("window.GarageApp && GarageApp.openFromNative(" + JSONObject.quote(garageJsonPending) + ")", null);
+        }
+        String fishJsonPending = pendingFishJson;
+        if (fishJsonPending != null && url != null && url.endsWith("fish/index.html")) {
+            pendingFishJson = null;
+            view.evaluateJavascript("window.FishApp && FishApp.openFromNative(" + JSONObject.quote(fishJsonPending) + ")", null);
+        }
+        String gangJsonPending = pendingGangJson;
+        if (gangJsonPending != null && url != null && url.endsWith("gang/index.html")) {
+            pendingGangJson = null;
+            view.evaluateJavascript("window.GangApp && GangApp.openFromNative(" + JSONObject.quote(gangJsonPending) + ")", null);
+        }
+        String govJsonPending = pendingGovJson;
+        if (govJsonPending != null && url != null && url.endsWith("gov/index.html")) {
+            pendingGovJson = null;
+            view.evaluateJavascript("window.GovApp && GovApp.openFromNative(" + JSONObject.quote(govJsonPending) + ")", null);
+        }
+        String mapsJsonPending = pendingMapsJson;
+        if (mapsJsonPending != null && url != null && url.endsWith("mapadmin/index.html")) {
+            pendingMapsJson = null;
+            view.evaluateJavascript("window.MapAdmin && MapAdmin.openFromNative(" + JSONObject.quote(mapsJsonPending) + ")", null);
+        }
+        String svcJsonPending = pendingSvcJson;
+        if (svcJsonPending != null && url != null && url.endsWith("svc/index.html")) {
+            pendingSvcJson = null;
+            view.evaluateJavascript("window.SvcApp && SvcApp.openFromNative(" + JSONObject.quote(svcJsonPending) + ")", null);
+        }
+        String uiJsonPending = pendingUiJson;
+        if (uiJsonPending != null && url != null && url.endsWith("ui/index.html")) {
+            pendingUiJson = null;
+            view.evaluateJavascript("window.UiApp && UiApp.openFromNative(" + JSONObject.quote(uiJsonPending) + ")", null);
+        }
+        if (url != null && (url.endsWith("hud/index.html") || url.endsWith("map/index.html"))) {
+            replayMapState();
+        }
+        String repJson = pendingReportJson;
+        if (repJson != null && url != null && url.endsWith("report/index.html")) {
+            pendingReportJson = null;
+            view.evaluateJavascript("window.ReportApp && ReportApp.openFromNative(" + JSONObject.quote(repJson) + ")", null);
+        }
+        final String hotJson = lastHotbarJson;
+        if (hotJson != null && url != null && url.endsWith("hud/index.html")) {
+            view.evaluateJavascript("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hotJson) + ")", null);
+        }
+        String jblJsonPending = pendingJblJson;
+        if (jblJsonPending != null && url != null && url.endsWith("jbl/index.html")) {
+            pendingJblJson = null;
+            view.evaluateJavascript("window.JblApp && JblApp.openFromNative(" + JSONObject.quote(jblJsonPending) + ")", null);
+        }
+        final String objJson = lastObjJson;
+        if (objJson != null && url != null && url.endsWith("hud/index.html")) {
+            view.evaluateJavascript("window.ObjTracker && ObjTracker.set(" + JSONObject.quote(objJson) + ")", null);
+        }
+        String lockerJson = pendingLockerJson;
+        if (lockerJson != null && url != null && url.endsWith("locker/index.html")) {
+            pendingLockerJson = null;
+            view.evaluateJavascript("window.LockerApp && LockerApp.openFromNative(" + JSONObject.quote(lockerJson) + ")", null);
+        }
+        String authJson = pendingAuthJson;
+        if (authJson != null && url != null && url.endsWith("login/index.html")) {
+            pendingAuthJson = null;
+            view.evaluateJavascript("window.DXAuth && DXAuth.openFromNative(" + JSONObject.quote(authJson) + ")", null);
+        }
+        String json = pendingBankJson;
+        if (json != null && url != null && url.endsWith("bank/index.html")) {
+            pendingBankJson = null;
+            view.evaluateJavascript("window.BankApp && BankApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+        }
+    }
+
     /**
      * Navigation entre le HUD et les panneaux SANS recharger le HUD (avant : chaque fermeture de panneau
      * rechargeait hud/index.html = ecran vide + minimap reconstruite = saccade).
@@ -1087,8 +1116,16 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 hudPanel.setVisibility(View.GONE);
                 hudPanel.resetHudMode();
                 hudPanel.setTouchBounds(null);
-                hudPanel.loadUrl("about:blank");   // libere la page (musique, timers) ; le HUD reste intact
+                hudPanel.hideKeyboard();
+                if (hudPanel.loadedUrl != null && isCacheablePage(hudPanel.loadedUrl)) {
+                    // [v20] la page reste chargee (cachee) : la prochaine ouverture du meme panneau est instantanee
+                    hudPanel.evaluateLocal(PAGE_PAUSE_JS);
+                } else {
+                    hudPanel.loadUrl("about:blank");   // libere la page (musique, timers) ; le HUD reste intact
+                    hudPanel.loadedUrl = null;
+                }
             }
+            if (fromPanel) schedulePanelPrewarm();
             hudMain.resetHudMode();
             hudMain.setVisibility(View.VISIBLE);
             if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
@@ -1102,7 +1139,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             return;
         }
         if (url.startsWith("about:")) {   // (avant : navigate(url) se rappelait lui-meme a l'infini)
-            if (hudPanel != null) { hudPanel.loadUrl(url); hudPanel.setVisibility(View.GONE); }
+            if (hudPanel != null) { hudPanel.loadUrl(url); hudPanel.loadedUrl = null; hudPanel.setVisibility(View.GONE); }
             hudWebView = hudMain;
             hudMain.setVisibility(View.VISIBLE);
             stopBackdrop();
@@ -1115,12 +1152,105 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudMain.resetHudMode();
         }
         hudWebView = hudPanel;
+        hudPanel.setFocusable(true);              // [v20] les champs du panneau peuvent recevoir le clavier
+        hudPanel.setFocusableInTouchMode(true);
         hudPanel.setVisibility(View.VISIBLE);
-        hudPanel.loadUrl(url);
+        if (url.equals(hudPanel.loadedUrl) && isCacheablePage(url)) {
+            // [v20] deja chargee : affichage immediat (si elle charge encore -prechauffage-, onPageFinished livrera)
+            if (hudPanel.pageFinished) reusePanelPage(hudPanel, url);
+        } else {
+            hudPanel.loadedUrl = url;
+            hudPanel.pageFinished = false;
+            hudPanel.loadUrl(url);
+        }
         hudMain.setVisibility(View.INVISIBLE);   // reste charge (pas de rechargement a la fermeture)
         if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
         // fond flou seulement pour les panneaux plein ecran (pas les vetements / la camera / le telephone)
         if (hudPanel.isFullscreenPage()) startBackdrop(); else stopBackdrop();
+    }
+
+
+    // ---------------- [v20] cache des pages de panneau ----------------
+    // Avant : chaque ouverture = loadUrl complet (HTML + CSS + polices + JS) puis about:blank a la fermeture.
+    // Maintenant la derniere page de panneau reste chargee (cachee, medias en pause) : rouvrir le meme panneau
+    // ne recharge rien, on lui renvoie juste ses donnees. Desactive sur les telephones a petite memoire.
+    private static final java.util.Map<String, String> PAGE_BRIDGE = new java.util.HashMap<>();
+    static {
+        String[][] b = {
+            {"inventory", "SampInv"}, {"admin", "SampAdmin"}, {"police", "SampPolice"}, {"report", "SampReport"},
+            {"shop", "SampShop"}, {"jbl", "SampJbl"}, {"mapadmin", "SampMaps"}, {"svc", "SampSvc"}, {"ui", "SampUi"},
+            {"gov", "SampGov"}, {"phone", "SampPhone"}, {"npc", "SampNpc"}, {"rp", "SampRp"}, {"faction", "SampFaction"},
+            {"house", "SampHouse"}, {"fish", "SampFish"}, {"garage", "SampGarage"}, {"gang", "SampGang"},
+            {"job", "SampJob"}, {"locker", "SampLocker"}, {"bank", "SampBank"}, {"map", ""}, {"service", ""}
+        };
+        for (String[] e : b) PAGE_BRIDGE.put(e[0], e[1]);
+    }
+    private static final String PAGE_PAUSE_JS = "(function(){try{document.querySelectorAll('audio,video').forEach(function(m){try{m.pause()}catch(e){}});"
+            + "if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();window.dispatchEvent(new Event('cw:pagehide'))}catch(e){}})()";
+    /** Toucher un champ de saisie (ou focus par le script) = clavier Android, dans toutes les pages de panneau. */
+    static final String PANEL_KEYBOARD_JS = "(function(){if(window.__cwKb)return;window.__cwKb=1;"
+            + "function ok(el){if(!el)return false;if(el.closest&&el.closest('[data-kb=\\\"off\\\"]'))return false;if(el.isContentEditable)return true;var t=(el.tagName||'').toLowerCase();"
+            + "if(t==='textarea')return !el.readOnly&&!el.disabled;if(t!=='input')return false;var y=(el.type||'text').toLowerCase();"
+            + "return !el.readOnly&&!el.disabled&&['text','search','email','number','password','tel','url'].indexOf(y)>=0;}"
+            + "function show(){try{if(window.AndroidHUD&&AndroidHUD.showAndroidKeyboard)AndroidHUD.showAndroidKeyboard();}catch(e){}}"
+            + "document.addEventListener('focusin',function(e){if(ok(e.target))show();},true);"
+            + "document.addEventListener('pointerup',function(e){var el=e.target&&e.target.closest?e.target.closest('input,textarea,[contenteditable]'):null;"
+            + "if(ok(el)){if(document.activeElement!==el){try{el.focus();}catch(x){}}show();}},true);})()";
+    private Boolean pageCacheOn;
+    private boolean pageCacheEnabled() {
+        if (pageCacheOn == null) {
+            boolean ok = true;
+            try {
+                android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                if (am != null && (am.isLowRamDevice() || am.getMemoryClass() < 160)) ok = false;
+            } catch (Throwable ignored) { }
+            pageCacheOn = ok;
+            Log.i(TAG, "[webview] cache des pages " + (ok ? "actif" : "desactive (memoire)"));
+        }
+        return pageCacheOn;
+    }
+    private static String pageKey(String url) {
+        final String p = "file:///android_asset/";
+        if (url == null || url.indexOf('?') >= 0 || !url.startsWith(p) || !url.endsWith("/index.html")) return null;
+        String k = url.substring(p.length(), url.length() - "/index.html".length());
+        return k.indexOf('/') >= 0 ? null : k;
+    }
+    private boolean isCacheablePage(String url) {
+        String k = pageKey(url);
+        return k != null && PAGE_BRIDGE.containsKey(k) && pageCacheEnabled();
+    }
+    private void reusePanelPage(final HudWebView view, final String url) {
+        Log.i(TAG, "[webview] page reutilisee : " + url);
+        view.evaluateLocal("window.dispatchEvent(new Event('cw:pageshow'))");
+        deliverPendingPanelJson(view, url);
+        final String bridge = PAGE_BRIDGE.get(pageKey(url));
+        if (bridge != null && !bridge.isEmpty()) {
+            view.evaluateLocal("try{window." + bridge + "&&" + bridge + ".ready&&" + bridge + ".ready()}catch(e){}");
+        }
+    }
+    private boolean panelPrewarmDone;
+    /** Prechauffe l'inventaire (panneau le plus ouvert) dans la couche cachee, une fois apres la connexion. */
+    private void schedulePanelPrewarm() {
+        if (panelPrewarmDone || hudPanel == null || !pageCacheEnabled()) return;
+        panelPrewarmDone = true;
+        authHandler.postDelayed(() -> {
+            if (hudPanel == null || isFinishing()) return;
+            if (hudPanel.getVisibility() == View.GONE && hudPanel.loadedUrl == null && hudWebView == hudMain) {
+                hudPanel.loadedUrl = "file:///android_asset/inventory/index.html";
+                hudPanel.pageFinished = false;
+                hudPanel.loadUrl(hudPanel.loadedUrl);
+                Log.i(TAG, "[webview] inventaire prechauffe");
+            }
+        }, 4000);
+    }
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        // memoire basse : la page cachee est liberee (elle sera rechargee a la prochaine ouverture)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && hudPanel != null
+                && hudPanel.getVisibility() == View.GONE && hudPanel.loadedUrl != null) {
+            hudPanel.loadUrl("about:blank");
+            hudPanel.loadedUrl = null;
+        }
     }
 
     // ---------------- fond flou des panneaux ----------------
@@ -2491,7 +2621,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 if (num.length() > 9) num = num.substring(0, 9);
                 String cmd;
                 switch (t) {
-                    case "sync": case "convs": case "recents": case "accept": case "decline": case "hangup": case "soscancel":
+                    case "sync": case "convs": case "recents": case "accept": case "decline": case "hangup": case "soscancel": case "shopgps":
                         cmd = t;
                         break;
                     case "conv": case "call":
@@ -3895,10 +4025,22 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     case "login":
                         command = "/authact login " + user + " " + cleanAuthToken(o.optString("password", ""), 100);
                         break;
-                    case "register":
+                    case "register": {
+                        // [v19] code promo facultatif (lettres/chiffres, 15 max) en 4e argument
+                        String promo = o.optString("promo", "").toUpperCase().replaceAll("[^A-Z0-9]", "");
+                        if (promo.length() > 15) promo = promo.substring(0, 15);
                         command = "/authact register " + user + " " + cleanAuthToken(o.optString("email", ""), 63)
-                                + " " + cleanAuthToken(o.optString("password", ""), 100);
+                                + " " + cleanAuthToken(o.optString("password", ""), 100) + (promo.length() >= 3 ? " " + promo : "");
                         break;
+                    }
+                    case "promocheck": {
+                        // [v19] verifie un code promo depuis l'onglet Inscription (affiche les recompenses)
+                        String code = o.optString("code", "").toUpperCase().replaceAll("[^A-Z0-9]", "");
+                        if (code.length() < 3) return;
+                        if (code.length() > 15) code = code.substring(0, 15);
+                        command = "/authact promocheck " + code;
+                        break;
+                    }
                     case "requestrecoverycode":
                         command = "/authact code " + user;
                         break;
@@ -4491,14 +4633,36 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         } catch (UnsatisfiedLinkError ignored) { }
     }
 
+    private final StringBuilder hudSb = new StringBuilder(420);   // [v19b] reutilise (appele 10x/s par le natif)
     public void updateHudState(float health, float armour, float thirst, float hunger, float energy, boolean dead, boolean running, boolean exhausted, boolean inVehicle, float speed, float vehHealth, boolean handbrake,
                                float posX, float posY, float camFx, float camFy, float heading) {
         lastPosX = posX;
         lastPosY = posY;
         hasLastPos = true;
-        String json = "{\"health\":" + health + ",\"armour\":" + armour + ",\"thirst\":" + hudThirst + ",\"hunger\":" + hudHunger + ",\"energy\":" + energy + ",\"dead\":" + dead + ",\"running\":" + running + ",\"exhausted\":" + exhausted + ",\"inVehicle\":" + inVehicle + ",\"speed\":" + speed + ",\"vehHealth\":" + vehHealth + ",\"fuel\":" + hudFuel + ",\"handbrake\":" + handbrake
-                + ",\"posX\":" + posX + ",\"posY\":" + posY
-                + ",\"camFx\":" + camFx + ",\"camFy\":" + camFy + ",\"heading\":" + heading + "}";
+        // [v19b] valeurs arrondies : a l'arret le JSON est identique d'une image a l'autre, et
+        // updateHudState(json) ne le renvoie plus a la WebView (au lieu de 10 evaluateJavascript/s pour rien)
+        final StringBuilder sb = hudSb;
+        sb.setLength(0);
+        sb.append("{\"health\":").append(Math.round(health))
+          .append(",\"armour\":").append(Math.round(armour))
+          .append(",\"thirst\":").append(hudThirst)
+          .append(",\"hunger\":").append(hudHunger)
+          .append(",\"energy\":").append(Math.round(energy))
+          .append(",\"dead\":").append(dead)
+          .append(",\"running\":").append(running)
+          .append(",\"exhausted\":").append(exhausted)
+          .append(",\"inVehicle\":").append(inVehicle)
+          .append(",\"speed\":").append(Math.round(speed))
+          .append(",\"vehHealth\":").append(Math.round(vehHealth))
+          .append(",\"fuel\":").append(hudFuel)
+          .append(",\"handbrake\":").append(handbrake)
+          .append(",\"posX\":").append(Math.round(posX * 10f) / 10f)
+          .append(",\"posY\":").append(Math.round(posY * 10f) / 10f)
+          .append(",\"camFx\":").append(Math.round(camFx * 100f) / 100f)
+          .append(",\"camFy\":").append(Math.round(camFy * 100f) / 100f)
+          .append(",\"heading\":").append(Math.round(heading * 10f) / 10f)
+          .append('}');
+        final String json = sb.toString();
         updateHudState(json);
     }
 
@@ -4522,6 +4686,19 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         final long now = SystemClock.uptimeMillis();
         if (json.equals(lastHudJson) && now - lastHudDispatchMs < 250L) return;
+        if (now - lastHudDispatchMs < HUD_MIN_INTERVAL_MS) {
+            // trop tot : on garde le dernier etat et on l'envoie a la fin de l'intervalle (rien n'est perdu)
+            pendingHudJson = json;
+            if (!hudFlushPosted) {
+                hudFlushPosted = true;
+                authHandler.postDelayed(hudFlush, Math.max(1L, HUD_MIN_INTERVAL_MS - (now - lastHudDispatchMs)));
+            }
+            return;
+        }
+        dispatchHudState(json, now);
+    }
+
+    private void dispatchHudState(final String json, final long now) {
         lastHudJson = json;
         lastHudDispatchMs = now;
         runOnUiThread(() -> {
@@ -4974,6 +5151,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             if (owner != null) owner.setInteractive(signing);
         }
 
+        /** [v20] itineraire GPS calcule par la minimap -> chevrons 3D + balise d'arrivee dessines par le moteur. */
+        @JavascriptInterface public void setGpsRoute(String data) {
+            String d = data == null ? "" : data;
+            if (d.length() > 60000) d = d.substring(0, 60000);
+            if (!d.isEmpty() && !d.matches("[0-9.,;\\-]*")) return;
+            try { setGpsWorld(d); } catch (UnsatisfiedLinkError e) { Log.w(TAG, "setGpsWorld indisponible"); }
+        }
+
         @JavascriptInterface public void showAndroidKeyboard() {
             runOnUiThread(() -> { if (owner != null) owner.showKeyboard(); });
         }
@@ -4990,6 +5175,13 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         @JavascriptInterface public void menuAction(String action) {
             if (action == null) return;
+            // [v19b] roue compacte : "cmd:/xxx" = commande serveur (liste blanche, rien d'autre ne passe)
+            if (action.startsWith("cmd:")) {
+                final String c = action.substring(4).trim();
+                if (WHEEL_COMMANDS.contains(c)) sendHudCommand(c);
+                else Log.d(TAG, "commande de roue refusee: " + c);
+                return;
+            }
             switch (action) {
                 case "phone": openPhonePage(); break;
                 case "settings": openConfig(); break;

@@ -30,6 +30,10 @@ public class HudWebView extends WebView {
     private volatile List<float[]> bounds = new ArrayList<>();
     /** Couche "panneau" : les scripts recus sont aussi envoyes au HUD (qui reste charge en dessous). */
     private HudWebView mirror;
+    /** [v20] page actuellement chargee dans cette couche (cache des panneaux, voir SAMP.navigate). */
+    public String loadedUrl;
+    /** [v20] vrai quand loadedUrl a fini de charger (onPageFinished). */
+    public boolean pageFinished;
 
     public HudWebView(Context context) { super(context); configure(); }
     public HudWebView(Context context, AttributeSet attrs) { super(context, attrs); configure(); }
@@ -56,6 +60,11 @@ public class HudWebView extends WebView {
 
     /** HUD permanent qui recoit aussi les scripts envoyes au panneau (les appels sont tous gardes par "window.X &&"). */
     public void setMirror(HudWebView hud) { mirror = hud; }
+
+    /** [v20] script pour CETTE page seulement (pas de copie vers le HUD). */
+    public void evaluateLocal(String script) {
+        if (script != null) super.evaluateJavascript(script, null);
+    }
 
     @Override public void evaluateJavascript(String script, ValueCallback<String> resultCallback) {
         super.evaluateJavascript(script, resultCallback);
@@ -134,8 +143,14 @@ public class HudWebView extends WebView {
         setFocusable(true);
         setFocusableInTouchMode(true);
         requestFocus();
-        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (imm != null) imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT);
+        final InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm == null) return;
+        // [v20] le champ HTML vient d'avoir le focus : on relance la connexion clavier puis on l'affiche
+        // (SHOW_IMPLICIT etait souvent ignore -> le clavier ne venait pas dans le panneau admin)
+        imm.restartInput(this);
+        if (!imm.showSoftInput(this, 0)) {
+            postDelayed(() -> { if (hasFocus()) imm.showSoftInput(HudWebView.this, 0); }, 80);
+        }
     }
 
     public void hideKeyboard() {

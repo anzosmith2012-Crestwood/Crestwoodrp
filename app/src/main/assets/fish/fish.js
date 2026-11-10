@@ -7,7 +7,7 @@
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => Number(n || 0).toLocaleString("fr-FR");
   const bridge = () => window.SampFish || null;
-  // meme ordre que g_FishKinds dans le gamemode : [nom, prix FCFA / kg, rarete]
+  // meme ordre que g_FishKinds dans le gamemode : [nom, prix $ / kg, rarete]
   const KINDS = [["Sardine", 60, 0], ["Maquereau", 90, 0], ["Tilapia", 110, 0], ["Poisson-chat", 130, 1], ["Bar", 180, 1],
     ["Dorade", 220, 1], ["Capitaine", 300, 2], ["Thon", 350, 2], ["Espadon", 480, 3]];
   const RARE = ["Commun", "Peu commun", "Rare", "Légendaire"];
@@ -52,7 +52,7 @@
     const c = $("controls");
     if (!S) return;
     if (!Number(S.rod)) {
-      c.innerHTML = `<button class="chip-btn gold big" type="button" data-act="buyrod"><span class="ico">${ICON.rod}</span>Acheter une canne · ${fmt(S.rodPrice)} FCFA</button>`;
+      c.innerHTML = `<button class="chip-btn gold big" type="button" data-act="buyrod"><span class="ico">${ICON.rod}</span>Acheter une canne · ${fmt(S.rodPrice)} $</button>`;
       return;
     }
     if (phase === "bite") c.innerHTML = `<button class="chip-btn big" type="button" data-act="hookNow"><span class="ico">${ICON.hook}</span>Ferrer !</button>`;
@@ -62,12 +62,12 @@
 
   function renderSide() {
     const list = Array.isArray(S.cooler) ? S.cooler : [];
-    $("cash").textContent = fmt(S.cash) + " FCFA";
+    $("cash").textContent = fmt(S.cash) + " $";
     $("coolerCount").textContent = list.length + " / " + (S.max || 20);
     $("statKg").textContent = kg(S.kg);
     const best = Array.isArray(S.best) && S.best[0] >= 0 && KINDS[S.best[0]] ? KINDS[S.best[0]][0] + " · " + kg(S.best[1]) : "—";
     $("statBest").textContent = best;
-    $("value").textContent = fmt(S.value) + " FCFA";
+    $("value").textContent = fmt(S.value) + " $";
     $("sellBtn").disabled = !list.length;
     $("cooler").innerHTML = list.length ? list.map(([k, g]) => {
       const kd = KINDS[k] || ["?", 0, 0];
@@ -79,7 +79,7 @@
     if (!Array.isArray(c) || !KINDS[c[0]]) return;
     const kd = KINDS[c[0]];
     const box = $("catchBox");
-    box.innerHTML = `<div class="catch r${kd[2]}">${FISH_SVG}<b>${kd[0]}</b><small>${kg(c[1])} · ${RARE[kd[2]]} · ${fmt(priceOf(c[0], c[1]))} FCFA</small></div>`;
+    box.innerHTML = `<div class="catch r${kd[2]}">${FISH_SVG}<b>${kd[0]}</b><small>${kg(c[1])} · ${RARE[kd[2]]} · ${fmt(priceOf(c[0], c[1]))} $</small></div>`;
     clearTimeout(catchTimer);
     catchTimer = setTimeout(() => { box.innerHTML = ""; }, 3200);
   }
@@ -163,7 +163,7 @@
       if (q < 30) { d.ok = 0; d.msg = "Raté ! Le poisson s'est décroché."; }
       else { const k = q > 85 ? 7 : q > 60 ? 4 : 1, g = 900 + q * 120; d.cooler = [[k, g]].concat(d.cooler || []); d.caught = [k, g]; d.value = (d.value || 0) + priceOf(k, g); d.msg = "Belle prise !"; }
     }
-    if (type === "sell") { d.cash += d.value; d.msg = "Poisson vendu : +" + fmt(d.value) + " FCFA."; d.cooler = []; d.value = 0; }
+    if (type === "sell") { d.cash += d.value; d.msg = "Poisson vendu : +" + fmt(d.value) + " $."; d.cooler = []; d.value = 0; }
     if (type === "buyrod") { d.rod = 1; d.msg = "Canne achetée."; }
     setTimeout(() => apply(d, false), 120);
   }

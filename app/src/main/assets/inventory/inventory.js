@@ -14,7 +14,7 @@
     enceinte_jbl:   { name: "Enceinte JBL",       tag: "Accessoire", w: 900,  use: "",          desc: "Enceinte Bluetooth portable et étanche." },
     apple_watch:    { name: "Apple Watch",        tag: "Accessoire", w: 80,   use: "",          desc: "Montre connectée avec bracelet noir." },
     carte_sim:      { name: "Carte SIM",          tag: "Téléphone",  w: 10,   use: "Activer",   desc: "La puce de ton téléphone : active-la pour recevoir ton numéro (appels, SMS, WhatsApp, Wave)." },
-    liasse_billets: { name: "Liasse de billets",  tag: "Argent",     w: 120,  use: "Encaisser", desc: "Une liasse de billets : +1 000 FCFA en liquide." },
+    liasse_billets: { name: "Liasse de billets",  tag: "Argent",     w: 120,  use: "Encaisser", desc: "Une liasse de billets : +1 000 $ en liquide." },
     gilet_tactique: { name: "Gilet tactique",     tag: "Équipement", w: 3500, use: "Équiper",   desc: "Gilet pare-balles : armure à 100." },
     vody:           { name: "Vody Vodka Energy",  tag: "Boisson",    w: 400,  use: "Boire",     desc: "Canette de vodka énergisante (18 %). À consommer avec modération." },
     eau_kirene:     { name: "Eau Kirène",         tag: "Boisson",    w: 600,  use: "Boire",     desc: "Eau minérale naturelle : +10 de santé." },
@@ -32,7 +32,7 @@
     try { bridge.action(type, JSON.stringify(o || {})); } catch (_) {}
   }
   const kg = (g) => (Math.max(0, Number(g) || 0) / 1000).toFixed(1).replace(".", ",");
-  const money = (v) => (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR") + " FCFA";
+  const money = (v) => (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR") + " $";
   const nm = (s) => String(s || "").replace(/_/g, " ");
   function img(id) {
     const i = document.createElement("img");

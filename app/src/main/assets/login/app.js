@@ -1,1229 +1,381 @@
+/* =====================================================================
+   Crestwood RP · Connexion (v19)
+   Pont natif (SAMP.java game + game32) :
+     page -> jeu  : SampAuth.action(type, json)   type = login | register | promocheck |
+                    requestRecoveryCode | recover | identity        ;  SampAuth.ready()
+     jeu -> page  : DXAuth.openFromNative({"screen":"login|register|identity","name":"Prenom_Nom"})
+                    DXAuth.handleResponse({"type":"success|error|info|warning","title":"..","message":"..",
+                                           "screen":"login","close":1,"promo":{...}})
+   Compatibilite : window.RevoltAuth (notify / openScreen / setRememberedConnexion / clearFields).
+   ===================================================================== */
+(() => {
+  "use strict";
+  const T = (x) => (window.CwI18n ? window.CwI18n.t(x) : x);   // [v20] langues
+  const L = (fr, en, pt) => { const l = window.CwI18n ? window.CwI18n.lang : "fr"; return l === "en" ? en : (l === "pt" ? pt : fr); };
+  const $ = (id) => document.getElementById(id);
+  const root = $("cwAuth");
+  const card = $("cwCard");
+  const tabsBox = $("cwTabs");
+  const busy = $("cwBusy");
+  const NAME_RE = /^[A-Za-z0-9_]{3,24}$/;
+  const PASS_OK = (p) => p.length >= 4 && p.length <= 100 && /^[\x21-\x7E]+$/.test(p) && !/[\\/]/.test(p);
+  const EMAIL_RE = /^[A-Za-z0-9._+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
+  let currentScreen = "login";
+  let busyTimer = 0;
+  let lockedName = "";
 
-/* =========================================================
-   MÚSICA DA TELA DE LOGIN
-   Tenta iniciar automaticamente. Caso o navegador/CEF bloqueie
-   autoplay, o primeiro clique/toque/tecla libera a reprodução.
-   ========================================================= */
-
-const loginBackgroundMusic =
-    document.getElementById("loginBackgroundMusic");
-
-if (loginBackgroundMusic) {
-    loginBackgroundMusic.volume = 0.42;
-    loginBackgroundMusic.loop = true;
-
-    function startConnexionBackgroundMusic() {
-        if (!loginBackgroundMusic.paused) {
-            return;
-        }
-
-        const playResult =
-            loginBackgroundMusic.play();
-
-        if (
-            playResult &&
-            typeof playResult.catch === "function"
-        ) {
-            playResult.catch(() => {});
-        }
-    }
-
-    startConnexionBackgroundMusic();
-
-    [
-        "pointerdown",
-        "mousedown",
-        "touchstart",
-        "keydown"
-    ].forEach((eventName) => {
-        window.addEventListener(
-            eventName,
-            (event) => {
-                const target = event.target;
-
-                if (
-                    target &&
-                    typeof target.closest === "function" &&
-                    target.closest(".revolt-music-player")
-                ) {
-                    return;
-                }
-
-                startConnexionBackgroundMusic();
-            },
-            {
-                capture: true,
-                once: true
-            }
-        );
-    });
-}
-
-
-/* =========================================================
-   REVOLT CITY - AUTENTICAÇÃO
-   Camada de interface para CEF / WebView.
-   ========================================================= */
-
-const CONFIG = {
-    socialLinks: {
-        discord: "https://discord.gg/revolt",
-        website: "https://revolt.city",
-        youtube: "https://youtube.com/"
-    }
-};
-
-const tabs = document.querySelectorAll(".auth-tab");
-const screens = document.querySelectorAll(".auth-screen");
-
-const loginForm = document.getElementById("loginForm");
-const registerForm = document.getElementById("registerForm");
-const recoverForm = document.getElementById("recoverForm");
-const requestCodeButton = document.getElementById("requestCodeButton");
-
-const notificationContainer = document.getElementById("notificationContainer");
-
-const authTabsContainer = document.querySelector(".auth-tabs");
-if (authTabsContainer) {
-    authTabsContainer.dataset.active = "login";
-}
-
-let screenTransitionLocked = false;
-
-function showScreen(screenName) {
-    if (screenTransitionLocked) {
-        return;
-    }
-
-    const nextScreen = document.getElementById(`screen-${screenName}`);
-    const currentScreen = document.querySelector(".auth-screen.active");
-    const tabContainer = document.querySelector(".auth-tabs");
-
-    if (!nextScreen || nextScreen === currentScreen) {
-        return;
-    }
-
-    screenTransitionLocked = true;
-
-    tabs.forEach((tab) => {
-        tab.classList.toggle(
-            "active",
-            tab.dataset.screen === screenName
-        );
-    });
-
-    if (tabContainer) {
-        tabContainer.dataset.active = screenName;
-    }
-
-    if (currentScreen) {
-        currentScreen.classList.remove("screen-enter");
-        currentScreen.classList.add("screen-exit");
-    }
-
-    setTimeout(() => {
-        if (currentScreen) {
-            currentScreen.classList.remove(
-                "active",
-                "screen-exit"
-            );
-        }
-
-        nextScreen.classList.add("active", "screen-enter");
-
-        setTimeout(() => {
-            nextScreen.classList.remove("screen-enter");
-            screenTransitionLocked = false;
-        }, 430);
-    }, 205);
-}
-
-tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-        showScreen(tab.dataset.screen);
-    });
-});
-
-document.querySelectorAll(".password-toggle").forEach((button) => {
-    button.addEventListener("click", () => {
-        const targetId = button.dataset.passwordTarget;
-        const input = document.getElementById(targetId);
-
-        if (!input) {
-            return;
-        }
-
-        input.type = input.type === "password"
-            ? "text"
-            : "password";
-
-        button.style.opacity = input.type === "text"
-            ? "0.82"
-            : "";
-    });
-});
-
-
-const NOTIFICATION_SOUND_FILES = {
-    success: "assets/sounds/success.mp3",
-    error: "assets/sounds/error.wav",
-    info: "assets/sounds/info.mp3",
-    warning: "assets/sounds/warning.mp3"
-};
-
-const notificationSoundPool = {};
-
-Object.entries(NOTIFICATION_SOUND_FILES).forEach(([type, src]) => {
-    const audio = new Audio(src);
-
-    audio.preload = "auto";
-    audio.volume = 1.0;
-
+  // ---------------------------------------------------------------- notifications (boite d'aide GTA SA)
+  const stack = $("notificationContainer");
+  const SA = { success: "#5cc85f", error: "#e2484c", warning: "#f3c75c", info: "#6f9cff" };
+  const DEF_TITLE = { success: "Succès", error: "Erreur", warning: "Attention", info: "" };
+  let audioCtx = null;
+  function beep(type) {
     try {
-        audio.load();
-    } catch (error) {}
-
-    notificationSoundPool[type] = audio;
-});
-
-let notificationAudioUnlocked = false;
-
-async function unlockNotificationAudio() {
-    if (notificationAudioUnlocked) {
-        return;
-    }
-
-    for (const audio of Object.values(notificationSoundPool)) {
-        try {
-            const volume = audio.volume;
-
-            audio.volume = 0;
-            audio.currentTime = 0;
-
-            const result = audio.play();
-
-            if (result && typeof result.then === "function") {
-                await result;
-            }
-
-            audio.pause();
-            audio.currentTime = 0;
-            audio.volume = volume;
-        } catch (error) {}
-    }
-
-    notificationAudioUnlocked = true;
-}
-
-[
-    "pointerdown",
-    "mousedown",
-    "touchstart",
-    "keydown"
-].forEach((eventName) => {
-    window.addEventListener(
-        eventName,
-        unlockNotificationAudio,
-        {
-            capture: true,
-            once: true
-        }
-    );
-});
-
-function playNotificationSound(type) {
-    const normalizedType =
-        type === "alert"
-            ? "warning"
-            : type;
-
-    const baseAudio =
-        notificationSoundPool[normalizedType] ||
-        notificationSoundPool.info;
-
-    if (!baseAudio) {
-        return;
-    }
-
-    try {
-        const audio = baseAudio.cloneNode(true);
-
-        audio.volume = 1.0;
-        audio.currentTime = 0;
-
-        const result = audio.play();
-
-        if (result && typeof result.catch === "function") {
-            result.catch(() => {});
-        }
-    } catch (error) {}
-}
-
-
-function notify(message, type = "info", options = {}) {
-    if (type === "alert") {
-        type = "warning";
-    }
-
-    const defaults = {
-        success: {
-            title: "Succès",
-            duration: 4500
-        },
-        error: {
-            title: "Erreur",
-            duration: 4500
-        },
-        info: {
-            title: "Info",
-            duration: 4500
-        },
-        warning: {
-            title: "Alerta",
-            duration: 4500
-        }
-    };
-
-    const config =
-        defaults[type] ||
-        defaults.info;
-
-    const title =
-        options.title ||
-        config.title;
-
-    const duration =
-        options.duration ||
-        config.duration;
-
-    const notification =
-        document.createElement("article");
-
-    notification.className =
-        `notification ${type}`;
-
-    notification.style.setProperty(
-        "--notify-duration",
-        `${duration}ms`
-    );
-
-    notification.innerHTML = `
-        <div class="notification-icon" aria-hidden="true"></div>
-
-        <div class="notification-content">
-            <h3 class="notification-title"></h3>
-            <p class="notification-message"></p>
-        </div>
-
-        <span class="notification-count">x1</span>
-
-        <div class="notification-progress-track">
-            <div class="notification-progress"></div>
-        </div>
-    `;
-
-    notification
-        .querySelector(".notification-title")
-        .textContent = title;
-
-    notification
-        .querySelector(".notification-message")
-        .textContent = message;
-
-    playNotificationSound(type);
-
-    /*
-     * Cada aviso é uma caixa separada.
-     * A nova entra por último, embaixo.
-     * O container está preso no bottom,
-     * então as anteriores sobem.
-     */
-    notificationContainer.appendChild(notification);
-
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume().catch(() => {});
+      const t = audioCtx.currentTime + 0.01;
+      const notes = type === "error" ? [[520, 0], [390, 0.09]] : [[988, 0], [1480, 0.07]];
+      notes.forEach(([f, d]) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "square"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + d);
+        g.gain.exponentialRampToValueAtTime(0.045, t + d + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.07);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t + d); o.stop(t + d + 0.08);
+      });
+    } catch (_) {}
+  }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+  function notify(message, type = "info", options = {}) {
+    if (type === "alert") type = "warning";
+    if (type === "danger") type = "error";
+    if (!SA[type]) type = "info";
+    const text = String(message || "").trim();
+    if (!text || !stack) return null;
+    const title = options.title != null ? String(options.title) : DEF_TITLE[type];
+    const box = document.createElement("article");
+    box.className = "sa-help";
+    box.style.setProperty("--sa", SA[type]);
+    box.innerHTML = (title ? `<b>${esc(title)}</b>` : "") + esc(text);
+    stack.appendChild(box);
+    while (stack.children.length > 2) stack.firstElementChild.remove();
+    root.classList.add("has-note");
+    requestAnimationFrame(() => box.classList.add("show"));
+    beep(type);
+    const duration = Math.max(2500, Math.min(12000, Number(options.duration) || 5200));
     setTimeout(() => {
-        notification.classList.add("is-leaving");
-
-        setTimeout(() => {
-            notification.remove();
-        }, 250);
+      box.classList.remove("show");
+      setTimeout(() => { box.remove(); if (!stack.children.length) root.classList.remove("has-note"); }, 220);
     }, duration);
-
-    return notification;
-}
-
-function emitToGame(eventName, payload) {
-    const message = JSON.stringify({
-        action: eventName,
-        payload,
-        // Mantemos também os nomes antigos para compatibilidade com bridges CEF.
-        event: eventName,
-        data: payload
-    });
-
-    if (eventName === "auth:login") {
-        window.__revoltPendingConnexion = {
-            username: payload.username || "",
-            password: payload.password || "",
-            remember: Boolean(payload.remember)
-        };
-    }
-
-    // Pont natif Crestwood (SAMP.java -> SampAuthBridge) : envoie /authact au serveur.
-    if (
-        window.SampAuth &&
-        typeof window.SampAuth.action === "function"
-    ) {
-        try {
-            window.SampAuth.action(
-                String(eventName).replace(/^auth:/, ""),
-                JSON.stringify(payload || {})
-            );
-            return true;
-        } catch (error) {
-            console.warn("[Auth] SampAuth.action a échoué :", error);
-        }
-    }
-
-    if (
-        window.Android &&
-        typeof window.Android.postMessage === "function"
-    ) {
-        window.Android.postMessage(message);
-        return true;
-    }
-
-    if (
-        window.DXBridge &&
-        typeof window.DXBridge.postMessage === "function"
-    ) {
-        window.DXBridge.postMessage(message);
-        return true;
-    }
-
-    if (
-        window.cefQuery &&
-        typeof window.cefQuery === "function"
-    ) {
-        window.cefQuery({
-            request: message,
-            onSuccess: function () {},
-            onFailure: function () {}
-        });
-        return true;
-    }
-
-    if (
-        window.GameBridge &&
-        typeof window.GameBridge.send === "function"
-    ) {
-        window.GameBridge.send(eventName, JSON.stringify(payload));
-        return true;
-    }
-
-    console.log("[Revolt Auth]", eventName, payload);
-    return false;
-}
-
-loginForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const username = document.getElementById("loginUsername").value.trim();
-    const password = document.getElementById("loginPassword").value;
-    const remember = document.getElementById("rememberConnexion").checked;
-
-    if (!username || !password) {
-        notify("Veuillez saisir votre pseudo et votre mot de passe.", "error");
-        return;
-    }
-
-    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
-        notify("O nickname deve ter de 3 a 20 caracteres e usar apenas letras, números ou _.", "error");
-        return;
-    }
-
-    if (password.length < 1 || password.length > 100 || !/^[\x21-\x7E]+$/.test(password) || /[\\/]/.test(password)) {
-        notify("Mot de passe inválida. Use até 100 caracteres e não utilize espaços.", "error");
-        return;
-    }
-
-    emitToGame("auth:login", { username, password, remember });
-    notify("Solicitação de login enviada.", "info");
-});
-
-registerForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const username = document.getElementById("registerUsername").value.trim();
-    const email = document.getElementById("registerEmail").value.trim().toLowerCase();
-    const password = document.getElementById("registerPassword").value;
-    const confirmPassword = document.getElementById("registerConfirmPassword").value;
-    const acceptedTerms = document.getElementById("acceptTerms").checked;
-
-    if (!username || !email || !password || !confirmPassword) {
-        notify("Veuillez remplir tous les champs du formulaire d’inscription.", "error");
-        return;
-    }
-
-    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
-        notify("O nickname deve ter de 3 a 20 caracteres e usar apenas letras, números ou _.", "error");
-        return;
-    }
-
-    if (!/^[A-Za-z0-9._+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(email) || email.length > 63) {
-        notify("Digite um e-mail válido.", "error");
-        return;
-    }
-
-    if (password !== confirmPassword) {
-        notify("Les mots de passe ne correspondent pas.", "error");
-        return;
-    }
-
-    if (password.length < 4 || password.length > 100 || !/^[\x21-\x7E]+$/.test(password) || /[\\/]/.test(password)) {
-        notify("Le mot de passe doit contenir entre 4 et 100 caractères et ne doit pas comporter d’espaces.", "error");
-        return;
-    }
-
-    if (!acceptedTerms) {
-        notify("Você precisa aceitar as regras du serveur.", "error");
-        return;
-    }
-
-    emitToGame("auth:register", { username, email, password, confirmPassword });
-    notify("Demande d’inscription envoyée.", "info");
-});
-
-requestCodeButton.addEventListener("click", () => {
-    const username = document.getElementById("recoverUsername").value.trim();
-
-    if (!username) {
-        notify("Digite seu nickname primeiro.", "error");
-        return;
-    }
-
-    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
-        notify("Nickname inválido.", "error");
-        return;
-    }
-
-    emitToGame("auth:requestRecoveryCode", { username });
-    notify("Solicitação de código enviada. Aguarde a confirmação du serveur.", "info");
-});
-
-recoverForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const username = document.getElementById("recoverUsername").value.trim();
-    const code = document.getElementById("recoverCode").value.trim();
-    const newPassword = document.getElementById("recoverNewPassword").value;
-
-    if (!username || !code || !newPassword) {
-        notify("Veuillez saisir votre pseudo, le code et le nouveau mot de passe.", "error");
-        return;
-    }
-
-    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
-        notify("Nickname inválido.", "error");
-        return;
-    }
-
-    if (!/^\d{7,18}$/.test(code)) {
-        notify("O código deve ter entre 7 e 18 números.", "error");
-        return;
-    }
-
-    if (newPassword.length < 4 || newPassword.length > 100 || !/^[\x21-\x7E]+$/.test(newPassword) || /[\\/]/.test(newPassword)) {
-        notify("Le nouveau mot de passe doit contenir entre 4 et 100 caractères et ne doit pas comporter d’espaces.", "error");
-        return;
-    }
-
-    emitToGame("auth:recover", { username, code, newPassword });
-    notify("Demande de modification du mot de passe envoyée.", "info");
-});
-
-document.querySelectorAll(".social-button").forEach((button) => {
-    button.addEventListener("click", () => {
-        const social = button.dataset.social;
-        const url = CONFIG.socialLinks[social];
-
-        emitToGame("auth:openLink", {
-            social,
-            url
-        });
-    });
-});
-
-/*
- * Funções que o Java / CEF pode chamar de volta.
- *
- * Exemplos:
- * window.RevoltAuth.notify("Connexion efetuado.", "success");
- * window.RevoltAuth.openScreen("register");
- * window.RevoltAuth.setRememberedConnexion("BrunoX", "senha");
- */
-
-window.RevoltAuth = {
-    notify,
-
-    openScreen(screenName) {
-        if (
-            screenName === "login" ||
-            screenName === "register" ||
-            screenName === "recover"
-        ) {
-            showScreen(screenName);
-        }
-    },
-
-    setRememberedConnexion(username, password) {
-        document.getElementById("loginUsername").value =
-            username || "";
-
-        document.getElementById("loginPassword").value =
-            password || "";
-
-        document.getElementById("rememberConnexion").checked =
-            Boolean(username || password);
-    },
-
-    clearFields() {
-        document
-            .querySelectorAll(".auth-screen input")
-            .forEach((input) => {
-                if (
-                    input.type === "checkbox"
-                ) {
-                    input.checked = false;
-                    return;
-                }
-
-                input.value = "";
-            });
-    }
-};
-
-
-const musicToggle =
-    document.getElementById("musicToggle");
-
-function updateMusicToggleState() {
-    if (!musicToggle || !loginBackgroundMusic) {
-        return;
-    }
-
-    const paused =
-        loginBackgroundMusic.paused;
-
-    musicToggle.classList.toggle(
-        "is-paused",
-        paused
-    );
-
-    musicToggle.setAttribute(
-        "aria-label",
-        paused
-            ? "Tocar música"
-            : "Pausar música"
-    );
-
-    musicToggle.title =
-        paused
-            ? "Tocar música"
-            : "Pausar música";
-}
-
-if (musicToggle && loginBackgroundMusic) {
-    /*
-     * O botão resolve também o bloqueio de autoplay:
-     * se a música não tiver começado, clicar nele inicia.
-     */
-    musicToggle.addEventListener("click", () => {
-        if (loginBackgroundMusic.paused) {
-            loginBackgroundMusic.volume = 0.55;
-
-            const result =
-                loginBackgroundMusic.play();
-
-            if (
-                result &&
-                typeof result.then === "function"
-            ) {
-                result
-                    .then(() => {
-                        loginMusicStarted = true;
-                        updateMusicToggleState();
-                    })
-                    .catch(() => {
-                        updateMusicToggleState();
-                    });
-            } else {
-                loginMusicStarted = true;
-                updateMusicToggleState();
-            }
-        } else {
-            loginBackgroundMusic.pause();
-            loginMusicStarted = false;
-            updateMusicToggleState();
-        }
-    });
-
-    loginBackgroundMusic.addEventListener(
-        "play",
-        updateMusicToggleState
-    );
-
-    loginBackgroundMusic.addEventListener(
-        "pause",
-        updateMusicToggleState
-    );
-
-    loginBackgroundMusic.addEventListener(
-        "canplay",
-        updateMusicToggleState
-    );
-
-    updateMusicToggleState();
-}
-
-
-/* =========================================================
-   REVOLT - PLAYER DE MÚSICA COMPACTO (FIX)
-   ========================================================= */
-(() => {
-    const player = document.getElementById("revoltMusicPlayer");
-    const toggle = document.getElementById("musicToggle");
-    const mute = document.getElementById("musicMute");
-    const volume = document.getElementById("musicVolume");
-    const progress = document.getElementById("musicProgress");
-    const current = document.getElementById("musicCurrentTime");
-    const duration = document.getElementById("musicDuration");
-    const status = document.getElementById("musicStatus");
-
-    if (
-        !player ||
-        !toggle ||
-        !mute ||
-        !volume ||
-        !progress ||
-        !current ||
-        !duration ||
-        !status
-    ) {
-        return;
-    }
-
-    /*
-     * Usa UMA única instância de áudio.
-     * Se a música antiga já existir no projeto, reutiliza ela.
-     * Caso contrário, cria uma nova usando o arquivo conhecido.
-     */
-    let music = null;
-
+    return box;
+  }
+
+  // ---------------------------------------------------------------- envoi au jeu
+  function emitToGame(type, payload) {
+    const name = String(type).replace(/^auth:/, "");
+    const json = JSON.stringify(payload || {});
     try {
-        if (
-            typeof loginBackgroundMusic !== "undefined" &&
-            loginBackgroundMusic &&
-            typeof loginBackgroundMusic.play === "function"
-        ) {
-            music = loginBackgroundMusic;
-        }
-    } catch (error) {}
+      if (window.SampAuth && typeof window.SampAuth.action === "function") { window.SampAuth.action(name, json); return true; }
+    } catch (e) { console.warn("[Auth] SampAuth.action :", e); }
+    const msg = JSON.stringify({ action: "auth:" + name, payload, event: "auth:" + name, data: payload });
+    if (window.Android && typeof window.Android.postMessage === "function") { window.Android.postMessage(msg); return true; }
+    if (window.cefQuery) { window.cefQuery({ request: msg, onSuccess() {}, onFailure() {} }); return true; }
+    console.log("[Crestwood Auth]", name, payload);
+    return false;
+  }
+  function setBusy(on) {
+    clearTimeout(busyTimer);
+    busy.hidden = !on;
+    document.querySelectorAll(".cw-primary").forEach((b) => { b.disabled = !!on; });
+    if (on) busyTimer = setTimeout(() => setBusy(false), 7000);
+  }
 
-    if (!music) {
-        music = new Audio("assets/audio/login_music.mp3");
-        music.preload = "auto";
-        music.loop = true;
-    }
+  // ---------------------------------------------------------------- ecrans
+  function showScreen(name) {
+    const next = $("screen-" + name);
+    if (!next) return;
+    currentScreen = name;
+    document.querySelectorAll(".cw-screen").forEach((s) => s.classList.toggle("active", s === next));
+    document.querySelectorAll(".cw-tab").forEach((t) => t.classList.toggle("active", t.dataset.screen === name));
+    if (name !== "identity") tabsBox.dataset.active = name;
+    card.classList.toggle("identity", name === "identity");
+    card.scrollTop = 0;
+  }
+  document.querySelectorAll(".cw-tab").forEach((t) => t.addEventListener("click", () => showScreen(t.dataset.screen)));
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => showScreen(b.dataset.go)));
+  document.querySelectorAll("[data-eye]").forEach((b) => b.addEventListener("click", () => {
+    const input = $(b.dataset.eye);
+    if (!input) return;
+    input.type = input.type === "password" ? "text" : "password";
+    b.classList.toggle("on", input.type === "text");
+  }));
+  function bad(input, msg) {
+    const f = input && input.closest(".cw-field");
+    if (f) { f.classList.add("bad"); setTimeout(() => f.classList.remove("bad"), 1800); }
+    notify(msg, "error");
+    return false;
+  }
 
-    music.volume = 0.55;
-    music.loop = true;
-
-    let isSeeking = false;
-
-    function formatTime(value) {
-        if (!Number.isFinite(value) || value < 0) {
-            return "0:00";
-        }
-
-        const minutes = Math.floor(value / 60);
-        const seconds = Math.floor(value % 60);
-
-        return `${minutes}:${String(seconds).padStart(2, "0")}`;
-    }
-
-    function setToggleState() {
-        const paused = music.paused;
-
-        toggle.classList.toggle("is-paused", paused);
-        toggle.setAttribute(
-            "aria-label",
-            paused ? "Tocar música" : "Pausar música"
-        );
-
-        status.textContent = paused ? "pausada" : "En lecture";
-    }
-
-    function updateTimeUI() {
-        const total =
-            Number.isFinite(music.duration) && music.duration > 0
-                ? music.duration
-                : 0;
-
-        const now =
-            Number.isFinite(music.currentTime) && music.currentTime >= 0
-                ? music.currentTime
-                : 0;
-
-        current.textContent = formatTime(now);
-        duration.textContent = formatTime(total);
-
-        if (!isSeeking) {
-            if (total > 0) {
-                progress.value = Math.round((now / total) * 1000);
-            } else {
-                progress.value = 0;
-            }
-        }
-    }
-
-    function updateVolumeUI() {
-        volume.value = Math.round(music.volume * 100);
-
-        const icon = mute.querySelector("span");
-
-        if (icon) {
-            icon.textContent =
-                music.muted || music.volume <= 0
-                    ? "🔇"
-                    : "🔊";
-        }
-    }
-
-    function syncUI() {
-        setToggleState();
-        updateTimeUI();
-        updateVolumeUI();
-    }
-
-    function playMusic() {
-        try {
-            music.loop = true;
-
-            if (music.volume <= 0) {
-                music.volume = 0.55;
-                volume.value = 55;
-            }
-
-            music.muted = false;
-
-            const result = music.play();
-
-            if (result && typeof result.then === "function") {
-                result
-                    .then(() => {
-                        syncUI();
-                    })
-                    .catch(() => {
-                        syncUI();
-                    });
-            } else {
-                syncUI();
-            }
-        } catch (error) {
-            syncUI();
-        }
-    }
-
-    function pauseMusic() {
-        try {
-            music.pause();
-        } catch (error) {}
-
-        syncUI();
-    }
-
-    let musicButtonBusy = false;
-
-    toggle.addEventListener("click", async (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-
-        if (musicButtonBusy) {
-            return;
-        }
-
-        musicButtonBusy = true;
-
-        try {
-            if (music.paused) {
-                const result = music.play();
-
-                if (
-                    result &&
-                    typeof result.then === "function"
-                ) {
-                    await result;
-                }
-            } else {
-                music.pause();
-            }
-        } catch (error) {
-            console.warn("[Revolt Music] Falha no play/pause:", error);
-        }
-
-        syncUI();
-
-        setTimeout(() => {
-            musicButtonBusy = false;
-        }, 120);
+  // pseudo de jeu impose par le serveur : champ verrouille
+  function lockName(name) {
+    lockedName = name;
+    ["loginUsername", "registerUsername", "recoverUsername"].forEach((id) => {
+      const input = $(id);
+      if (!input) return;
+      input.value = name;
+      input.readOnly = !!name;
+      input.closest(".cw-field").classList.toggle("locked", !!name);
     });
+  }
 
-    mute.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
+  // ---------------------------------------------------------------- connexion
+  $("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const u = $("loginUsername"), p = $("loginPassword");
+    const username = u.value.trim(), password = p.value;
+    if (!NAME_RE.test(username)) return bad(u, "Pseudo invalide (3 à 24 lettres, chiffres ou _).");
+    if (!password) return bad(p, "Entre ton mot de passe.");
+    if (!PASS_OK(password)) return bad(p, "Mot de passe invalide (sans espace, ni / ni \\).");
+    window.__cwPending = { username, password, remember: $("rememberConnexion").checked };
+    setBusy(true);
+    emitToGame("login", { username, password, remember: $("rememberConnexion").checked });
+  });
 
-        music.muted = !music.muted;
-        updateVolumeUI();
-    });
+  // ---------------------------------------------------------------- inscription + code promo
+  const pw = $("registerPassword"), strength = $("pwStrength");
+  pw.addEventListener("input", () => {
+    const v = pw.value;
+    let s = 0;
+    if (v.length >= 4) s++;
+    if (v.length >= 8) s++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+    if (/[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v)) s++;
+    strength.dataset.s = v ? String(Math.max(1, s)) : "0";
+  });
+  const promoInput = $("registerPromo"), promoReward = $("promoReward");
+  let promoChecked = "";
+  const cleanPromo = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15);
+  promoInput.addEventListener("input", () => {
+    const c = cleanPromo(promoInput.value);
+    if (promoInput.value !== c) promoInput.value = c;
+    if (c !== promoChecked) { promoReward.hidden = true; promoChecked = ""; }
+  });
+  $("promoCheck").addEventListener("click", () => {
+    const code = cleanPromo(promoInput.value);
+    if (code.length < 3) return bad(promoInput, "Entre un code promo (3 à 15 lettres ou chiffres).");
+    setBusy(true);
+    emitToGame("promocheck", { code });
+  });
+  $("promoClear").addEventListener("click", () => {
+    promoInput.value = ""; promoChecked = ""; promoReward.hidden = true;
+  });
+  function showPromo(p) {
+    if (!p) return;
+    if (!p.ok) { promoReward.hidden = true; promoChecked = ""; return; }
+    promoChecked = cleanPromo(p.code);
+    $("promoRewardTitle").textContent = L(`Code ${promoChecked} · Forfait ${p.pack || ""}`, `Code ${promoChecked} · ${p.pack || ""} pack`, `Código ${promoChecked} · Pacote ${p.pack || ""}`).trim();
+    const money = Number(p.money || 0).toLocaleString(L("fr-FR", "en-US", "pt-BR"));
+    const veh = p.veh || L("Véhicule", "Vehicle", "Veículo"), days = p.days || 0;
+    $("promoRewardText").textContent = L(`${veh} pendant ${days} jours + ${money} $, reçus à ton arrivée en ville.`,
+      `${veh} for ${days} days + $${money}, given when you arrive in the city.`,
+      `${veh} por ${days} dias + $${money}, entregues quando você chegar na cidade.`);
+    promoReward.hidden = false;
+  }
+  $("registerForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const u = $("registerUsername"), m = $("registerEmail"), c = $("registerConfirmPassword");
+    const username = u.value.trim(), email = m.value.trim().toLowerCase(), password = pw.value;
+    if (!NAME_RE.test(username)) return bad(u, "Pseudo invalide (3 à 24 lettres, chiffres ou _).");
+    if (!EMAIL_RE.test(email) || email.length > 63) return bad(m, "Adresse e-mail invalide.");
+    if (!PASS_OK(password)) return bad(pw, "Mot de passe : 4 à 100 caractères, sans espace ni / \\.");
+    if (password !== c.value) return bad(c, "Les deux mots de passe ne sont pas identiques.");
+    if (!$("acceptTerms").checked) return notify(T("Accepte le règlement pour créer ton compte."), "warning");
+    const promo = cleanPromo(promoInput.value);
+    if (promo && promo.length < 3) return bad(promoInput, "Code promo trop court.");
+    setBusy(true);
+    emitToGame("register", { username, email, password, confirmPassword: c.value, promo });
+  });
 
-    volume.addEventListener("input", () => {
-        const nextVolume =
-            Math.max(
-                0,
-                Math.min(
-                    1,
-                    Number(volume.value) / 100
-                )
-            );
+  // ---------------------------------------------------------------- recuperation
+  $("requestCodeButton").addEventListener("click", () => {
+    const u = $("recoverUsername"), username = u.value.trim();
+    if (!NAME_RE.test(username)) return bad(u, "Pseudo invalide.");
+    setBusy(true);
+    emitToGame("requestRecoveryCode", { username });
+  });
+  $("recoverForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const u = $("recoverUsername"), k = $("recoverCode"), p = $("recoverNewPassword");
+    const username = u.value.trim(), code = k.value.trim(), newPassword = p.value;
+    if (!NAME_RE.test(username)) return bad(u, "Pseudo invalide.");
+    if (!/^\d{7,18}$/.test(code)) return bad(k, "Le code contient 7 à 18 chiffres.");
+    if (!PASS_OK(newPassword)) return bad(p, "Mot de passe : 4 à 100 caractères, sans espace ni / \\.");
+    setBusy(true);
+    emitToGame("recover", { username, code, newPassword });
+  });
 
-        music.volume = nextVolume;
-
-        if (nextVolume > 0) {
-            music.muted = false;
-        }
-
-        updateVolumeUI();
-    });
-
-    progress.addEventListener("pointerdown", () => {
-        isSeeking = true;
-    });
-
-    progress.addEventListener("input", () => {
-        const total =
-            Number.isFinite(music.duration) && music.duration > 0
-                ? music.duration
-                : 0;
-
-        if (total <= 0) {
-            return;
-        }
-
-        const nextTime =
-            (Number(progress.value) / 1000) * total;
-
-        current.textContent =
-            formatTime(nextTime);
-    });
-
-    progress.addEventListener("change", () => {
-        const total =
-            Number.isFinite(music.duration) && music.duration > 0
-                ? music.duration
-                : 0;
-
-        if (total > 0) {
-            music.currentTime =
-                (Number(progress.value) / 1000) * total;
-        }
-
-        isSeeking = false;
-        updateTimeUI();
-    });
-
-    window.addEventListener("pointerup", () => {
-        if (!isSeeking) {
-            return;
-        }
-
-        const total =
-            Number.isFinite(music.duration) && music.duration > 0
-                ? music.duration
-                : 0;
-
-        if (total > 0) {
-            music.currentTime =
-                (Number(progress.value) / 1000) * total;
-        }
-
-        isSeeking = false;
-        updateTimeUI();
-    });
-
-    [
-        "play",
-        "playing",
-        "pause",
-        "loadedmetadata",
-        "durationchange",
-        "volumechange"
-    ].forEach((eventName) => {
-        music.addEventListener(
-            eventName,
-            syncUI
-        );
-    });
-
-    music.addEventListener(
-        "timeupdate",
-        updateTimeUI
-    );
-
-    /*
-     * Atualização visual extra para deixar o relógio/progresso suave,
-     * mesmo em CEFs que disparam timeupdate mais devagar.
-     */
-    setInterval(() => {
-        updateTimeUI();
-        setToggleState();
-    }, 250);
-
-    window.addEventListener("load", () => {
-        playMusic();
-        syncUI();
-    });
-
-    [
-        "pointerdown",
-        "mousedown",
-        "touchstart",
-        "keydown"
-    ].forEach((eventName) => {
-        window.addEventListener(
-            eventName,
-            () => {
-                if (music.paused) {
-                    playMusic();
-                }
-            },
-            {
-                capture: true,
-                once: true
-            }
-        );
-    });
-
-    syncUI();
-})();
-
-
-/* =========================================================
-   REVOLT AUTH V6 - RETORNO DA GM + LEMBRAR DADOS
-   ========================================================= */
-(() => {
-    const STORAGE_USER = "revolt_auth_username";
-    const STORAGE_PASS = "revolt_auth_password";
-
-    function loadRememberedConnexion() {
-        try {
-            const username = localStorage.getItem(STORAGE_USER) || "";
-            const password = localStorage.getItem(STORAGE_PASS) || "";
-            if (username || password) {
-                window.RevoltAuth.setRememberedConnexion(username, password);
-            }
-        } catch (error) {}
-    }
-
-    function saveRememberedConnexion(username, password) {
-        try {
-            localStorage.setItem(STORAGE_USER, username || "");
-            localStorage.setItem(STORAGE_PASS, password || "");
-        } catch (error) {}
-    }
-
-    function clearRememberedConnexion() {
-        try {
-            localStorage.removeItem(STORAGE_USER);
-            localStorage.removeItem(STORAGE_PASS);
-        } catch (error) {}
-    }
-
-    function handleServerResponse(raw) {
-        let response = raw;
-        try {
-            if (typeof raw === "string") response = JSON.parse(raw);
-        } catch (error) {
-            notify("O servidor enviou uma resposta inválida.", "error");
-            return;
-        }
-
-        if (!response || typeof response !== "object") return;
-
-        const typeMap = {
-            success: "success",
-            danger: "error",
-            error: "error",
-            warning: "warning",
-            info: "info"
-        };
-
-        const type = typeMap[String(response.type || "info").toLowerCase()] || "info";
-        const title = response.title || undefined;
-        const message = response.message || "Resposta recebida du serveur.";
-
-        notify(message, type, { title });
-
-        if (response.screen) {
-            window.RevoltAuth.openScreen(response.screen);
-        }
-
-        const pending = window.__revoltPendingConnexion;
-        if (type === "success" && response.close && pending) {
-            if (pending.remember) {
-                saveRememberedConnexion(pending.username, pending.password);
-            } else {
-                clearRememberedConnexion();
-            }
-            window.__revoltPendingConnexion = null;
-        }
-
-        if (type === "success" && response.screen === "login") {
-            const registeredName = document.getElementById("registerUsername")?.value?.trim() || "";
-            if (registeredName) {
-                document.getElementById("loginUsername").value = registeredName;
-            }
-        }
-    }
-
-    window.DXAuth = {
-        handleResponse: handleServerResponse,
-        showConnexion() {
-            if (document.getElementById("screen-login")) showScreen("login");
-            loadRememberedConnexion();
-        },
-        startMusic(force = false) {
-            if (!loginBackgroundMusic) return;
-            if (force || loginBackgroundMusic.paused) {
-                const result = loginBackgroundMusic.play();
-                if (result && typeof result.catch === "function") result.catch(() => {});
-            }
-        },
-        stopMusic() {
-            if (loginBackgroundMusic) loginBackgroundMusic.pause();
-        },
-        forceCloseFromGame() {
-            if (loginBackgroundMusic) loginBackgroundMusic.pause();
-        },
-        setRememberedConnexion(username, password) {
-            window.RevoltAuth.setRememberedConnexion(username, password);
-        },
-        clearRememberedConnexion
-    };
-
-    loadRememberedConnexion();
-})();
-
-
-/* =========================================================
-   CRESTWOOD - LIAISON ANDROID
-   Appelé par SAMP.java (openFromNative / handleResponse) et
-   prévient l'application quand la page est affichée.
-   ========================================================= */
-(() => {
-    function parse(raw) {
-        if (raw && typeof raw === "object") return raw;
-        try { return JSON.parse(raw || "{}") || {}; } catch (error) { return {}; }
-    }
-
-    // Ouverture demandée par le serveur : {"screen":"login|register","name":"Pseudo"}
-    window.DXAuth.openFromNative = function (raw) {
-        const data = parse(raw);
-        const name = String(data.name || "").trim();
-
-        // Données mémorisées (si la case "Lembrar" a été cochée)
-        window.DXAuth.showConnexion();
-
-        if (name) {
-            const remembered = document.getElementById("loginUsername").value;
-            if (remembered && remembered.toLowerCase() !== name.toLowerCase()) {
-                document.getElementById("loginPassword").value = "";
-                document.getElementById("rememberConnexion").checked = false;
-            }
-            ["loginUsername", "registerUsername", "recoverUsername"].forEach((id) => {
-                const input = document.getElementById(id);
-                if (input) input.value = name;
-            });
-        }
-
-        if (data.screen === "register" || data.screen === "recover") {
-            window.RevoltAuth.openScreen(data.screen);
-        }
-        if (data.screen === "identity") window.CwIdentity && window.CwIdentity.open();
-    };
-
-    function notifyReady() {
-        try {
-            if (window.SampAuth && typeof window.SampAuth.ready === "function") {
-                window.SampAuth.ready();
-            }
-        } catch (error) {}
-    }
-
-    if (document.readyState === "complete") {
-        notifyReady();
-    } else {
-        window.addEventListener("load", notifyReady);
-    }
-})();
-
-
-/* =========================================================
-   CRESTWOOD v13 - IDENTITE DU PERSONNAGE
-   Apres la premiere connexion : genre (= corps), date de naissance, origine.
-   -> SampAuth.action("identity", {birth:"jj/mm/aaaa", gender:0|1, origin:"..."})
-   ========================================================= */
-(() => {
-    const form = document.getElementById("identityForm");
-    if (!form) return;
+  // ---------------------------------------------------------------- identite du personnage
+  (() => {
     const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
     const ORIGINS = ["Côte d'Ivoire", "Sénégal", "Mali", "Burkina Faso", "Guinée", "Cameroun", "Bénin", "Togo", "Niger", "Gabon", "Congo", "RD Congo",
-        "Ghana", "Nigeria", "Maroc", "Algérie", "Tunisie", "France", "Belgique", "Suisse", "Canada", "Haïti", "États-Unis", "Autre"];
-    const day = document.getElementById("idDay"), month = document.getElementById("idMonth"), year = document.getElementById("idYear");
-    const origin = document.getElementById("idOrigin"), other = document.getElementById("idOther"), otherWrap = document.getElementById("idOtherWrap");
+      "Ghana", "Nigeria", "Maroc", "Algérie", "Tunisie", "France", "Belgique", "Suisse", "Canada", "Haïti", "États-Unis", "Autre"];
+    const day = $("idDay"), month = $("idMonth"), year = $("idYear"), origin = $("idOrigin"), other = $("idOther"), otherWrap = $("idOtherWrap");
     let gender = -1;
     const opt = (sel, v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
     opt(day, "", "Jour"); for (let d = 1; d <= 31; d++) opt(day, d, d);
     opt(month, "", "Mois"); MONTHS.forEach((m, i) => opt(month, i + 1, m));
     opt(year, "", "Année"); for (let y = 2008; y >= 1940; y--) opt(year, y, y);
     opt(origin, "", "Choisis ton origine"); ORIGINS.forEach((o) => opt(origin, o, o));
-    origin.addEventListener("change", () => otherWrap.classList.toggle("hidden-field", origin.value !== "Autre"));
-    document.querySelectorAll(".id-gender-btn").forEach((b) => b.addEventListener("click", () => {
-        gender = Number(b.dataset.gender);
-        document.querySelectorAll(".id-gender-btn").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", String(x === b)); });
+    origin.addEventListener("change", () => { otherWrap.hidden = origin.value !== "Autre"; });
+    document.querySelectorAll(".cw-gender-btn").forEach((b) => b.addEventListener("click", () => {
+      gender = Number(b.dataset.gender);
+      document.querySelectorAll(".cw-gender-btn").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", String(x === b)); });
     }));
-    const ascii = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z -]/g, "").trim();
-    const say = (m, t) => { try { (window.RevoltAuth && window.RevoltAuth.notify) ? window.RevoltAuth.notify(m, t) : alert(m); } catch (_) {} };
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (gender !== 0 && gender !== 1) return say("Choisis Homme ou Femme.", "error");
-        if (!day.value || !month.value || !year.value) return say("Indique ta date de naissance.", "error");
-        const dim = new Date(Number(year.value), Number(month.value), 0).getDate();
-        if (Number(day.value) > dim) return say("Cette date n'existe pas.", "error");
-        let o = origin.value === "Autre" ? ascii(other.value) : ascii(origin.value);
-        if (o.length < 2) return say("Indique ton origine.", "error");
-        const birth = String(day.value).padStart(2, "0") + "/" + String(month.value).padStart(2, "0") + "/" + year.value;
-        try {
-            if (window.SampAuth && typeof window.SampAuth.action === "function") {
-                window.SampAuth.action("identity", JSON.stringify({ birth, gender, origin: o.replace(/ /g, "_").slice(0, 22) }));
-            }
-        } catch (_) {}
-        say("Création du personnage…", "info");
+    const ascii = (v) => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z -]/g, "").trim();
+    $("identityForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (gender !== 0 && gender !== 1) return notify("Choisis Homme ou Femme.", "error");
+      if (!day.value || !month.value || !year.value) return notify("Indique ta date de naissance.", "error");
+      const dim = new Date(Number(year.value), Number(month.value), 0).getDate();
+      if (Number(day.value) > dim) return notify("Cette date n'existe pas.", "error");
+      const o = origin.value === "Autre" ? ascii(other.value) : ascii(origin.value);
+      if (o.length < 2) return notify("Indique ton origine.", "error");
+      const birth = String(day.value).padStart(2, "0") + "/" + String(month.value).padStart(2, "0") + "/" + year.value;
+      setBusy(true);
+      emitToGame("identity", { birth, gender, origin: o.replace(/ /g, "_").slice(0, 22) });
     });
-    window.CwIdentity = {
-        open() {
-            const center = document.querySelector(".auth-center");
-            if (center) center.classList.add("identity-mode");
-            document.querySelectorAll(".auth-screen").forEach((s) => s.classList.toggle("active", s.id === "screen-identity"));
-        }
-    };
+    window.CwIdentity = { open() { showScreen("identity"); } };
+  })();
+
+  // ---------------------------------------------------------------- memoire des identifiants
+  const STORAGE_USER = "revolt_auth_username";
+  const STORAGE_PASS = "revolt_auth_password";
+  function setRemembered(username, password) {
+    if (!lockedName) $("loginUsername").value = username || "";
+    $("loginPassword").value = password || "";
+    $("rememberConnexion").checked = !!(username || password);
+  }
+  function loadRemembered() {
+    try {
+      const u = localStorage.getItem(STORAGE_USER) || "", p = localStorage.getItem(STORAGE_PASS) || "";
+      if (!u && !p) return;
+      if (lockedName && u && u.toLowerCase() !== lockedName.toLowerCase()) return;   // autre compte
+      setRemembered(u, p);
+    } catch (_) {}
+  }
+  function saveRemembered(u, p) { try { localStorage.setItem(STORAGE_USER, u || ""); localStorage.setItem(STORAGE_PASS, p || ""); } catch (_) {} }
+  function clearRemembered() { try { localStorage.removeItem(STORAGE_USER); localStorage.removeItem(STORAGE_PASS); } catch (_) {} }
+
+  // ---------------------------------------------------------------- reponses du serveur
+  function handleResponse(raw) {
+    let r = raw;
+    try { if (typeof raw === "string") r = JSON.parse(raw); } catch (_) { setBusy(false); return; }
+    if (!r || typeof r !== "object") return;
+    setBusy(false);
+    const map = { success: "success", danger: "error", error: "error", warning: "warning", info: "info" };
+    const type = map[String(r.type || "info").toLowerCase()] || "info";
+    if (r.promo) showPromo(r.promo);
+    if (r.message) notify(r.message, type, { title: r.title });
+    if (r.screen) showScreen(r.screen);
+    const pending = window.__cwPending;
+    if (type === "success" && r.close && pending) {
+      if (pending.remember) saveRemembered(pending.username, pending.password); else clearRemembered();
+      window.__cwPending = null;
+    }
+    if (type === "success" && r.screen === "login") {
+      const n = $("registerUsername").value.trim();
+      if (n) $("loginUsername").value = n;
+      $("loginPassword").value = "";
+      $("loginPassword").focus();
+    }
+  }
+
+  // ---------------------------------------------------------------- musique (pistes de l'ecran de chargement)
+  const TRACKS = [
+    { src: "../loading/music/track1.mp3", title: "SPRINTER · Central Cee x Dave" },
+    { src: "../loading/music/track2.mp3", title: "PILIER · Ninho" },
+    { src: "../loading/music/track3.mp3", title: "PACMAN DE PANICAT · MC Ryan SP" },
+    { src: "../loading/music/track4.mp3", title: "EU PREFIRO A RUA · Pacman de Panicat" },
+    { src: "../loading/music/track5.mp3", title: "BASE AUTOMOTIVA · Pacman de Panicat" },
+    { src: "../loading/music/track6.mp3", title: "MERIDIAN · Tiakola x Dave" }
+  ];
+  const audio = new Audio();
+  audio.preload = "auto";
+  let trackIndex = Math.floor(Math.random() * TRACKS.length), musicStopped = false, musicErrors = 0;
+  const icon = $("musicIcon"), vol = $("musicVolume");
+  const ICON_PAUSE = "M7 5h4v14H7zM13 5h4v14h-4z", ICON_PLAY = "M8 5v14l11-7z";
+  function loadTrack(i) { trackIndex = (i + TRACKS.length) % TRACKS.length; audio.src = TRACKS[trackIndex].src; $("musicTitle").textContent = TRACKS[trackIndex].title; }
+  function play() { if (musicStopped) return; const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+  function setVol(v) { v = Math.max(0, Math.min(100, Number(v) || 0)); audio.volume = v / 100; vol.style.setProperty("--v", v + "%"); }
+  audio.addEventListener("play", () => icon.setAttribute("d", ICON_PAUSE));
+  audio.addEventListener("pause", () => icon.setAttribute("d", ICON_PLAY));
+  audio.addEventListener("playing", () => { musicErrors = 0; });
+  audio.addEventListener("ended", () => { loadTrack(trackIndex + 1); play(); });
+  audio.addEventListener("error", () => { if (musicStopped || ++musicErrors > TRACKS.length) return; setTimeout(() => { loadTrack(trackIndex + 1); play(); }, 300); });
+  $("musicToggle").addEventListener("click", () => { if (audio.paused) play(); else audio.pause(); });
+  $("musicNext").addEventListener("click", () => { loadTrack(trackIndex + 1); play(); });
+  $("musicPrev").addEventListener("click", () => { if (audio.currentTime > 3) { audio.currentTime = 0; return; } loadTrack(trackIndex - 1); play(); });
+  vol.addEventListener("input", () => setVol(vol.value));
+  try { const saved = localStorage.getItem("cw_login_volume"); if (saved !== null) vol.value = saved; } catch (_) {}
+  vol.addEventListener("change", () => { try { localStorage.setItem("cw_login_volume", vol.value); } catch (_) {} });
+  setVol(vol.value);
+  icon.setAttribute("d", ICON_PLAY);
+  loadTrack(trackIndex);
+  play();
+  ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, (e) => {
+    if (e.target && e.target.closest && e.target.closest(".cw-player")) return;
+    if (audio.paused && !musicStopped) play();
+  }, { capture: true, once: true }));
+  function stopMusic() { musicStopped = true; try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (_) {} }
+
+  // ---------------------------------------------------------------- API appelee par le jeu
+  window.DXAuth = {
+    handleResponse,
+    showConnexion() { showScreen("login"); loadRemembered(); },
+    startMusic() { musicStopped = false; if (!audio.src) loadTrack(trackIndex); play(); },
+    stopMusic,
+    forceCloseFromGame: stopMusic,
+    setRememberedConnexion: setRemembered,
+    clearRememberedConnexion: clearRemembered,
+    openFromNative(raw) {
+      let d = raw;
+      try { if (typeof raw === "string") d = JSON.parse(raw || "{}"); } catch (_) { d = {}; }
+      d = d || {};
+      const name = String(d.name || "").trim();
+      if (NAME_RE.test(name)) lockName(name);
+      setBusy(false);
+      if (d.screen === "identity") { showScreen("identity"); return; }
+      showScreen(d.screen === "register" || d.screen === "recover" ? d.screen : "login");
+      loadRemembered();
+      if (d.screen === "register") {
+        const nm = name.replace(/_/g, " ");
+        notify(L("Bienvenue " + nm + " ! Crée ton compte, et si tu as un code promo, entre-le pour recevoir tes cadeaux.",
+          "Welcome " + nm + "! Create your account, and if you have a promo code, enter it to get your gifts.",
+          "Bem-vindo " + nm + "! Crie sua conta e, se tiver um código promocional, digite para ganhar seus presentes."),
+          "info", { title: L("Nouveau à Crestwood", "New to Crestwood", "Novo em Crestwood"), duration: 8000 });
+      }
+    }
+  };
+  window.RevoltAuth = {
+    notify,
+    openScreen(s) { if (s === "login" || s === "register" || s === "recover") showScreen(s); },
+    setRememberedConnexion: setRemembered,
+    clearFields() { document.querySelectorAll(".cw-screen input").forEach((i) => { if (i.readOnly) return; if (i.type === "checkbox") i.checked = false; else i.value = ""; }); }
+  };
+
+  loadRemembered();
+  const ready = () => { try { if (window.SampAuth && typeof window.SampAuth.ready === "function") window.SampAuth.ready(); } catch (_) {} };
+  if (document.readyState === "complete") ready(); else window.addEventListener("load", ready);
+
+  // apercu dans un navigateur (sans le jeu)
+  if (!window.SampAuth && /[?&]preview=/.test(location.search)) {
+    const mode = (location.search.match(/preview=([a-z]+)/) || [])[1];
+    window.DXAuth.openFromNative({ screen: mode === "identity" ? "identity" : (mode === "register" ? "register" : "login"), name: "Anzo_Smith" });
+    if (mode === "register") showPromo({ ok: 1, code: "ANZO", pack: "Medium", veh: "Sabre", days: 12, money: 500000 });
+  }
 })();

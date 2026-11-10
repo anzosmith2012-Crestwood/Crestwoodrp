@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-th="grey" data-flat>
+<html lang="fr" data-th="grey" data-flat data-sg>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -9,7 +9,7 @@
   La camera du jeu est deja zoomee sur le visage du PNJ (serveur) : la page est transparente,
   on ajoute seulement des bandes cinema et la bulle de dialogue en bas.
   Serveur -> page : NpcApp.open(json)   (dialogue "@npc" 9710, SAMP.java)
-      {"name":"Kevin","role":"Location de BMX","text":"...","choices":[{"id":"rent","label":"Louer un BMX","sub":"150 FCFA"},{"id":"cancel","label":"Annuler"}]}
+      {"name":"Kevin","role":"Location de BMX","text":"...","choices":[{"id":"rent","label":"Louer un BMX","sub":"150 $"},{"id":"cancel","label":"Annuler"}]}
   Page -> serveur : SampNpc.choose(id) -> /npcact <id>   ;   SampNpc.close() -> /npcact close
 -->
 <style>
@@ -63,6 +63,7 @@ body.on .box{transform:translate(-50%,0);opacity:1}
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
   <div class="bar top"></div>
@@ -151,7 +152,7 @@ body.on .box{transform:translate(-50%,0);opacity:1}
 
   // apercu dans un navigateur (sans le jeu)
   if (!window.SampNpc) {
-    window.NpcApp.open({ name: 'Kevin', role: 'Location de BMX', text: "Salut Anzo ! Bienvenue a Crestwood. La ville est grande : avec un BMX tu iras plus vite a la mairie et au bureau de l'emploi. Je t'en loue un ?", choices: [{ id: 'rent', label: 'Louer un BMX', sub: '150 FCFA' }, { id: 'cancel', label: 'Annuler' }] });
+    window.NpcApp.open({ name: 'Kevin', role: 'Location de BMX', text: "Salut Anzo ! Bienvenue a Crestwood. La ville est grande : avec un BMX tu iras plus vite a la mairie et au bureau de l'emploi. Je t'en loue un ?", choices: [{ id: 'rent', label: 'Louer un BMX', sub: '150 $' }, { id: 'cancel', label: 'Annuler' }] });
     native.choose = function (id) { console.log('choose', id); };
   }
 })();

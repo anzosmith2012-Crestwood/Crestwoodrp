@@ -216,7 +216,7 @@ public class NativeGaragePanel extends FrameLayout {
         return (v < 0 ? "-" : "") + b;
     }
 
-    private String money(int v) { return num(v) + " FCFA"; }
+    private String money(int v) { return num(v) + " $"; }
 
     private int outCount() {
         int n = 0;
@@ -414,7 +414,7 @@ public class NativeGaragePanel extends FrameLayout {
         TextView l = CwUi.eyebrow(c, label);
         l.setTextSize(8f);
         box.addView(l);
-        TextView v = CwUi.text(c, "0 FCFA", 12.5f, CwUi.TEXT, CwUi.black(c));
+        TextView v = CwUi.text(c, "0 $", 12.5f, CwUi.TEXT, CwUi.black(c));
         box.addView(v, lpm(-2, -2, 0, 2, 0, 0));
         v.setTag(box);
         return v;
@@ -684,7 +684,7 @@ public class NativeGaragePanel extends FrameLayout {
         service(c, "Entretien", v.w > 0 ? "Vidange, filtres, freins · usure " + v.w + " %" : "Entretien à jour",
                 v.w > 0 ? money(feeSvb + v.w * feeSvw) : null, "ENTRETIEN", workshop && v.w > 0 && v.im == 0, () -> send("service " + v.id));
         int liters = 100 - v.fu;
-        service(c, "Plein d'essence", liters > 0 ? liters + " L à remettre · " + feeFl + " FCFA / L" : "Réservoir plein",
+        service(c, "Plein d'essence", liters > 0 ? liters + " L à remettre · " + feeFl + " $ / L" : "Réservoir plein",
                 liters > 0 ? money(liters * feeFl) : null, "FAIRE LE PLEIN", workshop && liters > 0 && v.im == 0, () -> send("refuel " + v.id));
         if (v.im > 0) {
             section(c, "Fourrière");
@@ -789,7 +789,7 @@ public class NativeGaragePanel extends FrameLayout {
         final EditText buyer = input(c, "", "ID", 4, false);
         buyer.setInputType(InputType.TYPE_CLASS_NUMBER);
         r.addView(buyer, lp(0, dp(38), 0.35f));
-        final EditText price = input(c, "", "Prix en FCFA", 9, false);
+        final EditText price = input(c, "", "Prix en dollars", 9, false);
         price.setInputType(InputType.TYPE_CLASS_NUMBER);
         LinearLayout.LayoutParams pp = lp(0, dp(38), 0.65f);
         pp.leftMargin = dp(6);

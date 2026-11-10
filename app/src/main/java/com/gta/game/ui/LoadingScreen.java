@@ -41,6 +41,21 @@ public class LoadingScreen {
         // sans ca la WebView peint un fond BLANC tant que la page n'est pas affichee (l'"ecran blanc" du 32 bits)
         loadingWebView.setBackgroundColor(0xFF050506);
         loadingWebView.setWebViewClient(new WebViewClient() {
+            // [v19] moteur de rendu perdu (memoire) : sans ce "return true", Android ferme toute l'application
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                android.util.Log.e("LoadingScreen", "[webview] moteur de rendu perdu : ecran de chargement retire");
+                runOnUiThread(() -> {
+                    try {
+                        android.view.ViewGroup parent = (android.view.ViewGroup) view.getParent();
+                        if (parent != null) parent.removeView(view);
+                        view.destroy();
+                    } catch (Throwable ignored) { }
+                    if (loadingWebView == view) loadingWebView = null;
+                    if (handler != null) handler.removeCallbacksAndMessages(null);
+                    if (mainLayout != null) mainLayout.setVisibility(View.GONE);
+                });
+                return true;
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 // La data peut etre deja prete avant la fin du chargement de la page : on remet l'etat "connexion".
                 if (completed) evaluate("window.LoadingBridge&&LoadingBridge.connecting()");
@@ -111,11 +126,13 @@ public class LoadingScreen {
                 mainLayout.setVisibility(View.GONE);
                 mainLayout.setAlpha(1f);
             }
+            // [v19] libere la page (images du diaporama + musique) pendant le jeu : show() la recharge
+            if (loadingWebView != null) loadingWebView.loadUrl("about:blank");
         }).start();
     }
 
     public void show() {
-        if (mainLayout == null) return;
+        if (mainLayout == null || loadingWebView == null) return;
         if (hiding) { // un fondu est en cours : on l'annule et on reste affiche
             mainLayout.animate().cancel();
             hiding = false;

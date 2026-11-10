@@ -128,7 +128,7 @@
   function secTaxi(m) {
     sec(m, "Compteur");
     const box = el("div", "meter");
-    box.innerHTML = '<div><div class="note">Tarif</div><div class="big">' + fmt(S.fare) + ' <small style="font-size:12px;color:var(--muted)">FCFA/km</small></div></div>';
+    box.innerHTML = '<div><div class="note">Tarif</div><div class="big">' + fmt(S.fare) + ' <small style="font-size:12px;color:var(--muted)">$/km</small></div></div>';
     const a = el("div", "inline");
     a.appendChild(btn("−", "ghost", () => send("fare", Math.max(20, (S.fare || 100) - 10))));
     a.appendChild(btn("+", "ghost", () => send("fare", Math.min(1000, (S.fare || 100) + 10))));
@@ -139,7 +139,7 @@
     sec(m, "Passagers", (S.pass || []).length + "");
     const l = el("div", "list"); m.appendChild(l);
     if (!(S.pass || []).length) empty(l, "Aucun passager au compteur.");
-    (S.pass || []).forEach(([id, n, meters, cost]) => row(l, n, (meters / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km · " + fmt(cost) + " FCFA", []));
+    (S.pass || []).forEach(([id, n, meters, cost]) => row(l, n, (meters / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km · " + fmt(cost) + " $", []));
     const c = el("div", "chips"); m.appendChild(c);
     c.appendChild(btn("Appels taxi", "red", () => send("go", "sos")));
   }
@@ -165,7 +165,7 @@
     const cur = isCar ? "car" : "item";
     if (sel[cur] < 0) sel[cur] = 0;
     catalog.forEach((it, i) => {
-      const b = el("button", "item" + (sel[cur] === i ? " on" : ""), "<b>" + esc(it[0]) + "</b><small>" + esc(isCar ? it[2] : "+" + it[2] + " % de vie") + '</small><span class="p">' + fmt(it[1]) + " FCFA</span>"); b.type = "button";
+      const b = el("button", "item" + (sel[cur] === i ? " on" : ""), "<b>" + esc(it[0]) + "</b><small>" + esc(isCar ? it[2] : "+" + it[2] + " % de vie") + '</small><span class="p">' + fmt(it[1]) + " $</span>"); b.type = "button";
       b.addEventListener("click", () => { sel[cur] = i; render(); });
       g.appendChild(b);
     });
@@ -173,7 +173,7 @@
     buyersChips(m, S.buyers || []);
     const c = el("div", "chips"); c.style.marginTop = "6px"; m.appendChild(c);
     const it = catalog[sel[cur]];
-    c.appendChild(btn("Proposer " + it[0] + " · " + fmt(it[1]) + " FCFA", "gold", () => send("offer", sel.buyer + " " + sel[cur]), !(S.buyers || []).length));
+    c.appendChild(btn("Proposer " + it[0] + " · " + fmt(it[1]) + " $", "gold", () => send("offer", sel.buyer + " " + sel[cur]), !(S.buyers || []).length));
     m.appendChild(el("div", "note", isCar ? "Le client accepte et paie : le véhicule lui est livré (jusqu'à sa déconnexion). 90 % vont au coffre, 10 % pour toi." : "Le client accepte et paie : il mange et regagne de la vie. 90 % vont au coffre, 10 % pour toi."));
   }
 
@@ -190,7 +190,7 @@
     sec(m, "Marché noir");
     const g = el("div", "grid"); m.appendChild(g);
     BLACK.filter((b) => b[3] === t).forEach(([idx, n, p]) => {
-      const b = el("button", "item", "<b>" + esc(n) + '</b><span class="p">' + fmt(p) + " FCFA</span>"); b.type = "button";
+      const b = el("button", "item", "<b>" + esc(n) + '</b><span class="p">' + fmt(p) + " $</span>"); b.type = "button";
       b.addEventListener("click", () => send("buy", idx));
       g.appendChild(b);
     });
@@ -218,7 +218,7 @@
       sec(m, "Contrats ouverts", list.length + "");
       const l = el("div", "list"); m.appendChild(l);
       if (!list.length) empty(l, "Aucun contrat pour le moment.");
-      list.forEach(([id, target, giver, price, taker, mineTaken]) => row(l, target, fmt(price) + " FCFA · " + (taker ? "pris par " + esc(taker) : "libre"),
+      list.forEach(([id, target, giver, price, taker, mineTaken]) => row(l, target, fmt(price) + " $ · " + (taker ? "pris par " + esc(taker) : "libre"),
         [btn(mineTaken ? "Abandonner" : "Accepter", mineTaken ? "ghost" : "gold", () => send("ctake", id), !!taker && !mineTaken)]));
       return;
     }
@@ -226,19 +226,19 @@
     m.appendChild(el("div", "note", "La prime est bloquée sur ta banque. Un tueur à gages la touche s'il élimine la cible ; tu peux annuler tant que personne ne l'a pris."));
     const w = el("div", "inline");
     const fid = el("input", "field"); fid.placeholder = "ID de la cible"; fid.inputMode = "numeric"; fid.maxLength = 3; fid.style.maxWidth = "130px";
-    const fp = el("input", "field"); fp.placeholder = "Prime (FCFA)"; fp.inputMode = "numeric"; fp.maxLength = 7;
+    const fp = el("input", "field"); fp.placeholder = "Prime ($)"; fp.inputMode = "numeric"; fp.maxLength = 7;
     w.appendChild(fid); w.appendChild(fp);
     w.appendChild(btn("Placer", "red", () => {
       const id = parseInt(fid.value, 10), p = parseInt(fp.value, 10);
       if (!(id >= 0)) { toast("Indique l'ID de la cible.", false); return; }
-      if (!(p >= 1000 && p <= 1000000)) { toast("Prime entre 1 000 et 1 000 000 FCFA.", false); return; }
+      if (!(p >= 1000 && p <= 1000000)) { toast("Prime entre 1 000 et 1 000 000 $.", false); return; }
       send("contract", id + " " + p);
     }));
     m.appendChild(w);
     if (list.length) {
       sec(m, "Mes contrats", list.length + "");
       const l = el("div", "list"); m.appendChild(l);
-      list.forEach(([id, target, giver, price, taker]) => row(l, target, fmt(price) + " FCFA · " + (taker ? "pris par un tueur" : "en attente"), [btn("Annuler", "ghost", () => send("ccancel", id), !!taker)]));
+      list.forEach(([id, target, giver, price, taker]) => row(l, target, fmt(price) + " $ · " + (taker ? "pris par un tueur" : "en attente"), [btn("Annuler", "ghost", () => send("ccancel", id), !!taker)]));
     }
   }
 
@@ -251,7 +251,7 @@
     team.forEach(([id, n, d, duty]) => row(l, n, (duty ? '<span class="st ok">En service</span> ' : '<span class="st info">Hors service</span> ') + d + " m", [btn("GPS", "ghost", () => send("gps", id))]));
     sec(col, "Radio de faction");
     inputSend(col, "Message radio…", "radio", "Envoyer", 100);
-    if (Number(S.fund) >= 0) col.appendChild(el("div", "note", "Coffre de la faction : <b style='color:var(--gold)'>" + fmt(S.fund) + " FCFA</b>"));
+    if (Number(S.fund) >= 0) col.appendChild(el("div", "note", "Coffre de la faction : <b style='color:var(--gold)'>" + fmt(S.fund) + " $</b>"));
   }
 
   /* ---------- rendu ---------- */
@@ -267,14 +267,14 @@
     v.innerHTML = "";
     const card = el("div", "glass offer");
     card.innerHTML = '<div class="badge"><svg><use href="#' + t[3] + '"/></svg></div><h2>' + esc(nm(S.from)) + " te propose</h2><p>" + esc(S.what) +
-      (kind === 2 ? " · véhicule livré devant toi" : " · repas") + '</p><div class="price">' + fmt(S.price) + ' FCFA</div><div class="ttl" id="ttl"></div>';
+      (kind === 2 ? " · véhicule livré devant toi" : " · repas") + '</p><div class="price">' + fmt(S.price) + ' $</div><div class="ttl" id="ttl"></div>';
     const r = el("div", "row2");
     const no = el("button", "chip-btn danger", '<span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span>Refuser'); no.type = "button";
     const yes = el("button", "chip-btn gold", '<span class="ico"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>Accepter et payer'); yes.type = "button";
     no.addEventListener("click", () => send("refuse"));
     yes.addEventListener("click", () => { yes.disabled = true; send("accept"); setTimeout(() => { yes.disabled = false; }, 900); });
     r.appendChild(no); r.appendChild(yes); card.appendChild(r);
-    card.appendChild(el("p", "foot", "Liquide " + fmt(S.cash) + " FCFA · banque " + fmt(S.bank) + " FCFA (le liquide est utilisé en premier)"));
+    card.appendChild(el("p", "foot", "Liquide " + fmt(S.cash) + " $ · banque " + fmt(S.bank) + " $ (le liquide est utilisé en premier)"));
     v.appendChild(card);
     let ttl = Number(S.ttl) || 0;
     const tick = () => { const e = $("ttl"); if (e) e.textContent = ttl > 0 ? "Offre valable " + ttl + " s" : "Offre expirée"; };
@@ -285,7 +285,7 @@
   function render() {
     if (!S) return;
     $("app").hidden = false;
-    $("cash").textContent = fmt(S.cash) + " FCFA";
+    $("cash").textContent = fmt(S.cash) + " $";
     if (S.v === "offer") { renderOffer(); return; }
     clearInterval(renderOffer.timer);
     const t = Number(S.t) || 0, T = TYPES[t] || TYPES[0];

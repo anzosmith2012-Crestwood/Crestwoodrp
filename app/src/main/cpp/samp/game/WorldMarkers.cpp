@@ -6,6 +6,7 @@
 #include "gui/gui.h"
 #include "WorldMarkers.h"
 #include "gui/CharacterCreator.h"
+#include "World.h"
 
 #include <chrono>
 #include <cmath>
@@ -289,6 +290,228 @@ namespace
 
 }
 
+
+// ======================================================================
+//  [v20] GPS 3D : chevrons au sol + balise d'arrivee
+// ======================================================================
+namespace
+{
+    std::mutex         s_gpsMutex;
+    bool               s_gpsOn = false;
+    float              s_gpsTx = 0.0f, s_gpsTy = 0.0f, s_gpsTz = -10000.0f;
+    std::vector<float> s_gpsPts;        // x0,y0,x1,y1,...
+    uint32_t           s_gpsVersion = 0;
+
+    // copie du thread du jeu (pas de verrou pendant le dessin)
+    uint32_t           g_ver = 0xFFFFFFFFu;
+    std::vector<float> g_pts;
+    std::vector<float> g_z;             // hauteur du sol par point (NAN = pas encore calcule)
+    float              g_tx = 0, g_ty = 0, g_tz = -10000.0f, g_tzFound = -10000.0f;
+    bool               g_on = false;
+    int                g_idx = -1;
+
+    bool PlayerPos(CVector& out)
+    {
+        if (!pGame) return false;
+        CPlayerPed* ped = pGame->FindPlayerPed();
+        if (!ped || !ped->m_pPed) return false;
+        out = ped->m_pPed->GetPosition();
+        return true;
+    }
+
+    float GroundAt(float x, float y, float fallback)
+    {
+        const float z = CWorld::FindGroundZForCoord(x, y);
+        if (!(z > -100.0f && z < 1500.0f) || std::fabs(z) < 0.001f) return fallback;   // zone pas encore chargee
+        return z;
+    }
+
+    void FormatDist(float m, char* out, size_t n)
+    {
+        if (m < 1000.0f) snprintf(out, n, "%d m", (int)(m / 5.0f + 0.5f) * 5);
+        else snprintf(out, n, "%.1f km", m / 1000.0f);
+    }
+}
+
+void WorldMarkers::SetGps(const char* data)
+{
+    std::lock_guard<std::mutex> lock(s_gpsMutex);
+    s_gpsVersion++;
+    s_gpsPts.clear();
+    s_gpsOn = false;
+    if (!data || !data[0]) return;
+    std::string all(data);
+    size_t pos = 0;
+    bool first = true;
+    while (pos < all.size() && s_gpsPts.size() < 4000)
+    {
+        size_t end = all.find(';', pos);
+        if (end == std::string::npos) end = all.size();
+        const std::string item = all.substr(pos, end - pos);
+        pos = end + 1;
+        float a = 0, b = 0, z = -10000.0f;
+        const int n = sscanf(item.c_str(), "%f,%f,%f", &a, &b, &z);
+        if (n < 2) continue;
+        if (first) { s_gpsTx = a; s_gpsTy = b; s_gpsTz = (n >= 3) ? z : -10000.0f; first = false; s_gpsOn = true; continue; }
+        s_gpsPts.push_back(a);
+        s_gpsPts.push_back(b);
+    }
+}
+
+static void RenderGps(ImGuiRenderer* renderer)
+{
+    {
+        std::lock_guard<std::mutex> lock(s_gpsMutex);
+        if (s_gpsVersion != g_ver)
+        {
+            g_ver = s_gpsVersion;
+            g_on = s_gpsOn;
+            g_pts = s_gpsPts;
+            g_z.assign(g_pts.size() / 2, NAN);
+            g_tx = s_gpsTx; g_ty = s_gpsTy; g_tz = s_gpsTz; g_tzFound = -10000.0f;
+            g_idx = -1;
+        }
+    }
+    if (!g_on || !pGame) return;
+    ImDrawList* dl = ImGui::GetBackgroundDrawList();
+    if (!dl) return;
+    CVector me;
+    if (!PlayerPos(me)) return;
+    const float t = NowSec();
+    const float fs = UISettings::fontSize();
+
+    // ---- chevrons au sol sur l'itineraire, devant le joueur ----
+    const int n = (int)(g_pts.size() / 2);
+    if (n >= 2)
+    {
+        // point du trace le plus proche du joueur (recherche locale apres la premiere fois)
+        int from = 0, to = n - 1;
+        if (g_idx >= 0) { from = std::max(0, g_idx - 6); to = std::min(n - 1, g_idx + 60); }
+        float best = 1e12f;
+        int bi = g_idx < 0 ? 0 : g_idx;
+        for (int i = from; i <= to; i++)
+        {
+            const float dx = g_pts[i * 2] - me.x, dy = g_pts[i * 2 + 1] - me.y;
+            const float d = dx * dx + dy * dy;
+            if (d < best) { best = d; bi = i; }
+        }
+        g_idx = bi;
+        int newZ = 0;
+        auto zAt = [&](int i) -> float {
+            float& z = g_z[(size_t)i];
+            if (std::isnan(z))
+            {
+                const float dx = g_pts[i * 2] - me.x, dy = g_pts[i * 2 + 1] - me.y;
+                if (newZ < 6 && dx * dx + dy * dy < 140.0f * 140.0f) { z = GroundAt(g_pts[i * 2], g_pts[i * 2 + 1], NAN); newZ++; }
+                if (std::isnan(z)) return me.z - 0.9f;
+            }
+            return z;
+        };
+        constexpr float kStep = 7.5f, kAhead = 85.0f, kSkip = 5.0f;
+        float walked = 0.0f, nextAt = kSkip;
+        float cx = me.x, cy = me.y;
+        for (int i = bi + 1; i < n && walked < kAhead; i++)
+        {
+            const float ax = (i == bi + 1) ? cx : g_pts[(i - 1) * 2], ay = (i == bi + 1) ? cy : g_pts[(i - 1) * 2 + 1];
+            const float bx = g_pts[i * 2], by = g_pts[i * 2 + 1];
+            const float sx = bx - ax, sy = by - ay;
+            const float len = std::sqrt(sx * sx + sy * sy);
+            if (len < 0.01f) continue;
+            const float ux = sx / len, uy = sy / len, nx = -uy, ny = ux;
+            const float za = (i == bi + 1) ? zAt(bi) : zAt(i - 1), zb = zAt(i);
+            while (nextAt <= walked + len && walked < kAhead)
+            {
+                const float k = (nextAt - walked) / len;
+                const float px = ax + sx * k, py = ay + sy * k, pz = za + (zb - za) * k + 0.12f;
+                const float fade = 1.0f - std::min(1.0f, nextAt / kAhead) * 0.65f;
+                const float a = fade * (nextAt < kSkip + 4.0f ? (nextAt - kSkip) / 4.0f : 1.0f);
+                // chevron "V" pointe vers l'avant : deux bras (quads convexes), contour sombre puis bleu
+                const float L = 0.75f, W = 1.05f, T = 0.32f;
+                CVector q[6];
+                auto P = [&](float f, float s) { CVector v; v.x = px + ux * f + nx * s; v.y = py + uy * f + ny * s; v.z = pz; return v; };
+                q[0] = P(-L, -W); q[1] = P(L, 0.0f); q[2] = P(-L, W);
+                q[3] = P(-L + T * 1.4f, -W); q[4] = P(L - T * 1.6f, 0.0f); q[5] = P(-L + T * 1.4f, W);
+                ImVec2 s2[6];
+                bool ok = true;
+                float dd;
+                for (int j = 0; j < 6 && ok; j++) ok = ToScreen(q[j].x, q[j].y, q[j].z, s2[j], dd);
+                if (ok)
+                {
+                    const ImU32 blue = Col(59, 130, 255, 0.92f * a), edge = Col(10, 20, 45, 0.55f * a);
+                    dl->AddQuadFilled(s2[0], s2[1], s2[4], s2[3], blue);
+                    dl->AddQuadFilled(s2[4], s2[1], s2[2], s2[5], blue);
+                    const ImVec2 outline[6] = { s2[0], s2[1], s2[2], s2[5], s2[4], s2[3] };
+                    dl->AddPolyline(outline, 6, edge, true, std::max(1.0f, fs * 0.06f));
+                }
+                nextAt += kStep;
+            }
+            walked += len;
+        }
+    }
+
+    // ---- balise d'arrivee : colonne de lumiere + epingle + distance ----
+    const float dx = g_tx - me.x, dy = g_ty - me.y;
+    const float dist = std::sqrt(dx * dx + dy * dy);
+    float gz = g_tz;
+    if (gz < -9000.0f)
+    {
+        if (g_tzFound > -9000.0f) gz = g_tzFound;
+        else if (dist < 220.0f) { const float z = GroundAt(g_tx, g_ty, NAN); if (!std::isnan(z)) { g_tzFound = z; gz = z; } }
+        if (gz < -9000.0f) gz = me.z - 1.0f;
+    }
+    ImVec2 base, top, pin, pinUp;
+    float d0, d1, d2, d3;
+    const bool baseOk = ToScreen(g_tx, g_ty, gz, base, d0);
+    const bool topOk = ToScreen(g_tx, g_ty, gz + 28.0f, top, d1);
+    if (baseOk && topOk)
+    {
+        // colonne : segments de plus en plus transparents vers le haut
+        constexpr int K = 10;
+        const float wcol = std::max(2.0f, std::min(fs * 0.5f, 900.0f / std::max(8.0f, d0)));
+        for (int k = 0; k < K; k++)
+        {
+            const float f0 = (float)k / K, f1 = (float)(k + 1) / K;
+            const ImVec2 a(base.x + (top.x - base.x) * f0, base.y + (top.y - base.y) * f0);
+            const ImVec2 b(base.x + (top.x - base.x) * f1, base.y + (top.y - base.y) * f1);
+            dl->AddLine(a, b, Col(59, 130, 255, 0.55f * (1.0f - f0)), wcol);
+        }
+    }
+    const float bob = std::sin(t * 2.2f) * 0.18f;
+    if (ToScreen(g_tx, g_ty, gz + 3.2f + bob, pin, d2) && ToScreen(g_tx, g_ty, gz + 4.2f + bob, pinUp, d3))
+    {
+        const float ppm = std::fabs(pin.y - pinUp.y);
+        const float r = std::max(fs * 0.85f, std::min(fs * 1.9f, ppm * 0.55f));
+        // epingle : pastille bleue (filet blanc interieur facon plaque) + pointe vers le sol
+        dl->AddTriangleFilled(ImVec2(pin.x - r * 0.55f, pin.y + r * 0.55f), ImVec2(pin.x + r * 0.55f, pin.y + r * 0.55f), ImVec2(pin.x, pin.y + r * 1.55f), Col(59, 130, 255, 0.98f));
+        dl->AddCircleFilled(ImVec2(pin.x, pin.y + r * 0.08f), r * 1.08f, Col(0, 0, 0, 0.30f), 32);
+        dl->AddCircleFilled(pin, r, Col(59, 130, 255, 0.98f), 32);
+        dl->AddCircle(pin, r * 0.80f, Col(255, 255, 255, 0.85f), 32, std::max(1.2f, r * 0.08f));
+        // drapeau d'arrivee
+        const float u = r / 10.0f;
+        dl->AddLine(ImVec2(pin.x - 2.6f * u, pin.y - 4.8f * u), ImVec2(pin.x - 2.6f * u, pin.y + 4.8f * u), Col(255, 255, 255, 1.0f), std::max(1.5f, u * 1.2f));
+        const ImVec2 flag[4] = { ImVec2(pin.x - 2.4f * u, pin.y - 4.8f * u), ImVec2(pin.x + 4.2f * u, pin.y - 3.2f * u), ImVec2(pin.x + 4.2f * u, pin.y - 3.2f * u), ImVec2(pin.x - 2.4f * u, pin.y - 0.8f * u) };
+        dl->AddTriangleFilled(flag[0], flag[1], flag[3], Col(255, 255, 255, 1.0f));
+        if (renderer)
+        {
+            char lab[24];
+            FormatDist(dist, lab, sizeof(lab));
+            const float tfs = std::max(fs * 0.85f, r * 0.62f);
+            const ImVec2 ts = renderer->calculateTextSize(std::string(lab), tfs);
+            const ImVec2 p0(pin.x - ts.x * 0.5f - 6.0f, pin.y - r - ts.y - 10.0f), p1(pin.x + ts.x * 0.5f + 6.0f, pin.y - r - 4.0f);
+            dl->AddRectFilled(p0, p1, Col(17, 20, 25, 0.86f), 2.0f);
+            renderer->drawText(ImVec2(p0.x + 6.0f, p0.y + 3.0f), ImColor(238, 241, 245, 255), std::string(lab), false, tfs);
+        }
+    }
+    // anneaux au sol quand on approche
+    if (dist < 70.0f && baseOk)
+    {
+        const float pulse = std::fmod(t * 0.8f, 1.0f);
+        Marker m; m.x = g_tx; m.y = g_ty; m.z = gz;
+        GroundRing(dl, m, 2.2f, Col(59, 130, 255, 0.85f), std::max(2.0f, fs * 0.12f));
+        GroundRing(dl, m, 2.2f + 3.0f * pulse, Col(59, 130, 255, 0.6f * (1.0f - pulse)), std::max(1.5f, fs * 0.08f));
+    }
+}
+
 void WorldMarkers::Set(const char* data)
 {
     std::vector<Marker> next;
@@ -316,6 +539,7 @@ void WorldMarkers::Set(const char* data)
 
 void WorldMarkers::Render(ImGuiRenderer* renderer)
 {
+    if (pGame && !CharacterCreator::IsVisible()) RenderGps(renderer);   // [v20] GPS 3D
     std::vector<Marker> list;
     {
         std::lock_guard<std::mutex> lock(s_mutex);

@@ -34,9 +34,10 @@
   const FOOT_SPAN = 260;      // unités visibles sur la largeur du cadre, à pied
   const VEHICLE_SPAN = 260;   // base en véhicule, + vitesse
   const SPEED_SPAN_GAIN = 1.6;
-  const MIN_FRAME_MS = 24;    // ~40 images / s maximum
-  const ROUTE_COLOR = "#b44dff";        // violet GTA V
-  const ROUTE_EDGE = "rgba(28, 6, 44, 0.9)";
+  const MIN_FRAME_MS = 33;    // [v19] ~30 images / s maximum (moins de travail pour la WebView posee sur le jeu)
+  const ROUTE_COLOR = "#3b82ff";        // [v20] bleu Crestwood (avant : violet GTA V)
+  const ROUTE_EDGE = "rgba(6, 14, 32, 0.92)";
+  const ROUTE_CORE = "rgba(190, 215, 255, 0.95)";
   const OFF_ROUTE = 32;       // unités hors du tracé avant recalcul
   const RECALC_MS = 1500;     // délai mini entre deux recalculs
   const ARRIVED = 30;         // distance d'arrivée (point placé sur la carte)
@@ -56,6 +57,7 @@
   let lastDraw = 0;
   let running = false;
   let dirty = true;
+  let vignette = null;   // [v20] degrade du bord (mis en cache)
 
   // Itinéraire
   let route = null;          // { pts, cum, len }
@@ -146,9 +148,35 @@
         routeIdx = 0;
         routeAt = performance.now();
         trackRoute();
+        sendGpsWorld();
         markDirty();
       }, 0);
     });
+  }
+
+  // [v20] itineraire -> moteur (chevrons 3D au sol + balise d'arrivee) : "tx,ty;x,y;x,y..."
+  let gpsSentKey = "";
+  function sendGpsWorld() {
+    const B = window.AndroidHUD;
+    if (!B || typeof B.setGpsRoute !== "function") return;
+    let data = "";
+    if (waypoint) {
+      const parts = [waypoint.x.toFixed(1) + "," + waypoint.y.toFixed(1)];
+      if (route && !route.straight && route.pts) {
+        const pts = route.pts;
+        let lx = 1e9, ly = 1e9;
+        for (let i = 0; i < pts.length / 2 && parts.length < 3000; i += 1) {
+          const x = pts[i * 2], y = pts[i * 2 + 1];
+          if (Math.hypot(x - lx, y - ly) < 3 && i < pts.length / 2 - 1) continue;   // ~1 point tous les 3 m
+          parts.push(x.toFixed(1) + "," + y.toFixed(1));
+          lx = x; ly = y;
+        }
+      }
+      data = parts.join(";");
+    }
+    if (data === gpsSentKey) return;
+    gpsSentKey = data;
+    try { B.setGpsRoute(data); } catch (_) { /* apercu navigateur */ }
   }
 
   function clearRoute() {
@@ -156,6 +184,7 @@
     routeIdx = 0;
     routeLeft = 0;
     routeProj = null;
+    sendGpsWorld();
     markDirty();
   }
 
@@ -301,10 +330,17 @@
     ctx.strokeStyle = ROUTE_EDGE;
     ctx.lineWidth = 8.5 * dpr * px;
     ctx.stroke();
-    ctx.strokeStyle = route.straight ? "rgba(180, 77, 255, 0.8)" : ROUTE_COLOR;
-    ctx.lineWidth = 5 * dpr * px;
+    ctx.strokeStyle = route.straight ? "rgba(59, 130, 255, 0.8)" : ROUTE_COLOR;
+    ctx.lineWidth = 5.5 * dpr * px;
     if (route.straight) ctx.setLineDash([10 * dpr * px, 7 * dpr * px]);
     ctx.stroke();
+    if (!route.straight) {
+      // filet clair discontinu au centre : on lit le sens du trajet comme une ligne de route
+      ctx.strokeStyle = ROUTE_CORE;
+      ctx.lineWidth = 1.3 * dpr * px;
+      ctx.setLineDash([6 * dpr * px, 9 * dpr * px]);
+      ctx.stroke();
+    }
     ctx.setLineDash([]);
   }
 
@@ -324,18 +360,34 @@
   }
 
   // Repère de destination violet (style GTA V), même en bord de cadre.
+  // [v20] epingle bleue Crestwood (pointe vers le lieu) ; au bord du cadre : pastille simple
   function drawWaypointMarker(x, y, dpr, edge) {
-    const r = (edge ? 5.5 : 6.5) * dpr;
+    const r = (edge ? 5 : 6.5) * dpr;
+    if (!edge) {
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.62, y - r * 0.9);
+      ctx.lineTo(x + r * 0.62, y - r * 0.9);
+      ctx.lineTo(x, y + 0.2 * dpr);
+      ctx.closePath();
+      ctx.fillStyle = ROUTE_COLOR;
+      ctx.fill();
+      y -= r * 1.45;
+    }
     ctx.beginPath();
-    ctx.arc(x, y, r + 2 * dpr, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(20, 4, 32, 0.9)";
+    ctx.arc(x, y, r + 1.6 * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = ROUTE_EDGE;
     ctx.fill();
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fillStyle = ROUTE_COLOR;
     ctx.fill();
+    ctx.lineWidth = 1.1 * dpr;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.38, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 0.7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.3, 0, Math.PI * 2);
     ctx.fillStyle = "#ffffff";
     ctx.fill();
   }
@@ -378,48 +430,57 @@
     ctx.save();
     ctx.translate(half, h / 2);
     ctx.rotate(angle);
-    const arrow = loadImage("radar/blips/arrow.png", icons);
-    if (arrow.ready) {
-      const aw = 14 * dpr;
-      ctx.drawImage(arrow.img, -aw / 2, -aw / 2, aw, aw * arrow.img.naturalHeight / arrow.img.naturalWidth);
-    } else {
-      ctx.fillStyle = "#12dfff";
-      ctx.beginPath();
-      ctx.moveTo(0, -7 * dpr);
-      ctx.lineTo(5 * dpr, 6 * dpr);
-      ctx.lineTo(0, 3 * dpr);
-      ctx.lineTo(-5 * dpr, 6 * dpr);
-      ctx.closePath();
-      ctx.fill();
-    }
+    // [v20] fleche vectorielle nette : blanche, liseré bleu, ombre douce (plus d'image floue)
+    ctx.beginPath();
+    ctx.moveTo(0, -8 * dpr);
+    ctx.lineTo(5.8 * dpr, 6.5 * dpr);
+    ctx.lineTo(0, 3.4 * dpr);
+    ctx.lineTo(-5.8 * dpr, 6.5 * dpr);
+    ctx.closePath();
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 3 * dpr;
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 1.6 * dpr;
+    ctx.strokeStyle = ROUTE_COLOR;
+    ctx.stroke();
     ctx.restore();
 
     // Repère du nord, sur le bord du cercle.
     const t = half - 8 * dpr;
     const nx = -cur.fx * t;
     const ny = -cur.fy * t;
-    ctx.font = "700 " + Math.round(9 * dpr) + "px sans-serif";
+    ctx.beginPath();
+    ctx.arc(half + nx, h / 2 + ny, 6.2 * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(17, 20, 25, 0.92)";
+    ctx.fill();
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.strokeStyle = ROUTE_COLOR;
+    ctx.stroke();
+    ctx.font = "700 " + Math.round(8 * dpr) + "px Montserrat, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.lineWidth = 3 * dpr;
-    ctx.strokeStyle = "rgba(0,0,0,0.75)";
     ctx.fillStyle = "#ffffff";
-    ctx.strokeText("N", half + nx, h / 2 + ny);
-    ctx.fillText("N", half + nx, h / 2 + ny);
+    ctx.fillText("N", half + nx, h / 2 + ny + 0.5 * dpr);
 
     // Distance restante jusqu'à la destination (en bas du cadre).
     if (waypoint && route && window.CrestGPS) {
       const label = window.CrestGPS.formatDistance(routeLeft);
       if (label) {
-        ctx.font = "800 " + Math.round(9.5 * dpr) + "px sans-serif";
-        const tw = ctx.measureText(label).width + 12 * dpr;
+        ctx.font = "700 " + Math.round(9.5 * dpr) + "px Montserrat, sans-serif";
+        const tw = ctx.measureText(label).width + 14 * dpr;
         const th = 15 * dpr;
         const bx = half - tw / 2;
         const by = h - th - 7 * dpr;
-        ctx.fillStyle = "rgba(20, 4, 32, 0.82)";
-        roundRect(bx, by, tw, th, th / 2);
+        ctx.fillStyle = ROUTE_COLOR;
+        roundRect(bx, by, tw, th, 2 * dpr);
         ctx.fill();
-        ctx.fillStyle = "#e7c8ff";
+        ctx.lineWidth = 1 * dpr;
+        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        roundRect(bx + 1.5 * dpr, by + 1.5 * dpr, tw - 3 * dpr, th - 3 * dpr, 1 * dpr);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
         ctx.fillText(label, half, by + th / 2 + 0.5);
       }
     }
@@ -447,6 +508,15 @@
     ctx.fillRect(0, 0, w, h);
     drawTiles(w, h, s);
     drawRoute(s, dpr);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (!vignette || vignette.w !== w) {
+      const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.52);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, "rgba(0,0,0,0.42)");
+      vignette = { w, g };
+    }
+    ctx.fillStyle = vignette.g;
+    ctx.fillRect(0, 0, w, h);
     drawMarkers(w, h, s, dpr);
     frameCounter += 1;
     if (frameCounter % 120 === 0) evictTiles();

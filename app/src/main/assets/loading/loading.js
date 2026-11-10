@@ -1,6 +1,9 @@
 (()=>{
   'use strict';
   const $=id=>document.getElementById(id);
+  const T=s=>(window.CwI18n?window.CwI18n.t(s):s);   // [v20] langue choisie au premier lancement
+  const dlBox=$('dl'),dlDone=$('dlDone'),dlTotal=$('dlTotal'),dlSpeed=$('dlSpeed'),dlEta=$('dlEta'),spark=$('dlSpark');
+  const speedHist=[];
   const card=$('card'),bar=$('bar'),percentEl=$('percent'),bytesEl=$('bytes'),speedEl=$('speed'),etaEl=$('eta');
   const title=$('title'),message=$('message'),stage=$('stage'),status=$('status'),detail=$('detail'),retry=$('retry'),skip=$('skip');
   const track=document.querySelector('.track');
@@ -69,11 +72,13 @@
   const clamp=v=>Math.max(0,Math.min(100,Number(v)||0));
   const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const dec=(v,d)=>v.toFixed(d).replace('.',',');
+  const U=()=>((window.CwI18n&&window.CwI18n.lang!=='fr')?['KB','MB','GB']:['Ko','Mo','Go']);
   const fmtBytes=v=>{
     v=Math.max(0,Number(v)||0);
-    if(v<1048576)return Math.round(v/1024)+' Ko';
-    if(v<1073741824)return dec(v/1048576,1)+' Mo';
-    return dec(v/1073741824,2)+' Go';
+    const u=U();
+    if(v<1048576)return Math.round(v/1024)+' '+u[0];
+    if(v<1073741824)return dec(v/1048576,1)+' '+u[1];
+    return dec(v/1073741824,2)+' '+u[2];
   };
   const fmtTime=s=>{
     s=Math.max(0,Math.round(s));
@@ -134,22 +139,53 @@
 
     stopBusy();
     card.setAttribute('data-state',info.state);
-    stage.textContent=info.stage;
-    title.textContent=info.title;
-    message.textContent=phase||info.title;
+    stage.textContent=T(info.stage);
+    title.textContent=T(info.title);
+    message.textContent=phase?T(phase):T(info.title);
     if(/nouvelle tentative/.test(p)){
-      status.textContent='Connexion instable';
-      detail.textContent='Nouvelle tentative automatique en cours…';
+      status.textContent=T('Connexion instable');
+      detail.textContent=T('Nouvelle tentative automatique en cours…');
     }else{
-      status.textContent=info.status;
-      detail.textContent=info.detail;
+      status.textContent=T(info.status);
+      detail.textContent=T(info.detail);
     }
     setSteps(step,pct>=100);
     setBar(pct);
-    bytesEl.textContent=total>0?fmtBytes(done)+' sur '+fmtBytes(total):'En attente des données…';
-    speedEl.textContent=key==='download'&&smoothSpeed>0?'Vitesse : '+fmtBytes(smoothSpeed)+'/s':'';
-    etaEl.textContent=key==='download'&&smoothSpeed>0&&total>done?'Temps restant : environ '+fmtTime((total-done)/smoothSpeed):'';
+    bytesEl.textContent=total>0?fmtBytes(done)+' / '+fmtBytes(total):T('En attente des données…');
+    speedEl.textContent=key==='download'&&smoothSpeed>0?T('Vitesse')+' : '+fmtBytes(smoothSpeed)+'/s':'';
+    etaEl.textContent=key==='download'&&smoothSpeed>0&&total>done?T('Temps restant')+' : ~'+fmtTime((total-done)/smoothSpeed):'';
+    renderDl(key,done,total);
     retry.hidden=true;
+  }
+
+  // [v20] tableau de telechargement + courbe de vitesse (60 derniers points)
+  function drawSpark(){
+    if(!spark||!spark.getContext)return;
+    const c=spark.getContext('2d'),w=spark.width,h=spark.height;
+    c.clearRect(0,0,w,h);
+    if(speedHist.length<2)return;
+    const max=Math.max.apply(null,speedHist)||1,n=speedHist.length,step=w/(60-1);
+    c.beginPath();
+    speedHist.forEach((v,i)=>{const x=w-(n-1-i)*step,y=h-2-(v/max)*(h-6);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});
+    c.lineWidth=2;c.strokeStyle='#3b82ff';c.stroke();
+    c.lineTo(w,h);c.lineTo(w-(n-1)*step,h);c.closePath();c.fillStyle='rgba(59,130,255,.18)';c.fill();
+  }
+  function renderDl(key,done,total){
+    const on=key==='download'||key==='verify'||key==='install';
+    if(dlBox)dlBox.hidden=!on;
+    document.body.classList.toggle('dl-on',on);
+    if(!on)return;
+    dlDone.textContent=fmtBytes(done);
+    dlTotal.textContent=total>0?'/ '+fmtBytes(total):'\u00a0';
+    if(key==='download'&&smoothSpeed>0){
+      dlSpeed.textContent=fmtBytes(smoothSpeed)+'/s';
+      speedHist.push(smoothSpeed);if(speedHist.length>60)speedHist.shift();
+      dlEta.textContent=total>done?fmtTime((total-done)/smoothSpeed):'—';
+    }else{
+      dlSpeed.textContent='—';
+      dlEta.textContent=key==='download'?'…':'—';
+    }
+    drawSpark();
   }
 
   // Arrête l'animation "connexion" et cache le bouton "Entrer en jeu"
@@ -160,18 +196,19 @@
   }
 
   function connecting(){
+    renderDl('none',0,0);
     card.setAttribute('data-state','idle');
     setSteps(4,true);
-    stage.textContent='Connexion';
-    title.textContent='Connexion au serveur';
-    message.textContent='Chargement de Crestwood Roleplay en cours…';
-    status.textContent='Connexion en cours';
-    detail.textContent='Le jeu s’ouvre dès que le serveur répond.';
-    bytesEl.textContent='Chargement du monde…';
-    percentEl.textContent='…';
+    stage.textContent=T('Connexion');
+    title.textContent=T('Connexion au serveur');
+    message.textContent=T('Chargement de Crestwood Roleplay en cours…');
+    status.textContent=T('Connexion en cours');
+    detail.textContent=T('Le jeu s’ouvre dès que le serveur répond.');
+    bytesEl.textContent=T('Chargement du monde…');
+    percentEl.textContent=T('…');
     track.classList.add('busy');
-    speedEl.textContent='';
-    etaEl.textContent='';
+    speedEl.textContent=T('');
+    etaEl.textContent=T('');
     retry.hidden=true;
     // Si la connexion traîne, le joueur peut fermer l'écran lui-même.
     window.clearTimeout(skipTimer);
@@ -179,65 +216,68 @@
   }
 
   function ready(){
+    renderDl('none',0,0);
     stopBusy();
     card.setAttribute('data-state','ready');
     setSteps(4,true);
     setBar(100);
-    stage.textContent='Terminé';
-    title.textContent='Données prêtes';
-    message.textContent=sawDownload?'L’installation est terminée. Bon jeu !':'Vos données sont déjà installées : aucun téléchargement n’a été nécessaire.';
-    status.textContent='Installation validée';
-    detail.textContent=sawDownload?'Téléchargement, vérification et installation terminés.':'Les fichiers du jeu ont été trouvés sur cet appareil.';
-    speedEl.textContent='';
-    etaEl.textContent='';
+    stage.textContent=T('Terminé');
+    title.textContent=T('Données prêtes');
+    message.textContent=T(sawDownload?'L’installation est terminée. Bon jeu !':'Vos données sont déjà installées : aucun téléchargement n’a été nécessaire.');
+    status.textContent=T('Installation validée');
+    detail.textContent=T(sawDownload?'Téléchargement, vérification et installation terminés.':'Les fichiers du jeu ont été trouvés sur cet appareil.');
+    speedEl.textContent=T('');
+    etaEl.textContent=T('');
     retry.hidden=true;
   }
 
   function error(text){
+    renderDl('none',0,0);
     stopBusy();
     card.setAttribute('data-state','error');
-    stage.textContent='Action requise';
-    title.textContent='Installation en pause';
-    message.textContent=text||'Impossible de terminer l’installation des données.';
-    status.textContent='L’installation doit être reprise';
-    detail.textContent='Le jeu reste bloqué tant que les fichiers obligatoires ne sont pas installés.';
-    speedEl.textContent='';
-    etaEl.textContent='Appuyez sur RÉESSAYER pour reprendre.';
+    stage.textContent=T('Action requise');
+    title.textContent=T('Installation en pause');
+    message.textContent=text||T('Impossible de terminer l’installation des données.');
+    status.textContent=T('L’installation doit être reprise');
+    detail.textContent=T('Le jeu reste bloqué tant que les fichiers obligatoires ne sont pas installés.');
+    speedEl.textContent=T('');
+    etaEl.textContent=T('Appuyez sur RÉESSAYER pour reprendre.');
     retry.hidden=false;
   }
 
   function storageAccessRequired(){
+    renderDl('none',0,0);
     stopBusy();
     card.setAttribute('data-state','permission');
     setSteps(1,false);
-    stage.textContent='Autorisation requise';
-    title.textContent='Autorisez le stockage';
-    message.textContent='Autorisez l’accès aux fichiers pour installer les données dans /storage/emulated/0/data.';
-    status.textContent='En attente de l’autorisation';
-    detail.textContent='Dès que l’accès est accordé, l’installation démarre automatiquement.';
-    speedEl.textContent='';
-    etaEl.textContent='';
+    stage.textContent=T('Autorisation requise');
+    title.textContent=T('Autorisez le stockage');
+    message.textContent=T('Autorisez l’accès aux fichiers pour installer les données dans /storage/emulated/0/data.');
+    status.textContent=T('En attente de l’autorisation');
+    detail.textContent=T('Dès que l’accès est accordé, l’installation démarre automatiquement.');
+    speedEl.textContent=T('');
+    etaEl.textContent=T('');
     retry.hidden=true;
   }
 
   function storageAccessGranted(){
     card.setAttribute('data-state','idle');
-    title.textContent='Préparation du jeu';
-    message.textContent='Accès autorisé. Démarrage de l’installation…';
-    status.textContent='Préparation du téléchargement';
-    detail.textContent='Les fichiers seront installés dans /storage/emulated/0/data.';
+    title.textContent=T('Préparation du jeu');
+    message.textContent=T('Accès autorisé. Démarrage de l’installation…');
+    status.textContent=T('Préparation du téléchargement');
+    detail.textContent=T('Les fichiers seront installés dans /storage/emulated/0/data.');
   }
 
   retry.addEventListener('click',()=>{
     retry.hidden=true;
     card.setAttribute('data-state','idle');
     setSteps(1,false);
-    stage.textContent='Reprise';
-    title.textContent='Reprise de l’installation';
-    message.textContent='Vérification des fichiers déjà téléchargés…';
-    status.textContent='Préparation de la reprise';
-    detail.textContent='Un fichier valide déjà téléchargé sera réutilisé.';
-    etaEl.textContent='';
+    stage.textContent=T('Reprise');
+    title.textContent=T('Reprise de l’installation');
+    message.textContent=T('Vérification des fichiers déjà téléchargés…');
+    status.textContent=T('Préparation de la reprise');
+    detail.textContent=T('Un fichier valide déjà téléchargé sera réutilisé.');
+    etaEl.textContent=T('');
     if(window.AndroidLoading&&typeof window.AndroidLoading.retry==='function')window.AndroidLoading.retry();
   });
 
@@ -245,6 +285,54 @@
     skip.hidden=true;
     if(window.AndroidLoading&&typeof window.AndroidLoading.skip==='function')window.AndroidLoading.skip();
   });
+
+  // ---------- [v19] diaporama + astuces RP ----------
+  const slides=Array.prototype.slice.call(document.querySelectorAll('#slides .slide'));
+  let slideIndex=0;
+  if(slides.length>1)window.setInterval(()=>{
+    slides[slideIndex].classList.remove('on');
+    slideIndex=(slideIndex+1)%slides.length;
+    const s=slides[slideIndex];
+    s.style.animation='none';void s.offsetWidth;s.style.animation='';   // relance le zoom lent
+    s.classList.add('on');
+  },7000);
+  // [v20] plus d'affiche avec logo integre : le nouveau logo PNG reste affiche en haut
+  const TIPS=[
+    'Utilise /me et /do pour décrire tes actions : c’est la base du roleplay.',
+    'Nouveau ? Entre un code promo à l’inscription pour recevoir un véhicule et de l’argent.',
+    'Mange et bois régulièrement : la faim et la soif s’affichent autour de ta carte.',
+    'Chaque heure de jeu te rapporte de l’expérience. Tape /niveau pour voir ta progression.',
+    'Décris ton personnage avec /apparence : les autres le découvrent avec /examiner.',
+    'Tente ta chance au loto de Crestwood dans les superettes 24/7 : /loto.',
+    'Ta carte d’identité se fait à l’état civil. Sans elle, /papiers t’y guide au GPS.',
+    'Tes véhicules t’attendent partout : /garage ou la roue du HUD.',
+    'Besoin d’aide ? /report contacte le staff, /aide liste les commandes.',
+    'Les zones vertes interdisent toute violence : respecte-les.'
+  ];
+  const TIPS_I18N={
+    en:['Use /me and /do to describe your actions: the basis of roleplay.','New? Enter a promo code at sign-up to get a vehicle and money.',
+      'Eat and drink regularly: hunger and thirst are shown around your map.','Every hour played gives you XP. Type /niveau to see your progress.',
+      'Describe your character with /apparence: others see it with /examiner.','Try the Crestwood lottery in 24/7 stores: /loto.',
+      'Your ID card is made at the civil registry. Without it, /papiers guides you there.','Your vehicles wait for you everywhere: /garage or the HUD wheel.',
+      'Need help? /report reaches the staff, /aide lists the commands.','Green zones forbid any violence: respect them.'],
+    pt:['Use /me e /do para descrever suas ações: a base do roleplay.','Novo? Digite um código promocional no cadastro para ganhar veículo e dinheiro.',
+      'Coma e beba sempre: fome e sede aparecem em volta do mapa.','Cada hora de jogo dá XP. Digite /niveau para ver seu progresso.',
+      'Descreva seu personagem com /apparence: os outros veem com /examiner.','Tente a loteria de Crestwood nas lojas 24/7: /loto.',
+      'Sua identidade é feita no cartório. Sem ela, /papiers te guia até lá.','Seus veículos te esperam em todo lugar: /garage ou a roda do HUD.',
+      'Precisa de ajuda? /report chama a staff, /aide lista os comandos.','Zonas verdes proíbem qualquer violência: respeite.']
+  };
+  const L=window.CwI18n&&window.CwI18n.lang;
+  if(TIPS_I18N[L])TIPS.splice(0,TIPS.length,...TIPS_I18N[L]);
+  window.addEventListener('cw:lang',()=>{const l=window.CwI18n.lang;if(TIPS_I18N[l])TIPS.splice(0,TIPS.length,...TIPS_I18N[l]);});
+  const tipBox=$('tip'),tipText=$('tipText');
+  let tipIndex=Math.floor(Math.random()*TIPS.length);
+  if(tipText){
+    tipText.textContent=TIPS[tipIndex];
+    window.setInterval(()=>{
+      tipBox.classList.add('out');
+      window.setTimeout(()=>{tipIndex=(tipIndex+1)%TIPS.length;tipText.textContent=TIPS[tipIndex];tipBox.classList.remove('out');},360);
+    },6500);
+  }
 
   window.LoadingBridge={setProgress,ready,error,storageAccessRequired,storageAccessGranted,stopMusic,connecting};
   setSteps(1,false);

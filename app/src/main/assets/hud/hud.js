@@ -185,7 +185,6 @@
   ];
   let phoneNotificationTimer = 0;
   let gameNotificationId = 0;
-  const gameNotifications = [];
   let speedFineTimer = 0;
   let radarBotTimer = 0;
   let radarBotCountdownTimer = 0;
@@ -224,7 +223,7 @@
   }
 
   function formatMoney(value) {
-    return `${formatNumber(value)} FCFA`;
+    return `${formatNumber(value)} $`;
   }
 
   function formatBrasiliaTime() {
@@ -261,7 +260,7 @@
 
   function formatBankMoney(value) {
     const cents = clampInt(value, 0);
-    return `${cents.toLocaleString("fr-FR")} FCFA`;
+    return `${cents.toLocaleString("fr-FR")} $`;
   }
 
   function isValidPhone(value) {
@@ -570,6 +569,7 @@
     const viewH = Math.max(1, window.innerHeight);
     movableItems.forEach((item) => {
       if (item.dataset.hudKey === "speedometer") return; // sa zone transparente deborde volontairement du bas
+      if (item.dataset.hudKey === "quick") { item.style.translate = ""; return; } // [v19] collee a la carte (bord gauche)
       if (item.style.left) return; // position choisie dans l'editeur : deja bornee par applyHudLayout()
       item.style.translate = "";
       if (item.hidden) return;
@@ -614,6 +614,7 @@
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));
       add("pcBottom", document.querySelector("#pcBottom"));
+      add("pcSelfie", document.querySelector("#pcSelfie"));   // [v20] barre selfie (en bas au centre)
     }
     bridge.setTouchBounds(entries.join(";"));
   }
@@ -652,6 +653,9 @@
   }
 
   function setRadialMenu(open) {
+    if (Boolean(open) !== state.menuOpen && typeof cw19ShowFamily === "function") {
+      try { cw19ShowFamily(""); if (open) cw19SyncToggles(); } catch (_) {}
+    }
     state.menuOpen = Boolean(open);
     radialMenu?.classList.toggle("open", state.menuOpen);
     cornerAction?.classList.toggle("menu-open", state.menuOpen);
@@ -780,7 +784,7 @@
       cwChatToggle.setAttribute("aria-pressed", String(cwChatOn));
     }
     document.querySelector("#cwChatPin")?.classList.toggle("off", !cwChatOn);
-    document.querySelector('.wheel-slot[data-slot="chat"]')?.classList.toggle("off", !cwChatOn);
+    document.querySelectorAll('[data-slot="chat"]').forEach((b) => b.classList.toggle("off", !cwChatOn));
   }
 
   function cwChatSpans(target, text, baseColor) {
@@ -1085,6 +1089,15 @@
   let phoneCameraMode = false;
   const phoneCameraHint = "Cadre ta photo puis appuie sur « Prendre la photo »";
 
+  // [v20] vignette de la derniere photo sur le bouton galerie de l'appareil
+  function pcRefreshThumb(url) {
+    const img = document.querySelector("#pcThumb");
+    if (!img) return;
+    let u = url || "";
+    if (!u) { try { const l = JSON.parse(localStorage.getItem("crestwoodPhonePhotos") || "[]"); u = Array.isArray(l) && l[0] ? l[0] : ""; } catch (_) { u = ""; } }
+    if (u) { img.src = u; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
+  }
+
   function savePhonePhoto(url) {
     try {
       const key = "crestwoodPhonePhotos";
@@ -1104,6 +1117,7 @@
       }
       localStorage.setItem("crestwoodPhoneOpenApp", "photos");
     } catch (_) {}
+    pcRefreshThumb(url);
   }
 
   // ---- Caméra du téléphone (cadre téléphone, viseur transparent) ----
@@ -1125,7 +1139,7 @@
   let pcSelfie = false;
 
   function pcSetStatus(text) {
-    if (pcPill) pcPill.textContent = text || "Ambiance";
+    if (pcPill) pcPill.textContent = window.CwI18n ? CwI18n.t(text || "Ambiance") : (text || "Ambiance");
   }
 
   function pcLayout() {
@@ -1266,6 +1280,7 @@
       pcHandTimer = window.setTimeout(() => pcHand.classList.add("gone"), 5000);
     }
     window.setTimeout(pcLayout, 120);
+    pcRefreshThumb();
     scheduleHudSync();
     bridge?.openRgCamera?.();
   }
@@ -1584,7 +1599,7 @@
       const inCart = clampInt(state.shopCart[product.id], 0, 99);
       return `
         <button class="store-product${owned ? " owned" : ""}${inCart ? " selected" : ""}" type="button" data-shop-add="${product.id}" ${owned ? 'aria-disabled="true"' : ""}>
-          <span class="store-product-price">${formatNumber(storePrice(product))} FCFA</span>
+          <span class="store-product-price">${formatNumber(storePrice(product))} $</span>
           <img src="${product.image}" alt="">
           <strong>${product.name}</strong>
           <small>${product.description}</small>
@@ -1595,13 +1610,13 @@
     const cartMarkup = entries.length ? entries.map(({ product, quantity }) => `
       <article class="store-cart-row">
         <img src="${product.image}" alt="">
-        <div class="store-cart-copy"><strong>${product.name}</strong><small>${formatNumber(storePrice(product))} FCFA l'unité</small></div>
+        <div class="store-cart-copy"><strong>${product.name}</strong><small>${formatNumber(storePrice(product))} $ l'unité</small></div>
         <div class="store-quantity" aria-label="Quantité de ${product.name}">
           <button type="button" data-shop-qty="${product.id}" data-delta="-1" ${product.unique ? "disabled" : ""}>−</button>
           <span>Qté : ${quantity}</span>
           <button type="button" data-shop-qty="${product.id}" data-delta="1" ${product.unique || quantity >= 99 ? "disabled" : ""}>+</button>
         </div>
-        <b>${formatNumber(storePrice(product) * quantity)} FCFA</b>
+        <b>${formatNumber(storePrice(product) * quantity)} $</b>
         <button class="store-trash" type="button" data-shop-remove="${product.id}" aria-label="Retirer ${product.name}">
           <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/></svg>
         </button>
@@ -1618,7 +1633,7 @@
           <header class="store-panel-heading">
             <span>${storeCartIcon()}</span>
             <div><strong>BOUTIQUE</strong><small>Catalogue des articles disponibles.</small></div>
-            <em>EN POCHE : ${formatNumber(cash)} FCFA</em>
+            <em>EN POCHE : ${formatNumber(cash)} $</em>
           </header>
           <div class="store-catalog-copy"><span>Catalogue des articles disponibles.</span><label><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="departmentStoreSearch" type="search" value="${escapeText(state.shopSearch)}" placeholder="Rechercher un article..." autocomplete="off"></label></div>
           <div class="store-product-grid">${productMarkup}</div>
@@ -1632,7 +1647,7 @@
           <div class="store-cart-list">${cartMarkup}</div>
           ${state.shopNotice ? `<div class="store-notice ${state.shopNoticeKind === "error" ? "error" : "success"}">${escapeText(state.shopNotice)}</div>` : ""}
           <footer class="store-checkout">
-            <div><span>${storeCartIcon()} Total</span><strong>${formatNumber(total)} FCFA</strong></div>
+            <div><span>${storeCartIcon()} Total</span><strong>${formatNumber(total)} $</strong></div>
             <button type="button" data-shop-buy ${!entries.length || state.shopPending ? "disabled" : ""}><span>✓</span>${state.shopPending ? "TRAITEMENT..." : "ACHETER"}</button>
           </footer>
         </section>
@@ -1670,7 +1685,7 @@
         <div class="document-sheet">
           <b>Demande d'établissement de document</b>
           <p>Confirme tes informations pour établir ta carte d'identité Crestwood. Le document reste lié définitivement à ton compte.</p>
-          <dl><div><dt>Demandeur</dt><dd>${escapeText(normalizeName(state.playerName))}</dd></div><div><dt>Document</dt><dd>Carte d'identité</dd></div><div><dt>Frais</dt><dd>${formatNumber(data.price || 200)} FCFA</dd></div></dl>
+          <dl><div><dt>Demandeur</dt><dd>${escapeText(normalizeName(state.playerName))}</dd></div><div><dt>Document</dt><dd>Carte d'identité</dd></div><div><dt>Frais</dt><dd>${formatNumber(data.price || 200)} $</dd></div></dl>
         </div>
         <button class="flow-primary" type="button" data-capital-action="documents_issue">Établir le document</button>`;
     } else if (view === "phone_shop") {
@@ -1679,13 +1694,13 @@
       const active = Number(data.active) > 0;
       body = `
         <div class="flow-heading"><span>${flowIcon(view)}</span><div><small>MOBILITÉ</small><h2>${active ? "Retour du Faggio" : "Location de Faggio"}</h2></div></div>
-        <div class="bike-service"><div>${flowIcon(view)}</div><h3>${active ? "Faggio en cours d'utilisation" : "Faggio urbain"}</h3><p>${active ? "Tu peux rendre ton Faggio à n'importe quelle station de la ville." : "Le Faggio est récupéré automatiquement après 5 minutes sans conducteur."}</p>${active ? "" : `<strong>${formatNumber(data.price || 50)} FCFA</strong>`}</div>
+        <div class="bike-service"><div>${flowIcon(view)}</div><h3>${active ? "Faggio en cours d'utilisation" : "Faggio urbain"}</h3><p>${active ? "Tu peux rendre ton Faggio à n'importe quelle station de la ville." : "Le Faggio est récupéré automatiquement après 5 minutes sans conducteur."}</p>${active ? "" : `<strong>${formatNumber(data.price || 50)} $</strong>`}</div>
         <button class="flow-primary" type="button" data-capital-action="${active ? "bike_return" : "bike_rent"}">${active ? "Rendre le Faggio" : "Louer le Faggio"}</button>`;
     } else if (view === "reward") {
       body = `
         <div class="flow-heading reward"><span>${flowIcon(view)}</span><div><small>MISSION ACCOMPLIE</small><h2>Récompenses des Premiers Pas</h2></div></div>
         <p class="reward-copy">Tu as découvert les services essentiels de Crestwood et récupéré ta récompense.</p>
-        <div class="reward-list"><strong>+ ${formatNumber(data.money || 7000)} FCFA</strong><strong>+ ${formatNumber(data.xp || 10)} XP</strong></div>
+        <div class="reward-list"><strong>+ ${formatNumber(data.money || 7000)} $</strong><strong>+ ${formatNumber(data.xp || 10)} XP</strong></div>
         <button class="flow-primary" type="button" data-capital-flow-close>Continuer</button>`;
     }
     capitalFlowContent.innerHTML = body;
@@ -1900,106 +1915,149 @@
     }, 6000);
   }
 
+  // =====================================================================
+  //  [v19] SA HELP : notifications du jeu facon boite d'aide de GTA San Andreas
+  //  (celle qui apparait quand on prend un BMX) : noir translucide en haut a gauche,
+  //  texte blanc, mots en couleur avec les codes GTA (~g~ ~r~ ~y~ ~b~ ~p~ ~o~ ~w~ ~n~)
+  //  ou SA-MP ({RRGGBB}), petit bip. Une seule boite a la fois, les suivantes attendent.
+  //  Serveur : dialogue 9644 "@note" {"type":"..","title":"..","message":"..","duration":6000,"sound":1}
+  // =====================================================================
+  const SA_COLORS = { r: "#e2484c", g: "#5cc85f", b: "#6f9cff", y: "#f3c75c", p: "#b98cff", o: "#ff9d3c", l: "#9aa0a8" };
+  const SA_TYPE_COLOR = { success: "#5cc85f", denied: "#e2484c", warning: "#f3c75c", admin: "#b98cff", restart: "#e2484c", system: "#6f9cff" };
+  const gameNotifyQueue = [];
+  let gameNotifyCurrent = null;
+  let gameNotifyShownAt = 0;
+  let gameNotifyTimer = 0;
+  let gameNotifyAudio = null;
+
   function normalizeGameNotificationType(type) {
     if (type === "success" || type === "denied" || type === "warning" || type === "system" || type === "admin" || type === "restart") return type;
     if (type === "ok") return "success";
     if (type === "error" || type === "fail" || type === "negado") return "denied";
-    if (type === "info") return "system";
+    if (type === "info" || type === "help") return "system";
     return "system";
   }
 
+  // Pas de titre par defaut : comme dans le jeu, la boite peut n'avoir que le texte.
   function gameNotificationTitle(type, title) {
-    const custom = decodePayload(title || "").trim();
-    if (custom) return custom;
-    if (type === "success") return "Succès";
-    if (type === "denied") return "Refusé";
-    if (type === "admin") return "Assistance";
-    if (type === "restart") return "Redémarrage du serveur";
-    if (type === "warning") return "Avertissement";
-    return "Système";
+    return decodePayload(title || "").replace(/\s+/g, " ").trim().slice(0, 40);
   }
 
-  function gameNotificationIcon(type) {
-    if (type === "restart") {
-      return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2v9h7L11 22v-9H4L13 2zm-2 6.2L8.1 11H13v4.8l2.9-2.8H11V8.2z"/></svg>`;
-    }
-    if (type === "admin") {
-      return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v6a3 3 0 0 0 3 3h2v-7H6v-2a6 6 0 0 1 12 0v2h-3v7h2.2A4.2 4.2 0 0 1 13 23h-2v-2h2a2.2 2.2 0 0 0 2-1h2a3 3 0 0 0 3-3v-6a8 8 0 0 0-8-8z"/></svg>`;
-    }
-    if (type === "system") {
-      return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 4.1a1.35 1.35 0 1 1 0 2.7 1.35 1.35 0 0 1 0-2.7zm-1.25 4.2h2.5v6.6h-2.5v-6.6z"/></svg>`;
-    }
-    if (type === "success") {
-      return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 16.7 4.9 12.5l1.7-1.7 2.5 2.5 8.4-8.4 1.7 1.7-10.1 10.1z"/></svg>`;
-    }
-    if (type === "warning") {
-      return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4 21.2 20H2.8L12 3.4zm-1.1 5.5.3 6.1h1.6l.3-6.1h-2.2zM12 18.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>`;
-    }
-    return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 10.3 4.2-4.2 1.7 1.7-4.2 4.2 4.2 4.2-1.7 1.7-4.2-4.2-4.2 4.2-1.7-1.7 4.2-4.2-4.2-4.2 1.7-1.7 4.2 4.2z"/></svg>`;
+  function saMarkup(text) {
+    let out = "";
+    let open = false;
+    String(text || "").split(/(~[a-zA-Z]~|\{[0-9A-Fa-f]{6}\})/).forEach((part) => {
+      if (!part) return;
+      let m = /^~([a-zA-Z])~$/.exec(part);
+      if (m) {
+        const k = m[1].toLowerCase();
+        if (k === "n") { out += "<br>"; return; }
+        if (k === "h" || k === "k") return;
+        if (open) out += "</span>";
+        open = false;
+        if (SA_COLORS[k]) { out += `<span style="color:${SA_COLORS[k]}">`; open = true; }
+        return;
+      }
+      m = /^\{([0-9A-Fa-f]{6})\}$/.exec(part);
+      if (m) {
+        if (open) out += "</span>";
+        const hex = m[1].toUpperCase();
+        open = hex !== "FFFFFF";
+        if (open) out += `<span style="color:#${hex}">`;
+        return;
+      }
+      out += escapeText(part);
+    });
+    if (open) out += "</span>";
+    return out;
   }
 
-  function renderGameNotifications() {
+  // petit "bip" de l'aide du jeu (synthetise : aucun fichier a charger)
+  function playHelpBeep() {
+    try {
+      if (localStorage.getItem("crestwoodHelpBeep") === "0") return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      gameNotifyAudio = gameNotifyAudio || new Ctx();
+      const ctx = gameNotifyAudio;
+      if (ctx.state === "suspended" && ctx.resume) ctx.resume().catch(() => {});
+      const t = ctx.currentTime + 0.01;
+      [[988, 0], [1480, 0.07]].forEach(([freq, delay]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, t + delay);
+        gain.gain.exponentialRampToValueAtTime(0.045, t + delay + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.065);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t + delay);
+        osc.stop(t + delay + 0.075);
+      });
+    } catch (_) {}
+  }
+
+  function showGameNotify(item) {
     if (!gameNotificationStack) return;
-    gameNotificationStack.innerHTML = gameNotifications.map((item) => `
-      <article class="game-notify game-notify-${item.type}" data-game-notify="${item.id}" role="status" style="--notify-duration:${item.duration}ms">
-        <span class="game-notify-icon">${gameNotificationIcon(item.type)}</span>
-        <span class="game-notify-body">
-          <strong>${escapeText(item.title)}</strong>
-          <span class="game-notify-line" aria-hidden="true"></span>
-          <small>${escapeText(item.message)}</small>
-        </span>
-        <svg class="game-notify-timer" viewBox="0 0 36 36" aria-hidden="true">
-          <circle class="timer-track" cx="18" cy="18" r="14"></circle>
-          <circle class="timer-progress" cx="18" cy="18" r="14"></circle>
-        </svg>
-        ${item.type === "restart" ? `<button class="game-notify-close" type="button" data-game-notify-close="${item.id}" aria-label="Fermer l'avis">×</button>` : ""}
-      </article>
-    `).join("");
+    gameNotifyCurrent = item;
+    gameNotifyShownAt = Date.now();
+    const accent = SA_TYPE_COLOR[item.type] || SA_TYPE_COLOR.system;
+    gameNotificationStack.innerHTML = `
+      <article class="sa-help sa-help-${item.type}" data-game-notify="${item.id}" role="status" style="--sa-accent:${accent}">
+        ${item.title ? `<b class="sa-help-title">${saMarkup(item.title)}</b>` : ""}
+        <p class="sa-help-text">${saMarkup(item.message)}</p>
+      </article>`;
+    const box = gameNotificationStack.firstElementChild;
+    window.requestAnimationFrame(() => box && box.classList.add("show"));
+    if (item.sound) playHelpBeep();
+    window.clearTimeout(gameNotifyTimer);
+    gameNotifyTimer = window.setTimeout(() => hideGameNotify(item.id), gameNotifyQueue.length ? Math.min(item.duration, 2600) : item.duration);
   }
 
-  function removeGameNotification(id) {
-    const index = gameNotifications.findIndex((item) => item.id === id);
-    if (index < 0) return;
-    const card = gameNotificationStack?.querySelector(`[data-game-notify="${id}"]`);
-    card?.classList.add("leaving");
-    window.setTimeout(() => {
-      const nextIndex = gameNotifications.findIndex((item) => item.id === id);
-      if (nextIndex >= 0) gameNotifications.splice(nextIndex, 1);
-      renderGameNotifications();
-    }, 220);
+  function hideGameNotify(id) {
+    if (!gameNotificationStack || !gameNotifyCurrent || gameNotifyCurrent.id !== id) return;
+    gameNotificationStack.querySelector(".sa-help")?.classList.remove("show");
+    window.clearTimeout(gameNotifyTimer);
+    gameNotifyTimer = window.setTimeout(() => {
+      gameNotifyCurrent = null;
+      gameNotificationStack.innerHTML = "";
+      const next = gameNotifyQueue.shift();
+      if (next) showGameNotify(next);
+    }, 210);
   }
 
   function receiveGameNotification(payload) {
     if (!isGameNotificationAllowed() || !gameNotificationStack) return;
     const data = parsePayload(payload);
     const type = normalizeGameNotificationType(data.type || data.status);
-    const message = previewText(decodePayload(data.message || data.text || data.msg || "").replace(/\s+/g, " ").trim());
+    let message = decodePayload(data.message || data.text || data.msg || "").replace(/\s+/g, " ").trim();
     if (!message) return;
-
-    const id = ++gameNotificationId;
-    const duration = clampInt(data.duration, 2500, 12000) || 6000;
-    if (type === "restart") {
-      for (let index = gameNotifications.length - 1; index >= 0; index -= 1) {
-        if (gameNotifications[index].type === "restart") gameNotifications.splice(index, 1);
-      }
-    }
-    gameNotifications.unshift({
-      id,
+    if (message.length > 260) message = `${message.slice(0, 258)}…`;
+    const item = {
+      id: ++gameNotificationId,
       type,
       title: gameNotificationTitle(type, data.title),
       message,
-      duration
-    });
-    while (gameNotifications.length > 1) gameNotifications.pop();
-    renderGameNotifications();
-    window.setTimeout(() => removeGameNotification(id), duration);
+      duration: clampInt(data.duration, 2500, 12000) || 6000,
+      sound: String(data.sound) !== "0"
+    };
+    if (type === "restart") gameNotifyQueue.length = 0;
+    if (!gameNotifyCurrent) { showGameNotify(item); return; }
+    // meme texte deja affiche : on prolonge seulement
+    if (gameNotifyCurrent.message === item.message && gameNotifyCurrent.title === item.title) {
+      window.clearTimeout(gameNotifyTimer);
+      gameNotifyTimer = window.setTimeout(() => hideGameNotify(gameNotifyCurrent.id), item.duration);
+      return;
+    }
+    if (gameNotifyQueue.some((q) => q.message === item.message)) return;
+    gameNotifyQueue.push(item);
+    while (gameNotifyQueue.length > 4) gameNotifyQueue.shift();
+    // l'aide affichee laisse la place apres 1,6 s minimum
+    const current = gameNotifyCurrent;
+    window.clearTimeout(gameNotifyTimer);
+    gameNotifyTimer = window.setTimeout(() => hideGameNotify(current.id), Math.max(0, 1600 - (Date.now() - gameNotifyShownAt)));
   }
-
-  gameNotificationStack?.addEventListener("click", (event) => {
-    const close = event.target.closest?.("[data-game-notify-close]");
-    if (!close) return;
-    removeGameNotification(Number(close.dataset.gameNotifyClose));
-  });
 
   function showSpeedFineNotice(payload) {
     if (!speedFineBanner) return;
@@ -2098,6 +2156,7 @@
     }, 900);
   }
 
+  let hudInfoCalls = 0;
   function updateHudInfo(payload) {
     const data = parsePayload(payload);
     let statusDirty = false;
@@ -2107,33 +2166,23 @@
     let vehicleKeyDirty = false;
     let drivingDirty = false;
 
-    if (data.health !== undefined) { state.health = clampPercent(data.health); statusDirty = true; }
-    if (data.hunger !== undefined) { state.hunger = clampPercent(data.hunger); statusDirty = true; }
-    if (data.thirst !== undefined) { state.thirst = clampPercent(data.thirst); statusDirty = true; }
-    if (data.energy !== undefined || data.oxygen !== undefined) {
-      state.energy = clampPercent(data.energy ?? data.oxygen);
-      statusDirty = true;
-    }
-    if (data.armour !== undefined || data.armor !== undefined) {
-      state.armour = clampPercent(data.armour ?? data.armor);
-      statusDirty = true;
-    }
-    if (data.inVehicle !== undefined || data.vehicle !== undefined) {
-      state.inVehicle = clampInt(data.inVehicle ?? data.vehicle) > 0;
-      drivingDirty = true;
-    }
-    if (data.speed !== undefined || data.speedKmh !== undefined) {
-      state.speed = clampInt(data.speed ?? data.speedKmh, 0, 999);
-      drivingDirty = true;
-    }
-    if (data.vehicleHealth !== undefined || data.carHealth !== undefined) {
-      state.vehicleHealth = clampPercent(data.vehicleHealth ?? data.carHealth);
-      drivingDirty = true;
-    }
-    if (data.fuel !== undefined || data.gas !== undefined) {
-      state.fuel = clampPercent(data.fuel ?? data.gas);
-      drivingDirty = true;
-    }
+    // [v19] l'etat arrive 10 fois/s : on ne redessine que ce qui a VRAIMENT change
+    // (avant, chaque envoi relancait le rendu des jauges et du compteur meme sans changement)
+    const forceAll = ++hudInfoCalls <= 3;
+    const chg = (key, value) => {
+      if (!forceAll && state[key] === value) return false;
+      state[key] = value;
+      return true;
+    };
+    if (data.health !== undefined && chg("health", clampPercent(data.health))) statusDirty = true;
+    if (data.hunger !== undefined && chg("hunger", clampPercent(data.hunger))) statusDirty = true;
+    if (data.thirst !== undefined && chg("thirst", clampPercent(data.thirst))) statusDirty = true;
+    if ((data.energy !== undefined || data.oxygen !== undefined) && chg("energy", clampPercent(data.energy ?? data.oxygen))) statusDirty = true;
+    if ((data.armour !== undefined || data.armor !== undefined) && chg("armour", clampPercent(data.armour ?? data.armor))) statusDirty = true;
+    if ((data.inVehicle !== undefined || data.vehicle !== undefined) && chg("inVehicle", clampInt(data.inVehicle ?? data.vehicle) > 0)) drivingDirty = true;
+    if ((data.speed !== undefined || data.speedKmh !== undefined) && chg("speed", clampInt(data.speed ?? data.speedKmh, 0, 999))) drivingDirty = true;
+    if ((data.vehicleHealth !== undefined || data.carHealth !== undefined) && chg("vehicleHealth", clampPercent(data.vehicleHealth ?? data.carHealth))) drivingDirty = true;
+    if ((data.fuel !== undefined || data.gas !== undefined) && chg("fuel", clampPercent(data.fuel ?? data.gas))) drivingDirty = true;
     if (data.time !== undefined || data.hour !== undefined || data.minute !== undefined) tickBrasiliaClock(true);
     if (data.coin !== undefined || data.diamonds !== undefined || data.diamond !== undefined || data.diamante !== undefined) {
       state.diamonds = clampInt(data.coin ?? data.diamonds ?? data.diamond ?? data.diamante);
@@ -2607,11 +2656,41 @@
     bridge?.menuAction?.("map");
   });
 
-  // [v18] roue : 16 entrées (2 anneaux), le nom s'affiche au centre quand on touche une icône
+  // =====================================================================
+  //  [v19b] CW19 ROUE : petite roue de 6 familles ; toucher une famille ouvre ses sous-menus
+  //  (panneau a droite). Les entrees gardent data-slot -> meme actions qu'avant (bridge.menuAction),
+  //  "cmd:/xxx" = commande envoyee au serveur (SAMP.java game + game32, liste blanche).
+  // =====================================================================
   const cw18Label = document.querySelector("#cw18Label");
-  const wheelLabel = (txt) => { if (cw18Label) cw18Label.textContent = txt || "MENU"; };
-  document.querySelectorAll(".wheel-slot").forEach((slot) => {
-    slot.addEventListener("pointerdown", () => { wheelLabel(slot.dataset.label); slot.classList.add("hot"); });
+  const cw19Panel = document.querySelector("#cw19Panel");
+  const cw19Fams = Array.from(document.querySelectorAll(".cw19-fam"));
+  let cw19Current = "";
+  const wheelLabel = (txt) => { if (cw18Label) cw18Label.textContent = txt || "Menu"; };
+  function cw19ShowFamily(fam) {
+    cw19Current = fam || "";
+    cw19Fams.forEach((b) => b.classList.toggle("on", b.dataset.fam === cw19Current));
+    document.querySelectorAll(".cw19-group").forEach((g) => { g.hidden = g.dataset.fam !== cw19Current; });
+    if (cw19Panel) {
+      cw19Panel.hidden = !cw19Current;
+      cw19Panel.classList.remove("in"); void cw19Panel.offsetWidth;
+      if (cw19Current) cw19Panel.classList.add("in");
+    }
+    const btn = cw19Fams.find((b) => b.dataset.fam === cw19Current);
+    wheelLabel(btn ? btn.getAttribute("aria-label") : "");
+    document.querySelector(".cw19-wheel")?.classList.toggle("has-panel", Boolean(cw19Current));
+  }
+  function cw19SyncToggles() {
+    document.querySelectorAll('.cw19-item[data-slot="minimap"]').forEach((b) => { b.classList.toggle("off", !cw18MinimapOn); });
+    document.querySelectorAll('.cw19-item[data-slot="chat"]').forEach((b) => { b.classList.toggle("off", !cwChatOn); });
+    document.querySelectorAll(".cw19-toggle .cw19-state").forEach((e) => { const v = e.closest(".off") ? "Masqué" : "Affiché"; e.textContent = window.CwI18n ? CwI18n.t(v) : v; });
+  }
+  cw19Fams.forEach((b) => b.addEventListener("click", (event) => {
+    event.stopPropagation();
+    cw19ShowFamily(cw19Current === b.dataset.fam ? "" : b.dataset.fam);
+  }));
+  document.querySelector("#cw19Hub")?.addEventListener("click", () => { setRadialMenu(false); });
+  document.querySelectorAll(".wheel-slot, .cw19-item").forEach((slot) => {
+    slot.addEventListener("pointerdown", () => { slot.classList.add("hot"); });
     ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => slot.addEventListener(ev, () => slot.classList.remove("hot")));
     slot.addEventListener("click", () => {
       const action = slot.dataset.slot || "";
@@ -2619,12 +2698,15 @@
         showIdentity(true);
       } else if (action === "minimap") {
         cw18SetMinimap(!cw18MinimapOn);
+        cw19SyncToggles();
+        return;                                   // interrupteur : le menu reste ouvert
       } else if (action === "chat") {
         cw18SetChatFeed(!cwChatOn);
+        cw19SyncToggles();
+        return;
       } else {
         bridge?.menuAction?.(action);
       }
-      wheelLabel("");
       setRadialMenu(false);
       window.setTimeout(() => setRadialMenu(false), 90);
     });
@@ -2637,7 +2719,7 @@
     cw18MinimapOn = Boolean(on);
     try { window.localStorage.setItem("cw.minimap.on", cw18MinimapOn ? "1" : "0"); } catch (_) {}
     document.body.classList.toggle("cw-minimap-off", !cw18MinimapOn);
-    document.querySelector('.wheel-slot[data-slot="minimap"]')?.classList.toggle("off", !cw18MinimapOn);
+    document.querySelectorAll('[data-slot="minimap"]').forEach((b) => b.classList.toggle("off", !cw18MinimapOn));
     cw18Tip(cw18MinimapOn ? "Minimap affichée" : "Minimap masquée");
     window.setTimeout(syncTouchBounds, 30);
   }
@@ -2705,7 +2787,7 @@
     });
   });
   document.body.classList.toggle("cw-minimap-off", !cw18MinimapOn);
-  document.querySelector('.wheel-slot[data-slot="minimap"]')?.classList.toggle("off", !cw18MinimapOn);
+  document.querySelectorAll('[data-slot="minimap"]').forEach((b) => b.classList.toggle("off", !cw18MinimapOn));
 
   document.querySelectorAll("[data-id-close]").forEach((item) => {
     item.addEventListener("click", hideIdentity);

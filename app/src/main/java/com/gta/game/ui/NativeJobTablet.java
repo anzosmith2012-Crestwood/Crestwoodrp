@@ -198,7 +198,7 @@ public class NativeJobTablet extends FrameLayout {
             if (i > 0 && (s.length() - i) % 3 == 0) b.append(' ');
             b.append(s.charAt(i));
         }
-        return (v < 0 ? "-" : "") + b + " FCFA";
+        return (v < 0 ? "-" : "") + b + " $";
     }
 
     private static String dist(int m) {

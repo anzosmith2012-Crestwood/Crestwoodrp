@@ -19,4 +19,7 @@ namespace WorldMarkers
     void Set(const char* data);
     void Render(ImGuiRenderer* renderer);
     bool OnTouch(int type, int finger, int x, int y);
+    // [v20] GPS 3D : "tx,ty[,tz];x1,y1;x2,y2;..." (itineraire calcule par la minimap du HUD) ; vide = GPS coupe.
+    // Dessine des chevrons bleus au sol sur ~80 m devant le joueur + une balise d'arrivee visible de loin.
+    void SetGps(const char* data);
 }

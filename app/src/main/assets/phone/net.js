@@ -20,7 +20,7 @@
   const digits = (s) => String(s || "").replace(/\D/g, "").slice(0, 9);
   const fmt = (n) => { n = digits(n); return n.length === 9 ? n.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, "$1 $2 $3 $4") : n; };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const money = (v) => (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR") + " FCFA";
+  const money = (v) => (Math.max(0, Math.floor(Number(v) || 0))).toLocaleString("fr-FR") + " $";
   function nameOf(num) { const c = ST.contacts.find((x) => x[2] === num); return c ? c[1] : ""; }
   function label(num) { return nameOf(num) || fmt(num); }
   function hhmm(ts) { const d = new Date(Number(ts) * 1000); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
@@ -90,17 +90,44 @@
   renderHome();
 
   /* ---------------- Bandeau « pas de téléphone » ---------------- */
-  function renderNoPhone() {
-    let el = document.getElementById("pnNoPhone");
-    if (ST.has) { if (el) el.remove(); return; }
-    if (el) return;
+  // [v20] carte "pas de puce" : illustration de la carte SIM + GPS vers le 24/7 ; "simnew" = puce activee
+  const SIM_SVG = '<svg viewBox="0 0 64 80" width="46" height="58" aria-hidden="true"><path d="M8 2h34l20 20v52a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" fill="#1d2330" stroke="#3b82ff" stroke-width="2.5"/>'
+    + '<rect x="16" y="30" width="32" height="34" rx="4" fill="#c9cfd8"/><path d="M16 41h32M16 53h32M32 30v34" stroke="#1d2330" stroke-width="2"/></svg>';
+  function simCardBase(id) {
+    let el = document.getElementById(id);
+    if (el) return el;
     el = document.createElement("div");
-    el.id = "pnNoPhone";
-    el.style.cssText = "position:absolute;left:14px;right:14px;top:52px;z-index:150;padding:12px 14px;border-radius:16px;background:rgba(30,30,32,.94);color:#fff;font-size:13px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.45)";
-    el.innerHTML = "<b style='display:block;font-size:14px;margin-bottom:2px'>Aucune carte SIM</b>Achète une carte SIM (puce) au 24/7 pour avoir un numéro, appeler, envoyer des messages et utiliser Wave.";
+    el.id = id;
+    el.style.cssText = "position:absolute;left:12px;right:12px;top:50px;z-index:150;padding:14px;border-radius:14px;background:rgba(17,20,25,.96);"
+      + "border:1px solid rgba(255,255,255,.1);color:#eef1f5;font-size:13px;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;gap:12px;align-items:flex-start";
+    (document.getElementById("screen") || document.body).appendChild(el);
+    return el;
+  }
+  function renderNoPhone() {
+    const el0 = document.getElementById("pnNoPhone");
+    if (ST.has) { if (el0) el0.remove(); return; }
+    if (el0) return;
+    const el = simCardBase("pnNoPhone");
+    el.innerHTML = SIM_SVG + "<div style='flex:1;min-width:0'><b style='display:block;font-size:15px;margin-bottom:3px'>Aucune carte SIM</b>"
+      + "Achète une puce au 24/7 (500 $) : elle s'active à la caisse et te donne ton numéro."
+      + "<div style='display:flex;gap:8px;margin-top:10px'><button type='button' data-sim='gps' style='flex:1;height:34px;border:0;border-radius:8px;background:#3b82ff;color:#fff;font-weight:700'>GPS vers le 24/7</button>"
+      + "<button type='button' data-sim='close' style='height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:transparent;color:#d3d8df'>Plus tard</button></div></div>";
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sim]");
+      if (!b) return;
+      if (b.dataset.sim === "gps") { send("shopgps"); toast("GPS : 24/7 le plus proche"); }
+      el.remove();
+    });
+  }
+  function showSimActivated(num) {
+    const old = document.getElementById("pnNoPhone");
+    if (old) old.remove();
+    const el = simCardBase("pnSimNew");
+    el.innerHTML = SIM_SVG + "<div style='flex:1;min-width:0'><b style='display:block;font-size:15px;margin-bottom:3px'>Puce activée</b>Ton numéro :"
+      + "<div style='font-size:22px;font-weight:800;letter-spacing:.5px;color:#fff;margin-top:2px'>" + esc(fmt(num)) + "</div>"
+      + "<small style='color:#8c94a0'>Donne-le à tes contacts pour qu'ils t'appellent.</small></div>";
     el.onclick = () => el.remove();
-    const sc = document.getElementById("screen") || document.body;
-    sc.appendChild(el);
+    window.setTimeout(() => { try { el.remove(); } catch (_) {} }, 9000);
   }
 
   /* ---------------- Téléphone : contacts, récents, appels ---------------- */
@@ -386,9 +413,9 @@
         <div style="font-size:16px;font-weight:800;margin:18px 0 8px">Envoyer de l'argent</div>
         <input id="wvNum" type="tel" placeholder="Numéro du destinataire" value="${esc(keep.n)}" style="width:100%;background:#1c1c1e;border:none;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none;box-sizing:border-box;margin-bottom:8px">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${ST.contacts.slice(0, 8).map((c) => `<span data-n="${esc(c[2])}" style="background:#1c1c1e;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer">${esc(c[1])}</span>`).join("")}</div>
-        <input id="wvAmt" type="number" inputmode="numeric" placeholder="Montant (FCFA)" value="${esc(keep.a)}" style="width:100%;background:#1c1c1e;border:none;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none;box-sizing:border-box">
+        <input id="wvAmt" type="number" inputmode="numeric" placeholder="Montant ($)" value="${esc(keep.a)}" style="width:100%;background:#1c1c1e;border:none;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none;box-sizing:border-box">
         <button class="btn" id="wvGo" style="margin-top:12px;background:#1dc4ff;color:#002a3a;font-weight:800">Envoyer</button>
-        <div style="color:#8e8e93;font-size:12px;margin-top:8px">Sans frais · max 500 000 FCFA par envoi</div>
+        <div style="color:#8e8e93;font-size:12px;margin-top:8px">Sans frais · max 500 000 $ par envoi</div>
         <div style="font-size:16px;font-weight:800;margin:18px 0 8px">Activité</div>
         ${ST.waveLog.length ? ST.waveLog.map((w) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #222"><div style="width:36px;height:36px;border-radius:50%;background:${w.in ? "#0f3d22" : "#3a1c1c"};display:flex;align-items:center;justify-content:center">${w.in ? "↓" : "↑"}</div><div style="flex:1"><div style="font-weight:700">${esc(w.who)}</div><div style="color:#8e8e93;font-size:12px">${hhmm(w.ts)}</div></div><div style="font-weight:800;color:${w.in ? "#34c759" : "#ff453a"}">${w.in ? "+" : "−"}${money(w.amount)}</div></div>`).join("") : `<div style="color:#8e8e93;font-size:13px">Aucune opération depuis l'ouverture du téléphone.</div>`}
       </div>`;
@@ -421,6 +448,11 @@
         if (document.getElementById("scr-call")) phoneRender();
         renderWave();
         if (d.call && Number(d.call.st)) restoreCall(d.call);
+        break;
+      case "simnew":
+        ST.has = 1; ST.num = d.num || ST.num;
+        showSimActivated(ST.num);
+        send("sync");
         break;
       case "convs":
         ST.convs = Array.isArray(d.list) ? d.list : [];

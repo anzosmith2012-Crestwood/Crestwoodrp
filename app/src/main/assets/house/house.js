@@ -86,7 +86,7 @@
     hero.innerHTML = `<div class="house-art">${houseArt(type)}</div>
       <h2>${esc(TYPES[type])} #${h.id}</h2>
       <div class="sub">${ROOMS[type]}${owned ? " · à " + esc(ownerName) : ""}</div>
-      ${owned ? "" : (Number(h.ab) > 0 ? `<div class="price num">${fmt(h.ab)} FCFA</div><div class="sub">Offre actuelle · fin dans <b data-left="${h.aend}">${leftText(h.aend)}</b></div>` : `<div class="price num">${fmt(h.aopen || h.price)} FCFA</div><div class="sub">Mise de départ</div>`)}
+      ${owned ? "" : (Number(h.ab) > 0 ? `<div class="price num">${fmt(h.ab)} $</div><div class="sub">Offre actuelle · fin dans <b data-left="${h.aend}">${leftText(h.aend)}</b></div>` : `<div class="price num">${fmt(h.aopen || h.price)} $</div><div class="sub">Mise de départ</div>`)}
       <div class="chips">
         ${owned ? (me ? '<span class="st ok">Ta maison</span>' : '<span class="st info">Habitée</span>') : '<span class="st gold">Aux enchères</span>'}
         ${!owned && Number(h.atop) ? '<span class="st ok">Tu mènes l\'enchère</span>' : ""}
@@ -101,7 +101,7 @@
     </div>`;
     const acts = [];
     if (!owned) {
-      // [v15] enchères 24 h (500 000 à 50 000 000 FCFA)
+      // [v15] enchères 24 h (500 000 à 50 000 000 $)
       const min = Number(h.amin) || Number(h.aopen) || 500000, max = Number(h.amax) || 50000000;
       const top = Number(h.atop) === 1, full = S.mine + (Number(S.atop) || 0) >= S.max;
       const who = h.abn ? String(h.abn).replace(/_/g, " ") : "—";
@@ -118,7 +118,7 @@
           <button class="chip-btn ghost" type="button" data-bump="100000">+100 000</button>
           <button class="chip-btn ghost" type="button" data-bump="1000000">+1 M</button>
         </div>
-        <p class="hint">L'argent est bloqué sur ton compte bancaire (${fmt(S.bank)} FCFA). Si quelqu'un surenchérit, tu es remboursé tout de suite. L'enchère dure 24 h après la 1re offre ; une offre dans les 5 dernières minutes la prolonge de 5 min.</p>
+        <p class="hint">L'argent est bloqué sur ton compte bancaire (${fmt(S.bank)} $). Si quelqu'un surenchérit, tu es remboursé tout de suite. L'enchère dure 24 h après la 1re offre ; une offre dans les 5 dernières minutes la prolonge de 5 min.</p>
       </div>`;
       acts.push(`<button class="chip-btn gold" type="button" data-act="bid" ${top || full ? "disabled" : ""}><span class="ico">${ICON.gavel}</span>Enchérir</button>`);
       acts.push(`<button class="chip-btn ghost" type="button" data-act="bidmax" ${top || full || S.bank < max ? "disabled" : ""}><span class="ico">${ICON.bolt}</span>Achat immédiat · ${fmt(max)}</button>`);
@@ -130,14 +130,14 @@
     if (owned && !me && Number(h.lock) && !inside) html += `<p class="hint">La porte est fermée à clé : seul le propriétaire peut entrer.</p>`;
     html += `<div class="actions">${acts.join("")}</div>`;
     if (me) {
-      html += `<div class="safe"><h3><span>Coffre-fort</span><span class="num">${fmt(h.safe)} FCFA</span></h3>
+      html += `<div class="safe"><h3><span>Coffre-fort</span><span class="num">${fmt(h.safe)} $</span></h3>
         ${inside ? `<div class="row"><input class="field num" id="safeAmount" type="text" inputmode="numeric" maxlength="9" placeholder="Montant">
           <button class="mini" type="button" data-act="deposit" aria-label="Déposer">${ICON.plus}</button>
           <button class="mini" type="button" data-act="withdraw" aria-label="Retirer">${ICON.minus}</button></div>
-          <p class="hint">Liquide sur toi : <b class="num">${fmt(S.cash)} FCFA</b>. + range l'argent, − le reprend.</p>`
+          <p class="hint">Liquide sur toi : <b class="num">${fmt(S.cash)} $</b>. + range l'argent, − le reprend.</p>`
         : '<p class="hint">Le coffre se trouve à l\'intérieur de la maison.</p>'}</div>`;
       const back = Math.floor(h.price / 100) * S.sellPct + Number(h.safe || 0);
-      html += `<div class="actions"><button class="chip-btn danger" type="button" data-act="sell"><span class="ico">${ICON.sell}</span>Vendre à l'État · ${fmt(back)} FCFA</button></div>`;
+      html += `<div class="actions"><button class="chip-btn danger" type="button" data-act="sell"><span class="ico">${ICON.sell}</span>Vendre à l'État · ${fmt(back)} $</button></div>`;
     }
     side.innerHTML = `<div class="ph"><span>${owned ? (me ? "Ma maison" : "Maison habitée") : "Maison à vendre"}</span><span class="num">#${h.id}</span></div>` + html;
   }
@@ -149,7 +149,7 @@
     if (!rows.length) { list.innerHTML = '<div class="empty">Aucune maison à vendre pour le moment.</div>'; return; }
     list.innerHTML = rows.map((r) => {
       const [id, t, price, owner, lock, mine, dist, bid, end, open] = r;
-      const auc = Number(bid) > 0 ? "Enchère " + fmt(bid) + ` FCFA · <span data-left="${end}">${leftText(end)}</span>` : "Départ " + fmt(open || price) + " FCFA";
+      const auc = Number(bid) > 0 ? "Enchère " + fmt(bid) + ` $ · <span data-left="${end}">${leftText(end)}</span>` : "Départ " + fmt(open || price) + " $";
       const sub = Number(mine) ? (Number(lock) ? "Fermée à clé" : "Ouverte") + " · à " + fmt(dist) + " m" : auc + " · à " + fmt(dist) + " m";
       return `<div class="card ${Number(mine) ? "mine" : ""}"><span class="ic">${ICON.home}</span>
         <span class="t"><b>${esc(TYPES[t] || "Maison")} #${id}${Number(mine) ? " · à toi" : ""}</b><small>${Number(mine) ? esc(sub) : sub}</small></span>
@@ -165,7 +165,7 @@
   }
   function render() {
     if (!S) return;
-    $("bank").textContent = fmt(S.bank) + " FCFA";
+    $("bank").textContent = fmt(S.bank) + " $";
     if (tab === "door") renderDoor(); else renderList();
   }
   function apply(d) {
@@ -199,11 +199,11 @@
     if (a === "bid" && h) {
       const v = Number(String(($("bidAmount") || {}).value || "").replace(/[^0-9]/g, ""));
       if (!v) { toast("Entre un montant.", false); return; }
-      if (v < (Number(h.amin) || 0)) { toast("Offre minimum : " + fmt(h.amin) + " FCFA.", false); return; }
+      if (v < (Number(h.amin) || 0)) { toast("Offre minimum : " + fmt(h.amin) + " $.", false); return; }
       if (v > S.bank) { toast("Solde bancaire insuffisant.", false); return; }
-      confirmBox("Enchérir " + fmt(v) + " FCFA ?", "La somme est bloquée sur ton compte jusqu'à la fin de l'enchère (remboursée si quelqu'un fait mieux).", () => send("bid", v));
-    } else if (a === "bidmax" && h) confirmBox("Achat immédiat ?", fmt(h.amax || 50000000) + " FCFA : la maison est à toi tout de suite.", () => send("bid", h.amax || 50000000));
-    else if (a === "buy" && h) confirmBox("Acheter cette maison ?", fmt(h.price) + " FCFA seront prélevés sur ton compte bancaire.", () => send("buy"));
+      confirmBox("Enchérir " + fmt(v) + " $ ?", "La somme est bloquée sur ton compte jusqu'à la fin de l'enchère (remboursée si quelqu'un fait mieux).", () => send("bid", v));
+    } else if (a === "bidmax" && h) confirmBox("Achat immédiat ?", fmt(h.amax || 50000000) + " $ : la maison est à toi tout de suite.", () => send("bid", h.amax || 50000000));
+    else if (a === "buy" && h) confirmBox("Acheter cette maison ?", fmt(h.price) + " $ seront prélevés sur ton compte bancaire.", () => send("buy"));
     else if (a === "sell" && h) confirmBox("Vendre ta maison à l'État ?", "Tu récupères " + (S.sellPct || 60) + " % du prix + le contenu du coffre. Cette action est définitive.", () => send("sell"));
     else if (a === "deposit" || a === "withdraw") {
       const v = String(($("safeAmount") || {}).value || "").replace(/[^0-9]/g, "");

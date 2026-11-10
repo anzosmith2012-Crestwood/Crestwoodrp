@@ -177,6 +177,8 @@ void CJavaWrapper::exitGame() {
     }
 
     env->CallVoidMethod(this->activity, this->s_exitGame);
+
+    EXCEPTION_CHECK(env);   // [v19]
 }
 
 void CJavaWrapper::ShowEditObject() {
@@ -191,6 +193,8 @@ void CJavaWrapper::ShowEditObject() {
     }
 
     env->CallVoidMethod(this->activity, this->s_showEditObject);
+
+    EXCEPTION_CHECK(env);   // [v19]
 }
 
 void CJavaWrapper::HideEditObject() {
@@ -205,6 +209,8 @@ void CJavaWrapper::HideEditObject() {
     }
 
     env->CallVoidMethod(this->activity, this->s_hideEditObject);
+
+    EXCEPTION_CHECK(env);   // [v19]
 }
 
 // Argent en poche -> HUD HTML (avant, le HUD restait a 0 FCFA : rien ne lui envoyait l'argent)

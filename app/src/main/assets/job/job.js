@@ -31,7 +31,7 @@
   const VEHICLES = { 0: "À pied (outils fournis)", 414: "Camion Mule", 431: "Bus", 408: "Benne à ordures", 448: "Scooter Pizzaboy" };
 
   const $ = (id) => document.getElementById(id);
-  const money = (v) => (Number(v) || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " FCFA";
+  const money = (v) => (Number(v) || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " $";
   const meta = (id) => JOBS[id] || { name: "Métier " + id, company: "Entreprise", place: "", blip: 35, desc: "", missions: [] };
   let data = {};
   let confirmResign = false;

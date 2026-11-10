@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-sg>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -67,6 +67,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 </style>
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
 <div class="wrap">
@@ -134,7 +135,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
       { k: "cw_buttons", n: "Icônes Crestwood des boutons", t: "list", o: [["Désactivées", 0], ["Activées", 1]],
         d: "Voiture, poing / balle, saut, accroupi, course : les icônes Crestwood à la place des boutons d'origine." },
       { k: "voice_btn", n: "Bouton micro (VOCAL)", t: "list", o: [["Masqué", 0], ["Affiché", 1]],
-        d: "Maintiens le bouton VOCAL pour parler aux joueurs proches (et dans un appel téléphonique)." }
+        d: "Maintiens le bouton VOCAL pour parler aux joueurs proches (et dans un appel téléphonique)." },
+      { k: "_lang", n: "Langue · Language · Idioma", t: "list", o: [["Français", "fr"], ["English", "en"], ["Português", "pt"]],
+        d: "Langue des menus, du chargement et de la connexion (appliquée au prochain lancement). Les messages du serveur restent en français." }
     ] },
     { id: "misc", n: "Réinitialiser", rows: [
       { k: "_reset", n: "Remettre les paramètres par défaut", t: "btn", label: "Réinitialiser",
@@ -148,8 +151,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     for (var i = 0; i < r.o.length; i++) if (String(r.o[i][1]) === String(V[r.k])) return i;
     return 0;
   }
+  try { V._lang = localStorage.getItem("cw.lang") || "fr"; } catch (e) { V._lang = "fr"; }
   function apply(key, value, silent) {
     V[key] = value;
+    if (key === "_lang") {   // [v20] langue de l'interface (common/i18n.js)
+      try { localStorage.setItem("cw.lang", String(value)); } catch (e) {}
+      toast(value === "en" ? "Language saved: applied next launch" : (value === "pt" ? "Idioma salvo: aplicado no próximo início" : "Langue enregistrée : appliquée au prochain lancement"));
+      return;
+    }
     if (key === "aspect") send("settings:aspect", { key: "aspect", value: String(value) });
     else send("settings:set", { key: key, value: String(value) });
     if (!silent) toast("Paramètre appliqué");

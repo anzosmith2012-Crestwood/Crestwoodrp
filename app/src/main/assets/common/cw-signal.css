@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Crestwood RP v19b - "signaletique" commune des panneaux (chargee EN DERNIER).
+   La ville comme reference : asphalte gris transparent (le jeu reste visible), texte craie,
+   filets fins, coins carres. Une seule marque forte : la plaque de rue bleue (#3B82FF avec un
+   filet blanc interieur), reservee au bouton principal et aux icones de titre.
+   Ne change aucune mise en page : couleurs, filets, casse et typo seulement.
+   Les cartes d'identite (.cni-*) gardent leurs capitales de document officiel.
+   ========================================================================== */
+:root{
+  --sg-asphalt: rgba(17, 20, 25, 0.84);
+  --sg-raise: rgba(255, 255, 255, 0.045);
+  --sg-chalk: #eef1f5;
+  --sg-chalk-2: #d3d8df;
+  --sg-concrete: #8c94a0;
+  --sg-plate: #3b82ff;
+  --sg-plate-down: #2a6be0;
+  --sg-line: rgba(255, 255, 255, 0.09);
+  --sg-line-2: rgba(255, 255, 255, 0.16);
+  --sg-rule: inset 0 0 0 2px var(--sg-plate), inset 0 0 0 3px rgba(255, 255, 255, 0.62);
+  --sg-rule-down: inset 0 0 0 2px var(--sg-plate-down), inset 0 0 0 3px rgba(255, 255, 255, 0.5);
+  /* plus d'or dans la charte : les variables "or" des panneaux passent au bleu clair */
+  --gold: #9cc1ff !important;
+  --cw-gold: #9cc1ff !important;
+}
+
+/* ---------- casse : phrases normales, pas de capitales espacees ---------- */
+html[data-sg] :is(h1, h2, h3, h4, legend, dt, th, small, label, button, .tab, .chip, .cat, .nav-item, .side-item, .eyebrow, .kicker, .state, .tg, .fname, .sh-cat-tag, .sh-tag, .tag, .badge):not(.cni *):not([class*="cni-"] *){
+  text-transform: none !important;
+  letter-spacing: 0.005em !important;
+}
+html[data-sg] :is(h1, h2, .title, .ttl, .head-title, .panel-title){
+  font-family: "CwMont", Roboto, "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+html[data-sg] :is(h3, h4){ font-family: "CwMont", Roboto, sans-serif !important; font-weight: 700 !important; }
+
+/* ---------- panneaux : asphalte, filet fin, coins carres ---------- */
+html[data-sg] :is(.sh-panel, .pl-panel, .lk-panel, .inv-panel, .rp-panel, .panel, .frame){
+  border-radius: 3px !important;
+  border: 1px solid var(--sg-line) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-sg] :is(.sh-head, .pl-head, .lk-head, .inv-head, .rp-head, .bk-head, .jb-ahead, .head, header.top){
+  border-bottom: 1px solid var(--sg-line) !important;
+}
+html[data-sg] :is(.sh-head, .pl-head, .lk-head, .inv-head, .rp-head, .jb-ahead)::after{ display: none !important; }
+
+/* ---------- bouton fermer : carre, discret ---------- */
+html[data-sg] :is(.sh-close, .pl-close, .lk-close, .inv-close, .rp-close, .bk-x, .jb-x, .jb-aclose, .x, .close, .round){
+  border-radius: 2px !important;
+  background: var(--sg-raise) !important;
+  border: 1px solid var(--sg-line) !important;
+  box-shadow: none !important;
+  color: var(--sg-chalk-2) !important;
+}
+html[data-sg] :is(.sh-close, .pl-close, .lk-close, .inv-close, .rp-close, .bk-x, .jb-x, .jb-aclose, .x, .close, .round):active{
+  background: rgba(255, 90, 106, 0.22) !important;
+  color: #fff !important;
+}
+
+/* ---------- bouton principal : la plaque bleue ---------- */
+html[data-sg] :is(.sh-buy, .bk-btn.main, .btn.main, .lk-btn.main, .jb-btn.main, .primary, .btn-primary, .confirm, .pl-confirm):not(:disabled){
+  background: var(--sg-plate) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: var(--sg-rule) !important;
+  text-shadow: none !important;
+}
+html[data-sg] :is(.sh-buy, .bk-btn.main, .btn.main, .lk-btn.main, .jb-btn.main, .primary, .btn-primary, .confirm, .pl-confirm):not(:disabled):active{
+  background: var(--sg-plate-down) !important;
+  box-shadow: var(--sg-rule-down) !important;
+}
+html[data-sg] :is(.sh-buy, .bk-btn, .btn, .lk-btn, .jb-btn, .rp-btn, .pl-confirm, .primary, .btn-primary, .confirm){
+  border-radius: 2px !important;
+  font-family: "CwMont", Roboto, sans-serif !important;
+  font-weight: 700 !important;
+}
+/* boutons secondaires : gris beton, filet fin */
+html[data-sg] :is(.bk-btn, .btn, .lk-btn, .jb-btn, .rp-btn):not(.main):not(.primary):not(.danger):not(.red):not(:disabled){
+  background: var(--sg-raise) !important;
+  border: 1px solid var(--sg-line-2) !important;
+  color: var(--sg-chalk-2) !important;
+  box-shadow: none !important;
+}
+
+/* ---------- choix selectionnes : marquage bleu au lieu du blanc plein ---------- */
+html[data-sg] :is(.opt.on, .sh-seg-btn.on, .seg .on, .pill.on){
+  background: rgba(59, 130, 255, 0.18) !important;
+  color: #fff !important;
+  border-color: var(--sg-plate) !important;
+  box-shadow: inset 0 -2px 0 var(--sg-plate) !important;
+}
+html[data-sg] .opt.on small{ color: var(--sg-chalk-2) !important; }
+
+/* ---------- champs ---------- */
+html[data-sg] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select){
+  border-radius: 2px !important;
+}
+html[data-sg] :is(input, textarea, select):focus{
+  border-color: var(--sg-plate) !important;
+  box-shadow: inset 0 -2px 0 var(--sg-plate) !important;
+}
+
+/* ---------- icones de titre : petite plaque bleue ---------- */
+html[data-sg] :is(.bk-logo, .sh-logo, .pl-logo, .lk-logo, .head > .ico, .top > .ico){
+  border-radius: 2px !important;
+  background: var(--sg-plate) !important;
+  color: #fff !important;
+  box-shadow: var(--sg-rule) !important;
+}
+html[data-sg] :is(.bk-logo, .sh-logo, .pl-logo, .lk-logo, .head > .ico, .top > .ico) svg{ fill: currentColor; }
+
+/* ---------- divers ---------- */
+html[data-sg] :is(.price, .amount, .money, .cost, .sh-price){ color: var(--sg-chalk) !important; font-weight: 700; }
+::-webkit-scrollbar-thumb{ background: rgba(59, 130, 255, 0.45) !important; border-radius: 0 !important; }
+html[data-sg] :is(button, [role="button"], a):focus-visible{ outline: 2px solid var(--sg-plate) !important; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ html[data-sg] *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

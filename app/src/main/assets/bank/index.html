@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-sg>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="bank.css">
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
+<link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
 <main class="bk" id="bankContainer" style="display:none">
@@ -23,9 +24,9 @@
           <div class="bk-card-top"><span>CRESTWOOD</span><svg viewBox="0 0 24 24"><path d="M3 9a9 9 0 0 1 18 0M6.5 12a5.5 5.5 0 0 1 11 0M10 15a2 2 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
           <div class="bk-chip"></div>
           <div class="bk-num" id="cardNumber">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; ----</div>
-          <div class="bk-card-bot"><small>Solde disponible</small><b id="bankBalance">0 FCFA</b></div>
+          <div class="bk-card-bot"><small>Solde disponible</small><b id="bankBalance">0 $</b></div>
         </div>
-        <div class="bk-cash"><small>Argent liquide sur toi</small><b id="playerCash">0 FCFA</b></div>
+        <div class="bk-cash"><small>Argent liquide sur toi</small><b id="playerCash">0 $</b></div>
         <div class="bk-actions">
           <button type="button" onclick="openActionModal('retirer')"><svg viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span>Retirer</span></button>
           <button type="button" onclick="openActionModal('deposer')"><svg viewBox="0 0 24 24"><path d="M12 20V8m-5 5 5-5 5 5M5 4h14"/></svg><span>Déposer</span></button>

@@ -181,6 +181,8 @@ void CJavaWrapper::exitGame() {
     }
 
     env->CallVoidMethod(this->activity, this->s_exitGame);
+
+    EXCEPTION_CHECK(env);   // [v19]
 }
 
 void CJavaWrapper::ShowEditObject() {
@@ -195,6 +197,8 @@ void CJavaWrapper::ShowEditObject() {
     }
 
     env->CallVoidMethod(this->activity, this->s_showEditObject);
+
+    EXCEPTION_CHECK(env);   // [v19]
 }
 
 void CJavaWrapper::HideEditObject() {
@@ -209,6 +213,8 @@ void CJavaWrapper::HideEditObject() {
     }
 
     env->CallVoidMethod(this->activity, this->s_hideEditObject);
+
+    EXCEPTION_CHECK(env);   // [v19]
 }
 
 // [Crestwood] chaque ligne du chat (joueurs, serveur, infos) -> chat HTML du HUD (assets/hud)

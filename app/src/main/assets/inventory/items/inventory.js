@@ -15,7 +15,7 @@
     enceinte_jbl:   { name: "Enceinte JBL",        tag: "Accessoire", usable: false, desc: "Enceinte Bluetooth portable et étanche." },
     apple_watch:    { name: "Apple Watch",         tag: "Accessoire", usable: false, desc: "Montre connectée avec bracelet noir." },
     carte_sim:      { name: "Carte SIM",           tag: "Téléphone",  usable: true,  desc: "La puce de ton téléphone : utilise-la (ou ouvre ton téléphone) pour recevoir ton numéro. Sans elle : ni appels, ni SMS, ni Wave." },
-    liasse_billets: { name: "Liasse de billets",   tag: "Argent",     usable: true,  useLabel: "Encaisser", desc: "Une liasse de billets. L'encaisser ajoute 1 000 FCFA en liquide." },
+    liasse_billets: { name: "Liasse de billets",   tag: "Argent",     usable: true,  useLabel: "Encaisser", desc: "Une liasse de billets. L'encaisser ajoute 1 000 $ en liquide." },
     gilet_tactique: { name: "Gilet tactique",      tag: "Équipement", usable: true,  useLabel: "Équiper",   desc: "Gilet pare-balles avec porte-chargeurs. Donne 100 d'armure." },
     vody:           { name: "Vody Vodka Energy",   tag: "Boisson",    usable: true,  useLabel: "Boire",     desc: "Canette de vodka énergisante (18 %). À consommer avec modération." },
     eau_kirene:     { name: "Eau Kirène",          tag: "Boisson",    usable: true,  useLabel: "Boire",     desc: "Eau minérale naturelle. Redonne un peu de santé." }
@@ -110,7 +110,7 @@
         .filter((i) => i.id && i.qty > 0)
         .slice(0, MAX_SLOTS);
     }
-    if (typeof data.cash === "number") el.cash.textContent = data.cash.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA";
+    if (typeof data.cash === "number") el.cash.textContent = data.cash.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " $";
     renderGrid();
     renderDetail();
   }

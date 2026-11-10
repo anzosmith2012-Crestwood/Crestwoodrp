@@ -310,7 +310,7 @@ public class NativeIdPanel extends FrameLayout {
             boolean renew = o.optInt("renew", 0) == 1;
             int fee = o.optInt("fee", 0);
             title.setText(renew ? "RENOUVELLEMENT DE LA CARTE NATIONALE D'IDENTITÉ" : "DEMANDE DE CARTE NATIONALE D'IDENTITÉ");
-            feeText.setText(fee > 0 ? "Timbre fiscal : " + fee + " FCFA (liquide ou banque) · validité 10 ans" : "Première carte : gratuite · validité 10 ans");
+            feeText.setText(fee > 0 ? "Timbre fiscal : " + fee + " $ (liquide ou banque) · validité 10 ans" : "Première carte : gratuite · validité 10 ans");
         } catch (Exception ignored) { }
         sig.clear();
         open = true;

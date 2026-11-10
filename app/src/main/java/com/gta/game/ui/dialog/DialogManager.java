@@ -189,6 +189,29 @@ public class DialogManager {
         ws.setSupportZoom(false);
         web.addJavascriptInterface(new DialogBridge(), "AndroidDialog");
         web.setWebViewClient(new WebViewClient() {
+            // [v19] Le moteur de rendu des WebView est PARTAGE (HUD, panneaux, dialogues, chargement).
+            // S'il meurt (manque de memoire), Android ferme TOUTE l'application si une seule WebView
+            // ne gere pas cet evenement. Ici : on jette la WebView et on passe aux dialogues natifs.
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                Log.e("DialogManager", "[webview] moteur de rendu perdu : dialogues natifs utilises");
+                activity.runOnUiThread(() -> {
+                    boolean wasShowing = isShow && mHtml;
+                    mHtml = false;
+                    mWebReady = false;
+                    mPendingJson = null;
+                    try {
+                        ViewGroup parent = (ViewGroup) view.getParent();
+                        if (parent != null) parent.removeView(view);
+                        view.destroy();
+                    } catch (Throwable ignored) { }
+                    if (mWeb == view) mWeb = null;
+                    if (wasShowing) {
+                        try { show(mCurrentDialogId, mDialogStyle, mCaption, mText, mButtonPositive, mButtonNegative); }
+                        catch (Throwable t) { Log.e("DialogManager", "reaffichage natif", t); }
+                    }
+                });
+                return true;
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 mWebReady = true;
                 if (mPendingJson != null && isShow) {
