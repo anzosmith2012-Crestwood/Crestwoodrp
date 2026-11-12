@@ -42,10 +42,22 @@ public class HeightProvider extends PopupWindow implements ViewTreeObserver.OnGl
         if (!isShowing()) {
             // Delay loading popupwindow, if not, error will be reported
             final View finalView = view;
+            // [v22d] plus de plantage "BadTokenException" (Redmi / MIUI) : on attend que la fenetre du jeu
+            // existe vraiment, 10 essais max, et toute erreur est ignoree (on perd juste la mesure du clavier)
             view.post(new Runnable() {
+                int tries = 0;
                 @Override
                 public void run() {
-                    showAtLocation(finalView, Gravity.NO_GRAVITY, 0, 0);
+                    try {
+                        if (isShowing() || mActivity == null || mActivity.isFinishing()) return;
+                        if (finalView.getWindowToken() == null || !finalView.isAttachedToWindow()) {
+                            if (++tries < 10) finalView.postDelayed(this, 500);
+                            return;
+                        }
+                        showAtLocation(finalView, Gravity.NO_GRAVITY, 0, 0);
+                    } catch (Throwable t) {
+                        android.util.Log.w("HeightProvider", "mesure du clavier indisponible : " + t);
+                    }
                 }
             });
         }
@@ -61,6 +73,7 @@ public class HeightProvider extends PopupWindow implements ViewTreeObserver.OnGl
 
     @Override
     public void onGlobalLayout() {
+        if (mActivity == null) return;
         Rect rect = new Rect();
         rootView.getWindowVisibleDisplayFrame(rect);
         int keyboardHeight = 0;
@@ -82,7 +95,8 @@ public class HeightProvider extends PopupWindow implements ViewTreeObserver.OnGl
         }
 
         if (listener != null) {
-            listener.onHeightChanged(mActivity.getResources().getConfiguration().orientation, keyboardHeight);
+            try { listener.onHeightChanged(mActivity.getResources().getConfiguration().orientation, keyboardHeight); }
+            catch (Throwable t) { android.util.Log.w("HeightProvider", "clavier : " + t); }
         }
     }
 

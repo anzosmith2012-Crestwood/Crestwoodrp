@@ -15,13 +15,13 @@ import java.util.Locale;
 
 /**
  * Journal du client 32 bits, ecrit AVANT le natif (chargement des .so, plantages Java).
- * Fichier : /storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_32_log.txt
+ * Fichier : /storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_log.txt
  * (dossier propre a l'appli : toujours accessible en ecriture, sans permission).
  * C'est ce fichier qu'il faut recuperer quand un telephone 32 bits n'arrive pas a jouer.
  */
 public final class CrashLog {
     private static final String TAG = "CrestwoodLog";
-    private static final String FILE_NAME = "crestwood_32_log.txt";
+    private static final String FILE_NAME = "crestwood_log.txt";   // [v22d] 32 ET 64 bits
     private static File sFile;
     private static boolean sHandlerInstalled;
     public static String sLibError = null;     // premiere erreur de chargement d'une bibliotheque native
@@ -70,9 +70,10 @@ public final class CrashLog {
 
     /** Debut de session : infos de l'appareil + capture des plantages Java. */
     public static void startSession(String where) {
-        log("===== nouvelle session 32 bits (" + where + ") =====");
+        log("===== nouvelle session (" + where + ") =====");
         log("Appareil : " + Build.MANUFACTURER + " " + Build.MODEL + " | Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-        log("ABI : " + Arrays.toString(Build.SUPPORTED_ABIS) + " | processus 64 bits = " + android.os.Process.is64Bit());
+        log("ABI : " + Arrays.toString(Build.SUPPORTED_ABIS) + " | processus 64 bits = " + android.os.Process.is64Bit()
+                + " | memoire Java max = " + (Runtime.getRuntime().maxMemory() / (1024 * 1024)) + " Mo");
         installHandler();
     }
 

@@ -732,6 +732,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     @Override
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
+        try { if (mHeightProvider != null) mHeightProvider.dismiss(); } catch (Throwable ignored) { }   // [v22d]
         if (hudWebView != null) {
             stopBackdrop();
             for (HudWebView v : new HudWebView[] { hudPanel, hudMain }) {
@@ -916,11 +917,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             hudWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
         }
-        // [v21] pages plus rapides : rendu prepare hors ecran (une page en cache s'affiche sans re-rasteriser)
-        // et pas de verification des polices / images reseau (tout est dans l'APK)
-        if (android.os.Build.VERSION.SDK_INT >= 23 && pageCacheEnabled()) {   // pas sur les telephones faibles (memoire)
-            try { settings.setOffscreenPreRaster(true); } catch (Throwable ignored) { }
-        }
+        // [v22d] setOffscreenPreRaster retire : trop de memoire graphique (plantages Redmi / Xiaomi)
         settings.setBlockNetworkImage(false);
         settings.setLoadsImagesAutomatically(true);
         hudWebView.addJavascriptInterface(new HudAndroidBridge(hudWebView), "AndroidHUD");
@@ -1169,6 +1166,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             try {
                 android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
                 if (am != null && (am.isLowRamDevice() || am.getMemoryClass() < 160)) ok = false;
+                // [v22d] Redmi / Xiaomi et telephones a 4 Go ou moins : pas de pages gardees en memoire
+                if (am != null) {
+                    android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+                    am.getMemoryInfo(mi);
+                    if (mi.totalMem > 0 && mi.totalMem < 4600L * 1024L * 1024L) ok = false;
+                }
             } catch (Throwable ignored) { }
             pageCacheOn = ok;
             Log.i(TAG, "[webview] cache des pages " + (ok ? "actif" : "desactive (memoire)"));
@@ -5309,7 +5312,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
     }
 
-    @Override
     /** [v21] clavier ouvert / ferme : la page remonte juste ce qu'il faut pour que le champ reste visible. */
     private static final String KB_LIFT_JS = "(function(kb){try{var b=document.body;if(!b)return;var el=document.activeElement;"
             + "var t=el&&(el.tagName||'').toLowerCase();var typing=el&&(t==='input'||t==='textarea'||el.isContentEditable);"
@@ -5318,6 +5320,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             + "b.style.transform='';}catch(e){}})(";
     private int lastKbCss = -1;
 
+    @Override
     public void onHeightChanged(int orientation, int height) {
         final float d = Math.max(1f, getResources().getDisplayMetrics().density);
         final int css = Math.max(0, Math.round(height / d));

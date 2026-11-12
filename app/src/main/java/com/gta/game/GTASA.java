@@ -45,6 +45,17 @@ public abstract class GTASA extends GameActivityBase {
             once = true;
         }
         System.out.println("GTASA onCreate");
+        // [v22d] journal des plantages aussi en 64 bits : Android/data/com.crestwood.rp/files/crestwood_log.txt
+        try {
+            com.gta.game32.CrashLog.bind(this);
+            com.gta.game32.CrashLog.startSession("jeu 64 bits");
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            if (am != null) {
+                android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+                am.getMemoryInfo(mi);
+                com.gta.game32.CrashLog.log("RAM totale " + (mi.totalMem / (1024 * 1024)) + " Mo, libre " + (mi.availMem / (1024 * 1024)) + " Mo, memoryClass " + am.getMemoryClass());
+            }
+        } catch (Throwable ignored) { }
         //  gtasaSelf = this;
         //  wantsAccelerometer = true;
 
