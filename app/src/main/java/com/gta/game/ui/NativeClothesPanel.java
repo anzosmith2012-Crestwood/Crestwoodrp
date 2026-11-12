@@ -69,8 +69,9 @@ public class NativeClothesPanel extends FrameLayout {
     };
 
     // corps : valeur envoyee au moteur (SkinBodies.h) + libelle
-    private static final int[] BODY_VALUES = {0, 4, 1, 3, 2};
-    private static final String[] BODY_LABELS = {"Homme", "Homme II", "Femme", "Femme II", "Homme · original"};
+    // [v21] seulement les 2 corps complets (catalogue + textures) : les corps AVZ / 289 sont convertis
+    private static final int[] BODY_VALUES = {0, 1};
+    private static final String[] BODY_LABELS = {"Homme", "Femme"};
 
     private static final Map<String, String> LABELS = new HashMap<>();
     static {
@@ -124,6 +125,7 @@ public class NativeClothesPanel extends FrameLayout {
     private String active = "haut";
     private String focusedKey = "";
     private long genderLockUntil;
+    private boolean bodyMigrated;   // [v21] ancien corps (Homme II, Femme II...) -> Homme / Femme, une fois par ouverture
     private int zoom = 280;
 
     // ---- vues ----
@@ -149,6 +151,7 @@ public class NativeClothesPanel extends FrameLayout {
     // =====================================================================
     public void open(String json, boolean creationMode) {
         finished = false;
+        bodyMigrated = false;
         creation = creationMode;
         original = false;
         focusedKey = "";
@@ -187,6 +190,17 @@ public class NativeClothesPanel extends FrameLayout {
             gender = o.optInt("gender", 0);
             canSwitchGender = o.optBoolean("canSwitchGender", false);
             supported = o.optBoolean("supported", false);
+            // [v21] corps retires (2 = Homme original 289, 3 = Femme II, 4 = Homme II) : on passe sur le corps
+            // complet du meme genre, sinon les pieces ne s'appliquent pas ("je peux pas changer")
+            if (!bodyMigrated && !finished && canSwitchGender && (gender == 2 || gender == 3 || gender == 4)) {
+                bodyMigrated = true;
+                final int target = gender == 3 ? 1 : 0;
+                genderLockUntil = System.currentTimeMillis() + 1600;
+                pending.clear();
+                gender = target;
+                ui.post(() -> { if (!finished && cb != null) cb.onGender(target); });
+                ui.postDelayed(this::render, 1650);
+            }
             fields.clear();
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject f = arr.getJSONObject(i);
@@ -226,17 +240,24 @@ public class NativeClothesPanel extends FrameLayout {
         rail.setOrientation(LinearLayout.VERTICAL);
         railScroll.addView(rail, new ViewGroup.LayoutParams(-1, -2));
         LayoutParams rlp = new LayoutParams(dp(88), -1, Gravity.START);
-        rlp.setMargins(dp(14), dp(64), 0, dp(14));
+        rlp.setMargins(dp(14), dp(82), 0, dp(14));
         addView(railScroll, rlp);
 
         // ---- marque en haut a gauche ----
         LinearLayout brand = new LinearLayout(c);
         brand.setOrientation(LinearLayout.VERTICAL);
-        TextView logo = CwUi.text(c, "CRESTWOOD", 18f, CwUi.TEXT, CwUi.black(c));
-        logo.setLetterSpacing(0.32f);
-        TextView sub = CwUi.eyebrow(c, "Studio de style · Roleplay");
+        // [v21] l'image du logo (plus le texte coupe)
+        ImageView logo = new ImageView(c);
+        logo.setScaleType(ImageView.ScaleType.FIT_START);
+        logo.setAdjustViewBounds(true);
+        try (InputStream in = c.getAssets().open("login/assets/images/cw-logo.png")) {
+            android.graphics.BitmapFactory.Options bo = new android.graphics.BitmapFactory.Options();
+            bo.inSampleSize = 2;
+            logo.setImageBitmap(android.graphics.BitmapFactory.decodeStream(in, null, bo));
+        } catch (Exception e) { Log.w(TAG, "logo : " + e.getMessage()); }
+        TextView sub = CwUi.eyebrow(c, "Studio de style");
         sub.setTextColor(CwUi.ACCENT);
-        brand.addView(logo);
+        brand.addView(logo, new LinearLayout.LayoutParams(dp(126), dp(42)));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
         sl.topMargin = dp(4);
         brand.addView(sub, sl);

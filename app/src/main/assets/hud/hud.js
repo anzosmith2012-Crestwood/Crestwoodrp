@@ -614,8 +614,12 @@
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));
       add("pcBottom", document.querySelector("#pcBottom"));
-      add("pcSelfie", document.querySelector("#pcSelfie"));   // [v20] barre selfie (en bas au centre)
+      add("pcSelfie", document.querySelector("#pcSelfie"));   // pave selfie / drone
+      add("pcModes", document.querySelector("#pcModes"));
     }
+    add("peek", document.querySelector("#cwPeek.show"));
+    add("note", document.querySelector(".cw-note.show .cw-note-card"));
+    add("animpanel", document.querySelector("#cwAnimMini:not([hidden])"));
     bridge.setTouchBounds(entries.join(";"));
   }
   // touch-controls.js recalcule les zones quand ses boutons apparaissent / disparaissent
@@ -1137,6 +1141,21 @@
   let pcClockTimer = 0;
   let pcHandTimer = 0;
   let pcSelfie = false;
+  let pcMode = "photo";
+  function pcSetMode(mode, send) {
+    const m = mode === "selfie" || mode === "drone" ? mode : "photo";
+    pcMode = m;
+    pcSelfie = m !== "photo";
+    phoneCam?.classList.toggle("mode-selfie", m === "selfie");
+    phoneCam?.classList.toggle("mode-drone", m === "drone");
+    document.querySelectorAll("#pcModes [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
+    document.querySelector("#pcFlip")?.classList.toggle("on", m === "selfie");
+    const bar = document.querySelector("#pcSelfie");
+    if (bar) bar.hidden = m === "photo";
+    pcSetStatus(m === "selfie" ? "Selfie" : (m === "drone" ? "Drone" : "Ambiance"));
+    if (send) bridge?.phoneCamMode?.(m === "photo" ? "back" : m);
+    window.setTimeout(() => { pcLayout(); scheduleHudSync(); }, 60);
+  }
 
   function pcSetStatus(text) {
     if (pcPill) pcPill.textContent = window.CwI18n ? CwI18n.t(text || "Ambiance") : (text || "Ambiance");
@@ -1234,20 +1253,26 @@
       if (lines) lines.hidden = !lines.hidden;
     });
     on("#pcRatio", () => { pcRatioIndex = (pcRatioIndex + 1) % PC_RATIOS.length; pcLayout(); });
-    // Selfie : le serveur place la camera du jeu devant le visage (pose avec le bras tendu)
-    on("#pcFlip", () => {
-      pcSelfie = !pcSelfie;
-      document.querySelector("#pcFlip")?.classList.toggle("on", pcSelfie);
-      const bar = document.querySelector("#pcSelfie");
-      if (bar) bar.hidden = !pcSelfie;
-      pcSetStatus(pcSelfie ? "Selfie" : "Ambiance");
-      bridge?.phoneCamMode?.(pcSelfie ? "selfie" : "back");
-      window.setTimeout(scheduleHudSync, 50);
-    });
-    document.querySelectorAll("#pcSelfie [data-cam]").forEach((b) => b.addEventListener("click", (event) => {
+    // [v21] trois modes : Photo (camera du jeu), Selfie (camera devant le visage), Drone (camera volante).
+    // Le serveur place la camera ; les boutons du pave la deplacent (appui long = repetition).
+    on("#pcFlip", () => pcSetMode(pcMode === "selfie" ? "photo" : "selfie", true));
+    document.querySelectorAll("#pcModes [data-mode]").forEach((b) => b.addEventListener("click", (event) => {
       event.preventDefault();
-      bridge?.phoneCamMode?.(b.dataset.cam);
+      pcSetMode(b.dataset.mode, true);
     }));
+    document.querySelectorAll("#pcSelfie [data-cam]").forEach((b) => {
+      let rep = 0;
+      const stop = () => { window.clearInterval(rep); rep = 0; b.classList.remove("down"); };
+      b.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        stop();
+        b.classList.add("down");
+        bridge?.phoneCamMode?.(b.dataset.cam);
+        if (b.dataset.cam !== "land") rep = window.setInterval(() => bridge?.phoneCamMode?.(b.dataset.cam), 220);
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => b.addEventListener(ev, stop));
+      b.addEventListener("click", (event) => event.preventDefault());
+    });
     on("#pcTimer", () => {
       pcTimerIndex = (pcTimerIndex + 1) % PC_TIMERS.length;
       const lbl = document.querySelector("#pcTimerLbl");
@@ -1261,10 +1286,7 @@
   function openPhoneCamera() {
     if (!phoneCam) return;
     phoneCameraMode = true;
-    pcSelfie = false;
-    document.querySelector("#pcFlip")?.classList.remove("on");
-    const selfieBar = document.querySelector("#pcSelfie");
-    if (selfieBar) selfieBar.hidden = true;
+    pcSetMode("photo", false);
     document.body.classList.add("phone-camera-mode");
     state.idCameraOpen = true;
     phoneCam.hidden = false;
@@ -1821,6 +1843,38 @@
     }
   }
 
+  // [v21] le haut du telephone sort du bas de l'ecran (message WhatsApp, virement) ; toucher = ouvrir l'appli
+  let peekTimer = 0;
+  function showPhonePeek(icon, app, title, text, openApp) {
+    let el = document.querySelector("#cwPeek");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "cwPeek";
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+      el.addEventListener("click", () => {
+        const target = el.dataset.app || "";
+        try { if (target) localStorage.setItem("crestwoodPhoneOpenApp", target); } catch (_) {}
+        el.classList.remove("show");
+        bridge?.menuAction?.("phone");
+        window.setTimeout(scheduleHudSync, 60);
+      });
+    }
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    el.dataset.app = openApp || "";
+    el.innerHTML = `<div class="cw-peek-phone"><i class="cw-peek-island"></i>
+      <div class="cw-peek-status"><span>${hh}</span><span>5G ▮▮▮</span></div>
+      <div class="cw-peek-banner"><img src="${icon}" alt=""><div><small><em>${escapeText(app)}</em><em>${escapeText(window.CwI18n ? CwI18n.t("maintenant") : "maintenant")}</em></small>
+      <b>${escapeText(title)}</b><span>${escapeText(text)}</span></div></div>
+      <div class="cw-peek-hint">${escapeText(window.CwI18n ? CwI18n.t("Touche pour ouvrir") : "Touche pour ouvrir")}</div></div>`;
+    el.querySelectorAll("small em").forEach((e) => { e.style.fontStyle = "normal"; });
+    window.requestAnimationFrame(() => { el.classList.add("show"); scheduleHudSync(); });
+    playPhoneNotificationSound();
+    window.clearTimeout(peekTimer);
+    peekTimer = window.setTimeout(() => { el.classList.remove("show"); window.setTimeout(scheduleHudSync, 480); }, 6500);
+  }
+
   function showPhoneNotification(payload) {
     const data = parsePayload(payload);
     if (!phoneNotificationLayer || data.direction === "out") return;
@@ -1861,6 +1915,8 @@
       const sender = firstName(decodePayload(data.label || data.name || "Joueur"));
       const amount = formatBankMoney(data.amount || 0);
       const message = previewText(`Tu as reçu ${amount} de ${sender}`);
+      showPhonePeek("assets/bancologo.png", "Wave", "Virement reçu", message, "");
+      return;
 
       window.clearTimeout(phoneNotificationTimer);
       phoneNotificationLayer.innerHTML = `
@@ -1895,6 +1951,8 @@
     message = previewText(message);
     const title = senderName || senderPhone || "Message";
     if (!message) return;
+    showPhonePeek("assets/whatsapp.png", "WhatsApp", title, message, "whatsapp");
+    return;
 
     window.clearTimeout(phoneNotificationTimer);
     phoneNotificationLayer.innerHTML = `
@@ -1923,7 +1981,7 @@
   //  Serveur : dialogue 9644 "@note" {"type":"..","title":"..","message":"..","duration":6000,"sound":1}
   // =====================================================================
   const SA_COLORS = { r: "#e2484c", g: "#5cc85f", b: "#6f9cff", y: "#f3c75c", p: "#b98cff", o: "#ff9d3c", l: "#9aa0a8" };
-  const SA_TYPE_COLOR = { success: "#5cc85f", denied: "#e2484c", warning: "#f3c75c", admin: "#b98cff", restart: "#e2484c", system: "#6f9cff" };
+  const SA_TYPE_COLOR = { success: "#2fb768", denied: "#e2484c", warning: "#e0a526", admin: "#8b6cf0", restart: "#e2484c", system: "#3b82ff" };
   const gameNotifyQueue = [];
   let gameNotifyCurrent = null;
   let gameNotifyShownAt = 0;
@@ -1998,18 +2056,34 @@
     } catch (_) {}
   }
 
+  // [v22] icone du rond selon le type : i (info), coche (succes), croix (refus), ! (attention)
+  const NOTE_ICON = {
+    system: '<svg viewBox="0 0 24 24"><circle cx="12" cy="6.2" r="1.9"/><path d="M10.2 10h3.6v9.5h-3.6z"/></svg>',
+    admin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="6.2" r="1.9"/><path d="M10.2 10h3.6v9.5h-3.6z"/></svg>',
+    success: '<svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    denied: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke-width="3.2" stroke-linecap="round"/></svg>',
+    restart: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke-width="3.2" stroke-linecap="round"/></svg>',
+    warning: '<svg viewBox="0 0 24 24"><path d="M10.2 4h3.6l-.5 10.5h-2.6z"/><circle cx="12" cy="19" r="2"/></svg>'
+  };
   function showGameNotify(item) {
     if (!gameNotificationStack) return;
     gameNotifyCurrent = item;
     gameNotifyShownAt = Date.now();
     const accent = SA_TYPE_COLOR[item.type] || SA_TYPE_COLOR.system;
     gameNotificationStack.innerHTML = `
-      <article class="sa-help sa-help-${item.type}" data-game-notify="${item.id}" role="status" style="--sa-accent:${accent}">
-        ${item.title ? `<b class="sa-help-title">${saMarkup(item.title)}</b>` : ""}
-        <p class="sa-help-text">${saMarkup(item.message)}</p>
+      <article class="sa-help cw-note sa-help-${item.type}" data-game-notify="${item.id}" role="status" style="--sa-accent:${accent};--dur:${item.duration}ms">
+        <span class="cw-note-dot" aria-hidden="true">${NOTE_ICON[item.type] || NOTE_ICON.system}<em class="cw-note-more" ${gameNotifyQueue.length ? "" : "hidden"}>+${gameNotifyQueue.length}</em></span>
+        <div class="cw-note-card">
+          <span class="cw-note-count" ${item.count > 1 ? "" : "hidden"}>×${item.count || 1}</span>
+          ${item.title ? `<b class="sa-help-title">${saMarkup(item.title)}</b>` : ""}
+          <p class="sa-help-text">${saMarkup(item.message)}</p>
+          <i class="cw-note-bar"></i>
+        </div>
       </article>`;
     const box = gameNotificationStack.firstElementChild;
-    window.requestAnimationFrame(() => box && box.classList.add("show"));
+    window.requestAnimationFrame(() => { if (box) box.classList.add("show"); syncTouchBounds(); });
+    // [v21] toucher la notification = passer a la suivante
+    box?.querySelector(".cw-note-card")?.addEventListener("pointerdown", (e) => { e.stopPropagation(); hideGameNotify(item.id); }, { once: true });
     if (item.sound) playHelpBeep();
     window.clearTimeout(gameNotifyTimer);
     gameNotifyTimer = window.setTimeout(() => hideGameNotify(item.id), gameNotifyQueue.length ? Math.min(item.duration, 2600) : item.duration);
@@ -2024,6 +2098,7 @@
       gameNotificationStack.innerHTML = "";
       const next = gameNotifyQueue.shift();
       if (next) showGameNotify(next);
+      else syncTouchBounds();
     }, 210);
   }
 
@@ -2040,19 +2115,31 @@
       title: gameNotificationTitle(type, data.title),
       message,
       duration: clampInt(data.duration, 2500, 12000) || 6000,
-      sound: String(data.sound) !== "0"
+      sound: String(data.sound) !== "0",
+      count: 1
     };
+    // [v21] temps de lecture : au moins ~45 ms par caractere (titre + texte), max 10 s
+    item.duration = Math.min(10000, Math.max(item.duration, 2200 + (item.message.length + item.title.length) * 45));
+    const urgent = type === "denied" || type === "admin" || type === "restart";
     if (type === "restart") gameNotifyQueue.length = 0;
     if (!gameNotifyCurrent) { showGameNotify(item); return; }
     // meme texte deja affiche : on prolonge seulement
     if (gameNotifyCurrent.message === item.message && gameNotifyCurrent.title === item.title) {
+      // [v21] meme notification : compteur x2, x3... sur la carte
+      gameNotifyCurrent.count = (gameNotifyCurrent.count || 1) + 1;
+      const badge = gameNotificationStack.querySelector(".cw-note-count");
+      if (badge) { badge.hidden = false; badge.textContent = "×" + gameNotifyCurrent.count; badge.classList.remove("bump"); void badge.offsetWidth; badge.classList.add("bump"); }
       window.clearTimeout(gameNotifyTimer);
       gameNotifyTimer = window.setTimeout(() => hideGameNotify(gameNotifyCurrent.id), item.duration);
       return;
     }
-    if (gameNotifyQueue.some((q) => q.message === item.message)) return;
-    gameNotifyQueue.push(item);
-    while (gameNotifyQueue.length > 4) gameNotifyQueue.shift();
+    const twin = gameNotifyQueue.find((q) => q.message === item.message && q.title === item.title);
+    if (twin) { twin.count = (twin.count || 1) + 1; return; }
+    // [v21] refus / staff / redemarrage passent devant les simples infos
+    if (urgent) gameNotifyQueue.unshift(item); else gameNotifyQueue.push(item);
+    while (gameNotifyQueue.length > 4) gameNotifyQueue.splice(urgent ? gameNotifyQueue.length - 1 : 0, 1);
+    const more = gameNotificationStack.querySelector(".cw-note-more");
+    if (more) { more.hidden = false; more.textContent = "+" + gameNotifyQueue.length; }
     // l'aide affichee laisse la place apres 1,6 s minimum
     const current = gameNotifyCurrent;
     window.clearTimeout(gameNotifyTimer);
@@ -2449,7 +2536,9 @@
       selectHudItem(animationsButton);
       return;
     }
-    bridge?.openAnimations?.();
+    // [v22] mini page des animations a droite (anim-mini.js) ; secours : ancienne commande
+    if (window.CwAnim) window.CwAnim.toggle();
+    else bridge?.openAnimations?.();
   });
   animationsButton?.addEventListener("pointerdown", (event) => {
     if (state.hudEditing) return;

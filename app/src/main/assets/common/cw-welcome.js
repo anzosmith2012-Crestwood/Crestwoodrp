@@ -9,7 +9,13 @@
   var RULES_KEY = "cw.rules";
   var RULES_VERSION = "1";
   var accepted = false;
-  try { accepted = window.localStorage.getItem(RULES_KEY) === RULES_VERSION; } catch (e) { accepted = true; }
+  try { accepted = window.localStorage.getItem(RULES_KEY) === RULES_VERSION; } catch (e) { accepted = false; }
+  // [v21] copie native : le reglement n'est demande qu'UNE fois, meme si le stockage web est vide
+  if (!accepted) { try { accepted = !!(window.AndroidLoading && window.AndroidLoading.getPref && window.AndroidLoading.getPref(RULES_KEY) === RULES_VERSION); } catch (e) { accepted = false; } }
+  function savePref(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ }
+    try { if (window.AndroidLoading && window.AndroidLoading.setPref) window.AndroidLoading.setPref(k, v); } catch (e) { /* pas de pont */ }
+  }
   var I = window.CwI18n;
   function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
 
@@ -127,7 +133,7 @@
       next.disabled = !picked;
       next.addEventListener("click", function () {
         if (!picked) return;
-        try { window.localStorage.setItem("cw.lang", picked); } catch (e) { /* stockage indisponible */ }
+        savePref("cw.lang", picked);
         if (I && I.live) I.live(picked);
         rulesStep();
       });
@@ -153,7 +159,7 @@
       box.addEventListener("change", function () { go.disabled = !box.checked; });
       go.addEventListener("click", function () {
         if (!box.checked) return;
-        try { window.localStorage.setItem(RULES_KEY, RULES_VERSION); } catch (e) { /* stockage indisponible */ }
+        savePref(RULES_KEY, RULES_VERSION);
         var terms = document.getElementById("acceptTerms");
         if (terms) terms.checked = true;
         root.classList.add("out");

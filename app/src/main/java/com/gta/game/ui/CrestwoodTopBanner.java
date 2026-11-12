@@ -1,44 +1,39 @@
 package com.gta.game.ui;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.Shader;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import java.io.InputStream;
 
 /**
- * Signature CRESTWOOD en haut de l'ecran, en jeu (natif, pas de WebView) — meme style que le generique :
- *   ──── C R E S T W O O D ────
- *          ROLEPLAY · 21:47
- * Un reflet bleu traverse le logo toutes les 9 s. Ne capte jamais le tactile.
+ * [v21] Logo CRESTWOOD en haut de l'ecran, en jeu : la VRAIE image (assets/login/assets/images/cw-logo.png),
+ * plus le texte "C R E S T W O O D" dessine a la main (il etait coupe sur certains ecrans).
+ * Un reflet bleu passe sur le logo toutes les 12 s. Ne capte jamais le tactile, natif (pas de WebView).
  */
 public class CrestwoodTopBanner extends LinearLayout {
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final TextView word;
-    private final TextView sub;
-    private final SimpleDateFormat clock = new SimpleDateFormat("HH:mm", Locale.FRANCE);
-    private float shine = -1f;          // position du reflet (0..1), -1 = aucun
-    private final Paint shinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private boolean running;
+    private static final String LOGO_ASSET = "login/assets/images/cw-logo.png";
+    private static Bitmap sLogo;              // decode une seule fois (900 x 300, reduit a la taille d'affichage)
 
-    private final Runnable tick = new Runnable() {
-        @Override public void run() {
-            if (!running) return;
-            sub.setText("ROLEPLAY  ·  " + clock.format(new Date()));
-            handler.postDelayed(this, 20_000L);
-        }
-    };
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ImageView logo;
+    private final Paint shinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float shine = -1f;                // position du reflet (0..1), -1 = aucun
+    private boolean running;
 
     private final Runnable sweep = new Runnable() {
         @Override public void run() {
@@ -47,14 +42,13 @@ public class CrestwoodTopBanner extends LinearLayout {
             handler.post(new Runnable() {
                 @Override public void run() {
                     if (!running) { shine = -1f; return; }
-                    float p = (System.currentTimeMillis() - start) / 1100f;
+                    float p = (System.currentTimeMillis() - start) / 1200f;
                     shine = p > 1f ? -1f : p;
-                    word.invalidate();
-                    invalidate();
+                    logo.invalidate();
                     if (p <= 1f) handler.postDelayed(this, 33L);
                 }
             });
-            handler.postDelayed(this, 9_000L);
+            handler.postDelayed(this, 12_000L);
         }
     };
 
@@ -65,63 +59,47 @@ public class CrestwoodTopBanner extends LinearLayout {
         setClickable(false);
         setFocusable(false);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        setWillNotDraw(false);
 
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(rule(c, true), new LayoutParams(CwUi.dp(c, 34), Math.max(1, CwUi.dp(c, 1))));
-        word = new TextView(c) {
+        logo = new ImageView(c) {
             @Override protected void onDraw(Canvas canvas) {
                 super.onDraw(canvas);
                 if (shine < 0f) return;
                 float w = getWidth();
                 float x = -w * 0.4f + shine * w * 1.8f;
-                shinePaint.setShader(new LinearGradient(x, 0, x + w * 0.35f, 0,
-                        new int[]{0x003B82FF, 0xB3BFD6FF, 0x003B82FF}, null, Shader.TileMode.CLAMP));
-                shinePaint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
+                shinePaint.setShader(new LinearGradient(x, 0, x + w * 0.3f, 0,
+                        new int[]{0x003B82FF, 0x99DCE8FF, 0x003B82FF}, null, Shader.TileMode.CLAMP));
+                shinePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));
                 canvas.drawRect(0, 0, w, getHeight(), shinePaint);
             }
         };
-        word.setText("CRESTWOOD");
-        word.setTextColor(0xF2FFFFFF);
-        word.setTextSize(15f);
-        word.setTypeface(CwUi.black(c));
-        word.setLetterSpacing(0.42f);
-        word.setIncludeFontPadding(false);
-        word.setShadowLayer(CwUi.dp(c, 5), 0, CwUi.dp(c, 1), 0xCC000000);
-        word.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // SRC_ATOP limite le reflet aux lettres
-        LayoutParams wl = new LayoutParams(-2, -2);
-        wl.leftMargin = CwUi.dp(c, 10);
-        wl.rightMargin = CwUi.dp(c, 4);   // la derniere lettre porte deja l'espacement
-        row.addView(word, wl);
-        row.addView(rule(c, false), new LayoutParams(CwUi.dp(c, 34), Math.max(1, CwUi.dp(c, 1))));
-        addView(row);
-
-        sub = CwUi.text(c, "ROLEPLAY", 7.5f, CwUi.ACCENT, CwUi.bold(c));
-        sub.setLetterSpacing(0.45f);
-        sub.setShadowLayer(CwUi.dp(c, 4), 0, CwUi.dp(c, 1), 0xCC000000);
-        LayoutParams sl = new LayoutParams(-2, -2);
-        sl.topMargin = CwUi.dp(c, 4);
-        addView(sub, sl);
-        setAlpha(0.94f);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setAdjustViewBounds(true);
+        logo.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // SRC_ATOP : le reflet reste sur le logo
+        Bitmap b = loadLogo(c);
+        if (b != null) logo.setImageBitmap(b);
+        // largeur fixe : 3 x la hauteur (proportions du logo), jamais coupe
+        int h = CwUi.dp(c, 30);
+        addView(logo, new LayoutParams(h * 3, h));
+        setAlpha(0.9f);
     }
 
-    private View rule(Context c, final boolean left) {
-        View v = new View(c);
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                left ? new int[]{0x003B82FF, 0xFF3B82FF} : new int[]{0xFF3B82FF, 0x003B82FF});
-        v.setBackground(g);
-        return v;
+    private static synchronized Bitmap loadLogo(Context c) {
+        if (sLogo != null) return sLogo;
+        try (InputStream in = c.getAssets().open(LOGO_ASSET)) {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inSampleSize = 2;                       // 450 x 150 : net et leger en memoire
+            sLogo = BitmapFactory.decodeStream(in, null, o);
+        } catch (Throwable e) {
+            Log.w("CwTopBanner", "logo introuvable : " + e.getMessage());
+        }
+        return sLogo;
     }
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         running = true;
         handler.removeCallbacksAndMessages(null);
-        handler.post(tick);
-        handler.postDelayed(sweep, 2_500L);
+        handler.postDelayed(sweep, 3_000L);
         setTranslationY(-CwUi.dp(getContext(), 14));
         animate().translationY(0).setDuration(600).start();
     }
@@ -134,7 +112,7 @@ public class CrestwoodTopBanner extends LinearLayout {
 
     /** Parametres de placement : en haut, centre (FrameLayout ou ConstraintLayout). */
     public static android.view.ViewGroup.LayoutParams topCenterParams(android.view.ViewGroup parent, Context c) {
-        int top = CwUi.dp(c, 8);
+        int top = CwUi.dp(c, 6);
         if (parent instanceof androidx.constraintlayout.widget.ConstraintLayout) {
             androidx.constraintlayout.widget.ConstraintLayout.LayoutParams lp =
                     new androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(-2, -2);

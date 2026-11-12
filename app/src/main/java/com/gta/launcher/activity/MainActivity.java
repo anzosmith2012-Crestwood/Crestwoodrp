@@ -136,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
         updateWebView.setHorizontalScrollBarEnabled(false);
         WebSettings settings = updateWebView.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(false);
+        settings.setDomStorageEnabled(true);   // [v21] langue + reglement memorises
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(false);
         updateWebView.addJavascriptInterface(new LauncherUpdateBridge(), "AndroidLoading");
@@ -415,6 +415,15 @@ public class MainActivity extends AppCompatActivity {
     private final class LauncherUpdateBridge {
         @JavascriptInterface public void start() { DataInstaller.prepare(MainActivity.this); }
         @JavascriptInterface public void retry() { runOnUiThread(() -> beginDataRepair("Tentative de réparation des données du jeu...")); }
+        // [v21] memoire native du premier lancement (cw.lang / cw.rules)
+        @JavascriptInterface public String getPref(String key) {
+            if (key == null || !key.matches("cw\\.[a-z]{1,12}")) return "";
+            return getSharedPreferences("crestwood_welcome", MODE_PRIVATE).getString(key, "");
+        }
+        @JavascriptInterface public void setPref(String key, String value) {
+            if (key == null || !key.matches("cw\\.[a-z]{1,12}") || value == null || value.length() > 32) return;
+            getSharedPreferences("crestwood_welcome", MODE_PRIVATE).edit().putString(key, value).apply();
+        }
     }
 
     @Override protected void onPause() {

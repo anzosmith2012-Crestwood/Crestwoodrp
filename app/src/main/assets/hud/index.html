@@ -24,9 +24,12 @@
     <!-- [Crestwood] controles tactiles personnalises desactives : boutons natifs SA / SA-MP reactives -->
     <script src="hud-ring.js" defer></script>
     <script src="hotbar.js" defer></script>
+    <script src="anim-mini.js" defer></script>
     <link rel="stylesheet" href="../common/cw-perf.css">
     <link rel="stylesheet" href="hud-v18.css" />
     <link rel="stylesheet" href="hud-v19.css" />
+    <link rel="stylesheet" href="hud-v21.css" />
+    <link rel="stylesheet" href="hud-v22.css" />
 </head>
   <body>
     <main class="hud-root" aria-label="HUD Crestwood">
@@ -494,37 +497,46 @@
         </div>
       </section>
 
-      <section class="phone-cam cw20-cam" id="phoneCam" aria-label="Caméra du téléphone" hidden>
-        <!-- [v20] appareil photo plein ecran : le jeu est le viseur, commandes sur deux rails (gauche / droite) -->
+      <section class="phone-cam cw21-cam" id="phoneCam" aria-label="Caméra du téléphone" hidden>
+        <!-- [v21] appareil photo DANS le telephone (a droite) : le viseur est un trou dans l'ecran du telephone -->
+        <i class="pc-island" aria-hidden="true"></i>
+        <div class="pc-status"><span id="pcClock">00:00</span><span class="pc-sys"><b>5G</b><svg viewBox="0 0 24 24"><path d="M3 17h2v4H3zm4-4h2v8H7zm4-4h2v12h-2zm4-4h2v16h-2z"/></svg><svg viewBox="0 0 24 24"><path d="M3 8h15a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zm17 3h2v2h-2z"/></svg></span></div>
+        <div class="pc-top" id="pcTop">
+          <button type="button" class="pc-round" id="pcBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+          <button type="button" class="pc-tool" id="pcGrid" aria-label="Grille"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zm2 2v4h4V5zm6 0v4h2V5zm4 0v4h4V5zM5 11v2h4v-2zm6 0v2h2v-2zm4 0v2h4v-2zM5 15v4h4v-4zm6 0v4h2v-4zm4 0v4h4v-4z"/></svg></button>
+          <button type="button" class="pc-tool" id="pcTimer" aria-label="Minuteur"><svg viewBox="0 0 24 24"><path d="M9 2h6v2H9zm3 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-.9 1.5V14l3.6 2 1-1.7-2.7-1.5V9.5z"/></svg><i id="pcTimerLbl"></i></button>
+          <button type="button" class="pc-tool pc-ratio" id="pcRatio" aria-label="Format">Max</button>
+        </div>
         <div class="pc-stage" id="pcStage">
           <div class="pc-view" id="pcView">
-            <i class="pc-corners" aria-hidden="true"></i>
             <i class="pc-grid" id="pcGridLines" hidden></i>
             <span class="pc-reticle"></span>
             <svg class="pc-hand" id="pcHand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5V9.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 6-5.5 6h-1.2c-1.7 0-3-.8-4-2l-3.3-4.2a1.4 1.4 0 0 1 2-2L9 14z"/></svg>
             <b class="pc-count" id="pcCount" hidden></b>
             <i class="pc-flash" id="pcFlash"></i>
+            <em class="pc-pill" id="pcPill">Ambiance</em>
+          </div>
+          <div class="pc-pad" id="pcSelfie" hidden>
+            <button type="button" data-cam="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7 1.5-1.5L10.5 12 16 6.5z"/></svg></button>
+            <button type="button" data-cam="in" aria-label="Avancer"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+            <button type="button" data-cam="out" aria-label="Reculer"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
+            <button type="button" data-cam="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7L8 17.5l5.5-5.5L8 6.5z"/></svg></button>
+            <button type="button" class="pc-drone-only" data-cam="up" aria-label="Monter"><svg viewBox="0 0 24 24"><path d="m12 6 7 7-1.5 1.5L12 9l-5.5 5.5L5 13z"/></svg></button>
+            <button type="button" class="pc-drone-only" data-cam="down" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="m12 18-7-7 1.5-1.5L12 15l5.5-5.5L19 11z"/></svg></button>
+            <button type="button" class="pc-drone-only pc-land" data-cam="land" aria-label="Me poser ici">Me poser</button>
           </div>
         </div>
-        <div class="pc-status"><span id="pcClock">00:00</span><em class="pc-pill" id="pcPill">Ambiance</em></div>
-        <div class="pc-top pc-rail pc-rail-l" id="pcTop">
-          <button type="button" class="pc-round" id="pcBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
-          <button type="button" class="pc-tool" id="pcGrid" aria-label="Grille"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zm2 2v4h4V5zm6 0v4h2V5zm4 0v4h4V5zM5 11v2h4v-2zm6 0v2h2v-2zm4 0v2h4v-2zM5 15v4h4v-4zm6 0v4h2v-4zm4 0v4h4v-4z"/></svg></button>
-          <button type="button" class="pc-tool" id="pcTimer" aria-label="Minuteur"><svg viewBox="0 0 24 24"><path d="M9 2h6v2H9zm3 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-.9 1.5V14l3.6 2 1-1.7-2.7-1.5V9.5z"/></svg><i id="pcTimerLbl"></i></button>
-          <button type="button" class="pc-tool pc-ratio" id="pcRatio" aria-label="Format">Max</button>
+        <div class="pc-modes" id="pcModes">
+          <button type="button" data-mode="drone">Drone</button>
+          <button type="button" data-mode="photo" class="on">Photo</button>
+          <button type="button" data-mode="selfie">Selfie</button>
         </div>
-        <div class="pc-bottom pc-rail pc-rail-r" id="pcBottom">
+        <div class="pc-bottom" id="pcBottom">
           <button type="button" class="pc-thumb" id="pcGallery" aria-label="Photos"><img id="pcThumb" alt="" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v8.6l3.5-3.6 2.5 2.5 3.5-4.1L19 15V7z"/></svg></button>
           <button type="button" class="pc-shutter" id="pcShutter" aria-label="Prendre la photo"><span></span></button>
           <button type="button" class="pc-round" id="pcFlip" aria-label="Selfie"><svg viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9zm3 4a5 5 0 0 1 4.6 3H19l-3 3.2-3-3.2h1.6A3 3 0 0 0 9.2 11.6L7.8 10.2A5 5 0 0 1 12 8zm-4.6 5H5l3-3.2 3 3.2H9.4a3 3 0 0 0 5.4 1.4l1.4 1.4A5 5 0 0 1 7.4 13z"/></svg></button>
         </div>
-        <div class="pc-selfie" id="pcSelfie" hidden>
-          <button type="button" data-cam="left" aria-label="Tourner a gauche"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7 1.5-1.5L10.5 12 16 6.5z"/></svg></button>
-          <button type="button" data-cam="in" aria-label="Rapprocher"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
-          <span>Selfie</span>
-          <button type="button" data-cam="out" aria-label="Eloigner"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
-          <button type="button" data-cam="right" aria-label="Tourner a droite"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7L8 17.5l5.5-5.5L8 6.5z"/></svg></button>
-        </div>
+        <i class="pc-homebar" aria-hidden="true"></i>
       </section>
 
       <section class="id-sign-layer" aria-label="Signer la carte d'identité" hidden>

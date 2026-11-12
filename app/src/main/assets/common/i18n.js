@@ -12,7 +12,13 @@
   var KEY = "cw.lang";
   var lang = "";
   try { lang = window.localStorage.getItem(KEY) || ""; } catch (e) { lang = ""; }
+  // [v21] copie native (ecran de chargement) : la langue reste memorisee meme si le stockage web est vide
+  if (!/^(fr|en|pt)$/.test(lang)) { try { lang = (window.AndroidLoading && window.AndroidLoading.getPref && window.AndroidLoading.getPref(KEY)) || ""; } catch (e) { lang = ""; } }
   if (!/^(fr|en|pt)$/.test(lang)) lang = "";
+  function savePref(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ }
+    try { if (window.AndroidLoading && window.AndroidLoading.setPref) window.AndroidLoading.setPref(k, v); } catch (e) { /* pas de pont */ }
+  }
 
   // "francais": ["english", "portugues"]
   var D = {
@@ -176,7 +182,13 @@
     "Se déplacer, acheter": ["Get around, shop", "Circular, comprar"],
     "Garage et conduite": ["Garage and driving", "Garagem e direção"],
     "Emplois et factions": ["Jobs and factions", "Empregos e facções"],
-    "Affichage du jeu": ["Game display", "Exibição do jogo"]
+    "Affichage du jeu": ["Game display", "Exibição do jogo"],
+    "Drone": ["Drone", "Drone"],
+    "Photo": ["Photo", "Foto"],
+    "Me poser": ["Land here", "Pousar aqui"],
+    "maintenant": ["now", "agora"],
+    "Touche pour ouvrir": ["Tap to open", "Toque para abrir"],
+    "Virement reçu": ["Transfer received", "Transferência recebida"]
   };
   var IDX = lang === "en" ? 0 : (lang === "pt" ? 1 : -1);
 
@@ -214,7 +226,7 @@
   }
   function set(code) {
     if (!/^(fr|en|pt)$/.test(code)) return;
-    try { window.localStorage.setItem(KEY, code); } catch (e) { /* stockage indisponible */ }
+    savePref(KEY, code);
     window.location.reload();
   }
   /** Premier choix (accueil) : applique la langue a la page deja affichee, sans la recharger. */
@@ -223,10 +235,10 @@
     lang = code;
     IDX = lang === "en" ? 0 : (lang === "pt" ? 1 : -1);
     api.lang = lang; api.chosen = true;
-    try { window.localStorage.setItem(KEY, code); } catch (e) { /* stockage indisponible */ }
+    savePref(KEY, code);
     apply(document.body);
     try { window.dispatchEvent(new Event("cw:lang")); } catch (e) { /* ancien moteur */ }
   }
-  var api = { t: t, apply: apply, set: set, live: live, lang: lang || "fr", chosen: !!lang, dict: D };
+  var api = { t: t, apply: apply, set: set, live: live, lang: lang || "fr", chosen: !!lang, dict: D, savePref: savePref };
   window.CwI18n = api;
 })();

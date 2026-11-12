@@ -100,7 +100,7 @@
             android:theme="@style/Theme.Crestwood.Game"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
             android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustPan"
+            android:windowSoftInputMode="adjustNothing"
             android:exported="true" />
 
         <!-- Client 32 bits (armeabi-v7a) : moteur 2.10 -->
@@ -111,7 +111,7 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
             android:launchMode="singleTask"
             android:hardwareAccelerated="true"
-            android:windowSoftInputMode="adjustPan"
+            android:windowSoftInputMode="adjustNothing"
             android:exported="false" />
 
     </application>

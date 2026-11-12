@@ -1,5 +1,5 @@
 /* =========================================================
-   CRESTWOOD v14 - BARRE D'OBJETS RAPIDES
+   CRESTWOOD v14 - BARRE D'OBJETS RAPIDES  ([v22] hotbar Crestwood : onglet +N a droite, Cw22.inc cote serveur)
    Serveur -> HUD : CwHotbar.set({slots:[["eau_kirene",3],["",0],...], show:1, jbl:0})
    (dialogue "@hotbar" 9840, relaye par SAMP.java)
    Toucher un emplacement -> /hotbar <n> (utilise l'objet sans ouvrir l'inventaire)
@@ -31,6 +31,24 @@
     setTimeout(() => el.classList.remove("tap"), 180);
     try { bridge?.sendChatMessage?.("/hotbar " + n); } catch (_) {}
   }
+  // [v22] hotbar Crestwood : onglet "+N" a droite, les 5 emplacements sortent vers la gauche
+  let openT = 0;
+  bar.classList.add("cw22-hb");
+  const tab = document.createElement("button");
+  tab.type = "button";
+  tab.className = "cw22-hb-tab";
+  tab.setAttribute("aria-label", "Objets rapides");
+  tab.innerHTML = '<b>+0</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>';
+  const slots = document.createElement("div");
+  slots.className = "cw22-hb-slots";
+  const sync = () => { try { window.crestwoodSyncTouchBounds && window.crestwoodSyncTouchBounds(); } catch (_) {} };
+  function setOpen(on) {
+    bar.classList.toggle("open", on);
+    window.clearTimeout(openT);
+    if (on) openT = window.setTimeout(() => setOpen(false), 6500);
+    window.setTimeout(sync, 230);
+  }
+  tab.addEventListener("click", () => setOpen(!bar.classList.contains("open")));
   function set(raw) {
     let d = raw;
     if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } }
@@ -38,8 +56,8 @@
     const key = JSON.stringify(d);
     if (key === last) return;
     last = key;
-    bar.replaceChildren();
-    let any = false;
+    slots.replaceChildren();
+    let any = false, total = 0;
     d.slots.forEach((s, i) => {
       const id = String((s && s[0]) || ""), qty = Number((s && s[1]) || 0);
       const b = document.createElement("button");
@@ -48,17 +66,21 @@
       const k = document.createElement("span"); k.className = "cw-hot-key"; k.textContent = String(i + 1); b.appendChild(k);
       if (id) {
         any = true;
+        if (qty > 0) total += id === "enceinte_jbl" ? 1 : qty;
         b.appendChild(icon(id));
         const q = document.createElement("span"); q.className = "cw-hot-qty"; q.textContent = id === "enceinte_jbl" ? "" : "x" + qty; b.appendChild(q);
+        const n = document.createElement("span"); n.className = "cw-hot-name"; n.textContent = NAMES[id] || id; b.appendChild(n);
         b.setAttribute("aria-label", (NAMES[id] || id) + " (" + qty + ")");
-        b.addEventListener("click", () => use(i + 1, b));
+        b.addEventListener("click", () => { use(i + 1, b); setOpen(true); });
       } else {
         b.disabled = true;
       }
-      bar.appendChild(b);
+      slots.appendChild(b);
     });
+    tab.querySelector("b").textContent = "+" + (total > 99 ? "99" : total);
+    if (!tab.isConnected) { bar.replaceChildren(slots, tab); }
     bar.hidden = !(any && Number(d.show) !== 0);
-    try { window.crestwoodSyncTouchBounds && window.crestwoodSyncTouchBounds(); } catch (_) {}
+    sync();
   }
   window.CwHotbar = { set };
 })();

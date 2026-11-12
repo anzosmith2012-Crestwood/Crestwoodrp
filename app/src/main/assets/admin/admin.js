@@ -14,7 +14,7 @@
     "Bannir (durée), débannir, véhicules, météo, heure, armes, jetpack", "Ban hors ligne, créer / supprimer des factions, points de gang, commandes",
     "Rôles du staff (en dessous de son niveau)", "Argent liquide et banque", "Redémarrage, fin de saison des gangs", "Tous les droits"];
   const GANG_RANKS = ["Recrue", "Soldat", "Lieutenant", "Chef"];
-  const state = { lvl: 0, role: "Joueur", me: -1, count: 0, players: [], lockers: [], cshops: [], chat: [], sel: null, tab: "players", filter: "",
+  const state = { lvl: 0, role: "Joueur", me: -1, count: 0, players: [], lockers: [], cshops: [], prices: [], chat: [], sel: null, tab: "players", filter: "",
     reports: [], repView: -1, thread: null, repFilter: "all", myName: "",
     fac: [], gangs: [], gangOnline: [], season: 1, bans: [], banNow: 0, log: [], logNow: 0,
     world: { invis: 0, rt: 1, gz: [], pumps: [], auc: [] }, npcs: [], cjobs: [] };
@@ -347,6 +347,34 @@
 function renderServer() {
     const box = $("admServer");
     box.replaceChildren();
+    // [v22] prix de la boutique 24/7 : modifiables en direct (niveau 6), sauvegardes cote serveur
+    box.appendChild(serverCard("Prix de la boutique", 2, (c) => {
+      const NAMES = { eau_kirene: "Eau", hamburger: "Hamburger", vody: "Vody", apple_watch: "Montre connectée", iphone_orange: "iPhone (orange)",
+        iphone_noir: "iPhone (noir)", carte_sim: "Carte SIM", gilet_tactique: "Gilet tactique", tablette_job: "Tablette job", bandage: "Bandage" };
+      c.appendChild(el("p", "adm-hint", "Change le prix d'un article : il s'applique tout de suite dans toutes les boutiques 24/7 et reste après un redémarrage."));
+      const list = el("div", "adm-lockers");
+      if (!state.prices.length) list.appendChild(el("div", "adm-empty", "Chargement des prix…"));
+      state.prices.forEach((it) => {
+        const [idx, key, price] = it;
+        const row = el("div", "adm-locker");
+        const info = el("div", "adm-locker-info");
+        info.appendChild(el("b", "", NAMES[key] || key));
+        info.appendChild(el("small", "", (Number(price) || 0).toLocaleString("fr-FR") + " $"));
+        row.appendChild(info);
+        if (state.lvl >= 6) {
+          const edit = el("button", "adm-btn", "Modifier");
+          edit.type = "button";
+          edit.addEventListener("click", () => openModal({ title: "Prix · " + (NAMES[key] || key), text: "Nouveau prix en dollars (1 à 2 000 000) :", value: String(price), number: true }, { fn: (v) => {
+            if (!/^\d{1,7}$/.test(v) || Number(v) < 1 || Number(v) > 2000000) { toast("Prix invalide.", false); return; }
+            send("priceset", idx, v);
+          } }));
+          row.appendChild(edit);
+        }
+        list.appendChild(row);
+      });
+      c.appendChild(list);
+    }));
+
     box.appendChild(serverCard("Annonce globale", 2, (c) => {
       inlineForm(c, "Message dans le chat de tous les joueurs", "Envoyer", (v) => send("announce", 0, v));
       inlineForm(c, "Gros texte au milieu de l'écran", "Afficher", (v) => send("screen", 0, v));
@@ -706,6 +734,37 @@ function renderFactions() {
       });
       c.appendChild(list);
     }));
+
+    // [v21] magasins de vetements : places par le staff, le studio de style s'ouvre avec la main
+    box.appendChild(serverCard("Magasins de vêtements", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Place-toi à pied à l'endroit voulu : le magasin apparaît avec un t-shirt 3D, un texte et une icône sur la carte. Les joueurs s'habillent avec la main « Vêtements »."));
+      const add = el("button", "adm-btn primary", "Créer un magasin ici");
+      add.type = "button";
+      add.style.marginTop = "6px";
+      add.addEventListener("click", () => send("cshopadd", 0, ""));
+      c.appendChild(add);
+      const list = el("div", "adm-lockers");
+      if (!state.cshops.length) list.appendChild(el("div", "adm-empty", "Aucun magasin de vêtements pour le moment."));
+      state.cshops.forEach((m) => {
+        const row = el("div", "adm-locker");
+        const info = el("div", "adm-locker-info");
+        info.appendChild(el("b", "", "Magasin de vêtements #" + m.i));
+        info.appendChild(el("small", "", "X " + m.x + " · Y " + m.y + " · Z " + m.z));
+        row.appendChild(info);
+        const go = el("button", "adm-btn", "Y aller");
+        go.type = "button";
+        go.addEventListener("click", () => send("cshopgoto", m.i, ""));
+        row.appendChild(go);
+        if (state.lvl >= 4) {
+          const del = el("button", "adm-btn danger", "Supprimer");
+          del.type = "button";
+          del.addEventListener("click", () => openModal({ title: "Supprimer le magasin #" + m.i + " ?", text: "Il disparaît pour tous les joueurs." }, { fn: () => send("cshopdel", m.i, "") }));
+          row.appendChild(del);
+        }
+        list.appendChild(row);
+      });
+      c.appendChild(list);
+    }));
   }
 
   function setTab(name) {
@@ -751,6 +810,7 @@ function renderFactions() {
     else if (d.x === "ban") { state.bans = Array.isArray(d.bans) ? d.bans : []; state.banNow = Number(d.now) || Math.floor(Date.now() / 1000); }
     else if (d.x === "log") { state.log = Array.isArray(d.log) ? d.log : []; state.logNow = Number(d.now) || 0; }
     else if (d.x === "cshop") state.cshops = Array.isArray(d.shops) ? d.shops : [];
+    else if (d.x === "prices") { state.prices = Array.isArray(d.items) ? d.items : []; renderServer(); return; }
     else if (d.x === "npc") { state.npcs = Array.isArray(d.l) ? d.l : []; renderWorld(); return; }
     else if (d.x === "cjobs") { state.cjobs = Array.isArray(d.l) ? d.l : []; renderWorld(); return; }
     else if (d.x === "world") { state.world = { invis: Number(d.invis) || 0, rt: Number(d.rt) || 0, gz: d.gz || [], pumps: d.pumps || [], auc: d.auc || [] }; renderWorld(); renderHead(); return; }

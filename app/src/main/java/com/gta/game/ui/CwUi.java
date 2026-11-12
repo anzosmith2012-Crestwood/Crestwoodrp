@@ -29,7 +29,7 @@ public final class CwUi {
     public static final int MUTED      = 0xFF9AA0A8;
     public static final int ACCENT       = 0xFF3B82FF;
     public static final int ACCENT_DARK  = 0xFF1E4FA8;
-    public static final int RADIUS_DP  = 3;
+    public static final int RADIUS_DP  = 12;   // [v21] coins doux (avant 3 : "trop carre")
 
     private static Typeface sBold, sBlack, sMedium, sRegular;
 

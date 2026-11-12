@@ -963,7 +963,19 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             hudWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
         }
+        // [v21] pages plus rapides : rendu prepare hors ecran (une page en cache s'affiche sans re-rasteriser)
+        // et pas de verification des polices / images reseau (tout est dans l'APK)
+        if (android.os.Build.VERSION.SDK_INT >= 23 && pageCacheEnabled()) {   // pas sur les telephones faibles (memoire)
+            try { settings.setOffscreenPreRaster(true); } catch (Throwable ignored) { }
+        }
+        settings.setBlockNetworkImage(false);
+        settings.setLoadsImagesAutomatically(true);
         hudWebView.addJavascriptInterface(new HudAndroidBridge(hudWebView), "AndroidHUD");
+        // [v21] hauteur du clavier mesuree a part (fenetre en adjustNothing : le jeu ne bouge plus, le clavier sort tout de suite)
+        if (mHeightProvider == null) {
+            try { mHeightProvider = new HeightProvider(this).init(getWindow().getDecorView()).setHeightListener(this); }
+            catch (Throwable t) { Log.w(TAG, "HeightProvider indisponible", t); }
+        }
         hudWebView.addJavascriptInterface(new SampAuthBridge(), "SampAuth");
         hudWebView.addJavascriptInterface(new SampInvBridge(), "SampInv");
         hudWebView.addJavascriptInterface(new SampAdminBridge(), "SampAdmin");
@@ -1189,6 +1201,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             + "if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();window.dispatchEvent(new Event('cw:pagehide'))}catch(e){}})()";
     /** Toucher un champ de saisie (ou focus par le script) = clavier Android, dans toutes les pages de panneau. */
     static final String PANEL_KEYBOARD_JS = "(function(){if(window.__cwKb)return;window.__cwKb=1;"
+            + "window.addEventListener('cw:pageshow',function(){try{document.documentElement.classList.toggle('cw-re');}catch(e){}});"
             + "function ok(el){if(!el)return false;if(el.closest&&el.closest('[data-kb=\\\"off\\\"]'))return false;if(el.isContentEditable)return true;var t=(el.tagName||'').toLowerCase();"
             + "if(t==='textarea')return !el.readOnly&&!el.disabled;if(t!=='input')return false;var y=(el.type||'text').toLowerCase();"
             + "return !el.readOnly&&!el.disabled&&['text','search','email','number','password','tel','url'].indexOf(y)>=0;}"
@@ -2612,6 +2625,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private final class SampPhoneBridge {
+        // [v21] memoire du telephone (phone/store.js) : copie dans les SharedPreferences
+        @JavascriptInterface public void saveStore(String json) {
+            if (json == null || json.length() > 400000) return;
+            getSharedPreferences("crestwood_phone_store", MODE_PRIVATE).edit().putString("state", json).apply();
+        }
+        @JavascriptInterface public String loadStore() {
+            return getSharedPreferences("crestwood_phone_store", MODE_PRIVATE).getString("state", "");
+        }
         // JS -> serveur : /phoneact <action> [arguments]. Le serveur re-verifie (telephone possede, numero, solde...).
         @JavascriptInterface public void action(String type, String json) {
             try {
@@ -3413,6 +3434,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     // ---- Garage (page assets/garage/index.html) ----
     /** Cree (une fois) le garage natif, au-dessus du HUD. */
+    private static final boolean USE_NATIVE_GARAGE = false;
     private NativeGaragePanel ensureNativeGarage() {
         if (nativeGarage != null) return nativeGarage;
         android.view.ViewGroup parent = hudParent;
@@ -3447,7 +3469,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             if (isFinishing()) return;
             // [natif] GARAGE PRO : panneau Android, la page HTML ne sert plus que de secours
             NativeGaragePanel ng = null;
-            try { ng = ensureNativeGarage(); } catch (Throwable t) { Log.e(TAG, "[garage] panneau natif : " + t.getMessage()); }
+            // [v21] nouveau garage HTML (assets/garage) : le panneau natif reste en secours (USE_NATIVE_GARAGE)
+            if (USE_NATIVE_GARAGE) { try { ng = ensureNativeGarage(); } catch (Throwable t) { Log.e(TAG, "[garage] panneau natif : " + t.getMessage()); } }
             if (ng != null) {
                 if (dialogId == 9752) { closeNativeGarage(false); return; }
                 if (dialogId == 9750 || !ng.isOpen()) {
@@ -3539,6 +3562,13 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private final class SampGarageBridge {
+        // [v21] toutes les actions du garage : "action [id] [mot] [nombre]" (meme liste blanche que le panneau natif)
+        @JavascriptInterface public void cmd(String command) {
+            if (command == null) return;
+            final String c = command.trim();
+            if (!c.matches("[a-z]{2,10}( [0-9]{1,9})?( [A-Za-z0-9_\\-]{1,16})?( [0-9]{1,9})?")) return;
+            sendHudCommand("/garact " + c);
+        }
         // JS -> serveur : /garact <action> [argument]. Liste blanche ; le serveur re-verifie tout.
         @JavascriptInterface public void action(String type, String json) {
             try {
@@ -5318,5 +5348,23 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     @Override
-    public void onHeightChanged(int orientation, int height) { }
+    /** [v21] clavier ouvert / ferme : la page remonte juste ce qu'il faut pour que le champ reste visible. */
+    private static final String KB_LIFT_JS = "(function(kb){try{var b=document.body;if(!b)return;var el=document.activeElement;"
+            + "var t=el&&(el.tagName||'').toLowerCase();var typing=el&&(t==='input'||t==='textarea'||el.isContentEditable);"
+            + "if(kb>0&&typing){var r=el.getBoundingClientRect();var lim=window.innerHeight-kb-10;var d=r.bottom>lim?Math.min(Math.max(0,r.top-8),r.bottom-lim):0;"
+            + "if(d>0){b.style.transition='transform .14s ease-out';b.style.transform='translateY(-'+Math.round(d)+'px)';return;}}"
+            + "b.style.transform='';}catch(e){}})(";
+    private int lastKbCss = -1;
+
+    public void onHeightChanged(int orientation, int height) {
+        final float d = Math.max(1f, getResources().getDisplayMetrics().density);
+        final int css = Math.max(0, Math.round(height / d));
+        if (css == lastKbCss) return;
+        lastKbCss = css;
+        runOnUiThread(() -> {
+            String js = KB_LIFT_JS + css + ")";
+            if (hudMain != null) hudMain.evaluateJavascript(js, null);
+            if (hudPanel != null && hudPanel != hudMain) hudPanel.evaluateJavascript(js, null);
+        });
+    }
 }

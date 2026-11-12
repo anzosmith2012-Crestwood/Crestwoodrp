@@ -63,7 +63,7 @@ public class LoadingScreen {
         });
         WebSettings settings = loadingWebView.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(false);
+        settings.setDomStorageEnabled(true);   // [v21] langue + reglement memorises (sinon affiches a chaque lancement)
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(false);
         settings.setBuiltInZoomControls(false);
@@ -164,5 +164,14 @@ public class LoadingScreen {
         @JavascriptInterface public void retry() { DataInstaller.repair(activity); }
         // Bouton "Entrer en jeu" de l'ecran de chargement : ferme l'ecran sur le thread UI
         @JavascriptInterface public void skip() { runOnUiThread(LoadingScreen.this::hide); }
+        // [v21] memoire native du premier lancement (cw.lang / cw.rules) : survit a tout
+        @JavascriptInterface public String getPref(String key) {
+            if (key == null || !key.matches("cw\\.[a-z]{1,12}")) return "";
+            return activity.getSharedPreferences("crestwood_welcome", android.content.Context.MODE_PRIVATE).getString(key, "");
+        }
+        @JavascriptInterface public void setPref(String key, String value) {
+            if (key == null || !key.matches("cw\\.[a-z]{1,12}") || value == null || value.length() > 32) return;
+            activity.getSharedPreferences("crestwood_welcome", android.content.Context.MODE_PRIVATE).edit().putString(key, value).apply();
+        }
     }
 }

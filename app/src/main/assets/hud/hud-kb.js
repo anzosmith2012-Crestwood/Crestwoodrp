@@ -101,12 +101,19 @@
   pop.className = "cw-kb-pop";
   pop.hidden = true;
   kb.appendChild(pop);
+  // [v21] position de la bulle memorisee par touche : plus de calcul de mise en page a chaque lettre
+  let popPos = new WeakMap();
   function showPop(b) {
     if (!b.classList.contains("letter")) return;
-    const r = b.getBoundingClientRect();
-    const k = kb.getBoundingClientRect();
+    let t = popPos.get(b);
+    if (!t) {
+      const r = b.getBoundingClientRect();
+      const k = kb.getBoundingClientRect();
+      t = "translate(" + Math.round(r.left - k.left + r.width / 2) + "px," + Math.round(r.top - k.top) + "px)";
+      popPos.set(b, t);
+    }
     pop.textContent = b.textContent;
-    pop.style.transform = "translate(" + Math.round(r.left - k.left + r.width / 2) + "px," + Math.round(r.top - k.top) + "px)";
+    pop.style.transform = t;
     pop.hidden = false;
   }
   function hidePop() { pop.hidden = true; }
@@ -141,7 +148,7 @@
     active = { b, def, t: 0, rep: 0, longDone: false, pid: e.pointerId };
     b.classList.add("down");
     buzz(6);
-    if (def.down) { def.onTap(b); showPop(b); }       // lettre ecrite tout de suite
+    if (def.down) { def.onTap(b); window.requestAnimationFrame(() => { if (active && active.b === b) showPop(b); }); }   // lettre ecrite tout de suite, bulle a l'image suivante
     if (def.onLong) {
       const a = active;
       a.t = window.setTimeout(() => {
@@ -299,6 +306,7 @@
     document.body.classList.add("cw-kb-open");
     editMode = false;
     layer = 0; shift = 0;
+    popPos = new WeakMap();   // [v21] l'ecran a pu tourner / changer de taille
     render();                 // reutilise les touches deja construites
     renderChips();
     window.setTimeout(() => window.crestwoodSyncTouchBounds?.(), 30);

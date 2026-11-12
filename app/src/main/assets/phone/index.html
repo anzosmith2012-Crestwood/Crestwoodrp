@@ -274,6 +274,19 @@ body{min-height:100vh;justify-content:flex-end !important;align-items:center !im
 #phoneCloseArrow:active{transform:scale(.92);background:rgba(15,15,18,.8);}
 #phoneCloseArrow svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
 </style>
+<style id="cw21-phone-frame">
+/* [v21] bords du telephone : graphite uni et doux (plus de bandes metal), liseret de lumiere fin, bezel noir regulier */
+.phone{padding:14px !important;border-radius:58px !important;
+  background:linear-gradient(160deg,#41454d 0%,#1d2025 26%,#15171b 58%,#24272d 82%,#3a3e46 100%) !important;
+  box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.07),
+             inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 1px rgba(0,0,0,.6),inset 0 0 0 6px #0a0b0d,inset 0 0 0 7px rgba(255,255,255,.05) !important;}
+.phone::before{border-radius:58px !important;padding:1.5px !important;
+  background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 30%,rgba(255,255,255,0) 55%,rgba(120,160,255,.22) 85%,rgba(255,255,255,.18)) !important;}
+.screen,.screen::after{border-radius:44px !important;}
+.screen{box-shadow:0 0 0 2px #050607 !important;}
+.pb{width:4px !important;right:-4px !important;background:linear-gradient(90deg,#1b1d21,#4d525a,#1b1d21) !important;border-radius:3px !important;}
+.pbl{left:-4px !important;right:auto !important;}
+</style>
 <script>
 (function(){function fit(){var h=window.innerHeight||360;var z=(h*.95)/740;document.documentElement.style.setProperty('--phone-zoom',Math.max(.3,z).toFixed(3));}fit();window.addEventListener('resize',fit);})();
 </script>
@@ -2052,7 +2065,9 @@ function ccMusToggle(){
 }
 ccMusRender();
 ccInt=setInterval(ccMusTick,300);
-try{if(localStorage.getItem('crestwoodPhoneOpenApp')==='photos'){localStorage.removeItem('crestwoodPhoneOpenApp');openApp('photos');}}catch(e){}
+/* [v21] ouverture directe d'une appli (galerie apres une photo, WhatsApp apres une notification), aussi quand la page est reutilisee */
+function cwOpenRequested(){try{const a=localStorage.getItem('crestwoodPhoneOpenApp');if(a&&/^[a-z]+$/.test(a)){localStorage.removeItem('crestwoodPhoneOpenApp');if(document.getElementById('lock'))document.getElementById('lock').classList.remove('active');openApp(a);}}catch(e){}}
+cwOpenRequested();window.addEventListener('cw:pageshow',cwOpenRequested);
 
 /* Sliders verticaux luminosité / volume (glisser avec le doigt ou la souris) */
 function ccSliderStart(e,type){
@@ -2078,5 +2093,6 @@ function ccSliderStart(e,type){
 }
 </script>
 <script src="net.js"></script>
+<script src="store.js"></script>
 </body>
 </html>
