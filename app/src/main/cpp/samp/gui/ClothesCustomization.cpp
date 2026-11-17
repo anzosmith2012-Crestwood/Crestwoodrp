@@ -789,11 +789,28 @@ namespace {
             SouthParts(item->remove, [&](const std::string& part) { wanted[part] = kClearTexture; });
     }
 
+	// [v24] dernier corps habille (local / chaque joueur distant) : au changement de corps
+	// (7 -> 12, sexe change, tenue enregistree...) on repart de zero, sinon le cache "deja pose"
+	// sautait des pieces et le corps femme restait sans vetements.
+	uint16_t g_lastLocalBody = 0;
+	std::unordered_map<uint16_t, uint16_t> g_lastRemoteBody;
+
 	void CommitWantedTextures(std::unordered_map<std::string, std::string> wanted)
 	{
         ApplySouth(wanted);
 		const bool remote = g_ctxPlayer != 0xFFFF;
 		auto& applied = remote ? g_remoteApplied[g_ctxPlayer] : g_appliedTextures;
+		{
+			const uint16_t body = RealLocalModelId();
+			uint16_t& last = remote ? g_lastRemoteBody[g_ctxPlayer] : g_lastLocalBody;
+			if (body != 0 && last != body) {
+				if (last != 0) {
+					BrlTextureShader::ClearPlayer(remote ? g_ctxPlayer : static_cast<uint16_t>(0xFFFF));
+					applied.clear();
+				}
+				last = body;
+			}
+		}
 		auto clearTex = [&](const std::string& material) {
 			if (remote) BrlTextureShader::ClearPlayerTexture(g_ctxPlayer, material);
 			else BrlTextureShader::ClearLocalPlayerTexture(material);
@@ -1419,6 +1436,7 @@ void ClothesCustomization::ApplyRemote(uint16_t playerId, const ClothesLook& loo
 
 void ClothesCustomization::ClearRemote(uint16_t playerId)
 {
+	g_lastRemoteBody.erase(playerId);
 	auto it = g_remoteApplied.find(playerId);
 	if (it != g_remoteApplied.end()) {
 		for (const auto& entry : it->second) {
