@@ -111,5 +111,5 @@ body.lk-simple #lkVest, body.lk-simple #lkBelt, body.lk-simple #lkHat { display:
   background:rgba(255,255,255,.05);color:#fff;font:inherit;text-align:left;cursor:pointer}
 .lk-gear-btn b{font-size:12px;font-weight:700}
 .lk-gear-btn small{font-size:10px;color:rgba(255,255,255,.6)}
-.lk-gear-btn:active{background:rgba(59,130,255,.35);transform:scale(.97)}
+.lk-gear-btn:active{background:rgba(255,255,255,.22);transform:scale(.97)}
 .lk-gear-note{margin:6px 0 0;font-size:10.5px;color:rgba(255,255,255,.6)}

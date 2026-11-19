@@ -120,6 +120,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile boolean shopReady;
     private volatile String pendingShopJson;
     private Runnable shopWatchdog;
+    // [v30] Crestwood Store (assets/store/index.html), dialogues "@store" (ids 9960-9962)
+    private boolean storeOpen;
+    private volatile boolean storeReady;
+    private volatile String pendingStoreJson;
+    private Runnable storeWatchdog;
     // Contrat de travail / agence pour l'emploi HTML (assets/job/index.html), dialogues "@job" (ids 9600-9602)
     private boolean jobOpen;
     private volatile boolean jobReady;
@@ -345,6 +350,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             final boolean shopJson = looksJson(content);
             if (capShop.startsWith("@shop") || shopJson) {
                 handleShopDialog(dialogId, content);
+                return;
+            }
+        }
+        // [v30] Crestwood Store : ids 9960 (ouvrir), 9961 (mise a jour), 9962 (fermer), titre "@store", contenu JSON.
+        if (dialogId >= 9960 && dialogId <= 9962) {
+            final String capStore = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capStore.startsWith("@store") || looksJson(content)) {
+                handleStoreDialog(dialogId, content);
                 return;
             }
         }
@@ -640,6 +653,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         CrashLog.logNativeDir(this);
         CrashLog.log("Dossier des donnees du jeu : '" + GetGameBaseDirectory() + "'");
         super.onCreate(savedInstanceState);
+        requestMaxRefreshRate();   // [v28] ecran 90/120 Hz : sans ca Android garde le jeu a 60 Hz
         // Vocal de proximite : on demande le micro des le lancement du jeu (sinon SampVoice ne peut pas enregistrer)
         requestMicPermission();
         CrashLog.log("Activite du jeu creee (moteur 2.10)");
@@ -990,6 +1004,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampLockerBridge(), "SampLocker");
         hudWebView.addJavascriptInterface(new SampPoliceBridge(), "SampPolice");
         hudWebView.addJavascriptInterface(new SampShopBridge(), "SampShop");
+        hudWebView.addJavascriptInterface(new SampStoreBridge(), "SampStore");   // [v30]
         hudWebView.addJavascriptInterface(new SampJobBridge(), "SampJob");
         hudWebView.addJavascriptInterface(new SampUiBridge(), "SampUi");
         hudWebView.addJavascriptInterface(new SampSvcBridge(), "SampSvc");
@@ -1034,6 +1049,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (shopJson != null && url != null && url.endsWith("shop/index.html")) {
             pendingShopJson = null;
             view.evaluateJavascript("window.ShopApp && ShopApp.openFromNative(" + JSONObject.quote(shopJson) + ")", null);
+        }
+        String storeJson = pendingStoreJson;
+        if (storeJson != null && url != null && url.endsWith("store/index.html")) {
+            pendingStoreJson = null;
+            view.evaluateJavascript("window.StoreApp && StoreApp.openFromNative(" + JSONObject.quote(storeJson) + ")", null);
         }
         String jobJson = pendingJobJson;
         if (jobJson != null && url != null && url.endsWith("job/index.html")) {
@@ -1201,7 +1221,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             {"shop", "SampShop"}, {"jbl", "SampJbl"}, {"mapadmin", "SampMaps"}, {"svc", "SampSvc"}, {"ui", "SampUi"},
             {"gov", "SampGov"}, {"phone", "SampPhone"}, {"npc", "SampNpc"}, {"rp", "SampRp"}, {"faction", "SampFaction"},
             {"house", "SampHouse"}, {"fish", "SampFish"}, {"garage", "SampGarage"}, {"gang", "SampGang"},
-            {"job", "SampJob"}, {"locker", "SampLocker"}, {"bank", "SampBank"}, {"map", ""}, {"service", ""}
+            {"job", "SampJob"}, {"locker", "SampLocker"}, {"bank", "SampBank"}, {"map", ""}, {"service", ""},
+            {"store", "SampStore"}
         };
         for (String[] e : b) PAGE_BRIDGE.put(e[0], e[1]);
     }
@@ -2125,6 +2146,107 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         @JavascriptInterface public void ready() {
             shopReady = true;
             Log.i(TAG, "[shop] page affichee");
+        }
+    }
+
+    // ---- [v30] Crestwood Store (page assets/store/index.html) ----
+    private void handleStoreDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9962) {
+                closeStorePage(false);
+            } else if (dialogId == 9960) {
+                openStorePage(json);
+            } else if (storeOpen) {
+                hudWebView.evaluateJavascript("window.StoreApp && StoreApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openStorePage(String json) {
+        if (hudWebView == null || authOpen || adminOpen) return;
+        if (storeOpen && storeReady) {
+            hudWebView.evaluateJavascript("window.StoreApp && StoreApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        Log.i(TAG, "[store] ouverture du Crestwood Store");
+        storeOpen = true;
+        storeReady = false;
+        shopOpen = false;
+        jobOpen = false;
+        lockerOpen = false;
+        policeOpen = false;
+        configOpen = true;
+        invOpen = false;
+        bankOpen = false;
+        pharmacyOpen = false;
+        pendingStoreJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        navigate("file:///android_asset/store/index.html");
+        if (storeWatchdog != null) authHandler.removeCallbacks(storeWatchdog);
+        storeWatchdog = () -> {
+            if (storeOpen && !storeReady) {
+                Log.e(TAG, "[store] la page ne s'est pas affichee a temps -> fermeture de secours");
+                closeStorePage(true);
+            }
+        };
+        authHandler.postDelayed(storeWatchdog, 5000);
+    }
+
+    private void closeStorePage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = storeOpen;
+            if (storeWatchdog != null) { authHandler.removeCallbacks(storeWatchdog); storeWatchdog = null; }
+            storeOpen = false;
+            storeReady = false;
+            configOpen = false;
+            pendingStoreJson = null;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            navigate("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen) sendChatInput("/storeact close");
+        });
+    }
+
+    private final class SampStoreBridge {
+        // JS -> serveur : /storeact buy <article> [extra] | wave <pack> <reference> | refresh. Le serveur re-verifie tout.
+        @JavascriptInterface public void action(String type, String arg) {
+            try {
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                if (!t.equals("buy") && !t.equals("wave") && !t.equals("refresh")) return;
+                String a = arg == null ? "" : arg.replaceAll("[^A-Za-z0-9_\\- ]", "").trim();
+                if (a.length() > 64) a = a.substring(0, 64);
+                sendHudCommand("/storeact " + t + (a.isEmpty() ? "" : " " + a));
+            } catch (Exception e) {
+                Log.e(TAG, "store action", e);
+            }
+        }
+
+        @JavascriptInterface public void openUrl(String url) {
+            // seulement le lien de paiement Wave (rien d'autre ne peut sortir de la page)
+            if (url == null || !url.startsWith("https://pay.wave.com/")) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+                } catch (Exception e) {
+                    Log.e(TAG, "store wave", e);
+                }
+            });
+        }
+
+        @JavascriptInterface public void close() {
+            closeStorePage(true);
+        }
+
+        @JavascriptInterface public void ready() {
+            storeReady = true;
+            Log.i(TAG, "[store] page affichee");
         }
     }
 
@@ -4546,6 +4668,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             lockerOpen = false;
             policeOpen = false;
             shopOpen = false;
+            storeOpen = false;
             jobOpen = false;
             uiOpen = false;
             govOpen = false;
@@ -4598,6 +4721,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (shopOpen) {
             closeShopPage(true);
+            return;
+        }
+        if (storeOpen) {
+            closeStorePage(true);
             return;
         }
         if (jobOpen) {
@@ -4995,7 +5122,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             switch (key) {
                 case "fps_counter": applyGameSetting(1, value); break;
                 case "fps_limit": applyGameSetting(2, value); break;
-                case "draw_dist": applyGameSetting(3, value); break;
+                case "draw_dist": applyGameSetting(3, cwDrawDist()); break;   // [v27] meme distance pour tous
                 case "post_fx": applyGameSetting(4, value); break;
                 case "voice_btn": applyGameSetting(5, value); break;
                 case "cw_buttons": applyGameSetting(6, value); break;
@@ -5009,10 +5136,31 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /** Applique les parametres enregistres (une fois, quand la partie tourne). */
+    /** [v27] distance d'affichage (LOD) IMPOSEE a tous les joueurs : les gros mappings MTA s'affichent pareil pour tout le monde. */
+    private static final int CW_DRAW_DIST = 100;   // [v28] 130 % chargeait trop la memoire (plantages sur les gros mappings)
+    // [v30] petits telephones (Android Go / 4 Go de RAM ou moins, ex. TECNO POP 10) : distance reduite,
+    //       sinon Android tue le jeu par manque de memoire en arrivant sur un gros mapping.
+    private Integer cwDrawDistCache;
+    private int cwDrawDist() {
+        if (cwDrawDistCache == null) {
+            int d = CW_DRAW_DIST;
+            try {
+                android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                int ram = deviceRamMb();
+                if ((am != null && am.isLowRamDevice()) || (ram > 0 && ram <= 3300)) d = 65;
+                else if (ram > 0 && ram <= 4300) d = 80;
+            } catch (Throwable ignored) { }
+            cwDrawDistCache = d;
+            Log.i(TAG, "[v30] distance d'affichage " + d + " %");
+        }
+        return cwDrawDistCache;
+    }
+
     private void applySavedGameSettings() {
         SharedPreferences sp = getSharedPreferences("display_settings", MODE_PRIVATE);
+        try { applyGameSetting(3, cwDrawDist()); } catch (Throwable ignored) { }
         for (String k : GAME_SETTING_KEYS) {
-            if ("gfx_preset".equals(k)) continue;
+            if ("gfx_preset".equals(k) || "draw_dist".equals(k)) continue;
             // la limite FPS / la distance / l'echelle ne sont forcees que si le joueur les a changees
             if (("fps_limit".equals(k) || "draw_dist".equals(k) || "res_scale".equals(k) || "post_fx".equals(k)) && !sp.contains("cw_" + k)) continue;
             applyGameSettingPref(k, String.valueOf(sp.getInt("cw_" + k, gameSettingDefault(k))), false);
@@ -5108,6 +5256,26 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private static final String CMD_CALL_REJECT = "/phoneact decline";
     /** Les actions "système" (boutique, objectifs, documents, Faggio...) passent par "/hudaction <action> <données>". */
     private static final String CMD_SYSTEM = "/hudaction";
+
+    /** [v28] Demande le mode d'affichage le plus rapide (120 / 90 Hz) a la resolution actuelle. Le jeu est deja limite a 120 FPS. */
+    private void requestMaxRefreshRate() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 23) return;
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode cur = d.getMode(), best = cur;
+            for (android.view.Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate() + 0.5f) best = m;
+            }
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            lp.preferredRefreshRate = best.getRefreshRate();
+            getWindow().setAttributes(lp);
+            com.gta.game32.CrashLog.log("Ecran : " + Math.round(best.getRefreshRate()) + " Hz demandes (mode " + best.getModeId() + ")");
+        } catch (Throwable t) {
+            com.gta.game32.CrashLog.log("Taux de rafraichissement non modifiable : " + t);
+        }
+    }
 
     /** [v25] RAM totale du telephone en Mo (0 si inconnue). */
     private int deviceRamMb() {
@@ -5253,6 +5421,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 // casque du menu rotatif : support / report (la page s'ouvre tout de suite, le serveur la remplit)
                 case "report": runOnUiThread(() -> { openReportPage("{\"loading\":1}"); sendHudCommand("/repact open"); }); break;
                 case "store": sendHudCommand(CMD_STORE); break;
+                case "premium": sendHudCommand("/store"); break;   // [v30] Crestwood Store
                 case "records": openInteractionPage("blazer/index.html"); break;
                 // bouton RP du HUD : ouvre la tablette RP (le serveur la remplit)
                 case "rp": runOnUiThread(() -> { openRpPage("{\"v\":\"hub\",\"loading\":1}"); sendHudCommand("/rpact open"); }); break;

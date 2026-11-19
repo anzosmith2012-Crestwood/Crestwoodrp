@@ -635,6 +635,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     public void onCreate(Bundle savedInstanceState) {
         Log.i(TAG, "**** onCreate");
         super.onCreate(savedInstanceState);
+        requestMaxRefreshRate();   // [v28] ecran 90/120 Hz : sans ca Android garde le jeu a 60 Hz
         // Vocal de proximite : on demande le micro des le lancement du jeu (sinon SampVoice ne peut pas enregistrer)
         requestMicPermission();
 
@@ -4958,7 +4959,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             switch (key) {
                 case "fps_counter": applyGameSetting(1, value); break;
                 case "fps_limit": applyGameSetting(2, value); break;
-                case "draw_dist": applyGameSetting(3, value); break;
+                case "draw_dist": applyGameSetting(3, cwDrawDist()); break;   // [v27] meme distance pour tous
                 case "post_fx": applyGameSetting(4, value); break;
                 case "voice_btn": applyGameSetting(5, value); break;
                 case "cw_buttons": applyGameSetting(6, value); break;
@@ -4972,10 +4973,31 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     /** Applique les parametres enregistres (une fois, quand la partie tourne). */
+    /** [v27] distance d'affichage (LOD) IMPOSEE a tous les joueurs : les gros mappings MTA s'affichent pareil pour tout le monde. */
+    private static final int CW_DRAW_DIST = 100;   // [v28] 130 % chargeait trop la memoire (plantages sur les gros mappings)
+    // [v30] petits telephones (Android Go / 4 Go de RAM ou moins, ex. TECNO POP 10) : distance reduite,
+    //       sinon Android tue le jeu par manque de memoire en arrivant sur un gros mapping.
+    private Integer cwDrawDistCache;
+    private int cwDrawDist() {
+        if (cwDrawDistCache == null) {
+            int d = CW_DRAW_DIST;
+            try {
+                android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                int ram = deviceRamMb();
+                if ((am != null && am.isLowRamDevice()) || (ram > 0 && ram <= 3300)) d = 65;
+                else if (ram > 0 && ram <= 4300) d = 80;
+            } catch (Throwable ignored) { }
+            cwDrawDistCache = d;
+            Log.i(TAG, "[v30] distance d'affichage " + d + " %");
+        }
+        return cwDrawDistCache;
+    }
+
     private void applySavedGameSettings() {
         SharedPreferences sp = getSharedPreferences("display_settings", MODE_PRIVATE);
+        try { applyGameSetting(3, cwDrawDist()); } catch (Throwable ignored) { }
         for (String k : GAME_SETTING_KEYS) {
-            if ("gfx_preset".equals(k)) continue;
+            if ("gfx_preset".equals(k) || "draw_dist".equals(k)) continue;
             // la limite FPS / la distance / l'echelle ne sont forcees que si le joueur les a changees
             if (("fps_limit".equals(k) || "draw_dist".equals(k) || "res_scale".equals(k) || "post_fx".equals(k)) && !sp.contains("cw_" + k)) continue;
             applyGameSettingPref(k, String.valueOf(sp.getInt("cw_" + k, gameSettingDefault(k))), false);
@@ -5071,6 +5093,26 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private static final String CMD_CALL_REJECT = "/phoneact decline";
     /** Les actions "système" (boutique, objectifs, documents, Faggio...) passent par "/hudaction <action> <données>". */
     private static final String CMD_SYSTEM = "/hudaction";
+
+    /** [v28] Demande le mode d'affichage le plus rapide (120 / 90 Hz) a la resolution actuelle. Le jeu est deja limite a 120 FPS. */
+    private void requestMaxRefreshRate() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 23) return;
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode cur = d.getMode(), best = cur;
+            for (android.view.Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate() + 0.5f) best = m;
+            }
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            lp.preferredRefreshRate = best.getRefreshRate();
+            getWindow().setAttributes(lp);
+            com.gta.game32.CrashLog.log("Ecran : " + Math.round(best.getRefreshRate()) + " Hz demandes (mode " + best.getModeId() + ")");
+        } catch (Throwable t) {
+            com.gta.game32.CrashLog.log("Taux de rafraichissement non modifiable : " + t);
+        }
+    }
 
     /** [v25] RAM totale du telephone en Mo (0 si inconnue). */
     private int deviceRamMb() {

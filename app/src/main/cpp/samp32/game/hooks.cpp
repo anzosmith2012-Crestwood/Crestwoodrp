@@ -2027,6 +2027,22 @@ void InstallCRHooks()
     }
 }
 
+
+// [Crestwood] Ombre temps reel : desactivee par defaut (voir RealTimeShadowManager.cpp), SAMP/shadows.txt = "on" pour la remettre.
+extern char* g_pszStorage;
+bool CwRealtimeShadowsAllowed()
+{
+    static int allow = -1;
+    if (allow < 0) {
+        allow = 0;
+        char p[512];
+        snprintf(p, sizeof(p), "%sSAMP/shadows.txt", g_pszStorage ? g_pszStorage : "");
+        if (FILE* f = fopen(p, "r")) { char w[8] = {0}; if (fscanf(f, "%7s", w) == 1 && !strncmp(w, "on", 2)) allow = 1; fclose(f); }
+        FLog("[Shadows] ombre temps reel : %s", allow ? "activee (shadows.txt)" : "desactivee");
+    }
+    return allow != 0;
+}
+void GlTexFallback_Install();
 void InstallSpecialHooks()
 {
     InjectHooks();
@@ -2037,6 +2053,7 @@ void InstallSpecialHooks()
 
     CHook::Redirect("_ZN5CGame20InitialiseRenderWareEv", &CGame::InitialiseRenderWare);
     // Crash SortEntries (texdb .dat/.tmb absent pour le format du GPU) : chargement texdb robuste.
+    GlTexFallback_Install();   // [Crestwood] decodage logiciel PVRTC/DXT si le GPU ne les lit pas
     TextureDatabaseSafe::Install(false);
     CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x6785FC : 0x84EC20), &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
 

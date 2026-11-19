@@ -29,10 +29,11 @@ namespace
         char  label[32] = { 0 };
     };
 
-    constexpr float kMaxDist   = 60.0f;   // [v22f] au-dela : invisible (moins de travail par image)
-    constexpr float kFadeFrom  = 45.0f;   // fondu entre 45 et 60 m
-    constexpr float kLabelDist = 32.0f;   // [v22f] nom + distance seulement a moins de 32 m
-    constexpr int   kMaxLabels = 6;       // et au plus 6 etiquettes par image
+    // [v30] marqueurs visibles seulement tout pres (avant 60 m / noms a 32 m : trop gros, trop loin)
+    constexpr float kMaxDist   = 12.0f;   // au-dela : invisible
+    constexpr float kFadeFrom  = 8.0f;    // fondu entre 8 et 12 m
+    constexpr float kLabelDist = 5.0f;    // nom + distance seulement a moins de 5 m
+    constexpr int   kMaxLabels = 3;       // et au plus 3 etiquettes par image
     constexpr size_t kMaxMarkers = 512;
 
     std::mutex          s_mutex;
@@ -324,7 +325,7 @@ namespace
         Glyph(dl, renderer, type, c, r * 0.80f, alpha);
         if (!renderer || !name || !name[0]) return;
         const float fs = UISettings::fontSize();
-        const float lf = std::fmax(fs * 0.62f, std::fmin(r * 0.82f, fs * 0.9f)), df = lf * 0.78f;
+        const float lf = std::fmax(fs * 0.36f, std::fmin(r * 0.70f, fs * 0.44f)), df = lf * 0.80f;   // [v30] petit texte
         const std::string nm(name);
         char d[16];
         if (dist >= 1000.0f) snprintf(d, sizeof(d), "%.1f km", dist / 1000.0f); else snprintf(d, sizeof(d), "%d m", (int)(dist + 0.5f));
@@ -629,7 +630,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
                     handM = &m;
                     handShown = true;
                     handX = hc.x; handY = hc.y;
-                    handR = std::fmax(UISettings::fontSize() * 1.25f, std::fmin(ppmH * 0.26f, UISettings::fontSize() * 2.6f));
+                    handR = std::fmax(UISettings::fontSize() * 0.70f, std::fmin(ppmH * 0.16f, UISettings::fontSize() * 1.10f));   // [v30] main plus petite
                 }
             }
         }
@@ -680,7 +681,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
             float dist = depth;
             if (onFoot) { const float ex = me.x - m.x, ey = me.y - m.y, ez = me.z - m.z; dist = std::sqrt(ex * ex + ey * ey + ez * ez); }
             const float fsz = UISettings::fontSize();
-            const float br = std::fmax(fsz * 0.85f, std::fmin(ppm * 0.26f, fsz * 1.5f));
+            const float br = std::fmax(fsz * 0.38f, std::fmin(ppm * 0.14f, fsz * 0.62f));   // [v30] pastille plus petite
             const bool withName = dist <= kLabelDist && labels < kMaxLabels;
             if (withName) labels++;
             Badge(dl, renderer, m.type, c, br, alpha, withName ? (m.label[0] ? m.label : TypeName(m.type)) : nullptr, dist);
@@ -707,7 +708,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
                 const std::string nm(handM->label[0] ? handM->label : TypeName(handM->type));
                 const std::string hint("Toucher pour interagir");
                 const float fs = UISettings::fontSize();
-                const float lf = std::fmax(fs * 0.7f, std::fmin(handR * 0.62f, fs * 1.0f)), hf = lf * 0.74f;
+                const float lf = std::fmax(fs * 0.40f, std::fmin(handR * 0.60f, fs * 0.50f)), hf = lf * 0.80f;   // [v30] petit texte
                 const ImVec2 ns = renderer->calculateTextSize(nm, lf);
                 const float tx = handX + handR * 1.35f, ty = handY - ns.y * 0.95f;
                 renderer->drawText(ImVec2(tx + 1.0f, ty + 1.0f), ImColor(0, 0, 0, 180), nm, false, lf);
@@ -731,7 +732,7 @@ bool WorldMarkers::OnTouch(int type, int finger, int x, int y)
         if (type == 2)
         {
             if (!h.visible || h.down) return false;
-            if (std::hypot(fx - h.x, fy - h.y) > h.r * 1.35f) return false;
+            if (std::hypot(fx - h.x, fy - h.y) > std::fmax(h.r * 1.6f, UISettings::fontSize() * 1.3f)) return false;   // [v30] main plus petite : zone de toucher gardee
             h.down = true;
             h.finger = finger;
             h.downX = fx; h.downY = fy;

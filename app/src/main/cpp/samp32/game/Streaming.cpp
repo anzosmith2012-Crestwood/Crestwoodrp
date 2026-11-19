@@ -1008,9 +1008,16 @@ static size_t Crestwood_StreamingBudget()
     static size_t s_budget = 0;
     if (!s_budget) {
         const long pages = sysconf(_SC_PHYS_PAGES), psize = sysconf(_SC_PAGESIZE);
-        size_t ram = (pages > 0 && psize > 0) ? (size_t)pages * (size_t)psize : (size_t)2048 * 1024 * 1024;
-        size_t b = ram / 4;
-        if (b > (size_t)512 * 1024 * 1024) b = (size_t)512 * 1024 * 1024;
+        // [v30] calcul en 64 bits : en armeabi-v7a, pages * taille debordait des 4 Go de RAM
+        const unsigned long long ram64 = (pages > 0 && psize > 0) ? (unsigned long long)pages * (unsigned long long)psize : 2048ULL * 1024ULL * 1024ULL;
+        size_t b = (ram64 / 4ULL > 512ULL * 1024ULL * 1024ULL) ? (size_t)512 * 1024 * 1024 : (size_t)(ram64 / 4ULL);
+        // [v30] 4 Go de RAM ou moins (TECNO POP 10, Android Go...) : budget plus petit, sinon Android
+        //       tue le jeu (manque de memoire) en arrivant sur un gros mapping. 3 Go -> ~300 Mo, 4 Go -> 384 Mo.
+        if (ram64 <= 4400ULL * 1024ULL * 1024ULL) {
+            b = (size_t)(ram64 / 9ULL);
+            if (b > (size_t)384 * 1024 * 1024) b = (size_t)384 * 1024 * 1024;
+            if (b < (size_t)200 * 1024 * 1024) b = (size_t)200 * 1024 * 1024;
+        }
         if (b < (size_t)160 * 1024 * 1024) b = (size_t)160 * 1024 * 1024;
         s_budget = b;
     }
