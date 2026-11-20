@@ -516,5 +516,28 @@ void SouthModelLoader::Shutdown() {
     s_models.clear();
 }
 
+// [v31] corps Crestwood (7 homme, 12 femme) installes des que le jeu a deja le modele en memoire
+// (joueur local OU autre joueur qui apparait). Avant : seul le corps du joueur LOCAL etait remplace,
+// au moment ou ses vetements s'appliquaient -> les autres joueurs (et soi-meme si l'application ratait)
+// apparaissaient avec le vrai skin GTA 7 / 12 (personnage habille). Jamais bloquant : on n'appelle
+// LoadForModel que si le modele est DEJA charge (TryLoadModel rend la main tout de suite).
+static void CwPreloadBodiesTick() {
+    static uint32_t s_next = 0;
+    static int s_fail[2] = {0, 0};
+    const uint32_t now = GetTickCount();
+    if (now < s_next) return;
+    s_next = now + 700;
+    const int ids[2] = {7, 12};
+    for (int k = 0; k < 2; k++) {
+        const int id = ids[k];
+        if (s_fail[k] >= 5 || SouthModelLoader::IsLoaded(id)) continue;
+        if (!CStreaming::GetInfo(id).IsLoaded()) continue;
+        std::string err;
+        if (SouthModelLoader::LoadForModel(id, err)) Log("[clothes] corps %d installe : %s", id, err.c_str());
+        else { s_fail[k]++; Log("[clothes] corps %d : echec %d/5 : %s", id, s_fail[k], err.c_str()); }
+        return;   // un seul corps par passage (le remplacement prend un peu de temps)
+    }
+}
+
 // [31/10] LSPD (1862) et JBL (2226) MTA retires : plus aucun modele d'objet n'est remplace au demarrage.
-bool SouthModelLoader::PreloadBodies() { return true; }
+bool SouthModelLoader::PreloadBodies() { CwPreloadBodiesTick(); return true; }

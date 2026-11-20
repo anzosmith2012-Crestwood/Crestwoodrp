@@ -120,6 +120,13 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile boolean shopReady;
     private volatile String pendingShopJson;
     private Runnable shopWatchdog;
+    // [v30c] pages generiques (amendes, reparation, bodycam...) : dialogues 9970-9972, titre "@page <nom>"
+    private static final java.util.Set<String> CW_PAGES = new java.util.HashSet<>(java.util.Arrays.asList("ticket", "repair", "bodycam"));
+    private boolean pageOpen;
+    private volatile String pageName = "";
+    private volatile boolean pageReady;
+    private volatile String pendingPageJson;
+    private Runnable pageWatchdog;
     // [v30] Crestwood Store (assets/store/index.html), dialogues "@store" (ids 9960-9962)
     private boolean storeOpen;
     private volatile boolean storeReady;
@@ -350,6 +357,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             final boolean shopJson = looksJson(content);
             if (capShop.startsWith("@shop") || shopJson) {
                 handleShopDialog(dialogId, content);
+                return;
+            }
+        }
+        // [v30c] pages generiques : ids 9970 (ouvrir), 9971 (mise a jour), 9972 (fermer), titre "@page <nom>".
+        if (dialogId >= 9970 && dialogId <= 9972) {
+            final String capPage = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
+            if (capPage.startsWith("@page")) {
+                handlePageDialog(dialogId, capPage.substring(5).trim().toLowerCase(java.util.Locale.ROOT), content);
                 return;
             }
         }
@@ -1005,6 +1020,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampPoliceBridge(), "SampPolice");
         hudWebView.addJavascriptInterface(new SampShopBridge(), "SampShop");
         hudWebView.addJavascriptInterface(new SampStoreBridge(), "SampStore");   // [v30]
+        hudWebView.addJavascriptInterface(new SampPageBridge(), "SampPage");     // [v30c]
         hudWebView.addJavascriptInterface(new SampJobBridge(), "SampJob");
         hudWebView.addJavascriptInterface(new SampUiBridge(), "SampUi");
         hudWebView.addJavascriptInterface(new SampSvcBridge(), "SampSvc");
@@ -1049,6 +1065,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (shopJson != null && url != null && url.endsWith("shop/index.html")) {
             pendingShopJson = null;
             view.evaluateJavascript("window.ShopApp && ShopApp.openFromNative(" + JSONObject.quote(shopJson) + ")", null);
+        }
+        String pJson = pendingPageJson;
+        if (pJson != null && url != null && !pageName.isEmpty() && url.endsWith(pageName + "/index.html")) {
+            pendingPageJson = null;
+            view.evaluateJavascript("window.PageApp && PageApp.openFromNative(" + JSONObject.quote(pJson) + ")", null);
         }
         String storeJson = pendingStoreJson;
         if (storeJson != null && url != null && url.endsWith("store/index.html")) {
@@ -1222,7 +1243,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             {"gov", "SampGov"}, {"phone", "SampPhone"}, {"npc", "SampNpc"}, {"rp", "SampRp"}, {"faction", "SampFaction"},
             {"house", "SampHouse"}, {"fish", "SampFish"}, {"garage", "SampGarage"}, {"gang", "SampGang"},
             {"job", "SampJob"}, {"locker", "SampLocker"}, {"bank", "SampBank"}, {"map", ""}, {"service", ""},
-            {"store", "SampStore"}
+            {"store", "SampStore"}, {"ticket", "SampPage"}, {"repair", "SampPage"}, {"bodycam", "SampPage"}
         };
         for (String[] e : b) PAGE_BRIDGE.put(e[0], e[1]);
     }
@@ -2149,6 +2170,100 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
     }
 
+    // ---- [v30c] pages generiques : assets/<nom>/index.html (ticket, repair, bodycam) ----
+    private void handlePageDialog(final int dialogId, final String name, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9972) {
+                if (pageOpen && (name.isEmpty() || name.equals(pageName))) closePage(false);
+            } else if (dialogId == 9970) {
+                openPage(name, json);
+            } else if (pageOpen && name.equals(pageName)) {
+                hudWebView.evaluateJavascript("window.PageApp && PageApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
+        });
+    }
+
+    private void openPage(String name, String json) {
+        if (hudWebView == null || authOpen || adminOpen || !CW_PAGES.contains(name)) return;
+        if (pageOpen && pageReady && name.equals(pageName)) {
+            hudWebView.evaluateJavascript("window.PageApp && PageApp.openFromNative(" + JSONObject.quote(json) + ")", null);
+            return;
+        }
+        Log.i(TAG, "[page] ouverture " + name);
+        pageOpen = true;
+        pageReady = false;
+        pageName = name;
+        storeOpen = false;
+        shopOpen = false;
+        jobOpen = false;
+        lockerOpen = false;
+        policeOpen = false;
+        configOpen = true;
+        invOpen = false;
+        bankOpen = false;
+        pharmacyOpen = false;
+        pendingPageJson = json;
+        hudWebView.setWheelOpen(false);
+        hudWebView.setPhonePage(false);
+        hudWebView.setFullscreenPage(true);
+        hudWebView.setVisibility(View.VISIBLE);
+        navigate("file:///android_asset/" + name + "/index.html");
+        if (pageWatchdog != null) authHandler.removeCallbacks(pageWatchdog);
+        pageWatchdog = () -> {
+            if (pageOpen && !pageReady) {
+                Log.e(TAG, "[page] " + pageName + " ne s'est pas affichee a temps -> fermeture de secours");
+                closePage(true);
+            }
+        };
+        authHandler.postDelayed(pageWatchdog, 5000);
+    }
+
+    private void closePage(final boolean notifyServer) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = pageOpen;
+            String name = pageName;
+            if (pageWatchdog != null) { authHandler.removeCallbacks(pageWatchdog); pageWatchdog = null; }
+            pageOpen = false;
+            pageReady = false;
+            configOpen = false;
+            pendingPageJson = null;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            navigate("file:///android_asset/hud/index.html");
+            if (notifyServer && wasOpen && !name.isEmpty()) sendChatInput("/pageact " + name + " close");
+        });
+    }
+
+    private final class SampPageBridge {
+        // JS -> serveur : /pageact <page> <action> [arguments]. Le serveur re-verifie tout.
+        @JavascriptInterface public void action(String type, String arg) {
+            try {
+                String p = pageName;
+                if (!pageOpen || p.isEmpty()) return;
+                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
+                if (t.isEmpty() || t.length() > 12) return;
+                String a = arg == null ? "" : arg.replaceAll("[^A-Za-z0-9_\\- ]", "").trim();
+                if (a.length() > 64) a = a.substring(0, 64);
+                sendHudCommand("/pageact " + p + " " + t + (a.isEmpty() ? "" : " " + a));
+            } catch (Exception e) {
+                Log.e(TAG, "page action", e);
+            }
+        }
+
+        @JavascriptInterface public void close() {
+            closePage(true);
+        }
+
+        @JavascriptInterface public void ready() {
+            pageReady = true;
+            Log.i(TAG, "[page] " + pageName + " affichee");
+        }
+    }
+
     // ---- [v30] Crestwood Store (page assets/store/index.html) ----
     private void handleStoreDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
@@ -2761,6 +2876,13 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private final class SampPhoneBridge {
+        // [v31] adresse du serveur de jeu (le service Instagram tourne sur la meme machine)
+        @JavascriptInterface public String serverHost() {
+            String h = null;
+            try { h = getIntent() != null ? getIntent().getStringExtra("server_host") : null; } catch (Throwable ignored) { }
+            if (h == null || h.isEmpty()) h = getSharedPreferences("crestwood_server", MODE_PRIVATE).getString("host", "51.38.205.167");
+            return h;
+        }
         // [v21] memoire du telephone (phone/store.js) : copie dans les SharedPreferences
         @JavascriptInterface public void saveStore(String json) {
             if (json == null || json.length() > 400000) return;
@@ -2778,9 +2900,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 if (num.length() > 9) num = num.substring(0, 9);
                 String cmd;
                 switch (t) {
-                    case "sync": case "convs": case "recents": case "accept": case "decline": case "hangup": case "soscancel": case "shopgps":
+                    case "sync": case "convs": case "recents": case "accept": case "decline": case "hangup": case "soscancel": case "shopgps": case "ig": case "pos":
                         cmd = t;
                         break;
+                    case "gps": {   // [v31] destination choisie sur la carte de l'appli Uber
+                        double gx = o.optDouble("x", 99999), gy = o.optDouble("y", 99999);
+                        if (Math.abs(gx) > 3000 || Math.abs(gy) > 3000) return;
+                        cmd = String.format(java.util.Locale.ROOT, "gps %.1f %.1f", gx, gy);
+                        break;
+                    }
                     case "conv": case "call":
                         if (num.isEmpty()) return;
                         cmd = t + " " + num;
@@ -4669,6 +4797,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             policeOpen = false;
             shopOpen = false;
             storeOpen = false;
+            pageOpen = false;
             jobOpen = false;
             uiOpen = false;
             govOpen = false;
@@ -4725,6 +4854,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (storeOpen) {
             closeStorePage(true);
+            return;
+        }
+        if (pageOpen) {
+            closePage(true);
             return;
         }
         if (jobOpen) {
@@ -5147,8 +5280,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             try {
                 android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
                 int ram = deviceRamMb();
-                if ((am != null && am.isLowRamDevice()) || (ram > 0 && ram <= 3300)) d = 65;
-                else if (ram > 0 && ram <= 4300) d = 80;
+                if ((am != null && am.isLowRamDevice()) || (ram > 0 && ram <= 3300)) d = 80;   // [v30b] 65 % : batiments flous / objets qui apparaissent trop tard
+                else if (ram > 0 && ram <= 4300) d = 90;
             } catch (Throwable ignored) { }
             cwDrawDistCache = d;
             Log.i(TAG, "[v30] distance d'affichage " + d + " %");

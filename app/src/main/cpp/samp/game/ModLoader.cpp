@@ -24,6 +24,9 @@
 #include <atomic>
 #include <cmath>
 #include "ModLoaderTemplate.h"
+#include "TxdStore.h"
+#include "TxdDef.h"
+#include <dlfcn.h>
 #include <cmath>
 
 extern char* g_pszStorage;
@@ -131,12 +134,223 @@ namespace {
         return f;
     }
 
+    // ======================================================================
+    // [v30b] MODELES PERSONNALISES DE L'APPLI (mappings MTA) : comme engineReplaceModel de MTA.
+    // L'appli copie assets/cwmodels/ vers <stockage>/SAMP/cwmodels/ ; models.txt = une ligne par modele :
+    //     <id> <fichier.dff|-> <fichier.txd|-> <fichier.col|->
+    //  - .dff : le modele <id> est lu dans cwmods.img (meme principe que les .dff du dossier modloader) ;
+    //  - .txd : nouveau dictionnaire de textures "cwtNN" (le dictionnaire d'origine devient son parent,
+    //           les textures du jeu restent trouvees), lu lui aussi dans cwmods.img ;
+    //  - .col : la bibliotheque .col du jeu qui contient ce modele est recopiee dans cwmods.img avec
+    //           la collision remplacee (le moteur la lit comme l'originale).
+    // Tout est journalise ("[cwmodels]") dans le log du jeu.
+    // ======================================================================
+    struct CwModel { int id; std::string dff, txd, col; };
+
+    std::vector<CwModel> ReadCwManifest(const std::string& dir) {
+        std::vector<CwModel> out;
+        FILE* f = fopen((dir + "/models.txt").c_str(), "r");
+        if (!f) return out;
+        char line[512];
+        while (fgets(line, sizeof line, f)) {
+            if (line[0] == '#') continue;
+            int id = -1; char a[160] = {0}, b[160] = {0}, c[160] = {0};
+            if (sscanf(line, "%d %159s %159s %159s", &id, a, b, c) < 2) continue;
+            if (id <= 0 || id >= (int)RESOURCE_ID_TXD) continue;
+            CwModel m; m.id = id;
+            if (strcmp(a, "-") != 0) m.dff = a;
+            if (b[0] && strcmp(b, "-") != 0) m.txd = b;
+            if (c[0] && strcmp(c, "-") != 0) m.col = c;
+            out.push_back(m);
+        }
+        fclose(f);
+        return out;
+    }
+
+    bool ReadWhole(const std::string& path, std::vector<uint8_t>& out) {
+        FILE* f = fopen(path.c_str(), "rb");
+        if (!f) return false;
+        fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+        if (n <= 0 || n > 96L * 1024 * 1024) { fclose(f); return false; }
+        out.resize((size_t)n);
+        size_t got = fread(out.data(), 1, out.size(), f);
+        fclose(f);
+        return got == out.size();
+    }
+
+    // ecrit un bloc a la fin de cwmods.img (secteurs de 2048 octets) ; retourne (secteur, nb secteurs)
+    std::pair<uint32_t, uint32_t> AppendSectors(FILE* out, uint32_t& sector, const uint8_t* data, size_t size) {
+        static const char z[2048] = {0};
+        fwrite(data, 1, size, out);
+        uint32_t secs = (uint32_t)((size + 2047) / 2048);
+        uint32_t pad = secs * 2048 - (uint32_t)size;
+        if (pad) fwrite(z, 1, pad, out);
+        std::pair<uint32_t, uint32_t> r{sector, secs};
+        sector += secs;
+        return r;
+    }
+
+    bool IsColTag(const uint8_t* p) {
+        return p[0] == 'C' && p[1] == 'O' && p[2] == 'L' && (p[3] == 'L' || p[3] == '2' || p[3] == '3' || p[3] == '4');
+    }
+
+    void Redirect(int resId, int imgSlot, std::pair<uint32_t, uint32_t> pos) {
+        for (int j = 0; j < (int)RESOURCE_ID_TOTAL; j++) {
+            CStreamingInfo& o = CStreaming::ms_aInfoForModel[j];
+            if (o.m_nNextIndexOnCd == resId) o.m_nNextIndexOnCd = -1;
+        }
+        CStreamingInfo& si = CStreaming::ms_aInfoForModel[resId];
+        si.m_nNextIndexOnCd = -1;
+        si.m_nImgId = (uint8)imgSlot;
+        si.SetCdPosnAndSize(pos.first, pos.second);
+    }
+
+    void ApplyCwModels(const std::string& root, int imgSlot, uint32_t sector) {
+        const std::string dir = root + "SAMP/cwmodels";
+        std::vector<CwModel> list = ReadCwManifest(dir);
+        if (list.empty()) { Log("[cwmodels] aucun modele (dossier %s/models.txt absent)", dir.c_str()); return; }
+        FILE* out = fopen((root + "texdb/cwmods.img").c_str(), "ab");
+        if (!out) { Log("[cwmodels] impossible d'ouvrir cwmods.img"); return; }
+
+        auto getSym = [](const char* sym) -> void* { return CHook::lib ? dlsym(CHook::lib, sym) : nullptr; };
+        using AddTxdSlotFn = int (*)(const char*, const char*, bool);
+        AddTxdSlotFn addTxdSlot = (AddTxdSlotFn)getSym("_ZN9CTxdStore10AddTxdSlotEPKcS1_b");
+        void** txdPoolPtr = (void**)getSym("_ZN9CTxdStore11ms_pTxdPoolE");
+
+        // ---- 1) dictionnaires de textures (un par fichier .txd, partage entre les modeles) ----
+        std::unordered_map<std::string, int> txdSlot;
+        int nTxd = 0, nDff = 0, nCol = 0;
+        for (auto& m : list) {
+            if (m.txd.empty() || txdSlot.count(m.txd)) continue;
+            txdSlot[m.txd] = -1;
+            if (!addTxdSlot) { Log("[cwmodels] CTxdStore::AddTxdSlot introuvable : textures ignorees"); continue; }
+            std::vector<uint8_t> data;
+            if (!ReadWhole(dir + "/" + m.txd, data)) { Log("[cwmodels] %s illisible", m.txd.c_str()); continue; }
+            char nm[20]; snprintf(nm, sizeof nm, "cwt%d", (int)txdSlot.size());
+            int slot = addTxdSlot(nm, "", false);
+            if (slot < 0 || slot >= (int)TOTAL_TXD_MODEL_IDS) { Log("[cwmodels] plus de dictionnaire libre pour %s", m.txd.c_str()); continue; }
+            Redirect((int)RESOURCE_ID_TXD + slot, imgSlot, AppendSectors(out, sector, data.data(), data.size()));
+            txdSlot[m.txd] = slot;
+            nTxd++;
+        }
+
+        // ---- 2) modeles (.dff) + dictionnaire ----
+        std::unordered_map<std::string, int> colWanted;   // nom du modele (minuscules) -> index dans list
+        for (size_t i = 0; i < list.size(); i++) {
+            CwModel& m = list[i];
+            CBaseModelInfo* mi = CModelInfo::GetModelInfo(m.id);
+            if (!mi) { Log("[cwmodels] modele %d : n'existe pas dans le jeu, ignore", m.id); continue; }
+            if (!m.dff.empty()) {
+                CStreamingInfo& si = CStreaming::ms_aInfoForModel[m.id];
+                std::vector<uint8_t> data;
+                if (si.m_nLoadState != eStreamingLoadState::LOADSTATE_NOT_LOADED) Log("[cwmodels] modele %d deja charge, ignore", m.id);
+                else if (!ReadWhole(dir + "/" + m.dff, data)) Log("[cwmodels] %s illisible", m.dff.c_str());
+                else { Redirect(m.id, imgSlot, AppendSectors(out, sector, data.data(), data.size())); nDff++; }
+            }
+            if (!m.txd.empty()) {
+                int slot = txdSlot[m.txd];
+                if (slot >= 0) {
+                    int old = mi->m_nTxdIndex;
+                    if (txdPoolPtr && *txdPoolPtr && old >= 0 && old != slot) {
+                        TxdDef* def = ((CPool<TxdDef>*)*txdPoolPtr)->GetAt(slot);
+                        if (def && def->m_wParentIndex < 0) def->m_wParentIndex = (int16)old;   // textures du jeu encore trouvees
+                    }
+                    mi->m_nTxdIndex = (int16_t)slot;
+                }
+            }
+            if (!m.col.empty()) colWanted[Lower(mi->m_modelName)] = (int)i;
+        }
+
+        // ---- 3) collisions : on recopie la bibliotheque .col du jeu avec l'entree remplacee ----
+        if (!colWanted.empty()) {
+            std::unordered_map<uint64_t, int> byPos;
+            for (int id = (int)RESOURCE_ID_COL; id < (int)RESOURCE_ID_IPL; id++) {
+                CStreamingInfo& si = CStreaming::ms_aInfoForModel[id];
+                if (si.HasCdPosnAndSize()) byPos[((uint64_t)si.m_nImgId << 32) | si.m_nCdPosn] = id;
+            }
+            for (int slot = 0; slot < (int)TOTAL_IMG_ARCHIVES && !colWanted.empty(); slot++) {
+                if (slot == imgSlot || !CStreaming::ms_files[slot].m_szName[0]) continue;
+                FILE* f = OpenImg(CStreaming::ms_files[slot].m_szName);
+                if (!f) continue;
+                char hd[8];
+                if (fread(hd, 1, 8, f) != 8 || memcmp(hd, "VER2", 4) != 0) { fclose(f); continue; }
+                uint32_t n; memcpy(&n, hd + 4, 4);
+                if (n > 200000) { fclose(f); continue; }
+                std::vector<uint8_t> dirb(32u * n);
+                n = (uint32_t)(fread(dirb.data(), 1, dirb.size(), f) / 32);
+                for (uint32_t e = 0; e < n && !colWanted.empty(); e++) {
+                    const uint8_t* ent = &dirb[e * 32];
+                    uint32_t off; memcpy(&off, ent, 4);
+                    uint16_t s1, s2; memcpy(&s1, ent + 4, 2); memcpy(&s2, ent + 6, 2);
+                    auto pos = byPos.find(((uint64_t)slot << 32) | off);
+                    if (pos == byPos.end()) continue;
+                    uint32_t secs = s1 > s2 ? s1 : s2;
+                    if (!secs || secs > 16384) continue;
+                    std::vector<uint8_t> lib((size_t)secs * 2048);
+                    if (fseek(f, (long)off * 2048, SEEK_SET) != 0) continue;
+                    lib.resize(fread(lib.data(), 1, lib.size(), f));
+                    // entrees de la bibliotheque
+                    std::vector<uint8_t> merged;
+                    bool changed = false;
+                    size_t p = 0;
+                    while (p + 32 <= lib.size() && IsColTag(&lib[p])) {
+                        uint32_t sz; memcpy(&sz, &lib[p + 4], 4);
+                        size_t total = 8 + (size_t)sz;
+                        if (p + total > lib.size()) break;
+                        char nm[23] = {0}; memcpy(nm, &lib[p + 8], 22);
+                        auto want = colWanted.find(Lower(nm));
+                        std::vector<uint8_t> mine;
+                        if (want != colWanted.end() && ReadWhole(dir + "/" + list[want->second].col, mine) && mine.size() >= 32 && IsColTag(mine.data())) {
+                            uint32_t msz; memcpy(&msz, &mine[4], 4);
+                            size_t mtotal = 8 + (size_t)msz;
+                            if (mtotal > mine.size()) mtotal = mine.size();
+                            size_t at = merged.size();
+                            merged.insert(merged.end(), mine.begin(), mine.begin() + mtotal);
+                            memset(&merged[at + 8], 0, 22);
+                            memcpy(&merged[at + 8], &lib[p + 8], 22);                 // nom du modele du jeu
+                            uint16_t mid = (uint16_t)list[want->second].id;
+                            memcpy(&merged[at + 30], &mid, 2);
+                            Log("[cwmodels] collision de %s (modele %d) remplacee", nm, (int)mid);
+                            colWanted.erase(want);
+                            changed = true;
+                            nCol++;
+                        } else {
+                            merged.insert(merged.end(), lib.begin() + p, lib.begin() + p + total);
+                        }
+                        p += total;
+                    }
+                    if (!changed) continue;
+                    CStreamingInfo& ci = CStreaming::ms_aInfoForModel[pos->second];
+                    if (ci.m_nLoadState != eStreamingLoadState::LOADSTATE_NOT_LOADED) { Log("[cwmodels] bibliotheque .col deja chargee, ignoree"); continue; }
+                    Redirect(pos->second, imgSlot, AppendSectors(out, sector, merged.data(), merged.size()));
+                }
+                fclose(f);
+            }
+            for (auto& w : colWanted) Log("[cwmodels] collision de %s : bibliotheque introuvable", w.first.c_str());
+        }
+        fclose(out);
+        Log("[cwmodels] %d modele(s), %d dictionnaire(s) de textures, %d collision(s) remplaces", nDff, nTxd, nCol);
+    }
+
     void Apply() {
         std::string root = g_pszStorage ? g_pszStorage : "";
         std::string modDir = root + "SAMP/modloader";
         std::vector<ModFile> mods;
         int skippedTxd = 0;
         Scan(modDir, mods, skippedTxd);
+        // [v30c] animations de l'appli (assets/cwmodels/*.ifp, ex. snm.ifp = animations perso du MTA) :
+        // traitees comme un .ifp du dossier modloader (un fichier du meme nom dans modloader reste prioritaire).
+        {
+            std::vector<ModFile> cw;
+            int skip2 = 0;
+            Scan(root + "SAMP/cwmodels", cw, skip2, 5);
+            for (auto& m : cw) {
+                if (m.name.size() < 5 || m.name.compare(m.name.size() - 4, 4, ".ifp") != 0) continue;
+                bool dup = false;
+                for (auto& o : mods) if (o.name == m.name) { dup = true; break; }
+                if (!dup) { mods.push_back(m); Log("[modloader] animations de l'appli : %s", m.name.c_str()); }
+            }
+        }
         if (skippedTxd) Log("[modloader] %d fichier(s) .txd ignore(s) (pas pris en charge pour l'instant)", skippedTxd);
         if (mods.empty()) Log("[modloader] dossier SAMP/modloader vide ou absent ");
 
@@ -181,7 +395,8 @@ namespace {
             builtinIds.push_back({b.id, n});
         }
         fclose(out);
-        if (placed.empty()) return;
+        const bool hasCw = access((root + "SAMP/cwmodels/models.txt").c_str(), F_OK) == 0;
+        if (placed.empty() && !hasCw) return;
 
         // 2) archive ajoutee au moteur (slot libre)
         int newSlot = CStreaming::AddImageToList("TEXDB\\CWMODS.IMG", true);
@@ -288,6 +503,7 @@ namespace {
         }
         Log("[modloader] %d noms lus dans les .ide, %d modele(s) ajoute(s)", (int)ideByName.size(), added);
         Log("[modloader] %d fichier(s) dans le dossier, %d modele(s) remplace(s)", (int)placed.size(), replaced);
+        if (hasCw) ApplyCwModels(root, newSlot, sector);   // [v30b] modeles des mappings MTA (appli)
     }
 
     void (*RequestModel_orig)(int, int) = nullptr;

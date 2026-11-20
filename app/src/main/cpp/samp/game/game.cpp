@@ -178,6 +178,7 @@ void CGame::PreloadObjectsAnims()
 	if(IsAnimationLoaded("RUNNINGMAN") == 0) RequestAnimation("RUNNINGMAN");
 	if(IsAnimationLoaded("STRIP") == 0) RequestAnimation("STRIP");
 	if(IsAnimationLoaded("WOP") == 0) RequestAnimation("WOP");
+	if(IsAnimationLoaded("SNM") == 0) RequestAnimation("SNM");   // [v30c] animations perso du MTA (snm.ifp)
 }
 // 0.3.7
 void CGame::SetWorldWeather(int byteWeatherID)

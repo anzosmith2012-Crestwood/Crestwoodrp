@@ -1,0 +1,40 @@
+# version 2 (v30c : + snm.ifp, animations perso du MTA) - modeles des mappings MTA (EC) : <id> <dff> <txd> <col>
+941 4cebe2aa03.dff 437ec1895d.txd -   # EC-ModelLabo
+946 - 89c3e14e90.txd -   # EC-Basket2
+1492 a259d95e60.dff 0d33dc4889.txd 0cc77efcc6.col   # EC-Fleeca
+1577 ec809a0f87.dff 3170f3430a.txd -   # EC-ModelLabo
+1900 c4e7ab10d9.dff 00f613be6d.txd d6fded8261.col   # EC-Dodan
+2039 c80cdafc81.dff 0c8a9586e7.txd bbe7cf213c.col   # EC-Beach
+2400 56ffa33529.dff c946255166.txd -   # EC-ModelLabo
+2949 2a4baed6bc.dff 0d33dc4889.txd 0c087a94af.col   # EC-Fleeca
+2952 0624c56615.dff 0d33dc4889.txd 7a325b43c7.col   # EC-Fleeca
+3697 c8371b3414.dff 3f88cd8bd7.txd 2d11e21b37.col   # vgszone
+3853 31e721eb65.dff b47b581bed.txd -   # Objic_poto
+3980 b9ea27d2c2.dff 35518c00ff.txd e59d9e7919.col   # EC-Cityhall
+4006 b76d2eb9f0.dff 0d33dc4889.txd a725483175.col   # EC-Fleeca
+4552 5d70ce0df9.dff 6ab76904f1.txd 945bce6852.col   # EC-Ammu
+5392 3dda761270.dff 977988346c.txd c7bfeaf273.col   # EC-GleenPark
+5407 1a154f50a5.dff b6cf02f178.txd 3c0acabeef.col   # EC-Mason1
+5409 2d1558950b.dff 26b61d7bee.txd fa249affe3.col   # EC-Igs
+5410 f8cad33e77.dff - 932166d340.col   # EC-Weed
+5414 fbfa4b118a.dff - b70ff675bf.col   # EC-SubUrban
+5443 43ecd3e19b.dff - e9c19e7ee1.col   # EC-GleenPark
+5457 b34f333c80.dff 5207b59984.txd 4740a6a885.col   # EC-GleenPark
+5489 2d786cfa45.dff 26b61d7bee.txd f8b4b315e5.col   # EC-Igs
+5507 0f918670df.dff 445281099a.txd 98fa6a25cb.col   # EC-mason2
+5708 495a7292d2.dff 7b923183e3.txd bb184199f2.col   # 47-Hopital2
+5774 ebfa129120.dff 9e09421361.txd f9fe050201.col   # EC-Mecano
+6280 a30efe0421.dff 68fe3c44fe.txd 9e6fb3b47f.col   # EC-Beach
+6297 4f171f36ad.dff 1d94188e52.txd 00eba33a9a.col   # EC-Beach
+6340 291aec8936.dff 8f69316821.txd 8061c917a8.col   # EC-Binco3
+7950 74914dd775.dff e3ff100642.txd 612060b41e.col   # EC-Park2
+14581 b0c055eac4.dff 26b61d7bee.txd 9595381429.col   # EC-Igs
+14814 dfcfc82014.dff 26b61d7bee.txd b59d4c537d.col   # EC-Igs
+17513 - 3c72bb10a9.txd -   # EC-Basket2
+17563 a86ed599ae.dff 84890067d6.txd 96848799d8.col   # gs-wattspark
+17625 b56a9f9a6d.dff 84890067d6.txd 7dd42f4ef4.col   # gs-wattspark
+17679 1310195954.dff 4f4adcc764.txd ed22041925.col   # krp_crimbase4
+17733 1025ab6ab8.dff 84890067d6.txd -   # gs-wattspark
+6098 f318ad8696.dff 30c23999c3.txd f44296dbba.col   # MecanoMTA (GM)
+11301 77416805a8.dff 5f386307e1.txd 1892610193.col   # ConcessionSF (GM)
+11320 77416805a8.dff 5f386307e1.txd -   # ConcessionSF LOD (GM)

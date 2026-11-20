@@ -325,13 +325,13 @@ namespace
         Glyph(dl, renderer, type, c, r * 0.80f, alpha);
         if (!renderer || !name || !name[0]) return;
         const float fs = UISettings::fontSize();
-        const float lf = std::fmax(fs * 0.36f, std::fmin(r * 0.70f, fs * 0.44f)), df = lf * 0.80f;   // [v30] petit texte
+        const float lf = fs * 0.26f, df = lf * 0.85f;   // [v30b] texte minimum lisible
         const std::string nm(name);
         char d[16];
         if (dist >= 1000.0f) snprintf(d, sizeof(d), "%.1f km", dist / 1000.0f); else snprintf(d, sizeof(d), "%d m", (int)(dist + 0.5f));
         const std::string ds(d);
         const ImVec2 ns = renderer->calculateTextSize(nm, lf);
-        const float tx = c.x + r * 1.32f, ty = c.y - ns.y * 0.92f;
+        const float tx = c.x + r * 1.6f + 2.0f, ty = c.y - ns.y * 0.92f;
         const int a = (int)(255.0f * alpha);
         renderer->drawText(ImVec2(tx + 1.0f, ty + 1.0f), ImColor(0, 0, 0, (int)(a * 0.7f)), nm, false, lf);
         renderer->drawText(ImVec2(tx, ty), ImColor(255, 255, 255, a), nm, false, lf);
@@ -630,7 +630,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
                     handM = &m;
                     handShown = true;
                     handX = hc.x; handY = hc.y;
-                    handR = std::fmax(UISettings::fontSize() * 0.70f, std::fmin(ppmH * 0.16f, UISettings::fontSize() * 1.10f));   // [v30] main plus petite
+                    handR = std::fmax(UISettings::fontSize() * 0.22f, std::fmin(ppmH * 0.05f, UISettings::fontSize() * 0.30f));   // [v30b] main -80 %
                 }
             }
         }
@@ -671,8 +671,8 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         {
             // icone 3D : pastille qui flotte a ~1 m du sol + anneau au sol
             const float pulse = 0.5f + 0.5f * std::sin(t * 3.0f);
-            GroundRing(dl, m, 0.55f, Col(255, 255, 255, 0.75f * alpha), std::fmax(1.5f, ppm * 0.04f));
-            GroundRing(dl, m, 0.55f + 0.25f * pulse, Col(59, 130, 255, 0.4f * (1.0f - pulse) * alpha), std::fmax(1.0f, ppm * 0.03f));
+            GroundRing(dl, m, 0.12f, Col(255, 255, 255, 0.75f * alpha), std::fmax(1.0f, ppm * 0.012f));   // [v30b] -80 %
+            GroundRing(dl, m, 0.12f + 0.05f * pulse, Col(59, 130, 255, 0.4f * (1.0f - pulse) * alpha), std::fmax(1.0f, ppm * 0.03f));
             ImVec2 c;
             float dc;
             const float bob = std::sin(t * 2.0f) * 0.06f;
@@ -681,7 +681,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
             float dist = depth;
             if (onFoot) { const float ex = me.x - m.x, ey = me.y - m.y, ez = me.z - m.z; dist = std::sqrt(ex * ex + ey * ey + ez * ez); }
             const float fsz = UISettings::fontSize();
-            const float br = std::fmax(fsz * 0.38f, std::fmin(ppm * 0.14f, fsz * 0.62f));   // [v30] pastille plus petite
+            const float br = std::fmax(fsz * 0.08f, std::fmin(ppm * 0.03f, fsz * 0.13f));   // [v30b] pastille -80 %
             const bool withName = dist <= kLabelDist && labels < kMaxLabels;
             if (withName) labels++;
             Badge(dl, renderer, m.type, c, br, alpha, withName ? (m.label[0] ? m.label : TypeName(m.type)) : nullptr, dist);
@@ -708,9 +708,9 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
                 const std::string nm(handM->label[0] ? handM->label : TypeName(handM->type));
                 const std::string hint("Toucher pour interagir");
                 const float fs = UISettings::fontSize();
-                const float lf = std::fmax(fs * 0.40f, std::fmin(handR * 0.60f, fs * 0.50f)), hf = lf * 0.80f;   // [v30] petit texte
+                const float lf = fs * 0.28f, hf = lf * 0.85f;   // [v30b] texte minimum lisible
                 const ImVec2 ns = renderer->calculateTextSize(nm, lf);
-                const float tx = handX + handR * 1.35f, ty = handY - ns.y * 0.95f;
+                const float tx = handX + handR * 1.6f + 3.0f, ty = handY - ns.y * 0.95f;
                 renderer->drawText(ImVec2(tx + 1.0f, ty + 1.0f), ImColor(0, 0, 0, 180), nm, false, lf);
                 renderer->drawText(ImVec2(tx, ty), ImColor(255, 255, 255, 255), nm, false, lf);
                 renderer->drawText(ImVec2(tx + 1.0f, ty + ns.y * 1.05f + 1.0f), ImColor(0, 0, 0, 170), hint, false, hf);

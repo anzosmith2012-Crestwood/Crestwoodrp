@@ -769,6 +769,20 @@ function renderFactions() {
       c.appendChild(list);
     }));
 
+    // [v31] locations de scooter / vehicules (points "Location" du panneau /points, Faggio...)
+    box.appendChild(serverCard("Locations de scooter", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Place-toi à pied à l'endroit voulu : un point « Location de véhicules » (scooter Faggio…) est créé ici. Liste, déplacement et suppression : panneau des points."));
+      const row = el("div", "adm-choices");
+      const add = el("button", "adm-btn primary", "Créer une location de scooter ici");
+      add.type = "button";
+      add.addEventListener("click", () => send("cmd", 0, "/mapact ptnew 4 0 Location de scooter"));
+      const pts = el("button", "adm-btn", "Panneau des points");
+      pts.type = "button";
+      pts.addEventListener("click", () => send("cmd", 0, "/points"));
+      row.appendChild(add); row.appendChild(pts);
+      c.appendChild(row);
+    }));
+
     // [v21] magasins de vetements : places par le staff, le studio de style s'ouvre avec la main
     box.appendChild(serverCard("Magasins de vêtements", 4, (c) => {
       c.appendChild(el("p", "adm-hint", "Place-toi à pied à l'endroit voulu : le magasin apparaît avec un t-shirt 3D, un texte et une icône sur la carte. Les joueurs s'habillent avec la main « Vêtements »."));

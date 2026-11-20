@@ -915,9 +915,11 @@ static size_t Crestwood_StreamingBudget()
         // [v30] 4 Go de RAM ou moins (TECNO POP 10, Android Go...) : budget plus petit, sinon Android
         //       tue le jeu (manque de memoire) en arrivant sur un gros mapping. 3 Go -> ~300 Mo, 4 Go -> 384 Mo.
         if (ram64 <= 4400ULL * 1024ULL * 1024ULL) {
-            b = (size_t)(ram64 / 9ULL);
-            if (b > (size_t)384 * 1024 * 1024) b = (size_t)384 * 1024 * 1024;
-            if (b < (size_t)200 * 1024 * 1024) b = (size_t)200 * 1024 * 1024;
+            // [v30b] /9 (~300 Mo) etait trop serre : les modeles etaient jetes puis recharges en boucle
+            //        (objets transparents qui clignotent / disparaissent). ~400 Mo pour 3 Go, 448 Mo pour 4 Go.
+            b = (size_t)(ram64 / 7ULL);
+            if (b > (size_t)448 * 1024 * 1024) b = (size_t)448 * 1024 * 1024;
+            if (b < (size_t)320 * 1024 * 1024) b = (size_t)320 * 1024 * 1024;
         }
         if (b < (size_t)160 * 1024 * 1024) b = (size_t)160 * 1024 * 1024;
         s_budget = b;

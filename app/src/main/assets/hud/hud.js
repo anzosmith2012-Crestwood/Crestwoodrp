@@ -322,7 +322,7 @@
     if (vehicleSpeedometer) {
       vehicleSpeedometer.hidden = !state.inVehicle && !showBothForEditor;
     }
-    vehicleSpeedometerFrame?.contentWindow?.postMessage({
+    const speedoMsg = {
       hud: true,
       vehicle: state.inVehicle || showBothForEditor,
       speed: clampInt(state.speed, 0, 999),
@@ -339,14 +339,20 @@
       seatbelt: state.belt,
       direction: "",
       street: ""
-    }, "*");
+    };
+    // [v31] le compteur (iframe) n'est redessine que si une valeur a change
+    const speedoKey = JSON.stringify(speedoMsg);
+    if (speedoKey !== renderDrivingHud.lastKey) {
+      renderDrivingHud.lastKey = speedoKey;
+      vehicleSpeedometerFrame?.contentWindow?.postMessage(speedoMsg, "*");
+    }
     const wasDriving = root?.classList.contains("vehicle-hud-active");
     root?.classList.toggle("vehicle-hud-active", state.inVehicle);
     // Les boutons de conduite apparaissent/disparaissent : on met à jour les zones tactiles.
     if (wasDriving !== state.inVehicle) syncTouchBounds();
   }
 
-  vehicleSpeedometerFrame?.addEventListener("load", renderDrivingHud);
+  vehicleSpeedometerFrame?.addEventListener("load", () => { renderDrivingHud.lastKey = ""; renderDrivingHud(); });
 
   function setInfo(name, value) {
     const item = infoFields.get(name);
@@ -683,7 +689,8 @@
     if (state.chatOpen) {
       setRadialMenu(false);
       // [v18] clavier de jeu Crestwood (hud-kb.js) ; le clavier Android ne sert que si on le demande (touche ⌨)
-      if (!(window.CwKb && window.CwKb.open())) showKeyboard();
+      // [v31] clavier du telephone (Android) par defaut : champ du chat actif + clavier systeme
+      if (!(window.CwKb && window.CwKb.open())) { focusChatInput(); showKeyboard(); }
     } else {
       window.CwKb?.close?.();
       hideKeyboard();
@@ -869,7 +876,7 @@
       bridge.engineAction(action);
       return;
     }
-    sendMessage("/motor");
+    sendMessage("/moteur");
   }
 
   function startRadioTalk() {

@@ -483,6 +483,8 @@
         break;
       case "call": onCall(d); break;
       case "sos": onSos(d); break;
+      case "ig": if (window.CwIg) window.CwIg.onToken(d); break;        // [v31] Instagram
+      case "pos": if (window.CwUber) window.CwUber.onPos(d); break;     // [v31] carte Uber
       case "wave":
         ST.bank = Number(d.bank) || ST.bank;
         ST.waveLog.unshift({ in: d.st === "in", who: d.name || fmt(d.num), amount: Number(d.amount) || 0, ts: Date.now() / 1000 });
@@ -553,6 +555,7 @@
   }
 
   window.PhoneNet.onNative = onNative;
+  window.PhoneNet.send = send;   // [v31] utilise par apps-v31.js
 
   /* ---------------- Démarrage ---------------- */
   if (B && typeof B.ready === "function") {
