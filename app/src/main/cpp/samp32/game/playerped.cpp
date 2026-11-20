@@ -817,7 +817,7 @@ void CPlayerPed::ApplyAnimation(const char* szAnimName, const char* szAnimLib, f
     }
     else if (!CwAnimExists(szAnimLib, szAnimName))
     {
-        Log("ApplyAnimation : %s:%s introuvable, ignoree", szAnimLib, szAnimName);
+        LOGE("ApplyAnimation : %s:%s introuvable, ignoree", szAnimLib, szAnimName);
         return;
     }
 
