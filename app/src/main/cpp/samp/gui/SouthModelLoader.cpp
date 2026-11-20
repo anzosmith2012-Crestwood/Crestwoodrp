@@ -530,11 +530,15 @@ static void CwPreloadBodiesTick() {
     const int ids[2] = {7, 12};
     for (int k = 0; k < 2; k++) {
         const int id = ids[k];
-        if (s_fail[k] >= 5 || SouthModelLoader::IsLoaded(id)) continue;
+        if (SouthModelLoader::IsLoaded(id)) continue;
+        // [v32] jamais d'abandon : apres un echec on reessaie toutes les 3 s (le joueur ne doit JAMAIS
+        //       rester avec le skin GTA d'origine)
+        static uint32_t s_retryAt[2] = {0, 0};
+        if (s_fail[k] > 0 && now < s_retryAt[k]) continue;
         if (!CStreaming::GetInfo(id).IsLoaded()) continue;
         std::string err;
         if (SouthModelLoader::LoadForModel(id, err)) Log("[clothes] corps %d installe : %s", id, err.c_str());
-        else { s_fail[k]++; Log("[clothes] corps %d : echec %d/5 : %s", id, s_fail[k], err.c_str()); }
+        else { s_fail[k]++; s_retryAt[k] = now + 3000; if (s_fail[k] <= 5) Log("[clothes] corps %d : echec %d/5 : %s", id, s_fail[k], err.c_str()); }
         return;   // un seul corps par passage (le remplacement prend un peu de temps)
     }
 }

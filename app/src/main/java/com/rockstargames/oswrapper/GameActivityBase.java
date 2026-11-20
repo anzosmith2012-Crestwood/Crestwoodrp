@@ -158,46 +158,6 @@ public abstract class GameActivityBase extends AppCompatActivity {
         return instance;
     }
 
-    // [v30b] Copie assets/cwmodels/ (dff/txd/col des mappings MTA + models.txt) vers <data>/SAMP/cwmodels/.
-    // Recopie seulement quand le contenu de l'APK change (empreinte = models.txt + taille des fichiers).
-    // Le natif (ModLoader.cpp, ApplyCwModels) les lit au premier chargement de modele.
-    private void installCwModels(String base) {
-        try {
-            android.content.res.AssetManager am = getAssets();
-            String[] files = am.list("cwmodels");
-            if (files == null || files.length == 0) return;
-            File dir = new File(base, "SAMP/cwmodels");
-            StringBuilder sig = new StringBuilder("v1");
-            for (String f : files) sig.append('|').append(f);
-            try (java.io.InputStream in = am.open("cwmodels/models.txt")) {   // la 1re ligne porte la version du pack
-                byte[] head = new byte[4096]; int n = in.read(head);
-                if (n > 0) sig.append('|').append(new String(head, 0, n, "UTF-8"));
-            } catch (java.io.IOException ignored) { }
-            String want = Integer.toHexString(sig.toString().hashCode()) + "-" + files.length;
-            File stamp = new File(dir, ".stamp");
-            if (stamp.isFile()) {
-                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(stamp))) {
-                    if (want.equals(r.readLine())) return;
-                }
-            }
-            if (!dir.isDirectory() && !dir.mkdirs()) { Log.e(TAG, "[cwmodels] dossier impossible : " + dir); return; }
-            File[] old = dir.listFiles();
-            if (old != null) for (File o : old) if (o.isFile()) o.delete();
-            byte[] buf = new byte[1 << 16];
-            for (String f : files) {
-                File tmp = new File(dir, f + ".tmp");
-                try (java.io.InputStream in = am.open("cwmodels/" + f); java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
-                    int n; while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                }
-                if (!tmp.renameTo(new File(dir, f))) Log.e(TAG, "[cwmodels] renommage rate : " + f);
-            }
-            try (java.io.FileWriter w = new java.io.FileWriter(stamp)) { w.write(want); }
-            Log.i(TAG, "[cwmodels] " + files.length + " fichier(s) installes dans " + dir);
-        } catch (Throwable t) {
-            Log.e(TAG, "[cwmodels] installation ratee", t);
-        }
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         //SavesRestoring.DoSmth(this);
@@ -226,7 +186,6 @@ public abstract class GameActivityBase extends AppCompatActivity {
         if (this.baseDirectory == null || this.baseDirectory.length() == 0) {
             throw new IllegalStateException("Diretório privado da data indisponível");
         }
-        installCwModels(this.baseDirectory);   // [v30b] modeles des mappings MTA (assets/cwmodels)
         try {
             GameNative.setNativeStoragePath(this.baseDirectory);
             if ("com.gta.game.SAMP".equals(getClass().getName())) {

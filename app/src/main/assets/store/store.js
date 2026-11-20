@@ -17,6 +17,7 @@
 
   // ---------- icones (traits, 24x24) ----------
   const I = {
+    chevL: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>', chevR: '<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
     car: '<path d="M5 16v2.5M19 16v2.5M3.5 16h17v-4l-2-5.2a1.5 1.5 0 0 0-1.4-.8H6.9a1.5 1.5 0 0 0-1.4.8L3.5 12z"/><path d="M3.5 12h17M7 14h.01M17 14h.01"/>',
     heli: '<path d="M3 5h18M12 5v3"/><path d="M6 13a5 5 0 0 1 5-5h3a4 4 0 0 1 4 4v1H6z"/><path d="M18 12h3M8 13v3h8v-3M7 19h11"/>',
     boat: '<path d="M3 15h18l-2.5 4h-13z"/><path d="M6 15V9h8l3 6M10 9V5"/>',
@@ -193,7 +194,8 @@
   function openBuy(id) {
     cur = all().find((x) => x.id === id); if (!cur) return;
     const it = cur; pick = 0;
-    const side = `<div class="side r${it.rar}">${it.cur === "fcfa" ? `<svg style="width:52%;height:auto"><use href="#cc"/></svg>` : it.amt ? `<svg style="width:52%;height:auto"><use href="#usd"/></svg>` : svg(it.icon || "star", "ic")}</div>`;
+    pvRot = 0; pvCol = 0;
+    const side = it.v && bridge ? `<div class="side r${it.rar} pvslot" id="pvSlot"><div class="pvbar"><button onclick="Store.pvTurn(-1)" aria-label="Tourner">${svg("chevR")}</button><span id="pvName">${VEH[it.v[0]]}</span><button onclick="Store.pvColor()" aria-label="Couleur" class="pvcol"></button><button onclick="Store.pvTurn(1)" aria-label="Tourner">${svg("chevL")}</button></div></div>` : `<div class="side r${it.rar}">${it.cur === "fcfa" ? `<svg style="width:52%;height:auto"><use href="#cc"/></svg>` : it.amt ? `<svg style="width:52%;height:auto"><use href="#usd"/></svg>` : svg(it.icon || "star", "ic")}</div>`;
     const top = `<div class="rar">${RNAME[it.rar]}</div><h3 class="d">${it.name}</h3><div class="desc">${it.sub || ""}</div>`;
     let body;
     if (it.cur === "fcfa") {
@@ -210,7 +212,33 @@
     const inp = $("#xIn"); if (inp) inp.addEventListener("input", onInput);
     $("#mbg").classList.add("on");
     if (it.cur !== "fcfa") recap(); else validate();
+    pvSync();
   }
+
+  // ---------- [v34] apercu 3D du vehicule : rendu par le JEU (donnees du jeu, mods compris) ----------
+  // La case de gauche est un trou transparent ; le serveur place dessous une textdraw "model preview".
+  let pvRot = 0, pvCol = 0, pvTimer = 0, pvOn = false;
+  const PV_COLS = [1, 0, 3, 6, 79, 86, 126, 16];
+  function pvSync() {
+    clearTimeout(pvTimer);
+    const it = cur;
+    if (!it || !it.v || !bridge || !$("#mbg").classList.contains("on")) { pvOff(); return; }
+    document.body.classList.add("pv-on");
+    const nm = $("#pvName"); if (nm) nm.textContent = VEH[it.v[pick]];
+    pvTimer = setTimeout(() => {
+      const el = $("#pvSlot"); if (!el) return;
+      const r = el.getBoundingClientRect(), W = window.innerWidth || 1, H = window.innerHeight || 1;
+      const k = (v, d) => Math.max(0, Math.min(1000, Math.round(v / d * 1000)));
+      send("pv", [it.v[pick], k(r.left, W), k(r.top, H), k(r.width, W), k(r.height - 34, H), pvRot, PV_COLS[pvCol]].join(" "));
+      pvOn = true;
+    }, 260);
+  }
+  function pvOff() {
+    clearTimeout(pvTimer);
+    document.body.classList.remove("pv-on");
+    if (pvOn) { pvOn = false; send("pvoff", ""); }
+  }
+  window.addEventListener("resize", () => { if (pvOn) pvSync(); });
   function field(it) {
     if (it.v) return `<div class="picker">${it.v.map((m, i) => `<button class="${i === pick ? "on" : ""}" onclick="Store.pick(${i})">${VEH[m]}</button>`).join("")}</div>`;
     if (it.input === "name") return `<div class="field"><label for="xIn">Nouveau nom</label><input class="input" id="xIn" maxlength="22" placeholder="Kevin_Kouassi" autocomplete="off"><span class="hint" id="xHint">Format : Prenom_Nom</span></div>`;
@@ -265,7 +293,7 @@
     try { if (bridge && bridge.openUrl) { bridge.openUrl(WAVE.link); return; } } catch (e) {}
     try { window.open(WAVE.link, "_blank"); } catch (e) {}
   }
-  function closeModal() { $("#mbg").classList.remove("on"); }
+  function closeModal() { $("#mbg").classList.remove("on"); pvOff(); }
   function toast(m, ok) {
     if (!m) return;
     const t = document.createElement("div"); t.className = "toast " + (ok ? "ok" : "err");
@@ -294,9 +322,11 @@
   }
 
   window.Store = {
-    go, buy: openBuy, pick(i) { pick = i; document.querySelectorAll("#modal .picker button").forEach((b, k) => b.classList.toggle("on", k === i)); recap(); },
+    go, buy: openBuy, pick(i) { pick = i; document.querySelectorAll("#modal .picker button").forEach((b, k) => b.classList.toggle("on", k === i)); recap(); pvRot = 0; pvSync(); },
+    pvTurn(d) { pvRot = (pvRot + d * 45 + 360) % 360; pvSync(); },
+    pvColor() { pvCol = (pvCol + 1) % PV_COLS.length; pvSync(); },
     confirm, wave: openWave, closeModal,
-    close() { closeModal(); try { if (bridge) { bridge.close(); return; } } catch (e) {} $("#overlay").classList.add("hidden"); setTimeout(() => $("#overlay").classList.remove("hidden"), 900); },
+    close() { closeModal(); pvOff(); try { if (bridge) { bridge.close(); return; } } catch (e) {} $("#overlay").classList.add("hidden"); setTimeout(() => $("#overlay").classList.remove("hidden"), 900); },
   };
   window.StoreApp = {
     openFromNative(j) { apply(j, true); },

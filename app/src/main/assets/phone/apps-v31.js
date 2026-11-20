@@ -22,7 +22,7 @@
 
   /* ======================= UBER : CARTE ======================= */
   var MAP = 2560, WORLD = 6000, ZOOM = 0.62;          // 1 px de carte -> 0,62 px a l'ecran (~1 200 m visibles)
-  var U = { x: 0, y: 0, dx: null, dy: null, has: false, pin: null, timer: 0 };
+  var U = { x: 0, y: 0, dx: null, dy: null, who: "car", tx: null, ty: null, has: false, pin: null, timer: 0 };
   function toPx(x, y) { return { x: (x + 3000) / WORLD * MAP * ZOOM, y: (3000 - y) / WORLD * MAP * ZOOM }; }
 
   window.uberMapHTML = function () {
@@ -31,6 +31,7 @@
       '<img src="../map/map.jpg" alt="" style="width:100%;height:100%;display:block;filter:saturate(1.1) brightness(.92)">' +
       '<div id="uberPin" style="position:absolute;display:none;width:22px;height:22px;margin:-22px 0 0 -11px;font-size:22px;line-height:22px;text-align:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))">📍</div>' +
       '<img id="uberDrv" src="uber/uberx_top.png" alt="" style="position:absolute;display:none;height:26px;width:auto;margin:-13px 0 0 -9px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))">' +
+      '<div id="uberCli" style="position:absolute;display:none;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#30d158;border:3px solid #fff;color:#000;font-size:13px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 0 0 6px rgba(48,209,88,.25)">C</div>' +
       '<div id="uberMe" style="position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,140,255,.25)"></div>' +
       '</div>' +
       '<div id="uberHint" style="position:absolute;left:8px;bottom:6px;font-size:10.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:8px">Touche la carte pour choisir ta destination</div>' +
@@ -47,14 +48,14 @@
     inner.style.transform = "translate(" + Math.round(w / 2 - cx) + "px," + Math.round(h / 2 - cy) + "px)";
     var dot = document.getElementById("uberMe");
     if (dot) { dot.style.left = me.x + "px"; dot.style.top = me.y + "px"; }
-    var car = document.getElementById("uberDrv");
-    if (car) {
-      if (U.dx !== null) { var p = toPx(U.dx, U.dy); car.style.display = "block"; car.style.left = p.x + "px"; car.style.top = p.y + "px"; }
-      else car.style.display = "none";
-    }
-    var pin = document.getElementById("uberPin");
+    // [v32] l'autre personne de la course : la voiture du chauffeur (passager) ou le client (chauffeur)
+    var car = document.getElementById("uberDrv"), cli = document.getElementById("uberCli");
+    [car, cli].forEach(function (el) { if (el) el.style.display = "none"; });
+    var other = U.who === "client" ? cli : car;
+    if (other && U.dx !== null) { var p = toPx(U.dx, U.dy); other.style.display = "block"; other.style.left = p.x + "px"; other.style.top = p.y + "px"; }
+    var pin = document.getElementById("uberPin"), dest = U.pin || (U.tx !== null ? [U.tx, U.ty] : null);
     if (pin) {
-      if (U.pin) { var q = toPx(U.pin[0], U.pin[1]); pin.style.display = "block"; pin.style.left = q.x + "px"; pin.style.top = q.y + "px"; }
+      if (dest) { var q = toPx(dest[0], dest[1]); pin.style.display = "block"; pin.style.left = q.x + "px"; pin.style.top = q.y + "px"; }
       else pin.style.display = "none";
     }
     if (!box.dataset.bound) {
@@ -72,9 +73,13 @@
     }
   }
   window.CwUber = {
+    state: U,   // [v34] lu par apps-v34.js (estimation du prix, recentrage)
+    layout: function () { uberLayout(); },
     onPos: function (d) {
       U.x = Number(d.x) || 0; U.y = Number(d.y) || 0; U.has = true;
       if (d.dx !== undefined) { U.dx = Number(d.dx); U.dy = Number(d.dy); } else { U.dx = null; U.dy = null; }
+      U.who = d.who === "client" ? "client" : "car";
+      if (d.tx !== undefined) { U.tx = Number(d.tx); U.ty = Number(d.ty); } else { U.tx = null; U.ty = null; }
       uberLayout();
     }
   };

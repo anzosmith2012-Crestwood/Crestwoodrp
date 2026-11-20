@@ -1170,6 +1170,17 @@
   function pcSetStatus(text) {
     if (pcPill) pcPill.textContent = window.CwI18n ? CwI18n.t(text || "Ambiance") : (text || "Ambiance");
   }
+  // [v34] message bien visible (erreurs de capture, photo enregistree)
+  let pcToastTimer = 0;
+  function pcToast(text, ms) {
+    const el = document.querySelector("#pcToast");
+    if (!el) return;
+    window.clearTimeout(pcToastTimer);
+    if (!text) { el.hidden = true; return; }
+    el.textContent = text;
+    el.hidden = false;
+    pcToastTimer = window.setTimeout(() => { el.hidden = true; }, ms || 2600);
+  }
 
   function pcLayout() {
     if (!pcView || !pcStage) return;
@@ -1213,6 +1224,7 @@
       Math.round(window.innerWidth),
       Math.round(window.innerHeight)
     );
+    if (!bridge?.captureRgPhoto) { pcBusy = false; pcToast("Appareil photo indisponible sur cette version.", 3000); return; }
     window.setTimeout(() => { pcBusy = false; }, 4000);
   }
 
@@ -1479,17 +1491,26 @@
     }
 
     if (cleanStatus === "captured" && url && phoneCameraMode) {
+      // [v34] on reste dans l'appareil photo (comme un vrai telephone) : vignette + message, la galerie s'ouvre avec le bouton
       savePhonePhoto(url);
-      bridge?.phoneCameraDone?.(true);
+      pcBusy = false;
+      pcSetStatus("Ambiance");
+      pcToast("Photo enregistrée dans Photos", 1600);
+      const th = document.querySelector("#pcGallery");
+      if (th) { th.classList.remove("pop"); void th.offsetWidth; th.classList.add("pop"); }
+      try { localStorage.removeItem("crestwoodPhoneOpenApp"); } catch (_) {}
       return;
     }
+    // [v34] le panneau recopie ses scripts dans le HUD cache : sans camera d'identite ouverte, rien a faire ici
+    // (avant : une photo du telephone remplacait la photo de la carte d'identite)
+    if (!phoneCameraMode && !state.idCameraOpen) return;
     if (cleanStatus === "captured" && url) {
       setStoredIdValue("photo", url);
       closeIdCamera(false);
       renderIdentity();
     } else if (cleanStatus === "error") {
       pcBusy = false;
-      if (phoneCameraMode) pcSetStatus(message || "Impossible d'enregistrer.");
+      if (phoneCameraMode) { pcSetStatus("Ambiance"); pcToast(message || "Impossible d'enregistrer.", 3600); }
       else if (idCameraStatus) idCameraStatus.textContent = message || "Impossible d'enregistrer.";
       window.setTimeout(() => {
         if (phoneCameraMode) pcSetStatus("Ambiance");

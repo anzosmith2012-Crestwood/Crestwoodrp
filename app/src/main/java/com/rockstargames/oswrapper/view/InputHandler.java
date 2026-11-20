@@ -238,10 +238,10 @@ public class InputHandler implements GameViewHandler {
             case 1:
             case 4:
             case 6:
-                // Coordonnees exactes du doigt au relachement, pas le dernier MOVE en cache.
-                float endX = event.getX(actionIndex);
-                float endY = event.getY(actionIndex);
-                GameThread.INSTANCE.onTouchEnd(pointerId, endX, endY);
+                PointF pointF2 = this.touches.get(pointerId);
+                if (pointF2 != null) {
+                    GameThread.INSTANCE.onTouchEnd(pointerId, pointF2.x, pointF2.y);
+                }
                 this.touches.remove(pointerId);
                 return true;
             case 2:

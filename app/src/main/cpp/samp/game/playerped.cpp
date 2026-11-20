@@ -810,19 +810,15 @@ void CPlayerPed::ApplyAnimation(const char* szAnimName, const char* szAnimLib, f
     if(!strcasecmp(szAnimLib,"SEX")) return;
     if(!strcasecmp(szAnimLib,"SAMP")) return;
 
-    // [v30c] bloc "SNM" = animations perso du MTA (assets/cwmodels/snm.ifp) : on attend qu'il soit charge
-    // (le serveur renvoie l'animation) et une animation absente d'un bloc charge est ignoree au lieu de planter
-    // le jeu (fichier .ifp pas remplace, version 32 bits sans ModLoader...).
-    const bool cwCustom = !strcasecmp(szAnimLib, "SNM");
+    // [v30c] une animation absente d'un bloc charge est ignoree au lieu de planter le jeu
     if(!pGame->IsAnimationLoaded(szAnimLib))
     {
         pGame->RequestAnimation(szAnimLib);
-        if (cwCustom) return;
         ScriptCommand(&apply_animation, m_dwGTAId, szAnimName, szAnimLib, fT, opt1, opt2, opt3, opt4, iTime);
     }
     else if (!CwAnimExists(szAnimLib, szAnimName))
     {
-        LOGE("ApplyAnimation : %s:%s introuvable, ignoree", szAnimLib, szAnimName);
+        Log("ApplyAnimation : %s:%s introuvable, ignoree", szAnimLib, szAnimName);
         return;
     }
 

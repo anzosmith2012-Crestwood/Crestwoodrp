@@ -2299,7 +2299,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         @JavascriptInterface public void action(String type, String arg) {
             try {
                 String t = type == null ? "" : type.replaceAll("[^a-z]", "");
-                if (!t.equals("buy") && !t.equals("wave") && !t.equals("refresh")) return;
+                if (!t.equals("buy") && !t.equals("wave") && !t.equals("refresh") && !t.equals("pv") && !t.equals("pvoff")) return;   // [v34] pv = apercu 3D du vehicule
                 String a = arg == null ? "" : arg.replaceAll("[^A-Za-z0-9_\\- ]", "").trim();
                 if (a.length() > 64) a = a.substring(0, 64);
                 sendHudCommand("/storeact " + t + (a.isEmpty() ? "" : " " + a));
@@ -2868,6 +2868,14 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                     case "sync": case "convs": case "recents": case "accept": case "decline": case "hangup": case "soscancel": case "shopgps": case "ig": case "pos":
                         cmd = t;
                         break;
+                    case "uber": {   // [v32] Uber : passager et chauffeur (/phoneact uber <sous-action> [arg])
+                        String sub = o.optString("sub", "").replaceAll("[^a-z]", "");
+                        String arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9_ ]", "").trim();
+                        if (sub.isEmpty() || sub.length() > 10) return;
+                        if (arg.length() > 20) arg = arg.substring(0, 20);
+                        cmd = "uber " + sub + (arg.isEmpty() ? "" : " " + arg);
+                        break;
+                    }
                     case "gps": {   // [v31] destination choisie sur la carte de l'appli Uber
                         double gx = o.optDouble("x", 99999), gy = o.optDouble("y", 99999);
                         if (Math.abs(gx) > 3000 || Math.abs(gy) > 3000) return;
@@ -4482,42 +4490,52 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     public synchronized String prepareClothesModel(String gender) {
         if (!"male".equals(gender) && !"female".equals(gender)) return null;
-
-        // Priorite au pack South partage : /storage/emulated/0/data/clothes/south/<gender>skin/.
-        // Le natif lit directement les DFF/TXD depuis ce dossier, sans recopier les skins dans le cache APK.
+        // [v32] Corps South TOUJOURS depuis l'APK (version testee avec le code natif). Avant, un ancien pack
+        //       /storage/emulated/0/data/clothes/south passait en priorite : corps incompatible -> echec du
+        //       chargement -> le joueur apparaissait avec le skin GTA d'origine (habille).
+        //       Copie dans le cache, verifiee par la version de l'APK (recopie apres chaque mise a jour) et la taille.
+        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v2/" + gender + "skin");
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("mkdirs");
+            long stamp = 0;
+            try { stamp = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime; } catch (Throwable ignored) { }
+            java.io.File stampFile = new java.io.File(dir, "apk.stamp");
+            String want = String.valueOf(stamp);
+            String have = null;
+            try { have = new String(java.nio.file.Files.readAllBytes(stampFile.toPath()), "UTF-8").trim(); } catch (Throwable ignored) { }
+            boolean fresh = want.equals(have);
+            for (String extension : new String[]{"dff", "txd"}) {
+                String name = gender + "." + extension;
+                java.io.File target = new java.io.File(dir, name);
+                if (fresh && target.isFile() && target.length() > 1024) continue;
+                java.io.File temp = new java.io.File(dir, name + ".tmp");
+                long copied = 0;
+                try (java.io.InputStream input = getAssets().open("clothes/south/" + gender + "skin/" + name);
+                     java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
+                    byte[] buffer = new byte[65536]; int count;
+                    while ((count = input.read(buffer)) != -1) { output.write(buffer, 0, count); copied += count; }
+                    output.getFD().sync();
+                }
+                if (copied <= 1024) throw new java.io.IOException("asset vide : " + name);
+                if (target.exists()) target.delete();
+                if (!temp.renameTo(target)) throw new java.io.IOException("Cannot install clothing model");
+            }
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(stampFile)) { o.write(want.getBytes("UTF-8")); }
+            Log.i(TAG, "[clothes] corps South (APK) : " + dir.getAbsolutePath());
+            return dir.getAbsolutePath();
+        } catch (Throwable e) {
+            Log.e(TAG, "[clothes] corps South de l'APK indisponible, essai du pack DATA", e);
+        }
+        // Repli : pack South partage (/storage/emulated/0/data/clothes/south/<gender>skin/)
         java.io.File sharedSouth = new java.io.File(
                 android.os.Environment.getExternalStorageDirectory(), "data/clothes/south/" + gender + "skin");
         java.io.File sharedDff = new java.io.File(sharedSouth, gender + ".dff");
         java.io.File sharedTxd = new java.io.File(sharedSouth, gender + ".txd");
-        if (sharedSouth.isDirectory() && sharedDff.isFile() && sharedDff.length() > 0
-                && sharedTxd.isFile() && sharedTxd.length() > 0) {
-            Log.i(TAG, "[clothes] South model depuis DATA: " + sharedSouth.getAbsolutePath());
+        if (sharedDff.isFile() && sharedDff.length() > 0 && sharedTxd.isFile() && sharedTxd.length() > 0 && sharedDff.canRead()) {
+            Log.w(TAG, "[clothes] corps South depuis DATA : " + sharedSouth.getAbsolutePath());
             return sharedSouth.getAbsolutePath();
         }
-
-        // Repli de compatibilite si le pack partage ne contient pas encore les deux fichiers.
-        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v1/" + gender + "skin");
-        if (!dir.isDirectory() && !dir.mkdirs()) return null;
-        try {
-            for (String extension : new String[]{"dff", "txd"}) {
-                String name = gender + "." + extension;
-                java.io.File target = new java.io.File(dir, name);
-                if (target.isFile() && target.length() > 0) continue;
-                java.io.File temp = new java.io.File(dir, name + ".tmp");
-                try (java.io.InputStream input = getAssets().open("clothes/south/" + gender + "skin/" + name);
-                     java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
-                    byte[] buffer = new byte[65536]; int count;
-                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-                    output.getFD().sync();
-                }
-                if (!temp.renameTo(target)) throw new java.io.IOException("Cannot install clothing model");
-            }
-            Log.w(TAG, "[clothes] South model DATA absent/incomplet, repli APK: " + dir.getAbsolutePath());
-            return dir.getAbsolutePath();
-        } catch (java.io.IOException e) {
-            Log.e(TAG, "[clothes] Falha ao preparar modelo", e);
-            return null;
-        }
+        return null;
     }
 
     public byte[] loadClothesTexture(String path) {
@@ -4527,7 +4545,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         // Les modeles d'objets models/ restent dans les assets APK.
         try {
             java.io.InputStream source = null;
-            if (path.startsWith("south/")) {
+            // [v32] APK d'abord (meme version que le corps), pack DATA seulement si la texture manque
+            try { source = getAssets().open(path.startsWith("models/") ? path : "clothes/" + path); } catch (java.io.IOException ignored) { source = null; }
+            if (source == null && path.startsWith("south/")) {
                 java.io.File southRoot = new java.io.File(
                         android.os.Environment.getExternalStorageDirectory(), "data/clothes");
                 java.io.File candidate = new java.io.File(southRoot, path);
@@ -5237,18 +5257,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     //       sinon Android tue le jeu par manque de memoire en arrivant sur un gros mapping.
     private Integer cwDrawDistCache;
     private int cwDrawDist() {
-        if (cwDrawDistCache == null) {
-            int d = CW_DRAW_DIST;
-            try {
-                android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
-                int ram = deviceRamMb();
-                if ((am != null && am.isLowRamDevice()) || (ram > 0 && ram <= 3300)) d = 80;   // [v30b] 65 % : batiments flous / objets qui apparaissent trop tard
-                else if (ram > 0 && ram <= 4300) d = 90;
-            } catch (Throwable ignored) { }
-            cwDrawDistCache = d;
-            Log.i(TAG, "[v30] distance d'affichage " + d + " %");
-        }
-        return cwDrawDistCache;
+        return CW_DRAW_DIST;   // [v32] distance d'origine pour tous (streaming d'origine remis)
     }
 
     private void applySavedGameSettings() {
@@ -5301,34 +5310,56 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             int x1 = Math.max(x0 + 2, Math.min(surfaceW, Math.round(fx1 * surfaceW)));
             int y1 = Math.max(y0 + 2, Math.min(surfaceH, Math.round(fy1 * surfaceH)));
             final Rect src = new Rect(x0, y0, x1, y1);
-            int outW = Math.min(src.width(), 640);
+            int outW = Math.min(src.width(), 960);
             int outH = Math.max(1, Math.round(outW * (src.height() / (float) src.width())));
-            final Bitmap bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
             cameraStatus("capturing", "", "");
-            try {
-                PixelCopy.request(game, src, bitmap, result -> {
-                    if (result != PixelCopy.SUCCESS) {
-                        bitmap.recycle();
-                        cameraStatus("error", "", "Capture impossible, réessaie.");
-                        return;
-                    }
-                    new Thread(() -> {
-                        try {
-                            ByteArrayOutputStream out = new ByteArrayOutputStream();
-                            bitmap.compress(Bitmap.CompressFormat.JPEG, 72, out);
-                            bitmap.recycle();
-                            String url = "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-                            cameraStatus("captured", url, "");
-                        } catch (Throwable t) {
-                            cameraStatus("error", "", "Impossible d'enregistrer la photo.");
-                        }
-                    }, "hud-photo").start();
-                }, new Handler(Looper.getMainLooper()));
-            } catch (Throwable t) {
-                Log.e(TAG, "PixelCopy failed", t);
-                cameraStatus("error", "", "Capture impossible sur cet appareil.");
-            }
+            pixelCopyTry(game, src, outW, outH, 0);
         });
+    }
+
+    /** [v34] PixelCopy avec 3 essais (certains telephones renvoient "pas de donnees" juste apres un changement d'image). */
+    private void pixelCopyTry(final SurfaceView game, final Rect src, final int outW, final int outH, final int attempt) {
+        final Bitmap bitmap;
+        try {
+            bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
+        } catch (Throwable oom) {
+            cameraStatus("error", "", "Memoire insuffisante pour la photo.");
+            return;
+        }
+        try {
+            if (!game.getHolder().getSurface().isValid()) throw new IllegalStateException("surface invalide");
+            PixelCopy.request(game, src, bitmap, result -> {
+                if (result != PixelCopy.SUCCESS) {
+                    bitmap.recycle();
+                    Log.w(TAG, "[camera] PixelCopy code=" + result + " essai " + (attempt + 1));
+                    if (attempt < 2) {
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> pixelCopyTry(game, src, outW, outH, attempt + 1), 140);
+                    } else {
+                        cameraStatus("error", "", "Capture impossible (code " + result + "), reessaie.");
+                    }
+                    return;
+                }
+                new Thread(() -> {
+                    try {
+                        ByteArrayOutputStream out = new ByteArrayOutputStream();
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, 78, out);
+                        bitmap.recycle();
+                        String url = "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                        cameraStatus("captured", url, "");
+                    } catch (Throwable t) {
+                        cameraStatus("error", "", "Impossible d'enregistrer la photo.");
+                    }
+                }, "hud-photo").start();
+            }, new Handler(Looper.getMainLooper()));
+        } catch (Throwable t) {
+            bitmap.recycle();
+            Log.e(TAG, "PixelCopy failed", t);
+            if (attempt < 2) {
+                new Handler(Looper.getMainLooper()).postDelayed(() -> pixelCopyTry(game, src, outW, outH, attempt + 1), 140);
+            } else {
+                cameraStatus("error", "", "Capture impossible sur cet appareil (" + t.getClass().getSimpleName() + ").");
+            }
+        }
     }
 
     // ------------------------------------------------------------------

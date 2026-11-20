@@ -238,3 +238,24 @@ svg{display:block}
   .hero p{display:none}
   .modal .desc{display:none}
 }
+
+/* ---------- [v34] apercu du vehicule rendu par le jeu (textdraw "model preview" sous un trou transparent) ---------- */
+body.pv-on,html:has(body.pv-on){background:transparent!important}
+body.pv-on .st{background:transparent!important;border-color:transparent!important;box-shadow:none!important;animation:none}
+body.pv-on .st::before,body.pv-on .st::after{display:none}
+body.pv-on .bar,body.pv-on .content{visibility:hidden}
+body.pv-on .mbg{background:transparent!important;transition:none}
+body.pv-on .modal{background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important;transition:none;
+  grid-template-columns:minmax(200px,48%) 1fr;width:min(820px,100%);overflow:visible}
+body.pv-on .modal .main{background:#0f0f11;border:1px solid var(--line-2);border-left:0;border-radius:0 20px 20px 0;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+body.pv-on .modal>.x{z-index:3}
+.modal .side.pvslot{background:transparent!important;min-height:clamp(170px,56vh,320px);border-radius:20px 0 0 20px;
+  box-shadow:inset 0 0 0 1px var(--line-2);display:block;place-items:initial}
+.modal .side.pvslot::after{display:none}
+.pvbar{position:absolute;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;gap:6px;padding:0 6px;
+  background:#0f0f11;border-top:2px solid var(--rc,#fff);border-radius:0 0 0 20px}
+.pvbar span{flex:1;min-width:0;text-align:center;font-weight:900;font-style:italic;text-transform:uppercase;font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvbar button{flex:none;width:28px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;color:#fff}
+.pvbar button svg{width:16px;height:16px}
+.pvbar .pvcol{background:conic-gradient(#ff4d4d,#ffd23f,#3dd68c,#3fa9ff,#b07bff,#ff4d4d)}
+.modal .side.pvslot::before{display:none!important}

@@ -238,7 +238,20 @@ static bool s_cwOrigSaved[NUM_WIDGETS];
 static const char* Crestwood_ButtonIcon(int id)
 {
     switch (id) {
-        case WIDGET_ENTER_CAR: return "models/buttons/car.png";
+        case WIDGET_ENTER_CAR: {
+            // [v35] en vehicule : portiere (descendre) ; a pied : voiture dans un cercle de verre
+            CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
+            return (ped && ped->IsInVehicle()) ? "models/buttons/v_door.png" : "models/buttons/v_car.png";
+        }
+        // [v35] boutons de conduite natifs : cercle de verre + icone blanche (style demande par Anzo)
+        case WIDGET_VEHICLE_STEER_LEFT: return "models/buttons/v_left.png";
+        case WIDGET_VEHICLE_STEER_RIGHT: return "models/buttons/v_right.png";
+        case WIDGET_ACCELERATE: return "models/buttons/v_accel.png";
+        case WIDGET_BRAKE: return "models/buttons/v_brake.png";
+        case WIDGET_HANDBRAKE: return "models/buttons/v_handbrake.png";
+        case WIDGET_HORN: return "models/buttons/v_horn.png";
+        case WIDGET_NITRO: return "models/buttons/v_nitro.png";
+        case WIDGET_CAM_TOGGLE: return "models/buttons/v_camera.png";
         case WIDGET_ATTACK: {
             CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
             const int w = ped ? (int)ped->GetCurrentWeapon() : 0;
