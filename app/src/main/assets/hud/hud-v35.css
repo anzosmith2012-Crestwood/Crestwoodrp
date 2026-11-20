@@ -15,3 +15,15 @@
 #phoneCam .pc-thumb.pop{animation:pcPop .5s ease-out}
 @keyframes pcPop{0%{transform:scale(1.4)}100%{transform:scale(1)}}
 .hud-root .engine-toggle-button{display:none!important}
+
+/* [v36] parties du HUD devenues NATIVES (com.crestwood.ui) : la page HTML ne les dessine plus.
+   La classe est posee par Java (NativeHud.HIDE_HTML_JS) seulement quand le HUD natif est actif. */
+.cw-native-hud .vehicle-speedometer{display:none!important}
+.cw-native-hud .hud-info-panel .info-pill.time,
+.cw-native-hud .hud-info-panel .info-pill.account,
+.cw-native-hud .hud-info-panel .info-pill.coin,
+.cw-native-hud .hud-info-panel .info-pill.location,
+.cw-native-hud .hud-info-panel .info-pill.money,
+.cw-native-hud .hud-info-panel .wanted-row{visibility:hidden!important}
+/* [v37] minimap + jauges autour : natives */
+.cw-native-hud .minimap-frame,.cw-native-hud #mmRing,.cw-native-hud #mmRingIcons{display:none!important}

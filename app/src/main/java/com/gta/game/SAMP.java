@@ -235,6 +235,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile int hudThirst = 100;
     /** [v15] carburant du vehicule (envoye par le serveur, dialogue "@hudv" 9516) */
     private volatile int hudFuel = 100;
+    /** [v36] HUD natif (com.crestwood.ui) : compteur + panneau d'infos en vraies vues Android */
+    private com.crestwood.ui.NativeHud nativeHud;
     private volatile boolean gameSettingsApplied = false;
     private volatile String lastHudvJson = null;
     private volatile int pharmacyBalance = 0;
@@ -328,6 +330,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 // [v19] faim / soif envoyees par le serveur (module VIE RP) : sinon updateHudState les remet a 100
                 if (o.has("hunger")) hudHunger = Math.max(0, Math.min(100, o.optInt("hunger", 100)));
                 if (o.has("thirst")) hudThirst = Math.max(0, Math.min(100, o.optInt("thirst", 100)));
+                if (nativeHud != null) nativeHud.setInfo(o);   // [v36] HUD natif
             } catch (Exception ignored) { }
             if (looksJson(hv)) {
                 lastHudvJson = hv;
@@ -778,6 +781,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 v.removeJavascriptInterface("AndroidClothes");
                 v.destroy();
             }
+            if (nativeHud != null) { nativeHud.release(); nativeHud = null; }   // [v36]
             hudWebView = null; hudMain = null; hudPanel = null;
         }
         super.onDestroy();
@@ -845,6 +849,14 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
         if (fromLayout == null && hudParent == null) return;
         hudMain = buildWebLayer(fromLayout, hudIndex);
+        if (nativeHud == null) nativeHud = com.crestwood.ui.NativeHud.attach(this, hudParent, hudMain);   // [v36] sous le HUD HTML
+        if (nativeHud != null) nativeHud.setMinimapListener(new com.crestwood.ui.MinimapView.Listener() {   // [v37] minimap native
+            @Override public void onMinimapTap() { openInteractionPage("map/index.html"); }
+            @Override public void onGpsRoute(String data) {
+                try { setGpsWorld(data == null ? "" : data); } catch (UnsatisfiedLinkError e) { Log.w(TAG, "setGpsWorld indisponible"); }
+            }
+            @Override public void onGpsArrived() { lastGpsJson = null; }
+        });
         hudPanel = buildWebLayer(null, hudParent.indexOfChild(hudMain) + 1);
         hudPanel.setMirror(hudMain);
         hudPanel.setVisibility(View.GONE);
@@ -934,6 +946,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 if (url != null && !url.startsWith("about:") && !url.contains("/hud/index.html")) {
                     if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(PANEL_KEYBOARD_JS);
                     else view.evaluateJavascript(PANEL_KEYBOARD_JS, null);
+                }
+                // [v36] HUD natif actif : la page du HUD ne dessine plus le compteur ni les infos
+                if (nativeHud != null && url != null && url.contains("/hud/index.html")) {
+                    if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(com.crestwood.ui.NativeHud.HIDE_HTML_JS);
+                    else view.evaluateJavascript(com.crestwood.ui.NativeHud.HIDE_HTML_JS, null);
                 }
                 deliverPendingPanelJson(view, url);
             }
@@ -1365,6 +1382,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             ((android.view.ViewGroup) backdropView.getParent()).removeView(backdropView);
         }
         backdropView = null;
+        if (nativeHud != null) { nativeHud.release(); nativeHud = null; }   // [v36]
         hudWebView = null; hudMain = null; hudPanel = null; hudMainUrl = null;
         initializeHudWebView();
     }
@@ -1861,6 +1879,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private void replayMapState() {
         final String blips = lastBlipsJson;
         final String gps = lastGpsJson;
+        final com.crestwood.ui.NativeHud nh = nativeHud;   // [v37] minimap native
+        if (nh != null) {
+            if (blips != null) nh.setBlips(blips);
+            if (gps != null) {
+                try {
+                    JSONObject g = new JSONObject(gps);
+                    nh.setWaypoint((float) g.getDouble("x"), (float) g.getDouble("y"), g.optInt("auto", 0) == 1);
+                } catch (Exception ignored) { }
+            } else nh.clearWaypoint();
+        }
         StringBuilder js = new StringBuilder();
         if (blips != null) {
             js.append("window.MinimapBridge && MinimapBridge.setBlips(").append(blips).append(");");
@@ -4924,6 +4952,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private final StringBuilder hudSb = new StringBuilder(420);   // [v19b] reutilise (appele 10x/s par le natif)
     public void updateHudState(float health, float armour, float thirst, float hunger, float energy, boolean dead, boolean running, boolean exhausted, boolean inVehicle, float speed, float vehHealth, boolean handbrake,
                                float posX, float posY, float camFx, float camFy, float heading) {
+        final com.crestwood.ui.NativeHud nh = nativeHud;   // [v36] HUD natif : valeurs directes, sans JSON
+        if (nh != null) nh.setPlayer(health, armour, hudHunger, hudThirst, energy, dead, exhausted, inVehicle, speed, vehHealth, posX, posY, camFx, camFy, heading);
         lastPosX = posX;
         lastPosY = posY;
         hasLastPos = true;
@@ -4958,6 +4988,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile int hudMoney = Integer.MIN_VALUE;
     public void updateHudMoney(final int money) {
         hudMoney = money;
+        if (nativeHud != null) nativeHud.setMoney(money);   // [v36]
         hudJs("window.HudApp && HudApp.updateHudInfo && HudApp.updateHudInfo({money:" + money + "})");
     }
 
@@ -5000,6 +5031,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     public void updateHudNeeds(final int hunger, final int thirst) {
         hudHunger = Math.max(0, Math.min(100, hunger));
         hudThirst = Math.max(0, Math.min(100, thirst));
+        if (nativeHud != null) nativeHud.setNeeds(hudHunger, hudThirst);   // [v36]
         String json = "{\"hunger\":" + hudHunger + ",\"thirst\":" + hudThirst + "}";
         updateHudState(json);
         runOnUiThread(() -> {
@@ -5483,6 +5515,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
         @JavascriptInterface public void setTouchBounds(String raw) {
             if (owner != null) owner.setTouchBounds(raw);
+        }
+
+        /** [v37] option "minimap" de la roue (masquer / afficher) -> minimap native */
+        @JavascriptInterface public void nativeMinimap(boolean on) {
+            if (nativeHud != null) nativeHud.setMinimapOn(on);
         }
 
         @JavascriptInterface public void setInteractionState(boolean chatOpen, boolean menuOpen) {
