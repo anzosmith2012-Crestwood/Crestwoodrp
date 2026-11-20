@@ -4320,3 +4320,24 @@ body.phone-camera-mode .id-camera-frame span { display: none; }
 .wheel-slot.s7 { left: 18.8%; top: 68.0%; }
 .wheel-slot.s8 { left: 14.5%; top: 43.7%; }
 .wheel-slot.s9 { left: 26.9%; top: 22.4%; }
+
+
+/* Crestwood RP - notifications compactes sur mobile */
+.game-notification-stack {
+  width: min(300px, 54vw) !important;
+  gap: 5px !important;
+}
+.game-notify {
+  width: 100% !important;
+  gap: 3px !important;
+}
+.game-notify-icon {
+  width: 22px !important; height: 22px !important;
+  border-width: 1px !important;
+  box-shadow: none !important; filter: none !important;
+}
+.game-notify-icon svg { width: 50% !important; height: 50% !important; }
+.game-notify-body { gap: 2px !important; }
+.game-notify-body strong { font-size: 11px !important; text-shadow: none !important; }
+.game-notify-body small { font-size: 9px !important; line-height: 1.2 !important; }
+.game-notify-line { width: 36px !important; height: 1px !important; box-shadow: none !important; }
