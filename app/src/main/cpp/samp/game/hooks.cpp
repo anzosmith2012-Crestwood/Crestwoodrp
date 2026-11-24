@@ -274,7 +274,7 @@ void CEntity_Render_hook(CEntityGTA* thiz) {
     if (thiz && iBuildingToRemoveCount > 0) {
         const CVector& p = thiz->GetPosition();
         if (Crestwood_ShouldHideBuilding(thiz->m_nModelIndex, p.x, p.y, p.z) &&
-            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(thiz))) {
+            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->FindObjectFromGtaPtrFast(thiz))) {
             thiz->m_bUsesCollision = 0;
             thiz->m_bCollisionProcessed = 0;
             return;
@@ -294,7 +294,7 @@ void CObject_Render_hook(CObjectGta* thiz)
     CObjectGta *object = thiz;
     if(pNetGame && object != 0)
     {
-        CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtr(object);
+        CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtrFast(object);   // [v51] opti
         if(pObject && pObject->m_pEntity)
         {
             RwObject* rwObject = (RwObject*)pObject->m_pEntity->m_pRwObject;

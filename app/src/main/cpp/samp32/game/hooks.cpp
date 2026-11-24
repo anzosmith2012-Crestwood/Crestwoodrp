@@ -280,7 +280,7 @@ void CEntity_Render_hook(CEntityGTA* pEntity)
         const CVector& p = pEntity->GetPosition();
         if (Crestwood_ShouldHideBuilding(pEntity->GetModelId(), p.x, p.y, p.z) &&
             *(uintptr_t*)pEntity != g_libGTASA+(VER_x32 ? 0x667D18:0x8300A0) &&
-            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity)))
+            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->FindObjectFromGtaPtrFast(pEntity)))
         {
             pEntity->m_bUsesCollision = 0;
             pEntity->m_bCollisionProcessed = 0;
@@ -301,7 +301,7 @@ void CObject_Render_hook(CObjectGta* thiz)
 	CObjectGta *object = thiz;
 	if(pNetGame && object != 0)
 	{
-		CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtr(object);
+		CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtrFast(object);   // [v51] opti
 		if(pObject && pObject->m_pEntity)
 		{
 			RwObject* rwObject = (RwObject*)pObject->m_pEntity->m_pRwObject;

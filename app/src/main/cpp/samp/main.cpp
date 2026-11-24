@@ -732,7 +732,7 @@ void Log(const char* fmt, ...)
 	if (g_logMirror)
 	{
 		static FILE* flCrash = nullptr;
-		if (!flCrash) flCrash = fopen("/storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_log.txt", "a");
+		if (!flCrash) flCrash = fopen("/storage/emulated/0/Android/data/com.crestwoodroleplay/files/crestwood_log.txt", "a");
 		if (flCrash) { fprintf(flCrash, "  [natif] %s\n", buffer); fflush(flCrash); }
 	}
 	if (flLog == nullptr) return;

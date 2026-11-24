@@ -66,11 +66,25 @@ public final class CwGoogleAuth {
         void onError(String message, boolean cancelled);
     }
 
+    /** [v51] connexion seule (ecran JOUER du launcher) : pas d'echange avec le serveur. */
+    public interface SignInCallback {
+        void onSignedIn(String email, String name);
+        void onError(String message, boolean cancelled);
+    }
+
+    private interface UserReady { void run(FirebaseUser user); }
+
     private CwGoogleAuth() { }
 
     private static String res(Context c, String name) {
+        // [v54] le paquet des ressources (namespace com.gta.game) n'est pas l'applicationId
+        //       (com.crestwoodroleplay) : on cherche d'abord dans le bon paquet de ressources.
         try {
-            int id = c.getResources().getIdentifier(name, "string", c.getPackageName());
+            String pkg;
+            try { pkg = c.getResources().getResourcePackageName(com.gta.game.R.string.google_app_id); }
+            catch (Throwable t) { pkg = c.getPackageName(); }
+            int id = c.getResources().getIdentifier(name, "string", pkg);
+            if (id == 0) id = c.getResources().getIdentifier(name, "string", c.getPackageName());
             return id == 0 ? "" : c.getString(id).trim();
         } catch (Throwable t) {
             return "";
@@ -163,7 +177,7 @@ public final class CwGoogleAuth {
                     return;
                 }
                 if (u != null) fa.signOut();
-                pickGoogleAccount(act, fa, host, port, playerName, done);
+                pickGoogleAccount(act, fa, user -> exchange(user, host, port, playerName, done), done);
             } catch (Throwable t) {
                 Log.e(TAG, "start", t);
                 done.onError("Connexion Google impossible sur ce téléphone.", false);
@@ -171,8 +185,40 @@ public final class CwGoogleAuth {
         });
     }
 
-    private static void pickGoogleAccount(final Activity act, final FirebaseAuth fa, final String host, final int port,
-                                          final String playerName, final Callback cb) {
+    /** [v51] Google -> Firebase sans echange serveur. Callbacks sur le thread principal. */
+    public static void signIn(final Activity act, final boolean chooseAccount, final SignInCallback cb) {
+        MAIN.post(() -> {
+            if (busy || act == null || act.isFinishing()) return;
+            if (!isConfigured(act)) {
+                cb.onError("Connexion Google pas encore configurée sur cette version (Firebase).", false);
+                return;
+            }
+            busy = true;
+            final Callback err = new Callback() {
+                @Override public void onTicket(String t, String e) { busy = false; }
+                @Override public void onError(String m, boolean c) { busy = false; cb.onError(m, c); }
+            };
+            try {
+                FirebaseAuth fa = auth(act);
+                FirebaseUser u = fa.getCurrentUser();
+                if (u != null && !chooseAccount) {
+                    busy = false;
+                    cb.onSignedIn(u.getEmail() == null ? "" : u.getEmail(), u.getDisplayName() == null ? "" : u.getDisplayName());
+                    return;
+                }
+                if (u != null) fa.signOut();
+                pickGoogleAccount(act, fa, user -> {
+                    busy = false;
+                    cb.onSignedIn(user.getEmail() == null ? "" : user.getEmail(), user.getDisplayName() == null ? "" : user.getDisplayName());
+                }, err);
+            } catch (Throwable t) {
+                Log.e(TAG, "signIn", t);
+                err.onError("Connexion Google impossible sur ce téléphone.", false);
+            }
+        });
+    }
+
+    private static void pickGoogleAccount(final Activity act, final FirebaseAuth fa, final UserReady ok, final Callback cb) {
         GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(webClientId(act)).build();
         GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(option).build();
         CredentialManager cm = CredentialManager.create(act);
@@ -194,7 +240,7 @@ public final class CwGoogleAuth {
                                     cb.onError("Firebase a refusé la connexion Google (empreinte SHA-1 ou fournisseur Google à vérifier).", false);
                                     return;
                                 }
-                                exchange(fa.getCurrentUser(), host, port, playerName, cb);
+                                ok.run(fa.getCurrentUser());
                             });
                         } catch (Throwable t) {
                             Log.e(TAG, "credential", t);

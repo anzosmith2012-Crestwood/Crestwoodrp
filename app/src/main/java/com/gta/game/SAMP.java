@@ -4248,6 +4248,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             if (dialogId == 9522) {            // fermeture demandee par le serveur (connexion reussie)
                 closeAuthPage();
             } else if (dialogId == 9520) {     // ouverture
+                rememberCharacterName(json);   // [v51]
                 openAuthPage(json);
             } else if (authOpen) {             // 9521 : reponse (succes / erreur / changement d'onglet)
                 hudWebView.evaluateJavascript("window.DXAuth && DXAuth.handleResponse(" + JSONObject.quote(json) + ")", null);
@@ -4377,6 +4378,39 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                         command = "/authact recover " + user + " " + cleanAuthToken(o.optString("code", ""), 18)
                                 + " " + cleanAuthToken(o.optString("newPassword", ""), 100);
                         break;
+                    // [v51] arrivee en ville : creation du personnage, ancien personnage, salon, point d'apparition
+                    case "create": {
+                        String nm = o.optString("name", "").replaceAll("[^A-Za-z_]", "");
+                        if (nm.length() > 24) nm = nm.substring(0, 24);
+                        String birth = o.optString("birth", "").replaceAll("[^0-9/]", "");
+                        if (birth.length() > 10) birth = birth.substring(0, 10);
+                        int g = o.optInt("gender", 0) == 1 ? 1 : 0;
+                        String origin = o.optString("origin", "").replaceAll("[^A-Za-z_-]", "");
+                        if (origin.length() > 22) origin = origin.substring(0, 22);
+                        String promo = o.optString("promo", "").toUpperCase().replaceAll("[^A-Z0-9]", "");
+                        if (promo.length() > 15) promo = promo.substring(0, 15);
+                        if (nm.length() < 5 || birth.isEmpty() || origin.isEmpty()) return;
+                        command = "/authact create " + nm + " " + birth + " " + g + " " + origin + (promo.length() >= 3 ? " " + promo : "");
+                        break;
+                    }
+                    case "link":
+                        command = "/authact link " + user + " " + cleanAuthToken(o.optString("password", ""), 80);
+                        break;
+                    case "gpreview":
+                        command = "/authact gpreview " + (o.optInt("gender", 0) == 1 ? 1 : 0);
+                        break;
+                    case "spawnsel":
+                    case "spawn": {
+                        int n = o.optInt("n", 0);
+                        if (n < 0 || n > 30) n = 0;
+                        command = "/authact " + t + " " + n;
+                        break;
+                    }
+                    case "enter":
+                    case "back":
+                    case "introskip":
+                        command = "/authact " + t;
+                        break;
                     default:
                         return;
                 }
@@ -4432,6 +4466,17 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 Log.e(TAG, "auth google", e);
             }
         }
+    }
+
+    /** [v51] salon : le serveur donne le nom du personnage -> le launcher se connecte avec ce nom la prochaine fois. */
+    private void rememberCharacterName(String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            if (!"lobby".equals(o.optString("screen", ""))) return;
+            String nm = o.optString("name", "");
+            if (!nm.matches("[A-Za-z0-9_\\[\\]\\.$@=()]{3,24}")) return;
+            getSharedPreferences("crestwood_launcher", MODE_PRIVATE).edit().putString("saved_nickname", nm).apply();
+        } catch (Exception ignored) { }
     }
 
     /** [v50] JS dans la page de connexion (thread principal). */

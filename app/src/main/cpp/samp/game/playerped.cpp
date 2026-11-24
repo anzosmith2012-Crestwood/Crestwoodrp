@@ -2349,12 +2349,17 @@ void CPlayerPed::ProcessAttach()
     if (m_pPed->IsInVehicle() && m_pPed->pVehicle->IsRCVehicleModelID())
         needRender = false;
 
-    m_pPed->UpdateRpHAnim();
+    // [v51] OPTI : squelette et tete mis a jour seulement pour les peds dans le monde et proches
 
-    if (m_pPed->IsAdded())
-    {
-        ProcessHeadMatrix();
-    }
+    // (ou qui portent des objets) ; avant : tous les joueurs du serveur, a chaque image.
+
+    const bool cwAdded = m_pPed->IsAdded();
+
+    const bool cwNear = cwAdded && m_pPed->GetDistanceFromCamera() < 90.0f;
+
+    if (cwNear || (cwAdded && !m_aAttachedObject.empty())) m_pPed->UpdateRpHAnim();
+
+    if (cwNear) ProcessHeadMatrix();
 
     for (auto& iter : m_aAttachedObject)
     {

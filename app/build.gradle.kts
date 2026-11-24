@@ -1,3 +1,13 @@
+// [v52] imports explicites : dans ce script, "java." designe l'extension Gradle "java", pas le package
+//       (erreur GitHub Actions "Unresolved reference: security / io").
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.SecretKeySpec
+
 plugins {
     id("com.android.application")
 }
@@ -8,7 +18,7 @@ plugins {
 //       Le client OAuth "Web" (default_web_client_id) n'existe qu'une fois le fournisseur Google
 //       active dans la console Firebase (Authentication > Sign-in method > Google).
 //       Forcer une valeur : -Pcrestwood.googleWebClientId=xxxx.apps.googleusercontent.com
-fun cwFirebaseConfig(f: java.io.File, pkg: String): Map<String, String> {
+fun cwFirebaseConfig(f: File, pkg: String): Map<String, String> {
     val out = linkedMapOf(
         "google_app_id" to "", "google_api_key" to "", "project_id" to "",
         "gcm_defaultSenderId" to "", "google_storage_bucket" to "", "default_web_client_id" to ""
@@ -36,8 +46,15 @@ fun cwFirebaseConfig(f: java.io.File, pkg: String): Map<String, String> {
     out["default_web_client_id"] = oauth.firstOrNull { it["client_type"]?.toString() == "3" }?.get("client_id")?.toString() ?: ""
     return out
 }
-val cwFirebase = cwFirebaseConfig(file("google-services.json"), "com.crestwood.rp").toMutableMap().also { m ->
+val cwFirebase = cwFirebaseConfig(file("google-services.json"), "com.crestwoodroleplay").toMutableMap().also { m ->
     (findProperty("crestwood.googleWebClientId") as String?)?.takeIf { it.isNotBlank() }?.let { m["default_web_client_id"] = it.trim() }
+}
+// [v52] projet Firebase de Crestwood : crestwoodrp-3e53d. Rappel au build si le fichier n'est pas encore le bon.
+if (cwFirebase["project_id"] != "crestwoodrp-3e53d") {
+    logger.warn("[crestwood] google-services.json = projet '${cwFirebase["project_id"]}' : remplace-le par celui de crestwoodrp-3e53d (appli com.crestwoodroleplay)")
+}
+if (cwFirebase["default_web_client_id"].isNullOrEmpty()) {
+    logger.warn("[crestwood] aucun client Web OAuth dans google-services.json : active Google dans Authentication puis retelecharge le fichier")
 }
 
 android {
@@ -46,7 +63,7 @@ android {
     namespace = "com.gta.game"
 
     defaultConfig {
-        applicationId = "com.crestwood.rp"
+        applicationId = "com.crestwoodroleplay"   // [v54] = appli Android du projet Firebase crestwoodrp-3e53d
         minSdk = 28
         targetSdk = 36
         versionCode = 4
@@ -67,7 +84,7 @@ android {
 
     // [v50] SIGNATURE FIXE (debug ET release) : sans elle, chaque build GitHub Actions signe avec une
     //       nouvelle cle de debug -> l'empreinte SHA-1 change et Google refuse la connexion.
-    //       Empreintes a declarer dans Firebase (Parametres du projet > appli Android com.crestwood.rp) :
+    //       Empreintes a declarer dans Firebase (Parametres du projet > appli Android com.crestwoodroleplay) :
     //         SHA-1   FF:62:E8:37:A6:AF:89:C3:89:1C:CE:14:8D:5A:CB:4F:5C:00:43:92
     //         SHA-256 F0:2D:60:AB:22:9E:C0:C3:BD:B1:53:CE:8A:A7:15:67:DF:F2:83:E1:5A:59:1F:30:2E:F5:C3:71:4C:86:D3:F4
     signingConfigs {
@@ -184,11 +201,11 @@ dependencies {
 // [v47] PAGES PROTEGEES : les .html .js .css .json de NOS dossiers d'assets sont chiffres dans l'APK
 //       ("CWX1" + IV 16 octets + AES/CTR). L'appli les dechiffre a la volee : com.crestwood.ui.CwAssets.
 //       Desactiver : ./gradlew assembleDebug -Pcrestwood.protectPages=false
-fun cwEncryptAssets(dir: java.io.File, roots: Set<String>): Int {
+fun cwEncryptAssets(dir: File, roots: Set<String>): Int {
     val seed = "Crest" + "wood" + ":" + "pa" + "ges" + ":" + "v47" + ":" + "a9F3k" + "Q7zLm2X"
-    val key = java.security.MessageDigest.getInstance("SHA-256").digest(seed.toByteArray(Charsets.UTF_8)).copyOf(16)
-    val ks = javax.crypto.spec.SecretKeySpec(key, "AES")
-    val rnd = java.security.SecureRandom()
+    val key = MessageDigest.getInstance("SHA-256").digest(seed.toByteArray(Charsets.UTF_8)).copyOf(16)
+    val ks = SecretKeySpec(key, "AES")
+    val rnd = SecureRandom()
     val exts = setOf("html", "htm", "js", "css", "json")
     var n = 0
     dir.walkTopDown().filter { it.isFile }.forEach { f ->
@@ -199,9 +216,9 @@ fun cwEncryptAssets(dir: java.io.File, roots: Set<String>): Int {
         if (raw.size >= 4 && raw[0] == 'C'.code.toByte() && raw[1] == 'W'.code.toByte() && raw[2] == 'X'.code.toByte() && raw[3] == '1'.code.toByte()) return@forEach
         val iv = ByteArray(16)
         rnd.nextBytes(iv)
-        val c = javax.crypto.Cipher.getInstance("AES/CTR/NoPadding")
-        c.init(javax.crypto.Cipher.ENCRYPT_MODE, ks, javax.crypto.spec.IvParameterSpec(iv))
-        val out = java.io.ByteArrayOutputStream(raw.size + 20)
+        val c = Cipher.getInstance("AES/CTR/NoPadding")
+        c.init(Cipher.ENCRYPT_MODE, ks, IvParameterSpec(iv))
+        val out = ByteArrayOutputStream(raw.size + 20)
         out.write(byteArrayOf(0x43, 0x57, 0x58, 0x31))
         out.write(iv)
         out.write(c.doFinal(raw))

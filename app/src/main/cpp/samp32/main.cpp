@@ -704,7 +704,7 @@ void FLog(const char* fmt, ...)
 
 	// Journal natif du client 32 bits : TOUJOURS dans le dossier propre a l'appli (ecriture sans permission,
 	// et pas melange avec les samp_log.txt d'autres clients SA-MP installes sur le telephone).
-	//   /storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt
+	//   /storage/emulated/0/Android/data/com.crestwoodroleplay/files/crestwood_samp_log.txt
 	// (a cote de crestwood_32_log.txt, le journal Java du chargement). Dernier recours : dossier des donnees.
 	(void)pszStorage;
 	static int tries = 0;
@@ -713,9 +713,9 @@ void FLog(const char* fmt, ...)
 		tries++;
 		static char path[256];
 		static const char* kPaths[] = {
-			"/storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt",
-			"/sdcard/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt",
-			"/data/data/com.crestwood.rp/files/crestwood_samp_log.txt",
+			"/storage/emulated/0/Android/data/com.crestwoodroleplay/files/crestwood_samp_log.txt",
+			"/sdcard/Android/data/com.crestwoodroleplay/files/crestwood_samp_log.txt",
+			"/data/data/com.crestwoodroleplay/files/crestwood_samp_log.txt",
 		};
 		for (const char* f : kPaths)
 		{
