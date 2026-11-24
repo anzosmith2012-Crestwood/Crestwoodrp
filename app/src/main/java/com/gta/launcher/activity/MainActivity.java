@@ -141,6 +141,11 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowContentAccess(false);
         updateWebView.addJavascriptInterface(new LauncherUpdateBridge(), "AndroidLoading");
         updateWebView.setWebViewClient(new WebViewClient() {
+            // [v47] pages protegees : HTML/JS/CSS/JSON chiffres dans l'APK, dechiffres ici (com.crestwood.ui.CwAssets)
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view, android.webkit.WebResourceRequest request) {
+                android.webkit.WebResourceResponse cwr = com.crestwood.ui.CwAssets.intercept(view.getContext(), request);
+                return cwr != null ? cwr : super.shouldInterceptRequest(view, request);
+            }
             @Override public void onPageFinished(WebView view, String url) { renderUpdateState(); }
             // [v19] moteur de rendu perdu : on recree l'ecran (2 fois max) au lieu de laisser Android fermer l'appli
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {

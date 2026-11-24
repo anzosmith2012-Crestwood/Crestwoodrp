@@ -7,6 +7,8 @@
                     DXAuth.handleResponse({"type":"success|error|info|warning","title":"..","message":"..",
                                            "screen":"login","close":1,"promo":{...}})
    Compatibilite : window.RevoltAuth (notify / openScreen / setRememberedConnexion / clearFields).
+   [v50] Google : page -> SampAuth.google(json) / googleAccount() / googleSignOut()
+                  jeu  -> DXAuth.googleStep(email) / DXAuth.googleError(message, annule)
    ===================================================================== */
 (() => {
   "use strict";
@@ -103,6 +105,7 @@
     document.querySelectorAll(".cw-screen").forEach((s) => s.classList.toggle("active", s === next));
     document.querySelectorAll(".cw-tab").forEach((t) => t.classList.toggle("active", t.dataset.screen === name));
     if (name !== "identity") tabsBox.dataset.active = name;
+    if (name === "login" || name === "register") setTimeout(refreshGoogle, 0);
     card.classList.toggle("identity", name === "identity");
     card.scrollTop = 0;
   }
@@ -277,6 +280,7 @@
     try { if (typeof raw === "string") r = JSON.parse(raw); } catch (_) { setBusy(false); return; }
     if (!r || typeof r !== "object") return;
     setBusy(false);
+    googleIdle();
     const map = { success: "success", danger: "error", error: "error", warning: "warning", info: "info" };
     const type = map[String(r.type || "info").toLowerCase()] || "info";
     if (r.promo) showPromo(r.promo);
@@ -293,6 +297,73 @@
       $("loginPassword").value = "";
       $("loginPassword").focus();
     }
+  }
+
+  // ---------------------------------------------------------------- [v50] connexion Google (Firebase)
+  let googlePort = 7790, googleTimer = 0;
+  const gButtons = [$("gLogin"), $("gRegister")];
+  const G_LABEL = { gLogin: "Continuer avec Google", gRegister: "S'inscrire avec Google" };
+  function gLabel(btn, text) { const l = btn && btn.querySelector(".g-label"); if (l) l.textContent = text; }
+  function googleIdle() {
+    clearTimeout(googleTimer);
+    gButtons.forEach((b) => { if (!b) return; b.classList.remove("busy"); b.disabled = false; });
+    refreshGoogle();
+  }
+  function googleAccount() {
+    try {
+      if (window.SampAuth && typeof window.SampAuth.googleAccount === "function") return JSON.parse(window.SampAuth.googleAccount() || "{}") || {};
+    } catch (_) {}
+    return {};
+  }
+  function refreshGoogle() {
+    const a = googleAccount();
+    const who = a.email ? (a.name ? a.name.split(" ")[0] : a.email.split("@")[0]) : "";
+    gButtons.forEach((b) => {
+      if (!b || b.classList.contains("busy")) return;
+      gLabel(b, who ? T("Continuer en tant que") + " " + who : T(G_LABEL[b.id]));
+    });
+    [["gAcctLogin"], ["gAcctRegister"]].forEach(([id]) => {
+      const p = $(id);
+      if (!p) return;
+      p.hidden = !a.email;
+      if (a.email) p.querySelector("span").textContent = a.email;
+    });
+  }
+  function googleStart(btn, choose) {
+    if (!window.SampAuth || typeof window.SampAuth.google !== "function") {
+      notify(T("Mets à jour l'application pour te connecter avec Google."), "warning");
+      return;
+    }
+    const register = btn && btn.id === "gRegister";
+    if (register && !$("acceptTerms").checked) {
+      $("acceptTerms").closest(".cw-check").scrollIntoView({ block: "center", behavior: "smooth" });
+      return notify(T("Accepte le règlement pour créer ton compte."), "warning");
+    }
+    const name = lockedName || $("loginUsername").value.trim();
+    gButtons.forEach((b) => { if (b) b.disabled = true; });
+    btn.classList.add("busy");
+    gLabel(btn, T("Connexion à Google…"));
+    clearTimeout(googleTimer);
+    googleTimer = setTimeout(googleIdle, 45000);
+    try {
+      window.SampAuth.google(JSON.stringify({ name, port: googlePort, promo: register ? cleanPromo(promoInput.value) : "", choose: choose ? 1 : 0 }));
+    } catch (e) { googleIdle(); }
+  }
+  gButtons.forEach((b) => b && b.addEventListener("click", () => googleStart(b, false)));
+  document.querySelectorAll("[data-gswitch]").forEach((l) => l.addEventListener("click", () => {
+    const btn = $(currentScreen === "register" ? "gRegister" : "gLogin");
+    try { if (window.SampAuth && window.SampAuth.googleSignOut) window.SampAuth.googleSignOut(); } catch (_) {}
+    googleStart(btn, true);
+  }));
+  function googleStep(email) {
+    const btn = gButtons.find((b) => b && b.classList.contains("busy"));
+    if (btn) gLabel(btn, T("Vérification du compte…"));
+    clearTimeout(googleTimer);
+    googleTimer = setTimeout(googleIdle, 15000);
+  }
+  function googleError(message, cancelled) {
+    googleIdle();
+    if (!cancelled && message) notify(String(message), "error", { title: "Google" });
   }
 
   // ---------------------------------------------------------------- musique (pistes de l'ecran de chargement)
@@ -336,6 +407,8 @@
   // ---------------------------------------------------------------- API appelee par le jeu
   window.DXAuth = {
     handleResponse,
+    googleStep,
+    googleError,
     showConnexion() { showScreen("login"); loadRemembered(); },
     startMusic() { musicStopped = false; if (!audio.src) loadTrack(trackIndex); play(); },
     stopMusic,
@@ -348,6 +421,8 @@
       d = d || {};
       const name = String(d.name || "").trim();
       if (NAME_RE.test(name)) lockName(name);
+      const gp = Number(d.gp);
+      if (gp > 0 && gp < 65536) googlePort = gp;
       setBusy(false);
       if (d.screen === "identity") { showScreen("identity"); return; }
       showScreen(d.screen === "register" || d.screen === "recover" ? d.screen : "login");
@@ -369,6 +444,7 @@
   };
 
   loadRemembered();
+  refreshGoogle();
   const ready = () => { try { if (window.SampAuth && typeof window.SampAuth.ready === "function") window.SampAuth.ready(); } catch (_) {} };
   if (document.readyState === "complete") ready(); else window.addEventListener("load", ready);
 

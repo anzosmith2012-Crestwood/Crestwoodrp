@@ -8,9 +8,11 @@
 
 #include "SouthModelLoader.h"
 
+#include <cstdarg>
 #include <cstdio>
 #include <cstring>
 #include <dirent.h>
+#include <dlfcn.h>
 #include <strings.h>
 #include <unordered_map>
 #include <vector>
@@ -204,15 +206,57 @@ RpClump* LoadDffFile(const char* path, std::string& err) {
     return clump;
 }
 
+// [v40] VRAI pool des dictionnaires du jeu. CTxdStore::ms_pTxdPool du client n'etait JAMAIS rempli
+//       (variable locale vide) -> "no texture dictionary for model 7" a chaque essai -> skin GTA d'origine.
+CTxdPool* GameTxdPool() {
+    static CTxdPool** s_pp = nullptr;
+    static bool s_tried = false;
+    if (!s_tried) {
+        s_tried = true;
+        const char* libs[] = { VER_x32 ? "libGTASA.so" : "libGame.so", "libGame.so", "libGTASA.so" };
+        for (const char* name : libs) {
+            void* h = dlopen(name, RTLD_NOLOAD | RTLD_LAZY);
+            if (!h) continue;
+            s_pp = (CTxdPool**)dlsym(h, "_ZN9CTxdStore11ms_pTxdPoolE");
+            if (s_pp) break;
+        }
+    }
+    CTxdPool* pool = s_pp ? *s_pp : nullptr;
+    if (pool) CTxdStore::ms_pTxdPool = pool;
+    return pool ? pool : CTxdStore::ms_pTxdPool;
+}
+
+// [v40] hierarchie d'animation d'un clump TOUT JUSTE LU : elle est sur les FRAMES (plugin HAnim).
+//       L'ancienne fonction du client la cherchait sur l'atome (rempli seulement apres SetClump) -> toujours vide.
+RwFrame* FindHierFrameCB(RwFrame* frame, void* data) {
+    auto** out = static_cast<RpHAnimHierarchy**>(data);
+    if (*out) return nullptr;
+    RpHAnimHierarchy* h = CHook::CallFunction<RpHAnimHierarchy*>("_Z24RpHAnimFrameGetHierarchyP7RwFrame", frame);
+    if (h) { *out = h; return nullptr; }
+    CHook::CallFunction<RwFrame*>("_Z21RwFrameForAllChildrenP7RwFramePFS0_S0_PvES1_", frame, FindHierFrameCB, data);
+    return *out ? nullptr : frame;
+}
+RpHAnimHierarchy* FindClumpHierarchy(RpClump* clump) {
+    if (!clump) return nullptr;
+    RpHAnimHierarchy* h = CHook::CallFunction<RpHAnimHierarchy*>("_Z29GetAnimHierarchyFromSkinClumpP7RpClump", clump);
+    if (h) return h;
+    RwFrame* root = reinterpret_cast<RwFrame*>(reinterpret_cast<RwObject*>(clump)->parent);
+    if (!root) return nullptr;
+    h = CHook::CallFunction<RpHAnimHierarchy*>("_Z24RpHAnimFrameGetHierarchyP7RwFrame", root);
+    if (!h) CHook::CallFunction<RwFrame*>("_Z21RwFrameForAllChildrenP7RwFramePFS0_S0_PvES1_", root, FindHierFrameCB, &h);
+    return h;
+}
+
 RwTexDictionary* EnsureModelDictionary(CBaseModelInfo* modelInfo) {
     if (!modelInfo) {
         return nullptr;
     }
     const int16 txdIndex = modelInfo->m_nTxdIndex;
-    if (txdIndex < 0 || !CTxdStore::ms_pTxdPool) {
+    CTxdPool* txdPool = GameTxdPool();
+    if (txdIndex < 0 || !txdPool) {
         return nullptr;
     }
-    TxdDef* def = CTxdStore::ms_pTxdPool->GetAt(txdIndex);
+    TxdDef* def = txdPool->GetAt(txdIndex);
     if (!def) {
         return nullptr;
     }
@@ -230,10 +274,7 @@ bool ReplacePedModel(CBaseModelInfo* modelInfo, RpClump* source, std::string& er
         err = "null modelInfo/clump";
         return false;
     }
-    RpHAnimHierarchy* hier = GetAnimHierarchyFromSkinClump(source);
-    if (!hier) {
-        hier = GetAnimHierarchyFromSkinClump(source);
-    }
+    RpHAnimHierarchy* hier = FindClumpHierarchy(source);   // [v40] la bonne recherche (frames)
     if (!hier) {
         err = "no anim hierarchy on DFF (MTA refuses ReplacePedModel)";
         return false;
@@ -314,9 +355,9 @@ void RecreateReleasedPeds(const std::vector<CPedGTA*>& released, int modelId) {
         if (!ped || (int)ped->m_nModelIndex != modelId) {
             continue;
         }
-        // CEntityGTA::DeleteRwObject uses slot 9; CreateRwObject is slot 8.
-        const auto table = *reinterpret_cast<uintptr_t**>(ped);
-        reinterpret_cast<void (*)(CPedGTA*)>(table[8])(ped);
+        // [v40] CPed::SetModelIndex = recreation COMPLETE (objet RW + animations + os). Avant : CreateRwObject
+        //       seul -> m_apBones restaient vides -> crash dans CPed::PlayFootSteps.
+        CHook::CallFunction<void>("_ZN4CPed13SetModelIndexEj", ped, (unsigned int)modelId);
         if (ped->m_pRwObject) {
             ++recreated;
         } else {
@@ -338,6 +379,24 @@ bool EndsWithIgnoreCase(const char* name, const char* ext) {
 }
 
 } // namespace
+
+// [v38] ligne dans crestwood_log.txt (SAMP.cwLog) : diagnostic du corps South sur le telephone du joueur
+void CwNativeLog(const char* fmt, ...) {
+    if (!pJavaWrapper || !javaVM || !fmt) return;
+    char buf[400];
+    va_list ap; va_start(ap, fmt); vsnprintf(buf, sizeof(buf), fmt, ap); va_end(ap);
+    JNIEnv* env = nullptr;
+    if (javaVM->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK || !env) return;
+    jclass cls = env->GetObjectClass(pJavaWrapper->activity);
+    jmethodID m = cls ? env->GetMethodID(cls, "cwLog", "(Ljava/lang/String;)V") : nullptr;
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    if (m) {
+        jstring js = env->NewStringUTF(buf);
+        if (js) { env->CallVoidMethod(pJavaWrapper->activity, m, js); env->DeleteLocalRef(js); }
+        if (env->ExceptionCheck()) env->ExceptionClear();
+    }
+    if (cls) env->DeleteLocalRef(cls);
+}
 
 bool SouthModelLoader::GetSkinDir(int modelId, char* out, size_t outSize) {
     const char* gender = (modelId == 7 || modelId == 163) ? "male" : (modelId == 9 || modelId == 12) ? "female" : nullptr;
@@ -425,12 +484,16 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     }
     RwTexDictionary* dict = EnsureModelDictionary(modelInfo);
     if (!dict) {
-        err = "no texture dictionary for model " + std::to_string(modelId);
+        char why[160];
+        snprintf(why, sizeof(why), "no texture dictionary for model %d (txd %d, pool %p)", modelId,
+                 (int)modelInfo->m_nTxdIndex, (void*)GameTxdPool());
+        err = why;
         return false;
     }
 
-    // Release every existing instance BEFORE the clump under them is replaced.
-    std::vector<CPedGTA*> releasedPeds = ReleasePedsUsingModel(modelId);
+    // [v40] les peds ne sont liberes qu'APRES avoir verifie le DFF (avant : echec -> peds recrees sans os -> crash
+    //       CPed::PlayFootSteps adresse 0x44)
+    std::vector<CPedGTA*> releasedPeds;
 
     // RpClumpStreamRead resolves each material's texture BY NAME against the
     // *current* texture dictionary (same as MTA's ReadDFF). Without this the
@@ -455,6 +518,13 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     snprintf(dffPath, sizeof(dffPath), "%s%s", dir, dffFile.c_str());
     std::string dffErr;
     RpClump* source = LoadDffFile(dffPath, dffErr);
+    if (source && !FindClumpHierarchy(source)) {
+        RpClumpDestroy(source);
+        CTxdStore::PopCurrentTxd();
+        err = "dff sans hierarchie d'animation (squelette) : " + std::string(dffFile);
+        return false;
+    }
+    if (source) releasedPeds = ReleasePedsUsingModel(modelId);   // DFF valide : on peut liberer les peds
     if (!source) {
         // ReleasePedsUsingModel() already removed the live instances.  Restore
         // them even if the replacement DFF is corrupt/missing, otherwise the
@@ -542,12 +612,17 @@ static void CwPreloadBodiesTick() {
         if (s_fail[k] > 0 && now < s_retryAt[k]) continue;
         if (!CStreaming::GetInfo(id).IsLoaded()) continue;
         std::string err;
-        if (SouthModelLoader::LoadForModel(id, err)) FLog("[clothes] corps %d installe : %s", id, err.c_str());
-        else { s_fail[k]++; s_retryAt[k] = now + 3000; if (s_fail[k] <= 5) FLog("[clothes] corps %d : echec %d/5 : %s", id, s_fail[k], err.c_str()); }
+        if (SouthModelLoader::LoadForModel(id, err)) { FLog("[clothes] corps %d installe : %s", id, err.c_str()); CwNativeLog("[clothes] corps %d installe : %s", id, err.c_str()); }
+        else {
+            s_fail[k]++; s_retryAt[k] = now + 3000;
+            if (s_fail[k] <= 5) FLog("[clothes] corps %d : echec %d/5 : %s", id, s_fail[k], err.c_str());
+            if (s_fail[k] <= 4) CwNativeLog("[clothes] corps %d : ECHEC %d : %s", id, s_fail[k], err.c_str());
+        }
         return;   // un seul corps par passage (le remplacement prend un peu de temps)
     }
 }
 
+void MtaModels_Tick();
 bool SouthModelLoader::PreloadBodies() {
     // [fix] AVANT : nouvel essai toutes les 1,5 s SANS FIN, et chaque essai bloquait le thread de rendu
     // 2 x 3 s (TryLoadModel) -> jeu fige puis plantage du pilote graphique. MAINTENANT : non bloquant,
@@ -555,6 +630,7 @@ bool SouthModelLoader::PreloadBodies() {
     // [31/10] LSPD (1862) et JBL (2226) de l'APK RETIRES a la demande d'Anzo (plantages au chargement).
     // Plus aucun modele d'objet n'est remplace : on ne touche plus au streaming au demarrage.
     CwPreloadBodiesTick();   // [v31] corps Crestwood 7 / 12
+    MtaModels_Tick();        // [v47] modeles des mappings MTA depuis l'APK (gui/MtaModels.cpp)
     return true;
     static bool s_done = false;
     static uint32_t s_next = 0;

@@ -899,6 +899,9 @@ const TT_FEED=[
   {id:'u34',user:'@toi',caption:'Rest in peace 🖤',img:USER_IMGS['340424'],likes:21400,comments:1650},
   {id:'u35',user:'@toi',caption:'Bunny mood 🐰',img:USER_IMGS['340425'],likes:3600,comments:190},
 ];
+/* [v45] TikTok : d'abord les videos / photos de l'appli (toujours la), les liens internet a la fin
+   (s'ils ne chargent pas, le fil ne commence plus par un ecran noir "hors ligne") */
+(function(){const loc=[],net=[];TT_FEED.forEach(p=>((p.video||/^https?:/.test(String(p.img||'')))?net:loc).push(p));TT_FEED.length=0;loc.concat(net).forEach(p=>TT_FEED.push(p));})();
 
 let ttLiked={};
 
@@ -1209,6 +1212,7 @@ function phoneShowIncoming(name,number){
   document.getElementById('incName').textContent=name;
   document.getElementById('incNumber').textContent=number;
   document.getElementById('incomingCallOverlay').style.display='flex';
+  if(window.cwRingStart)window.cwRingStart();
 }
 function phoneAcceptIncoming(){
   const p=phonePendingIncoming;if(!p)return;
@@ -2099,7 +2103,7 @@ setInterval(tick,1000);tick();
 applyWallpaper(document.getElementById('homeWp'));
 applyWallpaper(document.getElementById('lockWp'));
 updateStatusIcons();
-document.getElementById('lockWp').addEventListener('click',()=>{wpIdx=(wpIdx+1)%WP.length;applyWallpaper(document.getElementById('lockWp'));applyWallpaper(document.getElementById('homeWp'));});
+/* [v45] supprime : toucher l'ecran verrouille changeait le fond d'ecran ("le fond d'ecran part") */
 
 /* ================= CENTRE DE CONTRÔLE ================= */
 function openCC(){document.getElementById('ccOverlay').classList.add('active');}
@@ -2166,5 +2170,7 @@ function ccSliderStart(e,type){
 <script src="apps-v31.js"></script>
 <script src="apps-v32.js"></script>
 <script src="apps-v34.js"></script>
+<script src="apps-v38.js"></script>
+<script src="apps-v45.js"></script>
 </body>
 </html>

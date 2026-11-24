@@ -388,6 +388,7 @@ void HudPad_SetStick(int x, int y, bool active);    // game/pad.cpp
 // [v15] game/CwSettings.cpp
 void Crestwood_ApplyGameSetting(int key, int value);
 void Crestwood_SetHiddenPlayers(const char* csv);
+void Crestwood_SetPlayerTags(const char* data);   // [v46]
 void Crestwood_ProcessHiddenPlayers();
 
 extern "C" {
@@ -430,7 +431,15 @@ extern "C" {
 		Crestwood_SetHiddenPlayers(text);
 		if (text) pEnv->ReleaseStringUTFChars(data, text);
 	}
-	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
+	// [v46] identifiants du jour au-dessus des tetes : "1|3:4821,7:1290" (dialogue serveur "@tags" 9518)
+		JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setPlayerTags(JNIEnv *pEnv, jobject thiz, jstring data)
+		{
+			if (!data) { Crestwood_SetPlayerTags(nullptr); return; }
+			const char* text = pEnv->GetStringUTFChars(data, nullptr);
+			Crestwood_SetPlayerTags(text);
+			if (text) pEnv->ReleaseStringUTFChars(data, text);
+		}
+		JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
 	{
 		g_bHudVoiceTalk.store(talk == JNI_TRUE);
 	}

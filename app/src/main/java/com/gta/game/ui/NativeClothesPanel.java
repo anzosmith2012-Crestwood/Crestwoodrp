@@ -763,7 +763,7 @@ public class NativeClothesPanel extends FrameLayout {
         final Context app = getContext().getApplicationContext();
         new Thread(() -> {
             List<Group> out = new ArrayList<>();
-            try (InputStream in = app.getAssets().open("clothes/south/catalogue.json")) {
+            try (InputStream in = com.crestwood.ui.CwAssets.open(app, "clothes/south/catalogue.json")) {
                 ByteArrayOutputStream buf = new ByteArrayOutputStream();
                 byte[] b = new byte[16384];
                 int n;

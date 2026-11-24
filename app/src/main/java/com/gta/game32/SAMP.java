@@ -121,7 +121,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile String pendingShopJson;
     private Runnable shopWatchdog;
     // [v30c] pages generiques (amendes, reparation, bodycam...) : dialogues 9970-9972, titre "@page <nom>"
-    private static final java.util.Set<String> CW_PAGES = new java.util.HashSet<>(java.util.Arrays.asList("ticket", "repair", "bodycam"));
+    private static final java.util.Set<String> CW_PAGES = new java.util.HashSet<>(java.util.Arrays.asList("ticket", "repair", "bodycam", "casino", "bourse", "event", "groupe"));
     private boolean pageOpen;
     private volatile String pageName = "";
     private volatile boolean pageReady;
@@ -337,6 +337,12 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 lastHudvJson = hv;
                 hudJs("window.HudApp && HudApp.updateHudInfo && HudApp.updateHudInfo(" + hv + ")");
             }
+            return;
+        }
+        // [v46] identifiants du jour au-dessus des tetes : id 9518, titre "@tags", contenu "1|3:4821,7:1290"
+        if (dialogId == 9518) {
+            final String tags = content == null ? "" : content.replace("\u0000", "").replaceAll("[^0-9,:|]", "");
+            try { setPlayerTags(tags); } catch (Throwable t) { Log.w(TAG, "setPlayerTags indisponible", t); }
             return;
         }
         // [v15] joueurs a cacher (admins invisibles) : id 9517, titre "@hide", contenu "3,7" (vide = personne)
@@ -708,6 +714,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     // [v15] parametres en jeu -> moteur (game/CwSettings.cpp) et joueurs caches (admins invisibles)
     private native void applyGameSetting(int key, int value);
     private native void setHiddenPlayers(String data);
+    private native void setPlayerTags(String data);   // [v46] identifiants du jour (playertags.cpp)
     /** [Crestwood] touches du HUD -> touches SA-MP (1 gauche 2 droite 3 accel 4 frein 5 frein a main 6 klaxon 7 sprint 8 saut 9 accroupi 10 monter/descendre, 0 = tout relacher) */
     private native void setVehicleControl(int control, boolean pressed);
     /** [Crestwood] joystick du HUD : x / y de -128 a 128, active = doigt pose sur le joystick */
@@ -904,7 +911,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         chatInput.setVisibility(View.GONE);
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (imm != null) imm.hideSoftInputFromWindow(chatInput.getWindowToken(), 0);
-        if (!value.isEmpty()) sendChatInput(value);
+        if (!value.isEmpty()) sendChatInput(value.startsWith("/") ? "/tc " + value : value);   // [v42] commande TAPEE : le serveur filtre (/aide pour les joueurs)
     }
 
     private void initializeHudWebView() {
@@ -974,6 +981,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
         });
         hudWebView.setWebViewClient(new WebViewClient() {
+            // [v47] pages protegees : HTML/JS/CSS/JSON chiffres dans l'APK, dechiffres ici (com.crestwood.ui.CwAssets)
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view, android.webkit.WebResourceRequest request) {
+                android.webkit.WebResourceResponse cwr = com.crestwood.ui.CwAssets.intercept(view.getContext(), request);
+                return cwr != null ? cwr : super.shouldInterceptRequest(view, request);
+            }
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 Log.e(TAG, "[webview] processus de rendu perdu (crash=" + (detail != null && detail.didCrash()) + ")");
                 runOnUiThread(() -> {
@@ -3377,6 +3389,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                         arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9_\\[\\].$@=()]", "");
                         if (arg.length() > 24) arg = arg.substring(0, 24);
                         break;
+                    case "tool":
+                        arg = o.optString("arg", "").replaceAll("[^a-z_]", "");
+                        if (arg.length() > 16) arg = arg.substring(0, 16);
+                        break;
+                    case "invite":
+                        arg = o.optString("arg", "").replaceAll("[^0-9]", "");
+                        if (arg.length() > 4) arg = arg.substring(0, 4);
+                        break;
                     case "evadd":
                         arg = o.optString("arg", "").replaceAll("[\\r\\n\\t%\"\\\\{}']", " ").replaceAll("\\s+", " ").trim();
                         if (arg.length() > 70) arg = arg.substring(0, 70);
@@ -4412,6 +4432,46 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             runOnUiThread(() -> cancelAuthWatchdog());
             Log.i(TAG, "[auth] page affichee");
         }
+
+        // [v50] connexion Google (Firebase) -> ticket -> /authact google <ticket> [PROMO]
+        //       page : SampAuth.google('{"name":"Prenom_Nom","port":7790,"promo":"","choose":0}')
+        @JavascriptInterface public String googleAccount() {
+            return com.crestwood.ui.CwGoogleAuth.currentAccount(SAMP.this);
+        }
+        @JavascriptInterface public void googleSignOut() {
+            com.crestwood.ui.CwGoogleAuth.signOut(SAMP.this);
+        }
+        @JavascriptInterface public void google(String json) {
+            try {
+                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                final String name = cleanAuthToken(o.optString("name", ""), 24).replaceAll("[^A-Za-z0-9_\\[\\]\\.$@=()]", "");
+                int p = o.optInt("port", 7790);
+                final int port = (p > 0 && p < 65536) ? p : 7790;
+                String pr = o.optString("promo", "").toUpperCase().replaceAll("[^A-Z0-9]", "");
+                final String promo = pr.length() > 15 ? pr.substring(0, 15) : pr;
+                final boolean choose = o.optInt("choose", 0) == 1;
+                String h = null;
+                try { h = getIntent() != null ? getIntent().getStringExtra("server_host") : null; } catch (Throwable ignored) { }
+                if (h == null || h.isEmpty()) h = getSharedPreferences("crestwood_server", MODE_PRIVATE).getString("host", "51.38.205.167");
+                final String host = h.replaceAll("[^A-Za-z0-9.\\-:\\[\\]]", "");
+                com.crestwood.ui.CwGoogleAuth.start(SAMP.this, host, port, name, choose, new com.crestwood.ui.CwGoogleAuth.Callback() {
+                    @Override public void onTicket(String ticket, String email) {
+                        sendHudCommand("/authact google " + ticket + (promo.length() >= 3 ? " " + promo : ""));
+                        authJs("window.DXAuth && DXAuth.googleStep && DXAuth.googleStep(" + JSONObject.quote(email) + ")");
+                    }
+                    @Override public void onError(String message, boolean cancelled) {
+                        authJs("window.DXAuth && DXAuth.googleError && DXAuth.googleError(" + JSONObject.quote(message) + "," + cancelled + ")");
+                    }
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "auth google", e);
+            }
+        }
+    }
+
+    /** [v50] JS dans la page de connexion (thread principal). */
+    private void authJs(final String js) {
+        runOnUiThread(() -> { if (hudWebView != null && authOpen) hudWebView.evaluateJavascript(js, null); });
     }
 
     /** Un seul argument de commande : ni espace ni caractere de controle, longueur bornee. */
@@ -4551,6 +4611,55 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
     }
 
+    // ---- [v47] Modeles des mappings MTA (assets/mta) : appeles par le natif (gui/MtaModels.cpp) ----
+    public String mtaModelsList(String unused) {
+        try (java.io.InputStream in = getAssets().open("mta/models.txt")) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[16384]; int n;
+            while ((n = in.read(b)) != -1) out.write(b, 0, n);
+            return out.toString("UTF-8");
+        } catch (Throwable e) { return null; }
+    }
+    public String mtaStateDir(String unused) {
+        java.io.File d = new java.io.File(getFilesDir(), "crestwood-mta");
+        if (!d.isDirectory() && !d.mkdirs()) return null;
+        return d.getAbsolutePath();
+    }
+    public synchronized String prepareMtaModel(String id) {
+        if (id == null || !id.matches("[0-9]{1,5}")) return null;
+        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-mta-v1/" + id);
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) return null;
+            long stamp = 0;
+            try { stamp = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime; } catch (Throwable ignored) { }
+            java.io.File stampFile = new java.io.File(dir, "apk.stamp");
+            String want = String.valueOf(stamp), have = null;
+            try { have = new String(java.nio.file.Files.readAllBytes(stampFile.toPath()), "UTF-8").trim(); } catch (Throwable ignored) { }
+            boolean fresh = want.equals(have);
+            boolean any = false;
+            for (String file : new String[]{"model.dff", "model.txd", "model.col", "materials.txt"}) {
+                java.io.File target = new java.io.File(dir, file);
+                if (fresh && target.isFile()) { any |= file.equals("model.dff"); continue; }
+                java.io.InputStream input;
+                try { input = getAssets().open("mta/" + id + "/" + file); } catch (java.io.IOException missing) { target.delete(); continue; }
+                java.io.File temp = new java.io.File(dir, file + ".tmp");
+                try (java.io.InputStream in = input; java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
+                    byte[] b = new byte[65536]; int n;
+                    while ((n = in.read(b)) != -1) out.write(b, 0, n);
+                }
+                if (target.exists()) target.delete();
+                if (!temp.renameTo(target)) throw new java.io.IOException("copie " + file);
+                if (file.equals("model.dff")) any = true;
+            }
+            if (!any) return null;
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(stampFile)) { o.write(want.getBytes("UTF-8")); }
+            return dir.getAbsolutePath();
+        } catch (Throwable e) {
+            Log.e(TAG, "[mta] preparation du modele " + id, e);
+            return null;
+        }
+    }
+
     public synchronized String prepareClothesModel(String gender) {
         if (!"male".equals(gender) && !"female".equals(gender)) return null;
         // [v32] Corps South TOUJOURS depuis l'APK (version testee avec le code natif). Avant, un ancien pack
@@ -4585,9 +4694,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             try (java.io.FileOutputStream o = new java.io.FileOutputStream(stampFile)) { o.write(want.getBytes("UTF-8")); }
             Log.i(TAG, "[clothes] corps South (APK) : " + dir.getAbsolutePath());
+            if (cwLoggedBody.add(gender)) cwLog("[clothes] corps " + gender + " pret (APK) : " + new java.io.File(dir, gender + ".dff").length() + " o (dff), " + new java.io.File(dir, gender + ".txd").length() + " o (txd)");
             return dir.getAbsolutePath();
         } catch (Throwable e) {
             Log.e(TAG, "[clothes] corps South de l'APK indisponible, essai du pack DATA", e);
+            cwLog("[clothes] corps " + gender + " APK indisponible : " + e);
         }
         // Repli : pack South partage (/storage/emulated/0/data/clothes/south/<gender>skin/)
         java.io.File sharedSouth = new java.io.File(
@@ -4599,6 +4710,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             return sharedSouth.getAbsolutePath();
         }
         return null;
+    }
+
+    /** [v38] journal du code natif (corps South, vetements...) dans crestwood_log.txt : 60 lignes max par session */
+    private int cwLogCount = 0;
+    private final java.util.HashSet<String> cwLoggedBody = new java.util.HashSet<>();
+    public void cwLog(String msg) {
+        if (msg == null || cwLogCount >= 60) return;
+        cwLogCount++;
+        try { com.gta.game32.CrashLog.log("[natif] " + msg); } catch (Throwable ignored) { }
     }
 
     public byte[] loadClothesTexture(String path) {
@@ -4999,6 +5119,24 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         // updateHudState(json) ne le renvoie plus a la WebView (au lieu de 10 evaluateJavascript/s pour rien)
         final StringBuilder sb = hudSb;
         sb.setLength(0);
+        // [v39] HUD natif : la page HTML n'a plus besoin de la position / camera / vitesse (minimap et compteur natifs).
+        //       Sans elles le JSON ne change plus en roulant -> plus aucun evaluateJavascript pendant la conduite.
+        //       (sauf panneau ouvert, ex. grande carte : elle suit la position du joueur)
+        final boolean lite = nh != null && hudWebView == hudMain;
+        if (lite) {
+            sb.append("{\"health\":").append(Math.round(health))
+              .append(",\"armour\":").append(Math.round(armour))
+              .append(",\"thirst\":").append(hudThirst)
+              .append(",\"hunger\":").append(hudHunger)
+              .append(",\"energy\":").append(Math.round(energy))
+              .append(",\"dead\":").append(dead)
+              .append(",\"exhausted\":").append(exhausted)
+              .append(",\"inVehicle\":").append(inVehicle)
+              .append(",\"fuel\":").append(hudFuel)
+              .append('}');
+            updateHudState(sb.toString());
+            return;
+        }
         sb.append("{\"health\":").append(Math.round(health))
           .append(",\"armour\":").append(Math.round(armour))
           .append(",\"thirst\":").append(hudThirst)
@@ -5274,7 +5412,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private int gameSettingDefault(String key) {
         switch (key) {
             case "fps_counter": return 0;
-            case "fps_limit": return 120;
+            case "fps_limit": return isLowEndDevice() ? 60 : 120;   // [v39] 60 sur petit telephone (moins de chauffe)
             case "draw_dist": return 100;
             case "post_fx": return 1;
             case "voice_btn": return 1;
@@ -5332,11 +5470,16 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     private void applySavedGameSettings() {
         SharedPreferences sp = getSharedPreferences("display_settings", MODE_PRIVATE);
+        // [v38] l'ancien reglage "boutons Crestwood" (coupe par defaut avant) est remis a OUI une fois
+        if (!sp.getBoolean("cw_btn_v38", false)) sp.edit().remove("cw_cw_buttons").putBoolean("cw_btn_v38", true).apply();
         try { applyGameSetting(3, cwDrawDist()); } catch (Throwable ignored) { }
         for (String k : GAME_SETTING_KEYS) {
             if ("gfx_preset".equals(k) || "draw_dist".equals(k)) continue;
             // la limite FPS / la distance / l'echelle ne sont forcees que si le joueur les a changees
-            if (("fps_limit".equals(k) || "draw_dist".equals(k) || "res_scale".equals(k) || "post_fx".equals(k)) && !sp.contains("cw_" + k)) continue;
+            if (("fps_limit".equals(k) || "draw_dist".equals(k) || "res_scale".equals(k) || "post_fx".equals(k)) && !sp.contains("cw_" + k)) {
+                if ("fps_limit".equals(k) && isLowEndDevice()) applyGameSettingPref(k, "60", false);   // [v39]
+                continue;
+            }
             applyGameSettingPref(k, String.valueOf(sp.getInt("cw_" + k, gameSettingDefault(k))), false);
         }
     }
@@ -5454,14 +5597,33 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private static final String CMD_SYSTEM = "/hudaction";
 
     /** [v28] Demande le mode d'affichage le plus rapide (120 / 90 Hz) a la resolution actuelle. Le jeu est deja limite a 120 FPS. */
+    /** [v39] petit telephone (4 Go de RAM ou moins / Android Go) : on economise le GPU et la batterie. */
+    private Boolean cwLowEnd;
+    private boolean isLowEndDevice() {
+        if (cwLowEnd != null) return cwLowEnd;
+        boolean low = false;
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            low = am.isLowRamDevice() || mi.totalMem <= 4300L * 1024L * 1024L;
+        } catch (Throwable ignored) { }
+        cwLowEnd = low;
+        return low;
+    }
+
     private void requestMaxRefreshRate() {
         try {
             if (android.os.Build.VERSION.SDK_INT < 23) return;
             android.view.Display d = getWindowManager().getDefaultDisplay();
             android.view.Display.Mode cur = d.getMode(), best = cur;
+            final boolean low = isLowEndDevice();
             for (android.view.Display.Mode m : d.getSupportedModes()) {
-                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()
-                        && m.getRefreshRate() > best.getRefreshRate() + 0.5f) best = m;
+                if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
+                if (low) {
+                    // [v39] petit telephone : 60 Hz (a 120 Hz l'ecran, le HUD et la chauffe coutent cher pour 20-30 FPS de jeu)
+                    if (Math.abs(m.getRefreshRate() - 60f) < Math.abs(best.getRefreshRate() - 60f)) best = m;
+                } else if (m.getRefreshRate() > best.getRefreshRate() + 0.5f) best = m;
             }
             android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.preferredDisplayModeId = best.getModeId();

@@ -118,10 +118,12 @@
       .catch(function () { IG.err = "Instagram est hors ligne pour le moment."; IG.feed = []; rerender(); });
   }
   window.CwIg = {
+    info: function () { return { base: IG.base, token: IG.token, name: IG.name }; },   // [v45] statuts WhatsApp
     onToken: function (d) {
       IG.base = "http://" + host() + ":" + (Number(d.port) || 7790);
       if (!Number(d.ok)) { IG.err = "Instagram est hors ligne pour le moment."; IG.feed = []; rerender(); return; }
       IG.token = d.token || ""; IG.name = d.name || "";
+      try { window.dispatchEvent(new Event("cw:igtoken")); } catch (_) {}
       try { igUserName = pretty(IG.name); } catch (_) {}
       loadFeed();
     },

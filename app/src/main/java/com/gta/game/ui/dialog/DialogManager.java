@@ -189,6 +189,11 @@ public class DialogManager {
         ws.setSupportZoom(false);
         web.addJavascriptInterface(new DialogBridge(), "AndroidDialog");
         web.setWebViewClient(new WebViewClient() {
+            // [v47] pages protegees : HTML/JS/CSS/JSON chiffres dans l'APK, dechiffres ici (com.crestwood.ui.CwAssets)
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view, android.webkit.WebResourceRequest request) {
+                android.webkit.WebResourceResponse cwr = com.crestwood.ui.CwAssets.intercept(view.getContext(), request);
+                return cwr != null ? cwr : super.shouldInterceptRequest(view, request);
+            }
             // [v19] Le moteur de rendu des WebView est PARTAGE (HUD, panneaux, dialogues, chargement).
             // S'il meurt (manque de memoire), Android ferme TOUTE l'application si une seule WebView
             // ne gere pas cet evenement. Ici : on jette la WebView et on passe aux dialogues natifs.

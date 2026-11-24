@@ -41,6 +41,11 @@ public class LoadingScreen {
         // sans ca la WebView peint un fond BLANC tant que la page n'est pas affichee (l'"ecran blanc" du 32 bits)
         loadingWebView.setBackgroundColor(0xFF050506);
         loadingWebView.setWebViewClient(new WebViewClient() {
+            // [v47] pages protegees : HTML/JS/CSS/JSON chiffres dans l'APK, dechiffres ici (com.crestwood.ui.CwAssets)
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view, android.webkit.WebResourceRequest request) {
+                android.webkit.WebResourceResponse cwr = com.crestwood.ui.CwAssets.intercept(view.getContext(), request);
+                return cwr != null ? cwr : super.shouldInterceptRequest(view, request);
+            }
             // [v19] moteur de rendu perdu (memoire) : sans ce "return true", Android ferme toute l'application
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 android.util.Log.e("LoadingScreen", "[webview] moteur de rendu perdu : ecran de chargement retire");

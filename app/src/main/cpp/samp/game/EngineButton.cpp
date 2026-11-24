@@ -72,6 +72,8 @@ namespace
         if (!ped || !ped->m_pPed || !ped->IsInVehicle() || ped->IsAPassenger()) return false;
         CVehicleGTA* v = ped->GetGtaVehicle();
         if (!v) return false;
+        const int model = v->m_nModelIndex;
+        if (model == 481 || model == 509 || model == 510) return false;   // velos : pas de moteur
         engineOn = v->m_nVehicleFlags.bEngineOn;
         return true;
     }
@@ -105,7 +107,9 @@ void EngineButton::Render(ImGuiRenderer* renderer)
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
     std::lock_guard<std::mutex> lock(s_mutex);
     LoadPos();
-    s_visible = driver && ds.x > 1.0f && ds.y > 1.0f;
+    // [v38] le bouton n'apparait que moteur COUPE : un appui le demarre et le bouton disparait.
+    //       Pour couper le moteur : appui long (5 s) sur le vehicule -> roue (PlayerTap).
+    s_visible = driver && !engineOn && ds.x > 1.0f && ds.y > 1.0f;
     if (!s_visible) { s_down = false; s_moving = false; return; }
 
     s_r = ds.y * kRadiusH;

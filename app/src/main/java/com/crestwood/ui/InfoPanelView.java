@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -26,6 +27,12 @@ import java.util.TimeZone;
 public class InfoPanelView extends View {
     private String location = "Los Santos", time = "00:00";
     private int coins = 0, account = 0, money = 0, wanted = 0;
+    // [v47b] animations (memes couleurs) : l'argent defile vers la nouvelle valeur avec un petit "pop",
+    //        le lieu apparait en fondu, les etoiles de recherche respirent
+    private float shownMoney = 0;
+    private int moneyFrom = 0;
+    private long moneyAt = 0, locAt = 0;
+    private boolean moneyInit = false;
     private boolean hasCoins = false;
 
     private final Paint pill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -77,13 +84,19 @@ public class InfoPanelView extends View {
     @Override protected void onDetachedFromWindow() { removeCallbacks(clockTick); super.onDetachedFromWindow(); }
 
     // ---------------------------------------------------------------- donnees
-    public void setMoney(int v) { if (money != v) { money = v; invalidate(); } }
+    public void setMoney(int v) {
+        if (!moneyInit) { moneyInit = true; money = v; shownMoney = v; invalidate(); return; }
+        if (money != v) { moneyFrom = Math.round(shownMoney); money = v; moneyAt = SystemClock.uptimeMillis(); invalidate(); }
+    }
     public void setCoins(int v) { if (!hasCoins || coins != v) { coins = v; hasCoins = true; invalidate(); } }
     public void setAccount(int v) { if (v > 0 && account != v) { account = v; invalidate(); } }
     public void setWanted(int v) { v = Math.max(0, Math.min(6, v)); if (wanted != v) { wanted = v; invalidate(); } }
     public void setLocation(String v) {
         if (v == null || v.isEmpty() || v.equals(location)) return;
-        location = v; invalidate();
+        boolean first = "Los Santos".equals(location) && locAt == 0 && !moneyInit;
+        location = v;
+        if (!first) locAt = SystemClock.uptimeMillis();
+        invalidate();
     }
 
     private void updateClock() {
@@ -107,7 +120,15 @@ public class InfoPanelView extends View {
         float x = W;
         x = pillAt(cv, x, 0, ph, pad, ic, icCoin, hasCoins ? nf.format(coins) : "0");
         x = pillAt(cv, x - gap, 0, ph, pad, ic, icClock, time);
-        pillAt(cv, x - gap, 0, ph, pad, ic, icPin, location);
+        long now = SystemClock.uptimeMillis();
+        float la = locAt == 0 ? 1f : Math.min(1f, (now - locAt) / 350f);
+        if (la < 1f) {
+            cv.saveLayerAlpha(0, 0, x, ph, Math.round(255 * la));
+            cv.translate(0, (1f - la) * -ph * 0.25f);
+            pillAt(cv, x - gap, 0, ph, pad, ic, icPin, location);
+            cv.restore();
+            postInvalidateOnAnimation();
+        } else pillAt(cv, x - gap, 0, ph, pad, ic, icPin, location);
 
         // lignes de droite : numero de compte, argent
         small.setTextSize(ph * 0.38f);
@@ -117,7 +138,15 @@ public class InfoPanelView extends View {
             line(cv, rx, lineY, ph * 0.42f, icId, nf.format(account));
             lineY += ph * 0.62f;
         }
-        line(cv, rx, lineY, ph * 0.42f, icCash, nf.format(money) + " $");
+        // argent : defile vers la nouvelle valeur (600 ms) + petit pop
+        float mk = moneyAt == 0 ? 1f : Math.min(1f, (now - moneyAt) / 600f);
+        float ease = 1f - (1f - mk) * (1f - mk) * (1f - mk);
+        shownMoney = mk >= 1f ? money : moneyFrom + (money - moneyFrom) * ease;
+        float pop = mk < 1f ? 1f + 0.14f * (float) Math.sin(mk * Math.PI) : 1f;
+        if (pop != 1f) { cv.save(); cv.scale(pop, pop, rx, lineY - small.getTextSize() * 0.36f); }
+        line(cv, rx, lineY, ph * 0.42f, icCash, nf.format(Math.round(shownMoney)) + " $");
+        if (pop != 1f) cv.restore();
+        if (mk < 1f) postInvalidateOnAnimation();
         lineY += ph * 0.62f;
 
         // etoiles de recherche
@@ -126,8 +155,13 @@ public class InfoPanelView extends View {
             for (int i = 0; i < wanted; i++) {
                 float cx = rx - s / 2f - i * (s * 1.1f);
                 icStar.setBounds(Math.round(cx - s / 2f), Math.round(lineY - s * 0.8f), Math.round(cx + s / 2f), Math.round(lineY + s * 0.2f));
+                // [v47b] les etoiles respirent (memes couleurs)
+                float br = 1f + 0.12f * (float) Math.sin((now / 260.0) + i * 0.6);
+                cv.save(); cv.scale(br, br, cx, lineY - s * 0.3f);
                 icStar.draw(cv);
+                cv.restore();
             }
+            postInvalidateDelayed(90);   // [v48] opti : ~11 images/s suffisent pour la respiration des etoiles
         }
     }
 

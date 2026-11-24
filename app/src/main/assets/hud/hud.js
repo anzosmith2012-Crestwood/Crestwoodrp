@@ -629,6 +629,7 @@
     add("cw23", document.querySelector("#cw23:not([hidden])"));
     add("mdt", document.querySelector("#cwMdt:not([hidden])"));
     add("bike", document.querySelector("#cwBike:not([hidden])"));
+    add("tuto", document.querySelector("#cwTuto:not([hidden])"));   // [v46] tutoriel par appel
     bridge.setTouchBounds(entries.join(";"));
   }
   // touch-controls.js recalcule les zones quand ses boutons apparaissent / disparaissent
@@ -1214,7 +1215,14 @@
       void pcFlash.offsetWidth;
       pcFlash.classList.add("go");
     }
-    const rect = pcView.getBoundingClientRect();
+    let rect = pcView.getBoundingClientRect();
+    // [v45] selfie : on prend le MILIEU de l'ecran (la ou se trouve le perso), meme format que le viseur
+    if (pcMode === "selfie" && rect.width > 0 && rect.height > 0) {
+      const iw = window.innerWidth, ih = window.innerHeight, ar = rect.width / rect.height;
+      let h = ih * 0.72, w = h * ar;
+      if (w > iw * 0.9) { w = iw * 0.9; h = w / ar; }
+      rect = { left: (iw - w) / 2, top: (ih - h) / 2, width: w, height: h };
+    }
     pcSetStatus("Capture en cours...");
     bridge?.captureRgPhoto?.(
       Math.round(rect.left),
@@ -1931,6 +1939,8 @@
           </span>
         </article>
       `;
+      try { window.CwRingtone && window.CwRingtone.play(); } catch (_) {}   // [v46] sonnerie
+      window.setTimeout(() => { try { window.CwRingtone && window.CwRingtone.stop(); } catch (_) {} }, 30000);
       const toast = phoneNotificationLayer.querySelector(".phone-toast");
       phoneNotificationTimer = window.setTimeout(() => {
         toast?.classList.add("leaving");
@@ -2011,8 +2021,9 @@
   //  ou SA-MP ({RRGGBB}), petit bip. Une seule boite a la fois, les suivantes attendent.
   //  Serveur : dialogue 9644 "@note" {"type":"..","title":"..","message":"..","duration":6000,"sound":1}
   // =====================================================================
-  const SA_COLORS = { r: "#e2484c", g: "#5cc85f", b: "#6f9cff", y: "#f3c75c", p: "#b98cff", o: "#ff9d3c", l: "#9aa0a8" };
-  const SA_TYPE_COLOR = { success: "#2fb768", denied: "#e2484c", warning: "#e0a526", admin: "#8b6cf0", restart: "#e2484c", system: "#3b82ff" };
+  // [v45] notifications sur carte blanche : couleurs plus foncees (lisibles), info en graphite (plus de bleu)
+  const SA_COLORS = { r: "#d1343f", g: "#1e9a52", b: "#2f62c4", y: "#b57a12", p: "#7a4fd6", o: "#d0661a", l: "#6c727d" };
+  const SA_TYPE_COLOR = { success: "#1e9a52", denied: "#d1343f", warning: "#d08a12", admin: "#7a4fd6", restart: "#d1343f", system: "#3a3f4a" };
   const gameNotifyQueue = [];
   let gameNotifyCurrent = null;
   let gameNotifyShownAt = 0;
@@ -2462,7 +2473,7 @@
 
   chatComposer?.addEventListener("submit", (event) => {
     event.preventDefault();
-    sendMessage(chatInput?.value);
+    { const typed = String(chatInput?.value || "").trim(); sendMessage(typed.startsWith("/") ? "/tc " + typed : typed); }   // [v42] commande tapee : filtree par le serveur
     if (chatInput) chatInput.value = "";
     setChatComposer(false);
   });
@@ -2477,6 +2488,7 @@
     const phone = button.dataset.phone || "";
     const action = button.dataset.callAction === "accept" ? "accept" : "reject";
     bridge?.phoneCallAction?.(action, phone);
+    try { window.CwRingtone && window.CwRingtone.stop(); } catch (_) {}   // [v46]
     const toast = button.closest(".phone-toast");
     toast?.classList.add("leaving");
     window.setTimeout(() => {

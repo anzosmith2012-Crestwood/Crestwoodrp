@@ -3,101 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#07080b">
+  <meta name="theme-color" content="#0b0b0d">
   <title>Crestwood RP - Connexion</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="login.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
-  <link rel="stylesheet" href="v21.css">
   <script src="../common/i18n.js"></script>
 </head>
 <body>
 <!--
-  Ecran de connexion Crestwood RP (v19).
+  Ecran de connexion Crestwood RP (v50 : refonte + connexion Google / Firebase).
   Pont natif : window.SampAuth.action(type, json) / SampAuth.ready()   (SAMP.java game + game32)
+               [v50] SampAuth.google(json) / SampAuth.googleAccount() / SampAuth.googleSignOut()
   Le natif appelle : DXAuth.openFromNative(json) / DXAuth.handleResponse(json) / CwIdentity.open()
+                     [v50] DXAuth.googleStep(email) / DXAuth.googleError(message, annule)
   Types envoyes : login, register (+ promo), promocheck, requestRecoveryCode, recover, identity
 -->
 <main class="cw-auth" id="cwAuth">
-  <div class="cw-bg" aria-hidden="true"></div>
+  <div class="cw-bg" aria-hidden="true">
+    <div class="cw-art cw-art-a"></div>
+    <div class="cw-art cw-art-b"></div>
+  </div>
   <div class="cw-shade" aria-hidden="true"></div>
 
-  <!-- ======== colonne marque ======== -->
+  <!-- ======== cote visuel ======== -->
   <section class="cw-brand" aria-label="Crestwood RP">
     <img class="cw-logo" src="assets/images/cw-logo.png" alt="Crestwood Roleplay">
-    <p class="cw-tagline">Ta vie commence à <b>Crestwood</b>.</p>
-    <ul class="cw-features">
-      <li><i class="ic ic-city"></i><span><b>Une ville vivante</b><small>Métiers, entreprises, factions et gangs</small></span></li>
-      <li><i class="ic ic-money"></i><span><b>Économie en dollars</b><small>Banque, garage, maisons et enchères</small></span></li>
-      <li><i class="ic ic-gift"></i><span><b>Code promo à l'inscription</b><small>Véhicule et argent offerts dès ton arrivée</small></span></li>
-    </ul>
-    <div class="cw-server"><span class="cw-dot"></span><b>Serveur en ligne</b><span class="cw-sep"></span><span>Roleplay francophone</span></div>
+    <div class="cw-hero">
+      <p class="cw-kicker">Serveur roleplay francophone</p>
+      <h2 class="cw-title">Ta vie commence<br>à Crestwood.</h2>
+      <p class="cw-meta"><span class="cw-dot"></span><b>En ligne</b><span class="cw-sep"></span><span>Métiers · Factions · Gangs · Économie</span></p>
+    </div>
   </section>
 
-  <!-- ======== carte d'authentification ======== -->
+  <!-- ======== panneau d'authentification ======== -->
   <section class="cw-card" id="cwCard">
-    <nav class="cw-tabs" id="cwTabs" aria-label="Authentification">
-      <button type="button" class="cw-tab active" data-screen="login">Connexion</button>
-      <button type="button" class="cw-tab" data-screen="register">Inscription</button>
-      <button type="button" class="cw-tab" data-screen="recover">Mot de passe</button>
-      <span class="cw-tab-bar" aria-hidden="true"></span>
-    </nav>
+    <div class="cw-inner">
+      <nav class="cw-tabs" id="cwTabs" data-active="login" aria-label="Authentification">
+        <button type="button" class="cw-tab active" data-screen="login">Connexion</button>
+        <button type="button" class="cw-tab" data-screen="register">Inscription</button>
+      </nav>
 
-    <!-- CONNEXION -->
-    <section class="cw-screen active" id="screen-login">
-      <header class="cw-head">
-        <h1>Content de te revoir</h1>
-        <p>Entre ton mot de passe pour rejoindre la ville.</p>
-      </header>
-      <form id="loginForm" autocomplete="off" novalidate>
-        <label class="cw-field">
-          <i class="ic ic-user"></i>
-          <input id="loginUsername" type="text" maxlength="24" placeholder="Pseudo (Prénom_Nom)" autocomplete="off" spellcheck="false">
-          <span class="cw-lock" title="Pseudo de connexion"></span>
-        </label>
-        <label class="cw-field">
-          <i class="ic ic-key"></i>
-          <input id="loginPassword" type="password" maxlength="100" placeholder="Mot de passe" autocomplete="off">
-          <button class="cw-eye" type="button" data-eye="loginPassword" aria-label="Afficher le mot de passe"></button>
-        </label>
-        <div class="cw-row">
-          <label class="cw-check"><input id="rememberConnexion" type="checkbox"><span></span>Se souvenir de moi</label>
-          <button class="cw-link" type="button" data-go="recover">Mot de passe oublié ?</button>
+      <!-- CONNEXION -->
+      <section class="cw-screen active" id="screen-login">
+        <header class="cw-head">
+          <h1>Content de te revoir</h1>
+          <p>Reprends ta vie là où tu l'as laissée.</p>
+        </header>
+        <div class="cw-google-wrap">
+          <button class="cw-google" type="button" id="gLogin" data-google="login">
+            <i class="g-logo" aria-hidden="true"></i><span class="g-label">Continuer avec Google</span><span class="g-spin" aria-hidden="true"></span>
+          </button>
+          <p class="cw-gacct" id="gAcctLogin" hidden><span></span> · <button class="cw-link" type="button" data-gswitch>Changer de compte</button></p>
         </div>
-        <button class="cw-primary" type="submit"><span>Se connecter</span></button>
-        <p class="cw-foot">Pas encore de compte ? <button class="cw-link" type="button" data-go="register">Crée-le en 1 minute</button></p>
-      </form>
-    </section>
-
-    <!-- INSCRIPTION -->
-    <section class="cw-screen" id="screen-register">
-      <header class="cw-head">
-        <h1>Créer ton compte</h1>
-        <p>Ton pseudo de jeu devient ton identité en ville.</p>
-      </header>
-      <form id="registerForm" autocomplete="off" novalidate>
-        <div class="cw-grid">
+        <div class="cw-or"><span>ou avec ton mot de passe</span></div>
+        <form id="loginForm" autocomplete="off" novalidate>
           <label class="cw-field">
             <i class="ic ic-user"></i>
-            <input id="registerUsername" type="text" maxlength="24" placeholder="Pseudo (Prénom_Nom)" autocomplete="off" spellcheck="false">
+            <input id="loginUsername" type="text" maxlength="24" placeholder="Pseudo (Prénom_Nom)" autocomplete="off" spellcheck="false">
             <span class="cw-lock" title="Pseudo de connexion"></span>
           </label>
           <label class="cw-field">
-            <i class="ic ic-mail"></i>
-            <input id="registerEmail" type="email" maxlength="63" placeholder="Adresse e-mail" autocomplete="off" spellcheck="false">
-          </label>
-          <label class="cw-field">
             <i class="ic ic-key"></i>
-            <input id="registerPassword" type="password" maxlength="100" placeholder="Mot de passe" autocomplete="off">
-            <button class="cw-eye" type="button" data-eye="registerPassword" aria-label="Afficher le mot de passe"></button>
-            <span class="cw-strength" id="pwStrength" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <input id="loginPassword" type="password" maxlength="100" placeholder="Mot de passe" autocomplete="off">
+            <button class="cw-eye" type="button" data-eye="loginPassword" aria-label="Afficher le mot de passe"></button>
           </label>
-          <label class="cw-field">
-            <i class="ic ic-key"></i>
-            <input id="registerConfirmPassword" type="password" maxlength="100" placeholder="Confirmer" autocomplete="off">
-            <button class="cw-eye" type="button" data-eye="registerConfirmPassword" aria-label="Afficher le mot de passe"></button>
-          </label>
-        </div>
+          <div class="cw-row">
+            <label class="cw-check"><input id="rememberConnexion" type="checkbox"><span></span>Se souvenir de moi</label>
+            <button class="cw-link" type="button" data-go="recover">Mot de passe oublié ?</button>
+          </div>
+          <button class="cw-primary" type="submit"><span>Se connecter</span></button>
+        </form>
+      </section>
 
+      <!-- INSCRIPTION -->
+      <section class="cw-screen" id="screen-register">
+        <header class="cw-head">
+          <h1>Créer ton compte</h1>
+          <p>Ton pseudo de jeu devient ton identité en ville.</p>
+        </header>
         <div class="cw-promo" id="promoBox">
           <label class="cw-field cw-field-promo">
             <i class="ic ic-gift"></i>
@@ -110,69 +93,98 @@
             <button class="cw-x" id="promoClear" type="button" aria-label="Retirer le code"></button>
           </div>
         </div>
+        <div class="cw-google-wrap">
+          <button class="cw-google" type="button" id="gRegister" data-google="register">
+            <i class="g-logo" aria-hidden="true"></i><span class="g-label">S'inscrire avec Google</span><span class="g-spin" aria-hidden="true"></span>
+          </button>
+          <p class="cw-gacct" id="gAcctRegister" hidden><span></span> · <button class="cw-link" type="button" data-gswitch>Changer de compte</button></p>
+        </div>
+        <div class="cw-or"><span>ou crée un mot de passe</span></div>
+        <form id="registerForm" autocomplete="off" novalidate>
+          <div class="cw-grid">
+            <label class="cw-field">
+              <i class="ic ic-user"></i>
+              <input id="registerUsername" type="text" maxlength="24" placeholder="Pseudo (Prénom_Nom)" autocomplete="off" spellcheck="false">
+              <span class="cw-lock" title="Pseudo de connexion"></span>
+            </label>
+            <label class="cw-field">
+              <i class="ic ic-mail"></i>
+              <input id="registerEmail" type="email" maxlength="63" placeholder="Adresse e-mail" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="cw-field">
+              <i class="ic ic-key"></i>
+              <input id="registerPassword" type="password" maxlength="100" placeholder="Mot de passe" autocomplete="off">
+              <button class="cw-eye" type="button" data-eye="registerPassword" aria-label="Afficher le mot de passe"></button>
+              <span class="cw-strength" id="pwStrength" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </label>
+            <label class="cw-field">
+              <i class="ic ic-key"></i>
+              <input id="registerConfirmPassword" type="password" maxlength="100" placeholder="Confirmer" autocomplete="off">
+              <button class="cw-eye" type="button" data-eye="registerConfirmPassword" aria-label="Afficher le mot de passe"></button>
+            </label>
+          </div>
+          <label class="cw-check cw-terms"><input id="acceptTerms" type="checkbox"><span></span>J'ai lu et j'accepte le règlement de Crestwood RP</label>
+          <button class="cw-primary" type="submit"><span>Créer mon compte</span></button>
+        </form>
+      </section>
 
-        <label class="cw-check cw-terms"><input id="acceptTerms" type="checkbox"><span></span>J'ai lu et j'accepte le règlement de Crestwood RP</label>
-        <button class="cw-primary" type="submit"><span>Créer mon compte</span></button>
-      </form>
-    </section>
-
-    <!-- RECUPERATION -->
-    <section class="cw-screen" id="screen-recover">
-      <header class="cw-head">
-        <h1>Mot de passe oublié</h1>
-        <p>Demande un code au staff, puis choisis un nouveau mot de passe.</p>
-      </header>
-      <form id="recoverForm" autocomplete="off" novalidate>
-        <label class="cw-field">
-          <i class="ic ic-user"></i>
-          <input id="recoverUsername" type="text" maxlength="24" placeholder="Pseudo (Prénom_Nom)" autocomplete="off" spellcheck="false">
-          <span class="cw-lock" title="Pseudo de connexion"></span>
-        </label>
-        <div class="cw-inline">
+      <!-- RECUPERATION -->
+      <section class="cw-screen" id="screen-recover">
+        <header class="cw-head">
+          <button class="cw-back" type="button" data-go="login" aria-label="Retour"></button>
+          <h1>Mot de passe oublié</h1>
+          <p>Demande un code au staff, puis choisis un nouveau mot de passe.</p>
+        </header>
+        <form id="recoverForm" autocomplete="off" novalidate>
           <label class="cw-field">
-            <i class="ic ic-hash"></i>
-            <input id="recoverCode" type="text" inputmode="numeric" maxlength="18" placeholder="Code reçu" autocomplete="off">
+            <i class="ic ic-user"></i>
+            <input id="recoverUsername" type="text" maxlength="24" placeholder="Pseudo (Prénom_Nom)" autocomplete="off" spellcheck="false">
+            <span class="cw-lock" title="Pseudo de connexion"></span>
           </label>
-          <button class="cw-secondary" id="requestCodeButton" type="button">Demander un code</button>
-        </div>
-        <label class="cw-field">
-          <i class="ic ic-key"></i>
-          <input id="recoverNewPassword" type="password" maxlength="100" placeholder="Nouveau mot de passe" autocomplete="off">
-          <button class="cw-eye" type="button" data-eye="recoverNewPassword" aria-label="Afficher le mot de passe"></button>
-        </label>
-        <button class="cw-primary" type="submit"><span>Changer le mot de passe</span></button>
-        <p class="cw-foot"><button class="cw-link" type="button" data-go="login">‹ Retour à la connexion</button></p>
-      </form>
-    </section>
+          <div class="cw-inline">
+            <label class="cw-field">
+              <i class="ic ic-hash"></i>
+              <input id="recoverCode" type="text" inputmode="numeric" maxlength="18" placeholder="Code reçu" autocomplete="off">
+            </label>
+            <button class="cw-secondary" id="requestCodeButton" type="button">Demander un code</button>
+          </div>
+          <label class="cw-field">
+            <i class="ic ic-key"></i>
+            <input id="recoverNewPassword" type="password" maxlength="100" placeholder="Nouveau mot de passe" autocomplete="off">
+            <button class="cw-eye" type="button" data-eye="recoverNewPassword" aria-label="Afficher le mot de passe"></button>
+          </label>
+          <button class="cw-primary" type="submit"><span>Changer le mot de passe</span></button>
+        </form>
+      </section>
 
-    <!-- IDENTITE (apres la premiere connexion) -->
-    <section class="cw-screen" id="screen-identity">
-      <header class="cw-head">
-        <h1>Ton personnage</h1>
-        <p>Dernière étape. Ton genre décide de ton corps, le reste se change en boutique.</p>
-      </header>
-      <form id="identityForm" autocomplete="off" novalidate>
-        <div class="cw-label">Genre</div>
-        <div class="cw-gender" role="radiogroup" aria-label="Genre">
-          <button type="button" class="cw-gender-btn" data-gender="0" role="radio" aria-checked="false"><i class="ic ic-male"></i><span>Homme</span></button>
-          <button type="button" class="cw-gender-btn" data-gender="1" role="radio" aria-checked="false"><i class="ic ic-female"></i><span>Femme</span></button>
-        </div>
-        <div class="cw-label">Date de naissance</div>
-        <div class="cw-selects">
-          <select id="idDay" aria-label="Jour"></select>
-          <select id="idMonth" aria-label="Mois"></select>
-          <select id="idYear" aria-label="Année"></select>
-        </div>
-        <div class="cw-label">Origine</div>
-        <div class="cw-selects one"><select id="idOrigin" aria-label="Origine"></select></div>
-        <label class="cw-field" id="idOtherWrap" hidden>
-          <i class="ic ic-globe"></i>
-          <input id="idOther" type="text" maxlength="22" placeholder="Ton pays / ta région" autocomplete="off">
-        </label>
-        <button class="cw-primary" type="submit"><span>Entrer à Crestwood</span></button>
-      </form>
-    </section>
-
+      <!-- IDENTITE (apres la premiere connexion) -->
+      <section class="cw-screen" id="screen-identity">
+        <header class="cw-head">
+          <h1>Ton personnage</h1>
+          <p>Dernière étape. Ton genre décide de ton corps, le reste se change en boutique.</p>
+        </header>
+        <form id="identityForm" autocomplete="off" novalidate>
+          <div class="cw-label">Genre</div>
+          <div class="cw-gender" role="radiogroup" aria-label="Genre">
+            <button type="button" class="cw-gender-btn" data-gender="0" role="radio" aria-checked="false"><i class="ic ic-male"></i><span>Homme</span></button>
+            <button type="button" class="cw-gender-btn" data-gender="1" role="radio" aria-checked="false"><i class="ic ic-female"></i><span>Femme</span></button>
+          </div>
+          <div class="cw-label">Date de naissance</div>
+          <div class="cw-selects">
+            <select id="idDay" aria-label="Jour"></select>
+            <select id="idMonth" aria-label="Mois"></select>
+            <select id="idYear" aria-label="Année"></select>
+          </div>
+          <div class="cw-label">Origine</div>
+          <div class="cw-selects one"><select id="idOrigin" aria-label="Origine"></select></div>
+          <label class="cw-field" id="idOtherWrap" hidden>
+            <i class="ic ic-globe"></i>
+            <input id="idOther" type="text" maxlength="22" placeholder="Ton pays / ta région" autocomplete="off">
+          </label>
+          <button class="cw-primary" type="submit"><span>Entrer à Crestwood</span></button>
+        </form>
+      </section>
+    </div>
     <div class="cw-busy" id="cwBusy" hidden><span></span></div>
   </section>
 

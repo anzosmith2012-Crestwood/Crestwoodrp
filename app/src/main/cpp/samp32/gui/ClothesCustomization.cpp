@@ -1392,13 +1392,19 @@ bool ClothesCustomization::IsSupportedLocalSkin()
 	return IsSupportedSkin(CurrentLocalModelId());
 }
 
+void CwNativeLog(const char* fmt, ...);   // gui/SouthModelLoader.cpp
+
 void ClothesCustomization::ApplyCurrent()
 {
     const uint16_t realModel = RealLocalModelId();
     if (SkinBodies::IsCivilBody(realModel) && realModel != 289) {
         std::string error;
         // Shared model is loaded once per body, on the game thread, for local and remote players.
-        if (!SouthModelLoader::LoadForModel(realModel, error)) return;
+        if (!SouthModelLoader::LoadForModel(realModel, error)) {
+            static int s_logged = 0;
+            if (s_logged++ < 4) CwNativeLog("[clothes] vetements : corps %d pas charge : %s", (int)realModel, error.c_str());
+            return;
+        }
     }
 	const uint16_t modelId = CurrentLocalModelId();
 	if (!IsSupportedSkin(modelId) || !CurrentLocalPedReady()) {

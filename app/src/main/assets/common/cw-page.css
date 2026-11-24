@@ -90,3 +90,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 @keyframes pgToast { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .money { font-weight: 900; color: #8ff0b4; }
 @media (max-height: 340px) { .panel { height: 94vh; } .top { padding: 9px 12px 7px; } .btn { height: 36px; } }
+
+/* [v48] OPTI : pas de flou d'arriere-plan (recalcule a chaque image au-dessus du jeu = lag sur mobile) */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.scroll { contain: content; }
