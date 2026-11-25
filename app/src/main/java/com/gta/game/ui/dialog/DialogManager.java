@@ -218,6 +218,7 @@ public class DialogManager {
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
+                com.crestwood.ui.CwAssets.checkPage(view, url);   // [v60] page restee chiffree -> reconstruite en clair
                 mWebReady = true;
                 if (mPendingJson != null && isShow) {
                     view.evaluateJavascript("window.SampDialog && SampDialog.show(" + mPendingJson + ")", null);

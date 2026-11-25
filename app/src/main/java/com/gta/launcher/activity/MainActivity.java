@@ -151,6 +151,7 @@ public class MainActivity extends AppCompatActivity {
                 return cwr != null ? cwr : super.shouldInterceptRequest(view, request);
             }
             @Override public void onPageFinished(WebView view, String url) {
+                com.crestwood.ui.CwAssets.checkPage(view, url);   // [v60] page restee chiffree -> reconstruite en clair
                 if (url != null && url.contains("/play/")) return;   // [v51] ecran JOUER
                 renderUpdateState();
             }
@@ -218,7 +219,7 @@ public class MainActivity extends AppCompatActivity {
     private void loadLoadingPage() {
         if (loadingPageLoaded || updateWebView == null) return;
         loadingPageLoaded = true;
-        updateWebView.loadUrl(LOADING_URL);
+        com.crestwood.ui.CwAssets.load(updateWebView, LOADING_URL);
     }
 
     private void initializeStorageAccessLaunchers() {
@@ -291,7 +292,7 @@ public class MainActivity extends AppCompatActivity {
         // [v51] la page JOUER (Google + JOUER) remplace l'ancien ecran avec le pseudo a taper
         if (updateWebView != null && updateOverlay != null) {
             updateOverlay.setVisibility(View.VISIBLE);
-            if (!playPageShown) { playPageShown = true; updateWebView.loadUrl(PLAY_URL); }
+            if (!playPageShown) { playPageShown = true; com.crestwood.ui.CwAssets.load(updateWebView, PLAY_URL); }
             return;
         }
         if (updateOverlay != null) updateOverlay.setVisibility(View.GONE);

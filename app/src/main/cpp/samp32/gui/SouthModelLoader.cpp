@@ -398,8 +398,18 @@ void CwNativeLog(const char* fmt, ...) {
     if (cls) env->DeleteLocalRef(cls);
 }
 
+// [v56] tenues de faction livrees dans l'APK (assets/skins/<id>/) : EMS / SAMU
+static const int kCwFactionSkins[] = {250, 275};
+static bool CwIsFactionSkin(int id) {
+    for (int s : kCwFactionSkins) if (s == id) return true;
+    return false;
+}
+
 bool SouthModelLoader::GetSkinDir(int modelId, char* out, size_t outSize) {
-    const char* gender = (modelId == 7 || modelId == 163) ? "male" : (modelId == 9 || modelId == 12) ? "female" : nullptr;
+    char skinKey[16];
+    snprintf(skinKey, sizeof(skinKey), "skin%d", modelId);
+    const char* gender = (modelId == 7 || modelId == 163) ? "male" : (modelId == 9 || modelId == 12) ? "female"
+                       : CwIsFactionSkin(modelId) ? skinKey : nullptr;
     if (!gender || !out) {
         return false;
     }
@@ -429,7 +439,7 @@ bool SouthModelLoader::IsLoaded(int modelId) {
 }
 
 bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
-    if (!(modelId == 7 || modelId == 9 || modelId == 12 || modelId == 163)) {
+    if (!(modelId == 7 || modelId == 9 || modelId == 12 || modelId == 163 || CwIsFactionSkin(modelId))) {
         err = "unsupported model " + std::to_string(modelId);
         return false;
     }
@@ -619,6 +629,26 @@ static void CwPreloadBodiesTick() {
             if (s_fail[k] <= 4) CwNativeLog("[clothes] corps %d : ECHEC %d : %s", id, s_fail[k], err.c_str());
         }
         return;   // un seul corps par passage (le remplacement prend un peu de temps)
+    }
+    // [v56] tenues de faction (EMS) : remplacees des que le jeu charge le modele.
+    static uint32_t s_start = 0;
+    static int s_ffail[8] = {0};
+    static uint32_t s_fretry[8] = {0};
+    static bool s_forced[8] = {false};
+    if (!s_start) s_start = now;
+    for (size_t k = 0; k < sizeof(kCwFactionSkins) / sizeof(kCwFactionSkins[0]) && k < 8; k++) {
+        const int id = kCwFactionSkins[k];
+        if (SouthModelLoader::IsLoaded(id)) continue;
+        if (s_ffail[k] >= 5 || now < s_fretry[k]) continue;
+        const bool inMem = CStreaming::GetInfo(id).IsLoaded();
+        // [v59] plus de chargement force (blocage possible pendant la connexion -> ecran noir) :
+        //       la tenue est remplacee seulement quand le jeu a deja charge le modele.
+        if (!inMem) continue;
+        s_forced[k] = true;
+        std::string err;
+        if (SouthModelLoader::LoadForModel(id, err)) { CwNativeLog("[skins] tenue %d installee : %s", id, err.c_str()); }
+        else { s_ffail[k]++; s_fretry[k] = now + 4000; CwNativeLog("[skins] tenue %d : ECHEC %d : %s", id, s_ffail[k], err.c_str()); }
+        return;
     }
 }
 

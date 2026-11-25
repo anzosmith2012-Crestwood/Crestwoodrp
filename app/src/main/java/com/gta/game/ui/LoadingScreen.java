@@ -62,6 +62,7 @@ public class LoadingScreen {
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
+                com.crestwood.ui.CwAssets.checkPage(view, url);   // [v60] page restee chiffree -> reconstruite en clair
                 // La data peut etre deja prete avant la fin du chargement de la page : on remet l'etat "connexion".
                 if (completed) evaluate("window.LoadingBridge&&LoadingBridge.connecting()");
             }
@@ -77,7 +78,7 @@ public class LoadingScreen {
         settings.setUseWideViewPort(true);
         settings.setMediaPlaybackRequiresUserGesture(false); // musique de l'écran de chargement
         loadingWebView.addJavascriptInterface(new LoadingBridge(), "AndroidLoading");
-        loadingWebView.loadUrl("file:///android_asset/loading/index.html");
+        com.crestwood.ui.CwAssets.load(loadingWebView, "file:///android_asset/loading/index.html");
 
         DataInstaller.setListener(new DataInstaller.Listener() {
             @Override public void onProgress(final int percent, final String phase, final long done, final long total) {
@@ -145,7 +146,7 @@ public class LoadingScreen {
         }
         if (mainLayout.getVisibility() == View.VISIBLE) return;
         mainLayout.setVisibility(View.VISIBLE);
-        if (loadingWebView != null) loadingWebView.loadUrl("file:///android_asset/loading/index.html");
+        if (loadingWebView != null) com.crestwood.ui.CwAssets.load(loadingWebView, "file:///android_asset/loading/index.html");
         if (completed && handler != null) {
             handler.postDelayed(() -> evaluate("window.LoadingBridge&&LoadingBridge.connecting()"), 600L);
             handler.postDelayed(this::hide, MAX_WAIT_MS);

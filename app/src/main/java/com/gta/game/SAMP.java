@@ -952,6 +952,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                         + " : " + (error != null ? error.getDescription() : "?"));
             }
             @Override public void onPageFinished(WebView view, String url) {
+                com.crestwood.ui.CwAssets.checkPage(view, url);   // [v60] page restee chiffree -> reconstruite en clair
                 Log.i(TAG, "[webview] page chargee : " + url);
                 if (view instanceof HudWebView && url != null && url.equals(((HudWebView) view).loadedUrl)) ((HudWebView) view).pageFinished = true;
                 // [v20] champs de saisie des panneaux (admin, banque, police...) : le clavier s'ouvre au toucher
@@ -4213,7 +4214,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 if (!t.equals("wear") && !t.equals("civil") && !t.equals("refresh") && !t.equals("gear")) return;   // [v24] gear = armurerie
                 JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
                 String arg = t.equals("gear") ? o.optString("arg", "").replaceAll("[^a-z]", "")
-                                              : o.optString("arg", "").replaceAll("[^01 ]", "").trim();
+                                              : o.optString("arg", "").replaceAll("[^0-9 ]", "").trim();   // [v56] index de tenue
                 if (arg.length() > 12) arg = arg.substring(0, 12);
                 sendHudCommand("/lockeract " + t + (arg.isEmpty() ? "" : " " + arg));
             } catch (Exception e) {
@@ -4670,7 +4671,47 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
     }
 
+    /**
+     * [v56] Tenues de faction (ex. EMS / SAMU : skins 250 et 275) livrees DANS l'APK : assets/skins/<id>/<id>.dff + .txd.
+     * Copiees dans le cache (recopiees apres chaque mise a jour de l'APK). Le code natif (SouthModelLoader)
+     * remplace le modele du jeu par celui-ci : jamais le skin GTA d'origine.
+     */
+    private synchronized String prepareSkinModel(String id) {
+        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-skins-v1/" + id);
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("mkdirs");
+            long stamp = 0;
+            try { stamp = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime; } catch (Throwable ignored) { }
+            java.io.File stampFile = new java.io.File(dir, "apk.stamp");
+            String want = String.valueOf(stamp), have = null;
+            try { have = new String(java.nio.file.Files.readAllBytes(stampFile.toPath()), "UTF-8").trim(); } catch (Throwable ignored) { }
+            boolean fresh = want.equals(have);
+            for (String ext : new String[]{"dff", "txd"}) {
+                String name = id + "." + ext;
+                java.io.File target = new java.io.File(dir, name);
+                if (fresh && target.isFile() && target.length() > 1024) continue;
+                java.io.File temp = new java.io.File(dir, name + ".tmp");
+                long copied = 0;
+                try (java.io.InputStream in = getAssets().open("skins/" + id + "/" + name);
+                     java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
+                    byte[] buf = new byte[65536]; int n;
+                    while ((n = in.read(buf)) != -1) { out.write(buf, 0, n); copied += n; }
+                    out.getFD().sync();
+                }
+                if (copied <= 1024) throw new java.io.IOException("asset vide : " + name);
+                if (target.exists()) target.delete();
+                if (!temp.renameTo(target)) throw new java.io.IOException("rename " + name);
+            }
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(stampFile)) { o.write(want.getBytes("UTF-8")); }
+            return dir.getAbsolutePath();
+        } catch (Throwable e) {
+            Log.e(TAG, "[skins] tenue " + id + " indisponible", e);
+            return null;
+        }
+    }
+
     public synchronized String prepareClothesModel(String gender) {
+        if (gender != null && gender.matches("skin\\d{1,4}")) return prepareSkinModel(gender.substring(4));   // [v56] tenues de faction
         if (!"male".equals(gender) && !"female".equals(gender)) return null;
         // [v32] Corps South TOUJOURS depuis l'APK (version testee avec le code natif). Avant, un ancien pack
         //       /storage/emulated/0/data/clothes/south passait en priorite : corps incompatible -> echec du
