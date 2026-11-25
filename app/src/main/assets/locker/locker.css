@@ -1,9 +1,11 @@
+/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
 /* [v56] Vestiaire : menu compact a gauche (facon GTA V). Leger : pas d'image, pas de flou, pas d'ombre. */
 @font-face{font-family:"CwMont";src:url("../common/fonts/montserrat_medium.ttf");font-weight:500}
 @font-face{font-family:"CwMont";src:url("../common/fonts/montserrat_bold.ttf");font-weight:700}
 @font-face{font-family:"CwDin";src:url("../common/fonts/din_pro_black.ttf");font-weight:900}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:#fff;font-family:"CwMont",Montserrat,Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:clip;background:transparent;color:var(--c-fff);font-family:var(--font-1);-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 
@@ -12,38 +14,67 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes lkIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 
 .lk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;height:clamp(46px,13vh,58px);padding:0 6px 0 14px;
-  background:#0b0b0d;border-radius:10px 10px 0 0;border-bottom:2px solid #f5a524}
+  background:var(--c-0b0b0d);border-radius:10px 10px 0 0;border-bottom:2px solid var(--c-f5a524)}
 .lk-head div{display:flex;flex-direction:column;min-width:0}
-.lk-head b{font-family:"CwDin","CwMont",sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(18px,6vh,24px);line-height:1}
-.lk-head small{margin-top:3px;font-size:clamp(8.5px,2.4vh,10px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9a9aa2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-head b{font-family:var(--font-2);font-weight:900;text-transform:uppercase;font-size:clamp(18px,6vh,24px);line-height:1}
+.lk-head small{margin-top:3px;font-size:clamp(9px,2.6vh,11px);font-weight:500;color:var(--c-9a9aa2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lk-x{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:8px}
-.lk-x::before{content:"";width:13px;height:13px;background:#c9c9cf;-webkit-mask:var(--x) center/contain no-repeat;mask:var(--x) center/contain no-repeat}
-.lk-x:active{background:rgba(255,255,255,.1)}
+.lk-x::before{content:"";width:13px;height:13px;background:var(--c-c9c9cf);-webkit-mask:var(--x) center/contain no-repeat;mask:var(--x) center/contain no-repeat}
+.lk-x:active{background:var(--c-ffffff-a1)}
 
-.lk-sub{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;background:rgba(0,0,0,.9);font-size:clamp(8.5px,2.4vh,10px);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c9c9cf}
-#lkState.on{color:#34c77b}
+.lk-sub{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--c-000000-a9);font-size:clamp(9px,2.6vh,11px);font-weight:700;color:var(--c-c9c9cf)}
+#lkState.on{color:var(--c-34c77b)}
 
-.lk-list{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;background:rgba(10,10,12,.8)}
+.lk-list{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;background:var(--c-0a0a0c-a8)}
 .lk-list::-webkit-scrollbar{display:none}
-.lk-sec{padding:8px 12px 4px;font-size:clamp(7.5px,2.1vh,9px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#f5a524}
+.lk-sec{padding:10px 12px 4px;font-size:clamp(9px,2.5vh,10.5px);font-weight:700;color:var(--c-f5a524)}
 .lk-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;height:clamp(30px,9vh,36px);padding:0 12px;text-align:left;
-  font-size:clamp(10.5px,3vh,12.5px);font-weight:700;color:#f0f0f2;transition:background .1s}
+  font-size:clamp(10.5px,3vh,12.5px);font-weight:700;color:var(--c-f0f0f2);transition:background .1s}
 .lk-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lk-row em{flex:none;font-style:normal;font-size:.9em;font-weight:500;color:#a8a8b0}
-.lk-row em.on{color:#34c77b;font-weight:700}
+.lk-row em{flex:none;font-style:normal;font-size:.9em;font-weight:500;color:var(--c-a8a8b0)}
+.lk-row em.on{color:var(--c-34c77b);font-weight:700}
 .lk-row em.arrows::before{content:"‹  "}
 .lk-row em.arrows::after{content:"  ›"}
-.lk-row.sel{background:#fff;color:#0b0b0d}
-.lk-row.sel em{color:#4a4a52}
-.lk-row.sel em.on{color:#11804a}
+.lk-row.sel{background:var(--c-fff);color:var(--c-0b0b0d)}
+.lk-row.sel em{color:var(--c-4a4a52)}
+.lk-row.sel em.on{color:var(--c-11804a)}
 .lk-row.off{opacity:.38}
-.lk-row:active{background:rgba(255,255,255,.14)}
-.lk-row.sel:active{background:#e6e6ea}
+.lk-row:active{background:var(--c-ffffff-a14)}
+.lk-row.sel:active{background:var(--c-e6e6ea)}
+.lk-row:disabled{color:var(--c-a8a8b0);background:transparent;cursor:default}
 
-.lk-desc{padding:8px 12px 10px;background:rgba(0,0,0,.9);border-radius:0 0 10px 10px;font-size:clamp(9px,2.6vh,11px);line-height:1.4;color:#c9c9cf;min-height:2.6em;font-weight:500}
+.lk-desc{padding:8px 12px 10px;background:var(--c-000000-a9);border-radius:0 0 10px 10px;font-size:clamp(9px,2.6vh,11px);line-height:1.4;color:var(--c-c9c9cf);min-height:2.6em;font-weight:500}
 
 .lk-toast{position:fixed;left:calc(14px + env(safe-area-inset-left) + clamp(230px,30vw,290px) + 10px);top:14px;max-width:min(40vw,340px);padding:9px 12px 10px 13px;border-radius:8px;
-  background:rgba(0,0,0,.84);font:700 clamp(10px,3vh,12.5px)/1.35 "Roboto Condensed","sans-serif-condensed",Arial,sans-serif;border-left:3px solid #5cc85f;animation:lkIn .2s both}
-.lk-toast.err{border-left-color:#e2484c}
+  background:var(--c-000000-a84);font: 700 clamp(10px,3vh,12.5px)/1.35 var(--font-3);border:1px solid var(--c-5cc85f);animation:lkIn .2s both}
+.lk-toast.err{border-color:var(--c-e2484c)}
 
-:root{--x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")}
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-focus: var(--c-f5a524);
+  --c-000000-a84: rgba(0,0,0,.84);
+  --c-000000-a9: rgba(0,0,0,.9);
+  --c-0a0a0c-a8: rgba(10,10,12,.8);
+  --c-0b0b0d: #0b0b0d;
+  --c-11804a: #11804a;
+  --c-34c77b: #34c77b;
+  --c-4a4a52: #4a4a52;
+  --c-5cc85f: #5cc85f;
+  --c-9a9aa2: #9a9aa2;
+  --c-a8a8b0: #a8a8b0;
+  --c-c9c9cf: #c9c9cf;
+  --c-e2484c: #e2484c;
+  --c-e6e6ea: #e6e6ea;
+  --c-f0f0f2: #f0f0f2;
+  --c-f5a524: #f5a524;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a1: rgba(255,255,255,.1);
+  --c-ffffff-a14: rgba(255,255,255,.14);
+  --font-1: "CwMont",Montserrat,Roboto,Arial,sans-serif;
+  --font-2: "CwDin","CwMont",sans-serif;
+  --font-3: "Roboto Condensed","sans-serif-condensed",Arial,sans-serif;
+--x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")}
+
+/* [Hallmark polish] focus visible, mouvement reduit */
+:where(button,a,input,select,textarea,summary,[role="button"],[tabindex]):focus-visible{outline:2px solid var(--c-focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

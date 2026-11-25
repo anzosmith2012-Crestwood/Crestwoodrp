@@ -1182,10 +1182,13 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             pendingLockerJson = null;
             view.evaluateJavascript("window.LockerApp && LockerApp.openFromNative(" + JSONObject.quote(lockerJson) + ")", null);
         }
-        String authJson = pendingAuthJson;
+        final String authJson = pendingAuthJson;
         if (authJson != null && url != null && url.endsWith("login/index.html")) {
             pendingAuthJson = null;
-            view.evaluateJavascript("window.DXAuth && DXAuth.openFromNative(" + JSONObject.quote(authJson) + ")", null);
+            // [v63] si la page n'est pas prete (ex. reconstruite juste apres), on garde le JSON pour le prochain chargement
+            view.evaluateJavascript("(window.DXAuth ? (DXAuth.openFromNative(" + JSONObject.quote(authJson) + "), 1) : 0)", v -> {
+                if (!"1".equals(v) && pendingAuthJson == null && authOpen) pendingAuthJson = authJson;
+            });
         }
         String json = pendingBankJson;
         if (json != null && url != null && url.endsWith("bank/index.html")) {
@@ -1226,17 +1229,17 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 return;
             }
             hudMainUrl = HUD_PAGE;
-            hudMain.loadUrl(HUD_PAGE);
+            com.crestwood.ui.CwAssets.load(hudMain, HUD_PAGE);
             return;
         }
         if (url.startsWith("about:")) {   // (avant : navigate(url) se rappelait lui-meme a l'infini)
-            if (hudPanel != null) { hudPanel.loadUrl(url); hudPanel.loadedUrl = null; hudPanel.setVisibility(View.GONE); }
+            if (hudPanel != null) { com.crestwood.ui.CwAssets.load(hudPanel, url); hudPanel.loadedUrl = null; hudPanel.setVisibility(View.GONE); }
             hudWebView = hudMain;
             hudMain.setVisibility(View.VISIBLE);
             stopBackdrop();
             return;
         }
-        if (hudPanel == null) { hudMainUrl = url; hudMain.loadUrl(url); return; }
+        if (hudPanel == null) { hudMainUrl = url; com.crestwood.ui.CwAssets.load(hudMain, url); return; }
         if (hudWebView == hudMain) {
             // les modes (plein ecran, telephone, camera) viennent d'etre regles sur la couche HUD : on les deplace
             hudPanel.copyModeFrom(hudMain);
@@ -1252,7 +1255,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         } else {
             hudPanel.loadedUrl = url;
             hudPanel.pageFinished = false;
-            hudPanel.loadUrl(url);
+            com.crestwood.ui.CwAssets.load(hudPanel, url);
         }
         hudMain.setVisibility(View.INVISIBLE);   // reste charge (pas de rechargement a la fermeture)
         if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
@@ -1337,7 +1340,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             if (hudPanel.getVisibility() == View.GONE && hudPanel.loadedUrl == null && hudWebView == hudMain) {
                 hudPanel.loadedUrl = "file:///android_asset/inventory/index.html";
                 hudPanel.pageFinished = false;
-                hudPanel.loadUrl(hudPanel.loadedUrl);
+                com.crestwood.ui.CwAssets.load(hudPanel, hudPanel.loadedUrl);
                 Log.i(TAG, "[webview] inventaire prechauffe");
             }
         }, 4000);

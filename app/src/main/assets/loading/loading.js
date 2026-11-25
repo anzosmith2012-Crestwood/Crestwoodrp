@@ -107,7 +107,7 @@
     });
   }
   function setBar(pct){
-    bar.style.width=pct+'%';
+    bar.style.clipPath='inset(0 '+(100-pct)+'% 0 0 round 999px)';
     percentEl.textContent=Math.round(pct)+' %';
     track.setAttribute('aria-valuenow',String(Math.round(pct)));
   }
@@ -180,10 +180,10 @@
     if(key==='download'&&smoothSpeed>0){
       dlSpeed.textContent=fmtBytes(smoothSpeed)+'/s';
       speedHist.push(smoothSpeed);if(speedHist.length>60)speedHist.shift();
-      dlEta.textContent=total>done?fmtTime((total-done)/smoothSpeed):'—';
+      dlEta.textContent=total>done?fmtTime((total-done)/smoothSpeed):'…';
     }else{
-      dlSpeed.textContent='—';
-      dlEta.textContent=key==='download'?'…':'—';
+      dlSpeed.textContent='…';
+      dlEta.textContent='…';
     }
     drawSpark();
   }

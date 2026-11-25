@@ -161,9 +161,9 @@
   const opt = (sel, v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
   const ascii = (v) => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z -]/g, "").trim();
   function fillDate(d, m, y) {
-    opt(d, "", "—"); for (let i = 1; i <= 31; i++) opt(d, i, i);
-    opt(m, "", "—"); MONTHS.forEach((x, i) => opt(m, i + 1, T(x)));
-    opt(y, "", "—"); for (let i = 2008; i >= 1940; i--) opt(y, i, i);
+    opt(d, "", "JJ"); for (let i = 1; i <= 31; i++) opt(d, i, i);
+    opt(m, "", "Mois"); MONTHS.forEach((x, i) => opt(m, i + 1, T(x)));
+    opt(y, "", "AAAA"); for (let i = 2008; i >= 1940; i--) opt(y, i, i);
   }
   function fillOrigin(o, other, wrap) {
     opt(o, "", T("Choisis"));
@@ -259,10 +259,10 @@
     const parts = String(d.name || playerName || "").split("_");
     $("lbFirst").textContent = parts[0] || "";
     $("lbLast").textContent = parts.slice(1).join(" ") || "";
-    $("lbBirth").textContent = d.birth || "—";
-    $("lbOrigin").textContent = d.origin || "—";
-    $("lbCash").textContent = d.cash != null && d.cash !== "" ? d.cash + " $" : "—";
-    $("lbBank").textContent = d.bank != null && d.bank !== "" ? d.bank + " $" : "—";
+    $("lbBirth").textContent = d.birth || "Non indiqué";
+    $("lbOrigin").textContent = d.origin || "Non indiqué";
+    $("lbCash").textContent = d.cash != null && d.cash !== "" ? d.cash + " $" : "Non indiqué";
+    $("lbBank").textContent = d.bank != null && d.bank !== "" ? d.bank + " $" : "Non indiqué";
     const a = googleAccount();
     $("lbMail").textContent = d.email || (a.email ? maskEmail(a.email) : T("Compte Google"));
   }

@@ -58,7 +58,7 @@
 
   function render() {
     $("lkFac").textContent = S.facName || "Faction";
-    $("lkRank").textContent = S.rankName || "—";
+    $("lkRank").textContent = S.rankName || "";
     const st = $("lkState");
     st.textContent = S.uniform ? "En service" : "Tenue civile";
     st.classList.toggle("on", !!S.uniform);

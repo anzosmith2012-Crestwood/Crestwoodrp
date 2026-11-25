@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="description" content="Arrivée en ville sur Crestwood Roleplay : connexion, personnage et point d’apparition.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Crestwood RP</title>
   <link rel="stylesheet" href="login.css">
@@ -30,7 +31,6 @@
 
   <!-- ===== CONNEXION GOOGLE ===== -->
   <section class="cw-screen cw-side" id="screen-google">
-    <p class="cw-kicker">Crestwood Roleplay</p>
     <h1 class="cw-title">Connexion</h1>
     <div class="cw-gline" id="gLine">
       <i class="g-logo" aria-hidden="true"></i>
@@ -46,7 +46,7 @@
     <div class="cw-bar cw-bar-top"></div>
     <div class="cw-bar cw-bar-bottom"></div>
     <div class="cw-film-black" id="filmBlack"></div>
-    <div class="cw-caption" id="filmCaption"><small id="filmSmall"></small><b id="filmBig"></b></div>
+    <div class="cw-caption" id="filmCaption"><small id="filmSmall"></small><h2 id="filmBig"></h2></div>
     <div class="cw-film-end" id="filmEnd"><img src="assets/images/cw-logo.png" alt=""><span>Ta vie commence maintenant.</span></div>
     <button class="cw-skip" type="button" id="filmSkip">Passer<i></i></button>
     <div class="cw-film-count" id="filmCount"></div>
@@ -54,7 +54,6 @@
 
   <!-- ===== CREATION DU PERSONNAGE ===== -->
   <section class="cw-screen cw-side cw-form-side" id="screen-create">
-    <p class="cw-kicker">Nouveau citoyen</p>
     <h1 class="cw-title">Ton personnage</h1>
     <button class="cw-suggest" type="button" id="suggestBox" hidden><span>Déjà joué avec <b id="suggestName"></b> ?</span><em>Le récupérer</em></button>
     <form id="createForm" autocomplete="off" novalidate>
@@ -81,26 +80,24 @@
       <label class="cw-in" id="cOtherWrap" hidden><span>Ton pays / ta région</span><input id="cOther" type="text" maxlength="22" autocomplete="off"></label>
       <p class="cw-reward" id="cPromoReward" hidden></p>
       <button class="cw-cta" type="submit"><span>Créer mon personnage</span><i></i></button>
-      <button class="cw-text" type="button" data-go="link">J'ai déjà un personnage à Crestwood</button>
+      <button class="cw-text" type="button" data-go="link">J’ai déjà un personnage à Crestwood</button>
     </form>
   </section>
 
   <!-- ===== ANCIEN PERSONNAGE ===== -->
   <section class="cw-screen cw-side cw-form-side" id="screen-link">
-    <p class="cw-kicker">Ancien joueur</p>
     <h1 class="cw-title">Récupérer mon personnage</h1>
     <p class="cw-lead">Une seule fois : ton ancien mot de passe relie ton personnage à ton compte Google. Ensuite, plus jamais de mot de passe.</p>
     <form id="linkForm" autocomplete="off" novalidate>
       <label class="cw-in"><span>Pseudo (Prénom_Nom)</span><input id="lName" type="text" maxlength="24" autocomplete="off" spellcheck="false"></label>
       <label class="cw-in"><span>Ancien mot de passe</span><input id="lPass" type="password" maxlength="80" autocomplete="off"></label>
       <button class="cw-cta" type="submit"><span>Relier à Google</span><i></i></button>
-      <button class="cw-text" type="button" data-go="create">‹ Créer un nouveau personnage</button>
+      <button class="cw-text" type="button" data-go="create">Créer un nouveau personnage</button>
     </form>
   </section>
 
   <!-- ===== IDENTITE (ancien compte sans identite) ===== -->
   <section class="cw-screen cw-side cw-form-side" id="screen-identity">
-    <p class="cw-kicker">Dernière étape</p>
     <h1 class="cw-title">Ton identité</h1>
     <form id="identityForm" autocomplete="off" novalidate>
       <div class="cw-seg" role="radiogroup" aria-label="Genre" id="idSeg">
@@ -120,13 +117,12 @@
 
   <!-- ===== SALON ===== -->
   <section class="cw-screen cw-side" id="screen-lobby">
-    <p class="cw-kicker">Citoyen de Crestwood</p>
     <h1 class="cw-name"><span id="lbFirst">Anzo</span><span id="lbLast">Smith</span></h1>
     <dl class="cw-facts">
-      <div><dt>Né le</dt><dd id="lbBirth">—</dd></div>
-      <div><dt>Origine</dt><dd id="lbOrigin">—</dd></div>
-      <div><dt>Liquide</dt><dd id="lbCash">—</dd></div>
-      <div><dt>Banque</dt><dd id="lbBank">—</dd></div>
+      <div><dt>Né le</dt><dd id="lbBirth">…</dd></div>
+      <div><dt>Origine</dt><dd id="lbOrigin">…</dd></div>
+      <div><dt>Liquide</dt><dd id="lbCash">…</dd></div>
+      <div><dt>Banque</dt><dd id="lbBank">…</dd></div>
     </dl>
     <button class="cw-cta cw-cta-big" type="button" id="lbEnter"><span>Entrer en ville</span><i></i></button>
     <p class="cw-account"><i class="g-logo" aria-hidden="true"></i><span id="lbMail">Compte Google</span></p>
@@ -136,7 +132,7 @@
   <section class="cw-screen cw-spawn" id="screen-spawn">
     <header class="cw-spawn-head">
       <button class="cw-back" type="button" id="spBack" aria-label="Retour"></button>
-      <div><p class="cw-kicker">Entrer en ville</p><h1 class="cw-title">Où veux-tu apparaître ?</h1></div>
+      <div><h1 class="cw-title">Où veux-tu apparaître ?</h1></div>
     </header>
     <div class="cw-place" id="spPlace"><small id="spTag"></small><b id="spName"></b><span id="spDesc"></span></div>
     <div class="cw-strip" id="spStrip"></div>

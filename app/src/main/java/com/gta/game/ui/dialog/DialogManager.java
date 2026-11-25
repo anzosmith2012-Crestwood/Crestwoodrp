@@ -230,7 +230,7 @@ public class DialogManager {
         activity.addContentView(web, lp);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) web.setZ(50);
         web.setVisibility(View.GONE);
-        web.loadUrl(DIALOG_PAGE);
+        com.crestwood.ui.CwAssets.load(web, DIALOG_PAGE);
         mWeb = web;
     }
 

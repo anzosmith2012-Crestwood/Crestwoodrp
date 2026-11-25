@@ -2,9 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="description" content="Chargement et installation des données de Crestwood Roleplay.">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#050506">
-  <title>Crestwood Roleplay — Chargement</title>
+  <title>Chargement de Crestwood Roleplay</title>
+  <script>document.documentElement.classList.add('js')</script>
   <link rel="stylesheet" href="loading.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
   <link rel="stylesheet" href="v21.css">
@@ -32,13 +34,13 @@
     <!-- astuce RP tournante -->
     <aside class="tip" id="tip" aria-live="off">
       <span class="tip-tag">Astuce</span>
-      <p id="tipText">Utilise /me et /do pour décrire tes actions : c'est la base du roleplay.</p>
+      <p id="tipText">Utilise /me et /do pour décrire tes actions : c’est la base du roleplay.</p>
     </aside>
 
     <section id="card" class="card" data-state="idle" aria-label="Chargement de Crestwood Roleplay">
       <div class="head">
-        <p id="stage" class="chip">Préparation</p>
         <h1 id="title">Préparation du jeu</h1>
+        <p id="stage" class="chip">Préparation</p>
         <p id="message" class="message">Connexion au serveur de mise à jour…</p>
       </div>
 
@@ -59,8 +61,8 @@
       <!-- [v20] tableau de telechargement : quantite, vitesse (courbe), temps restant -->
       <div class="dl" id="dl" hidden>
         <div class="dl-cell"><small>Téléchargé</small><b id="dlDone">0 Mo</b><em id="dlTotal">&nbsp;</em></div>
-        <div class="dl-cell"><small>Vitesse</small><b id="dlSpeed">—</b><canvas id="dlSpark" width="240" height="44" aria-hidden="true"></canvas></div>
-        <div class="dl-cell"><small>Temps restant</small><b id="dlEta">—</b><em>Pack de données du jeu</em></div>
+        <div class="dl-cell"><small>Vitesse</small><b id="dlSpeed">…</b><canvas id="dlSpark" width="240" height="44" aria-hidden="true"></canvas></div>
+        <div class="dl-cell"><small>Temps restant</small><b id="dlEta">…</b><em>Pack de données du jeu</em></div>
       </div>
 
       <div class="foot">
