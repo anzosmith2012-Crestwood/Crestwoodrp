@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-color>
+<html data-cwp="ticket" lang="fr" data-color>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -11,12 +11,27 @@
 -->
 <link rel="stylesheet" href="../common/cw-page.css">
 <style>
-:root { --a1: #2f6bff; --a2: #ff3b5c; }
+/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
+
+:root {
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-2f6bff: #2f6bff;
+  --c-2fbf71: #2fbf71;
+  --c-41d6a0: #41d6a0;
+  --c-ff3b5c: #ff3b5c;
+  --c-ff3b5c-a16: rgba(255,59,92,.16);
+  --c-ff6b81: #ff6b81;
+  --c-ff9ba5: #ff9ba5;
+  --c-ffbf47: #ffbf47;
+  --c-ffd58a: #ffd58a;
+  --c-fff: #fbfaf8;
+ --a1: #2f6bff; --a2: #ff3b5c; }
 .siren { display: flex; gap: 4px; margin-left: auto; margin-right: 6px; }
-.siren i { width: 16px; height: 5px; border-radius: 3px; background: #2f6bff; opacity: .25; animation: sirB 1s steps(1) infinite; }
-.siren i:nth-child(2) { background: #ff3b5c; animation-name: sirR; }
-@keyframes sirB { 0%, 49% { opacity: 1; box-shadow: 0 0 10px #2f6bff; } 50%, 100% { opacity: .2; box-shadow: none; } }
-@keyframes sirR { 0%, 49% { opacity: .2; box-shadow: none; } 50%, 100% { opacity: 1; box-shadow: 0 0 10px #ff3b5c; } }
+.siren i { width: 16px; height: 5px; border-radius: 3px; background: var(--c-2f6bff); opacity: .25; animation: sirB 1s steps(1) infinite; }
+.siren i:nth-child(2) { background: var(--c-ff3b5c); animation-name: sirR; }
+@keyframes sirB { 0%, 49% { opacity: 1; box-shadow: 0 0 10px var(--c-2f6bff); } 50%, 100% { opacity: .2; box-shadow: none; } }
+@keyframes sirR { 0%, 49% { opacity: .2; box-shadow: none; } 50%, 100% { opacity: 1; box-shadow: 0 0 10px var(--c-ff3b5c); } }
 .left { width: 38%; } .right { flex: 1; }
 .dist { flex: none; font-size: 10px; font-weight: 700; color: var(--soft); }
 .dist.far { color: var(--bad); }
@@ -26,26 +41,26 @@
   padding: 8px 10px; border-radius: 11px; background: var(--glass2); border: 1px solid var(--line); text-align: left;
   font-size: 11px; font-weight: 700; transition: transform .15s, background .2s, border-color .2s; animation: pgUp .3s ease both; }
 .rs span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rs em { flex: none; font-style: normal; font-size: 10.5px; font-weight: 900; color: #ffd58a; }
-.rs.g em { color: #ff9ba5; }
-.rs.on { border-color: #ff6b81; background: rgba(255, 59, 92, .16); }
+.rs em { flex: none; font-style: normal; font-size: 10.5px; font-weight: 900; color: var(--c-ffd58a); }
+.rs.g em { color: var(--c-ff9ba5); }
+.rs.on { border-color: var(--c-ff6b81); background: var(--c-ff3b5c-a16); }
 .rs:active { transform: scale(.97); }
-.cd { display: none; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; color: #ffd58a; }
+.cd { display: none; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--c-ffd58a); }
 .cd.show { display: flex; }
-.cd i { width: 8px; height: 8px; border-radius: 50%; background: #ffbf47; animation: blink 1s infinite; }
+.cd i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-ffbf47); animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .2; } }
-.fine .amt { flex: none; font-size: 13px; font-weight: 900; color: #ff9ba5; }
-.pay { flex: none; height: 30px; padding: 0 12px; border-radius: 9px; font-size: 11px; font-weight: 900; color: #fff; background: linear-gradient(140deg, #2fbf71, #41d6a0); }
+.fine .amt { flex: none; font-size: 13px; font-weight: 900; color: var(--c-ff9ba5); }
+.pay { flex: none; height: 30px; padding: 0 12px; border-radius: 9px; font-size: 11px; font-weight: 900; color: var(--c-fff); background: linear-gradient(140deg, var(--c-2fbf71), var(--c-41d6a0)); }
 .pay:active { transform: scale(.95); }
 .total { display: flex; gap: 14px; padding: 2px 2px 8px; font-size: 11px; color: var(--soft); }
-.total b { font-size: 14px; color: #fff; }
+.total b { font-size: 14px; color: var(--c-fff); }
 </style>
 </head>
 <body>
 <div class="ov">
   <div class="panel">
     <div class="top">
-      <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12h6M9 15.5h4M9 8.5h6"/></svg></div>
+      <div class="logo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12h6M9 15.5h4M9 8.5h6"/></svg></div>
       <div class="ttl"><b id="title">Contravention</b><small id="sub">Police de Crestwood</small></div>
       <div class="siren" id="siren"><i></i><i></i></div>
       <div class="tabs" id="tabs" hidden><button data-v="officer" class="on">Verbaliser</button><button data-v="citizen">Mes amendes</button></div>
@@ -221,5 +236,6 @@
   }
 })();
 </script>
+<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

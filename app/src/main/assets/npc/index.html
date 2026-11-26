@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-th="grey" data-flat data-sg data-rp="npc">
 <head>
+<script>document.documentElement.classList.add('js');document.documentElement.setAttribute('data-js','')</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Dialogue PNJ</title>
@@ -13,51 +14,69 @@
   Page -> serveur : SampNpc.choose(id) -> /npcact <id>   ;   SampNpc.close() -> /npcact close
 -->
 <style>
+/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
+/* Hallmark · waive 2b · gradient text on html[data-th] .title h1 · dégradé sur le titre, signature de la charte Crestwood pour « npc » */
+
 :root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a062: rgba(0,0,0,0.62);
+  --c-000000-a0624: rgba(0,0,0,0.624);
+  --c-000000-a22: rgba(0,0,0,.22);
+  --c-000000-a4: rgba(0,0,0,.4);
+  --c-000000-a55: rgba(0,0,0,.55);
+  --c-2a2c34-a062: rgba(42,44,52,0.62);
+  --c-363841-a062: rgba(54,56,65,0.62);
+  --c-666666: #666666;
+  --c-8b8b8b-a014: rgba(139,139,139,0.14);
+  --c-8b8b8b-a025: rgba(139,139,139,0.25);
+  --c-8b8b8b-a035: rgba(139,139,139,0.35);
+  --c-ffffff-a08: rgba(255,255,255,.08);
+
   --panel:#2a2c34; --panel2:#363841; --card:#474953; --line:rgba(255,255,255,.08);
   --text:#f4f5f8; --soft:#c9ccd6; --muted:#9a9eab; --blue:#8b8b8b; --red:#ff5a6a;
   --font:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:var(--font);color:var(--text);-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:clip;background:transparent;font-family:var(--font);color:var(--text);-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* bandes cinema */
-.bar{position:fixed;left:0;right:0;height:9vh;background:rgba(0,0,0,0.62);z-index:1;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
+.bar{position:fixed;left:0;right:0;height:9vh;background:var(--c-000000-a062);z-index:1;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
 .bar.top{top:0;transform:translateY(-100%)}
 .bar.bot{bottom:0;transform:translateY(100%)}
 body.on .bar{transform:none}
 
 /* bulle de dialogue */
-.box{position:fixed;left:50%;bottom:calc(9vh + 2.4vh);z-index:2;width:min(92vw,860px);
-  transform:translate(-50%,30px);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.1),opacity .25s;
+:where([data-js]) .box{position:fixed;left:50%;bottom:calc(9vh + 2.4vh);z-index:2;width:min(92vw,860px);
+  transform:translate(-50%,30px);opacity:0;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .25s;
   display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(10px,2vw,18px);align-items:start;
   padding:clamp(12px,2.6vh,20px) clamp(14px,2.4vw,22px);border-radius:4px;
-  background:linear-gradient(180deg,rgba(54,56,65,0.62),rgba(42,44,52,0.62));border:1px solid var(--line);
-  box-shadow:0 22px 60px rgba(0,0,0,.55)}
+  background:linear-gradient(180deg,var(--c-363841-a062),var(--c-2a2c34-a062));border:1px solid var(--line);
+  box-shadow:0 22px 60px var(--c-000000-a55)}
 body.on .box{transform:translate(-50%,0);opacity:1}
 
 .avatar{width:clamp(46px,11vh,68px);height:clamp(46px,11vh,68px);border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 30%,#666666,rgba(0,0,0,0.624) 72%);box-shadow:0 0 0 3px rgba(139,139,139,0.25),0 8px 22px rgba(0,0,0,.4)}
+  background:radial-gradient(circle at 50% 30%,var(--c-666666),var(--c-000000-a0624) 72%);box-shadow:0 0 0 3px var(--c-8b8b8b-a025),0 8px 22px var(--c-000000-a4)}
 .avatar svg{width:56%;height:56%}
 
 .who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .name{font-size:clamp(15px,3.4vh,20px);font-weight:800;letter-spacing:.02em}
-.role{font-size:clamp(10px,2.2vh,12px);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);
-  padding:3px 9px;border-radius:3px;background:rgba(139,139,139,0.14)}
+.role{font-size:clamp(10px,2.2vh,12px);font-weight:700;color:var(--blue);
+  padding:3px 9px;border-radius:3px;background:var(--c-8b8b8b-a014)}
 .text{margin-top:6px;min-height:2.8em;font-size:clamp(12px,2.9vh,16px);line-height:1.45;color:var(--soft)}
 .text .cur{display:inline-block;width:.5em;animation:blink 1s steps(1) infinite;color:var(--blue)}
 @keyframes blink{50%{opacity:0}}
 
 .choices{grid-column:1 / -1;display:flex;gap:clamp(8px,1.4vw,12px);margin-top:clamp(4px,1vh,8px)}
-.choice{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:clamp(42px,9vh,54px);padding:0 16px;
+:where([data-js]) .choice{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:clamp(42px,9vh,54px);padding:0 16px;
   border-radius:4px;background:var(--card);font-weight:800;font-size:clamp(12px,2.8vh,15px);letter-spacing:.04em;
   transition:transform .12s,background .15s;opacity:0;transform:translateY(8px)}
 .choice.show{opacity:1;transform:none;transition:opacity .25s,transform .25s}
 .choice:active{transform:scale(.97)}
-.choice.primary{background:var(--blue);box-shadow:0 8px 20px rgba(139,139,139,0.35)}
-.choice.cancel{background:rgba(255,255,255,.08);color:var(--soft)}
-.choice .sub{font-size:.82em;font-weight:700;padding:3px 9px;border-radius:3px;background:rgba(0,0,0,.22)}
+.choice.primary{background:var(--blue);box-shadow:0 8px 20px var(--c-8b8b8b-a035)}
+.choice.cancel{background:var(--c-ffffff-a08);color:var(--soft)}
+.choice .sub{font-size:.82em;font-weight:700;padding:3px 9px;border-radius:3px;background:var(--c-000000-a22)}
 .choice svg{width:1.3em;height:1.3em;flex:none}
 </style>
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
@@ -71,7 +90,7 @@ body.on .box{transform:translate(-50%,0);opacity:1}
 
   <div class="box" id="box">
     <div class="avatar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
     </div>
     <div>
       <div class="who"><span class="name" id="name"></span><span class="role" id="role"></span></div>
@@ -157,5 +176,6 @@ body.on .box{transform:translate(-50%,0);opacity:1}
   }
 })();
 </script>
+<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

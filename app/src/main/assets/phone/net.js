@@ -252,7 +252,7 @@
       </div>
       ${connected ? `<div style="margin:0 26px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-size:12.5px;line-height:1.4;text-align:center;color:#d1d1d6">💬 Écris dans le chat du jeu : ton correspondant reçoit tes messages.<br><span style="color:#8e8e93">Les joueurs proches t'entendent parler.</span></div>` : ""}
       <div style="margin-top:auto;margin-bottom:46px;display:flex;justify-content:center">
-        <div style="text-align:center"><div class="callActionBtn hangupBtn" onclick="phoneEndCall()">📵</div><div class="callActionLbl">Raccrocher</div></div>
+        <div style="text-align:center"><div class="callActionBtn hangupBtn" onclick="phoneEndCall()">${window.CWI?CWI('hangup'):''}</div><div class="callActionLbl">Raccrocher</div></div>
       </div>
     </div>`;
   };

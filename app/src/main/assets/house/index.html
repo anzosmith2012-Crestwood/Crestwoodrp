@@ -10,7 +10,23 @@
   Page -> serveur : SampHouse.action(type, {"arg":"..."}) -> /houseact <type> <arg>    (liste blanche cote Java)
 -->
 <link rel="stylesheet" href="crestwood-ui.css">
-<style>
+<style>:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-858585-a012: rgba(133,133,133,0.12);
+  --c-858585-a018: rgba(133,133,133,0.18);
+  --c-858585-a025: rgba(133,133,133,0.25);
+  --c-858585-a045: rgba(133,133,133,0.45);
+  --c-a3a3a3-a015: rgba(163,163,163,0.15);
+  --c-f5c451-a01: rgba(245,196,81,0.1);
+  --c-f5c451-a035: rgba(245,196,81,0.35);
+  --c-ffffff-a002: rgba(255,255,255,0.02);
+  --c-ffffff-a003: rgba(255,255,255,0.03);
+  --c-ffffff-a004: rgba(255,255,255,0.04);
+  --c-ffffff-a006: rgba(255,255,255,0.06);
+  --c-ffffff-a007: rgba(255,255,255,0.07);
+  --c-ffffff-a008: rgba(255,255,255,0.08);
+}
+
   .view { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1.4vw; }
   .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; padding: 2vh 1.4vw; text-align: center; overflow: hidden; }
   .hero::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 22%, transparent), transparent 62%); pointer-events: none; }
@@ -22,26 +38,26 @@
   .hero .chips { position: relative; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .side { display: flex; flex-direction: column; gap: 1.2vh; padding: 1.8vh 1.4vw; }
   .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .fact { padding: 1vh 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); }
-  .fact small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .fact { padding: 1vh 10px; border-radius: 4px; background: var(--c-ffffff-a004); border: 1px solid var(--c-ffffff-a006); }
+  .fact small { display: block; font-size: 9.5px; font-weight: 800; color: var(--muted); }
   .fact b { display: block; margin-top: 3px; font-size: clamp(13px, 3vh, 16px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .safe { display: flex; flex-direction: column; gap: 8px; padding: 1.2vh 12px; border-radius: 4px; border: 1px solid rgba(245, 196, 81, 0.35); background: linear-gradient(90deg, rgba(245, 196, 81, 0.1), rgba(255, 255, 255, 0.02)); }
+  .safe { display: flex; flex-direction: column; gap: 8px; padding: 1.2vh 12px; border-radius: 4px; border: 1px solid var(--c-f5c451-a035); background: linear-gradient(90deg, var(--c-f5c451-a01), var(--c-ffffff-a002)); }
   .safe .row { display: flex; gap: 8px; align-items: center; }
   .safe h3 { font-size: 11px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); display: flex; justify-content: space-between; }
   .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
   .list { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; align-content: start; padding: 1.6vh 1.2vw; }
-  .card { display: flex; align-items: center; gap: 10px; padding: 1.2vh 12px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); }
-  .card.mine { border-color: rgba(133,133,133,0.45); background: linear-gradient(90deg, rgba(133,133,133,0.12), rgba(255, 255, 255, 0.03)); }
-  .card .ic { flex: none; width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; background: rgba(163,163,163,0.15); }
-  .card.mine .ic { background: rgba(133,133,133,0.18); }
+  .card { display: flex; align-items: center; gap: 10px; padding: 1.2vh 12px; border-radius: 4px; background: var(--c-ffffff-a004); border: 1px solid var(--c-ffffff-a007); }
+  .card.mine { border-color: var(--c-858585-a045); background: linear-gradient(90deg, var(--c-858585-a012), var(--c-ffffff-a003)); }
+  .card .ic { flex: none; width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; background: var(--c-a3a3a3-a015); }
+  .card.mine .ic { background: var(--c-858585-a018); }
   .card .ic svg { width: 22px; height: 22px; fill: var(--text); }
   .card .t { flex: 1; min-width: 0; }
   .card .t b { display: block; font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .t small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
-  .mini { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); }
+  .mini { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--c-ffffff-a008); border: 1px solid var(--line); }
   .mini svg { width: 16px; height: 16px; fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .mini:active { transform: scale(0.9); background: rgba(133,133,133,0.25); }
+  .mini:active { transform: scale(0.9); background: var(--c-858585-a025); }
   .wrap-list { display: flex; flex-direction: column; }
   .wrap-list .ph { padding: 1.6vh 1.2vw 0; }
   /* [v15] encheres */
@@ -82,13 +98,14 @@
       <h2 id="mTitle"></h2>
       <p id="mText"></p>
       <div class="row">
-        <button class="chip-btn ghost" type="button" id="mNo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span>Annuler</button>
-        <button class="chip-btn" type="button" id="mYes"><span class="ico"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>Confirmer</button>
+        <button class="chip-btn ghost" type="button" id="mNo"><span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span>Annuler</button>
+        <button class="chip-btn" type="button" id="mYes"><span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>Confirmer</button>
       </div>
     </div>
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 </main>
 <script src="house.js"></script>
+<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

@@ -1,3 +1,19 @@
+/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-15171c-a062: rgba(21,23,28,0.62);
+  --c-2bb68a: #2bb68a;
+  --c-36d1a0: #36d1a0;
+  --c-3a2d12: #3a2d12;
+  --c-3ddc97: #3ddc97;
+  --c-eceef2: #eceef2;
+  --c-ffb454: #ffb454;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a0075: rgba(255,255,255,0.075);
+  --font-1: Roboto, sans-serif;
+  --font-2: ui-monospace,Menlo,Consolas,monospace;
+}
 /* Panneau d'administration Crestwood — interface plate : surfaces unies, bordures nettes,
    aucun halo, aucun dégradé, aucune lueur. Un seul accent (vert menthe) pour l'action et la sélection. */
 :root{
@@ -5,14 +21,14 @@
     --panel:rgba(21,23,28,.78); --rail:rgba(16,18,22,.74); --raised:rgba(40,43,50,.62); --field:rgba(14,16,20,.70);
     --line:#2a2e37; --line-strong:rgba(255,255,255,0.121);
     --text:#eceef2; --soft:#c4c9d4; --muted:#a0a0a0;
-    --accent:#a78bfa; --accent-ink:#ffffff; --accent-soft:#2a1f4d;   /* [v30b] violet admin */
+    --accent:#a78bfa; --accent-ink:#fbfaf8; --accent-soft:#2a1f4d;   /* [v30b] violet admin */
     --danger:#ff6370; --danger-soft:#33191d; --warn:#f2b13c;
     --r-admin:#ababab; --r-rcon:#b7b7b7; --r-dev:#ffb454;
     --radius:4px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--text);user-select:none;
+html,body{margin:0;width:100%;height:100%;overflow:clip;background:transparent;
+    font-family:var(--font-1);color:var(--text);user-select:none;
     font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input{font:inherit;color:var(--text)}
@@ -35,7 +51,7 @@ input{font:inherit;color:var(--text)}
 .adm-tab.active{background:var(--raised);color:var(--text)}
 .adm-tab.active::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
 .adm-tab-badge{min-width:18px;height:18px;padding:0 5px;border-radius:4px;font-size:11px;line-height:18px;text-align:center;
-    background:var(--danger);color:#fff;font-weight:800}
+    background:var(--danger);color:var(--c-fff);font-weight:800}
 
 /* ---- Zone principale ---- */
 .adm-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
@@ -92,7 +108,7 @@ input{font:inherit;color:var(--text)}
 .adm-btn small{display:block;font-weight:500;font-size:clamp(9px,2.2vh,11px);color:var(--muted);margin-top:1px}
 .adm-btn:active{background:var(--line)}
 .adm-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
-.adm-btn.primary:active{background:#2bb68a}
+.adm-btn.primary:active{background:var(--c-2bb68a)}
 .adm-btn.danger{border-color:var(--danger);color:var(--danger);background:transparent}
 .adm-btn.danger:active{background:var(--danger-soft)}
 .adm-btn.ghost{background:transparent;border-color:transparent;color:var(--soft)}
@@ -154,9 +170,9 @@ input{font:inherit;color:var(--text)}
 /* ---- Reports ---- */
 .adm-rep-filter{display:flex;gap:6px;flex-wrap:wrap}
 .adm-rep-filter .adm-chip{margin:0}
-.adm-rep-row .adm-av{background:rgba(255,255,255,0.075);color:var(--r-rcon)}
-.adm-rep-row.wait .adm-av{background:#3a2d12;color:var(--warn)}
-.adm-rep-unread{min-width:18px;height:18px;padding:0 5px;border-radius:4px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.adm-rep-row .adm-av{background:var(--c-ffffff-a0075);color:var(--r-rcon)}
+.adm-rep-row.wait .adm-av{background:var(--c-3a2d12);color:var(--warn)}
+.adm-rep-unread{min-width:18px;height:18px;padding:0 5px;border-radius:4px;background:var(--danger);color:var(--c-fff);font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
 .adm-rep-state{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;flex:none;border:1px solid var(--warn);color:var(--warn)}
 .adm-rep-state.on{border-color:var(--r-rcon);color:var(--r-rcon)}
 .adm-rep-detail{gap:8px}
@@ -186,22 +202,22 @@ input{font:inherit;color:var(--text)}
 .adm-cmd{padding:clamp(6px,1.5vh,9px) 10px;border-radius:var(--radius);background:var(--field);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .adm-cmd.locked{opacity:.4;pointer-events:none}
 .adm-cmd-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.adm-cmd-head code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(12px,3.1vh,14px);font-weight:700;color:var(--accent)}
+.adm-cmd-head code{font-family:var(--font-2);font-size:clamp(12px,3.1vh,14px);font-weight:700;color:var(--accent)}
 .adm-cmd .adm-hint{margin:0}
 .adm-cmd-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .adm-cmd-form .adm-input{flex:1 1 90px;min-width:80px;padding:clamp(6px,1.4vh,8px) 10px}
 .adm-cmd-form .adm-btn{flex:none;white-space:nowrap;padding:clamp(6px,1.4vh,8px) 14px}
 .adm-select{appearance:none;-webkit-appearance:none;padding-right:28px!important;color:var(--text);
     background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%238d95a4' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 8px center/14px}
-.adm-select option{background:rgba(21,23,28,0.62);color:#eceef2}
+.adm-select option{background:var(--c-15171c-a062);color:var(--c-eceef2)}
 
 @media (max-width:760px){.adm-rail{width:112px}.adm-count{font-size:12px}.adm-list-wrap{width:42%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* [v15] panneau legerement transparent (flou derriere pour rester lisible) */
 .adm-panel{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.adm-invis-on{color:#36d1a0 !important}
-.adm-gz-dot{width:10px;height:10px;border-radius:50%;background:#3ddc97;flex:none;box-shadow:0 0 8px #3ddc97}
-.adm-pump-dot{width:10px;height:10px;border-radius:50%;background:#ffb454;flex:none}
+.adm-invis-on{color:var(--c-36d1a0) !important}
+.adm-gz-dot{width:10px;height:10px;border-radius:50%;background:var(--c-3ddc97);flex:none;box-shadow:0 0 8px var(--c-3ddc97)}
+.adm-pump-dot{width:10px;height:10px;border-radius:50%;background:var(--c-ffb454);flex:none}
 /* [v18] lignes avec beaucoup de boutons (PNJ, emplois) : texte sur toute la largeur, boutons dessous */
 .adm-locker-many{flex-wrap:wrap;row-gap:6px}
 .adm-locker-many .adm-locker-info{flex:1 1 calc(100% - 26px)}

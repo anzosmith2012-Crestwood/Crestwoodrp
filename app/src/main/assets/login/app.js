@@ -20,6 +20,7 @@
   let busyTimer = 0;
   let playerName = "";
   let googlePort = 7790;
+  let googleUrl = "";   // [v67] worker Cloudflare (envoye par le serveur, champ gu)
 
   // ---------------------------------------------------------------- notifications
   const stack = $("notificationContainer");
@@ -102,7 +103,7 @@
     googleUi("run", a.email ? T("Connexion à ton compte Google…") : T("Choisis ton compte Google…"));
     clearTimeout(googleTimer);
     googleTimer = setTimeout(() => { googleRunning = false; googleUi("error", T("Pas de réponse. Réessaie.")); }, 40000);
-    try { window.SampAuth.google(JSON.stringify({ name: playerName, port: googlePort, promo: "", choose: choose ? 1 : 0 })); }
+    try { window.SampAuth.google(JSON.stringify({ name: playerName, port: googlePort, gu: googleUrl, promo: "", choose: choose ? 1 : 0 })); }
     catch (e) { googleRunning = false; googleUi("error", T("Connexion Google impossible.")); }
   }
   gButton.addEventListener("click", () => googleStart(true));
@@ -238,6 +239,31 @@
     emit("link", { username: user, password: pass });
   });
 
+  // [v68] connexion / creation par mot de passe
+  let pwAllowed = false;
+  $("pwLoginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = $("pwUser"), p = $("pwPass");
+    const user = n.value.trim(), pass = p.value;
+    if (!/^[A-Za-z0-9_\[\]\.]{3,24}$/.test(user)) return bad(n, "Nom RP invalide (ex. Jean_Kouame).");
+    if (!pass || /\s/.test(pass)) return bad(p, "Entre ton mot de passe.");
+    setBusy(true);
+    emit("login", { username: user, password: pass });
+  });
+  $("pwRegForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = $("rFirst"), l = $("rLast"), m = $("rMail"), p = $("rPass"), pr = $("rPromo");
+    const first = namePart(f.value), last = namePart(l.value);
+    if (first.length < 2 || first.length > 12) return bad(f, "Prénom : 2 à 12 lettres.");
+    if (last.length < 2 || last.length > 12) return bad(l, "Nom : 2 à 12 lettres.");
+    const mail = m.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return bad(m, "E-mail invalide.");
+    const pass = p.value;
+    if (pass.length < 4 || /[\s\/\\]/.test(pass)) return bad(p, "4 caractères minimum, sans espace.");
+    setBusy(true);
+    emit("register", { username: first + "_" + last, email: mail, password: pass, promo: cleanPromo(pr.value) });
+  });
+
   // identite (ancien compte)
   const iSeg = $("idSeg");
   let iGender = -1;
@@ -344,6 +370,8 @@
     if (d.name && /^[A-Za-z0-9_\[\]\.$@=()]{3,24}$/.test(String(d.name))) playerName = String(d.name);
     const gp = Number(d.gp);
     if (gp > 0 && gp < 65536) googlePort = gp;
+    if (typeof d.gu === "string") googleUrl = d.gu;
+    if (d.pw !== undefined) { pwAllowed = Number(d.pw) === 1; $("gPw").hidden = !pwAllowed; }
     const s = String(d.screen || "google");
     if (s === "intro") { show("intro"); filmStep_(Number(d.step) || 0, Number(d.n) || 5); return; }
     if (s === "create") {
@@ -368,6 +396,12 @@
     }
     if (s === "identity") { show("identity"); return; }
     if (s === "link") { show("link"); return; }
+    if (s === "login" || s === "register") {
+      $("pwGoogle").hidden = s !== "login" || Number(d.pw) !== 1 || !d.gu;
+      if (/^[A-Z][a-z]+_[A-Z][a-z]+$/.test(playerName) && !$("pwUser").value) $("pwUser").value = playerName;
+      show(s);
+      return;
+    }
     show("google");
     googleStart(false);
   }

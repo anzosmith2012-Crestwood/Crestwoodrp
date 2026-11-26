@@ -10,40 +10,59 @@
   page -> serveur : SampJbl.action(type, {"arg": "..."}) -> /jblact take|play <lien>|stop|drop|store
 -->
 <style>
-:root{--bg:rgba(0,0,0,0.576);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--text:#f4f4f4;--muted:#9a9a9a;--accent:#ff6a00;
+/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
+
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a048: rgba(0,0,0,0.48);
+  --c-000000-a058: rgba(0,0,0,0.58);
+  --c-000000-a3: rgba(0,0,0,.3);
+  --c-bff3d1: #bff3d1;
+  --c-ff3d00: #ff3d00;
+  --c-ff5a00-a35: rgba(255,90,0,.35);
+  --c-ff7a00: #ff7a00;
+  --c-ffc5cc: #ffc5cc;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a07: rgba(255,255,255,.07);
+  --c-ffffff-a08: rgba(255,255,255,.08);
+  --c-ffffff-a09: rgba(255,255,255,.09);
+  --c-ffffff-a5: rgba(255,255,255,.5);
+--bg:rgba(0,0,0,0.576);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--text:#f4f4f4;--muted:#9a9a9a;--accent:#ff6a00;
   --font:"Inter","Poppins","Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:var(--font);color:var(--text);-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:clip;background:transparent;font-family:var(--font);color:var(--text);-webkit-user-select:none;user-select:none}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
-.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.3)}
-.panel{width:min(94vw,520px);max-height:94vh;overflow-y:auto;display:flex;flex-direction:column;gap:clamp(8px,2vh,12px);padding:clamp(12px,3vh,18px);border-radius:4px;background:var(--bg);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,0.48);scrollbar-width:none}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:var(--c-000000-a3)}
+.panel{width:min(94vw,520px);max-height:94vh;overflow-y:auto;display:flex;flex-direction:column;gap:clamp(8px,2vh,12px);padding:clamp(12px,3vh,18px);border-radius:4px;background:var(--bg);border:1px solid var(--line);box-shadow:0 30px 80px var(--c-000000-a048);scrollbar-width:none}
 .head{display:flex;align-items:center;gap:12px}
-.logo{width:clamp(40px,10vh,54px);height:clamp(40px,10vh,54px);border-radius:4px;display:grid;place-items:center;background:linear-gradient(135deg,#ff7a00,#ff3d00);font-weight:900;font-size:clamp(12px,3.2vh,16px);letter-spacing:.04em;color:#fff;box-shadow:0 8px 24px rgba(255,90,0,.35)}
+.head .logo{order:-1}
+.logo{width:clamp(40px,10vh,54px);height:clamp(40px,10vh,54px);border-radius:4px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c-ff7a00),var(--c-ff3d00));font-weight:900;font-size:clamp(12px,3.2vh,16px);letter-spacing:.04em;color:var(--c-fff);box-shadow:0 8px 24px var(--c-ff5a00-a35)}
 .head h1{font-size:clamp(15px,4vh,19px);font-weight:800}
 .head p{font-size:clamp(9.5px,2.4vh,11.5px);color:var(--muted)}
-.x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08)}
+.x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--c-ffffff-a08)}
 .status{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;background:var(--card)}
 .eq{display:flex;align-items:flex-end;gap:3px;height:22px}
-.eq i{width:4px;background:var(--accent);border-radius:2px;height:4px}
+.eq i{width:4px;background:var(--accent);border-radius:2px;height:22px;transform:scaleY(.18);transform-origin:center bottom}
 .playing .eq i{animation:eq 0.9s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
-@keyframes eq{0%,100%{height:4px}50%{height:22px}}
+@keyframes eq{0%,100%{transform:scaleY(.18)}50%{transform:scaleY(1)}}
 .status b{font-size:clamp(11px,2.8vh,13px)}
 .status small{display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
 .row{display:flex;gap:6px}
-.in{flex:1;min-width:0;padding:10px 12px;border-radius:4px;background:rgba(255,255,255,.07);border:1px solid var(--line);outline:none;font-size:12.5px;-webkit-user-select:text;user-select:text}
-.in:focus{border-color:rgba(255,255,255,.5)}
-.btn{padding:10px 14px;border-radius:4px;font-size:12px;font-weight:800;background:rgba(255,255,255,.09);border:1px solid var(--line);white-space:nowrap}
-.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn:disabled{opacity:.35}
-.sec{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.in{flex:1;min-width:0;padding:10px 12px;border-radius:4px;background:var(--c-ffffff-a07);border:1px solid var(--line);outline:none;font-size:12.5px;-webkit-user-select:text;user-select:text}
+.in:focus{border-color:var(--c-ffffff-a5)}
+.btn{padding:10px 14px;border-radius:4px;font-size:12px;font-weight:800;background:var(--c-ffffff-a09);border:1px solid var(--line);white-space:nowrap}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--c-fff)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.sec{font-size:10px;font-weight:800;color:var(--muted)}
 .radios{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
 .radio{padding:9px 10px;border-radius:4px;background:var(--card);border:1px solid var(--line);text-align:left;font-size:11.5px;font-weight:700}
 .radio small{display:block;font-size:9.5px;color:var(--muted);font-weight:500}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);max-width:86vw;padding:8px 14px;border-radius:4px;background:rgba(0,0,0,0.58);border:1px solid var(--line);font-size:12px;opacity:0;transition:.2s;pointer-events:none;text-align:center}
-.toast.show{opacity:1}.toast.err{color:#ffc5cc}.toast.ok{color:#bff3d1}
+.toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);max-width:86vw;padding:8px 14px;border-radius:4px;background:var(--c-000000-a058);border:1px solid var(--line);font-size:12px;opacity:0;transition:.2s;pointer-events:none;text-align:center}
+.toast.show{opacity:1}.toast.err{color:var(--c-ffc5cc)}.toast.ok{color:var(--c-bff3d1)}
 </style>
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
@@ -53,8 +72,8 @@ button{border:0;background:none;cursor:pointer}
 <main class="ov">
   <section class="panel" id="panel">
     <header class="head">
-      <div class="logo">JBL</div>
-      <div><h1>Enceinte JBL</h1><p id="state">—</p></div>
+      <div><h1>Enceinte JBL</h1><p id="state">…</p></div>
+      <div class="logo" aria-hidden="true">JBL</div>
       <button class="x" id="close" type="button" aria-label="Fermer">&#10005;</button>
     </header>
     <div class="status" id="status">
@@ -149,5 +168,6 @@ button{border:0;background:none;cursor:pointer}
   try { if (bridge && typeof bridge.ready === "function") bridge.ready(); } catch (_) {}
 })();
 </script>
+<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

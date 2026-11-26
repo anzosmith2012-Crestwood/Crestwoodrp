@@ -1,3 +1,15 @@
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a05: rgba(0,0,0,0.5);
+  --c-000000-a34: rgba(0,0,0,.34);
+  --c-000000-a35: rgba(0,0,0,.35);
+  --c-000000-a55: rgba(0,0,0,.55);
+  --c-ff3232-a1: rgba(255,50,50,1);
+  --c-ffaa28-a09: rgba(255,170,40,0.9);
+  --c-ffaa28-a1: rgba(255,170,40,1);
+  --c-ffffff-a014: rgba(255,255,255,0.14);
+  --c-ffffff-a055: rgba(255,255,255,0.55);
+}
 /* =========================================================================
    Crestwood HUD — suppression des effets lumineux ("glow") autour des éléments.
    Chargé EN DERNIER dans index.html pour primer sur hud.css, hud-finance.css,
@@ -37,10 +49,10 @@
 /* Alerte radar / limitation de vitesse */
 .radarbot-alert,
 .radarbot-alert.danger {
-  box-shadow: 0 12px 26px rgba(0, 0, 0, .34) !important;
+  box-shadow: 0 12px 26px var(--c-000000-a34) !important;
 }
 .radarbot-limit {
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .35) !important;
+  box-shadow: 0 0 0 1px var(--c-000000-a35) !important;
 }
 @keyframes radarBotDanger {
   0%, 100% { transform: scale(1); }
@@ -49,17 +61,17 @@
 
 /* Vie / gilet : l'alerte clignote avec le cadre seulement, sans halo extérieur */
 @keyframes literalLifeLow {
-  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.5); }
-  50%      { box-shadow: inset 0 0 0 2px rgba(255, 170, 40, 0.9), 0 2px 6px rgba(0, 0, 0, 0.5); }
+  0%, 100% { box-shadow: inset 0 0 0 1px var(--c-ffffff-a014), 0 2px 6px var(--c-000000-a05); }
+  50%      { box-shadow: inset 0 0 0 2px var(--c-ffaa28-a09), 0 2px 6px var(--c-000000-a05); }
 }
 @keyframes literalLifeCritical {
-  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.5); }
-  50%      { box-shadow: inset 0 0 0 2px rgba(255, 50, 50, 1), 0 2px 6px rgba(0, 0, 0, 0.5); }
+  0%, 100% { box-shadow: inset 0 0 0 1px var(--c-ffffff-a014), 0 2px 6px var(--c-000000-a05); }
+  50%      { box-shadow: inset 0 0 0 2px var(--c-ff3232-a1), 0 2px 6px var(--c-000000-a05); }
 }
 
 /* Objectifs : point actuel et cadre sans halo doré */
 .hud-root .obj-list li.cur i {
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55) !important;
+  box-shadow: 0 0 0 1px var(--c-000000-a55) !important;
 }
 
 /* Premiers pas (tutoriel) : halos turquoise retirés */
@@ -118,15 +130,15 @@
 .hud-root .literal-life-box,
 .literal-life-box {
   box-shadow: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--c-ffffff-a055);
 }
 @keyframes literalLifeLow {
-  0%, 100% { border-color: rgba(255, 255, 255, 0.55); }
-  50%      { border-color: rgba(255, 170, 40, 1); }
+  0%, 100% { border-color: var(--c-ffffff-a055); }
+  50%      { border-color: var(--c-ffaa28-a1); }
 }
 @keyframes literalLifeCritical {
-  0%, 100% { border-color: rgba(255, 255, 255, 0.55); }
-  50%      { border-color: rgba(255, 50, 50, 1); }
+  0%, 100% { border-color: var(--c-ffffff-a055); }
+  50%      { border-color: var(--c-ff3232-a1); }
 }
 
 /* Boutons du HUD : fond uni, sans reflet ni ombre */

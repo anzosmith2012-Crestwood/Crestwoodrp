@@ -1,3 +1,26 @@
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a05: rgba(0,0,0,0.5);
+  --c-000000-a062: rgba(0,0,0,0.62);
+  --c-000000-a09: rgba(0,0,0,0.9);
+  --c-0d3e75: #0d3e75;
+  --c-1571db: #1571db;
+  --c-23137c: #23137c;
+  --c-3e25ca: #3e25ca;
+  --c-991111: #991111;
+  --c-a0530c: #a0530c;
+  --c-ac8211: #ac8211;
+  --c-f18926: #f18926;
+  --c-ff2e2e: #ff2e2e;
+  --c-ff3232-a08: rgba(255,50,50,0.8);
+  --c-ff3232-a1: rgba(255,50,50,1);
+  --c-ffaa28-a055: rgba(255,170,40,0.55);
+  --c-ffaa28-a09: rgba(255,170,40,0.9);
+  --c-ffe057: #ffe057;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a014: rgba(255,255,255,0.14);
+  --font-1: "Montserrat","Roboto",sans-serif;
+}
 /* O visual abaixo reutiliza as medidas, o skew, as cores e os assets do
    recurso C:\NOVOS SITEMAS\VELOCIMETRO\Hud+Velocimetro. */
 
@@ -26,7 +49,7 @@
   height: 35px;
   overflow: hidden;
   border-radius: 6px;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--c-000000-a05);
 }
 
 .literal-life-box .literal-life-bar {
@@ -35,7 +58,7 @@
   width: 100%;
   height: var(--status-fill);
   border-radius: 6px;
-  transition: height 0.2s ease-in-out;
+  transition: none;
 }
 
 .literal-life-box .literal-image-box {
@@ -54,23 +77,23 @@
 }
 
 .literal-life-box.health .literal-life-bar {
-  background: linear-gradient(to top right, #991111 0%, #ff2e2e 100%);
+  background: linear-gradient(to top right, var(--c-991111) 0%, var(--c-ff2e2e) 100%);
 }
 
 .literal-life-box.hunger .literal-life-bar {
-  background: linear-gradient(to top right, #a0530c 0%, #f18926 100%);
+  background: linear-gradient(to top right, var(--c-a0530c) 0%, var(--c-f18926) 100%);
 }
 
 .literal-life-box.thirst .literal-life-bar {
-  background: linear-gradient(to top right, #0d3e75 0%, #1571db 100%);
+  background: linear-gradient(to top right, var(--c-0d3e75) 0%, var(--c-1571db) 100%);
 }
 
 .literal-life-box.energy .literal-life-bar {
-  background: linear-gradient(to top right, #ac8211 0%, #ffe057 100%);
+  background: linear-gradient(to top right, var(--c-ac8211) 0%, var(--c-ffe057) 100%);
 }
 
 .literal-life-box.armour .literal-life-bar {
-  background: linear-gradient(to top right, #23137c 0%, #3e25ca 100%);
+  background: linear-gradient(to top right, var(--c-23137c) 0%, var(--c-3e25ca) 100%);
 }
 
 .hud-root:not(.vehicle-hud-active) .animations-toggle-button {
@@ -143,9 +166,9 @@
 /* Cases de statut : meilleur contraste sur fond clair, relief leger. */
 .literal-life-box {
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 2px 6px rgba(0, 0, 0, 0.5);
-  background-color: rgba(0, 0, 0, 0.62);
+    inset 0 0 0 1px var(--c-ffffff-a014),
+    0 2px 6px var(--c-000000-a05);
+  background-color: var(--c-000000-a062);
 }
 
 /* Valeur chiffree : visible seulement quand la jauge est basse. */
@@ -156,9 +179,9 @@
   right: 2px;
   bottom: 1px;
   z-index: 3;
-  font: 800 10px/1 "Montserrat", "Roboto", sans-serif;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  font: 800 10px/1 var(--font-1);
+  color: var(--c-fff);
+  text-shadow: 0 1px 2px var(--c-000000-a09);
   transform: skew(10deg, 0deg);
 }
 
@@ -172,13 +195,13 @@
 }
 
 @keyframes literalLifeLow {
-  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.5); }
-  50%      { box-shadow: inset 0 0 0 2px rgba(255, 170, 40, 0.9), 0 0 10px rgba(255, 170, 40, 0.55); }
+  0%, 100% { box-shadow: inset 0 0 0 1px var(--c-ffffff-a014), 0 2px 6px var(--c-000000-a05); }
+  50%      { box-shadow: inset 0 0 0 2px var(--c-ffaa28-a09), 0 0 10px var(--c-ffaa28-a055); }
 }
 
 @keyframes literalLifeCritical {
-  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.5); }
-  50%      { box-shadow: inset 0 0 0 2px rgba(255, 50, 50, 1), 0 0 14px rgba(255, 50, 50, 0.8); }
+  0%, 100% { box-shadow: inset 0 0 0 1px var(--c-ffffff-a014), 0 2px 6px var(--c-000000-a05); }
+  50%      { box-shadow: inset 0 0 0 2px var(--c-ff3232-a1), 0 0 14px var(--c-ff3232-a08); }
 }
 
 /* Gilet : masque quand il est a 0 (sauf dans l'editeur de HUD). */

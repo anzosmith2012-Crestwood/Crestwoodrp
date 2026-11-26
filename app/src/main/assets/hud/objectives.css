@@ -1,6 +1,24 @@
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000: #060607;
+  --c-000000-a55: rgba(0,0,0,.55);
+  --c-000000-a72: rgba(0,0,0,.72);
+  --c-000000-a8: rgba(0,0,0,.8);
+  --c-0a0a0a-a85: rgba(10,10,10,.85);
+  --c-3ddc84: #3ddc84;
+  --c-8cffaa-a78: rgba(140,255,170,.78);
+  --c-ffcc1a: #ffcc1a;
+  --c-ffcc1a-a12: rgba(255,204,26,.12);
+  --c-ffcc1a-a4: rgba(255,204,26,.4);
+  --c-ffcc1a-a85: rgba(255,204,26,.85);
+  --c-ffdc78-a9: rgba(255,220,120,.9);
+  --c-fff: #fbfaf8;
+  --c-ffffff-a62: rgba(255,255,255,.62);
+  --font-1: "Bebas Neue","Oswald","Arial Narrow",Inter,Roboto,sans-serif;
+}
 /* Objectifs de mission (haut droite) : titre + etapes reliees par une ligne jaune, comme sur les
    serveurs RP mobiles. Pilote par objectives.js (serveur -> "@obj", dialogue 9650). */
-.hud-root .obj-tracker {
+:where([data-js]) .hud-root .obj-tracker {
   position: absolute;
   top: calc(max(10px, env(safe-area-inset-top)) + 62px);
   right: max(14px, env(safe-area-inset-right));
@@ -11,7 +29,7 @@
   align-items: flex-end;
   gap: 3px;
   pointer-events: none;
-  font-family: "Bebas Neue", "Oswald", "Arial Narrow", Inter, Roboto, sans-serif;
+  font-family: var(--font-1);
   text-transform: uppercase;
   opacity: 0;
   transform: translateX(14px);
@@ -26,24 +44,22 @@
   flex-direction: column;
   align-items: flex-end;
   padding: 3px 10px 3px 18px;
-  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .55) 24%, rgba(0, 0, 0, .72));
-  border-right: 2px solid #ffcc1a;
-  box-shadow: 0 0 10px rgba(255, 204, 26, .12);
+  background: linear-gradient(90deg, transparent, var(--c-000000-a55) 24%, var(--c-000000-a72));
+  border-right: 2px solid var(--c-ffcc1a);
+  box-shadow: 0 0 10px var(--c-ffcc1a-a12);
 }
 .hud-root .obj-head strong {
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: .06em;
-  color: #fff;
-  text-shadow: 0 1px 2px #000;
+  color: var(--c-fff);
+  text-shadow: 0 1px 2px var(--c-000);
   white-space: nowrap;
 }
 .hud-root .obj-head small {
   font-size: 8px;
   font-weight: 700;
-  letter-spacing: .08em;
-  color: rgba(255, 220, 120, .9);
-  text-shadow: 0 1px 2px #000;
+  color: var(--c-ffdc78-a9);
+  text-shadow: 0 1px 2px var(--c-000);
 }
 .hud-root .obj-head small:empty { display: none; }
 
@@ -66,7 +82,7 @@
   bottom: 7px;
   width: 1.5px;
   border-radius: 2px;
-  background: linear-gradient(#ffcc1a, rgba(255, 204, 26, .4));
+  background: linear-gradient(var(--c-ffcc1a), var(--c-ffcc1a-a4));
 }
 .hud-root .obj-list li {
   position: relative;
@@ -76,10 +92,9 @@
   padding-right: 0;
   font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: .05em;
   line-height: 1.15;
-  color: rgba(255, 255, 255, .62);
-  text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .8);
+  color: var(--c-ffffff-a62);
+  text-shadow: 0 1px 2px var(--c-000), 0 0 6px var(--c-000000-a8);
   white-space: nowrap;
   transition: color .2s ease;
 }
@@ -92,19 +107,19 @@
   height: 6px;
   margin: 0 2px;
   transform: rotate(45deg);
-  border: 1.5px solid #ffcc1a;
-  background: rgba(10, 10, 10, .85);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55);
+  border: 1.5px solid var(--c-ffcc1a);
+  background: var(--c-0a0a0a-a85);
+  box-shadow: 0 0 0 1px var(--c-000000-a55);
 }
-.hud-root .obj-list li.cur { color: #fff; }
-.hud-root .obj-list li.cur i { background: #ffcc1a; box-shadow: 0 0 6px rgba(255, 204, 26, .85), 0 0 0 1px rgba(0, 0, 0, .55); }
-.hud-root .obj-list li.done { color: rgba(140, 255, 170, .78); }
+.hud-root .obj-list li.cur { color: var(--c-fff); }
+.hud-root .obj-list li.cur i { background: var(--c-ffcc1a); box-shadow: 0 0 6px var(--c-ffcc1a-a85), 0 0 0 1px var(--c-000000-a55); }
+.hud-root .obj-list li.done { color: var(--c-8cffaa-a78); }
 .hud-root .obj-list li.done span { text-decoration: line-through; text-decoration-thickness: 1px; }
-.hud-root .obj-list li.done i { border-color: #3ddc84; background: #3ddc84; }
+.hud-root .obj-list li.done i { border-color: var(--c-3ddc84); background: var(--c-3ddc84); }
 .hud-root .obj-list li.pop { animation: objPop .6s ease; }
 @keyframes objPop {
   0% { transform: translateX(0); }
-  30% { transform: translateX(-6px); color: #fff; }
+  30% { transform: translateX(-6px); color: var(--c-fff); }
   100% { transform: translateX(0); }
 }
 

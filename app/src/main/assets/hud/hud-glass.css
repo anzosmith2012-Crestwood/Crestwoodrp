@@ -1,3 +1,51 @@
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a02: rgba(0,0,0,0.2);
+  --c-000000-a024: rgba(0,0,0,0.24);
+  --c-000000-a028: rgba(0,0,0,0.28);
+  --c-000000-a03: rgba(0,0,0,0.3);
+  --c-000000-a035: rgba(0,0,0,0.35);
+  --c-000000-a04: rgba(0,0,0,0.4);
+  --c-000000-a042: rgba(0,0,0,0.42);
+  --c-000000-a045: rgba(0,0,0,0.45);
+  --c-000000-a05: rgba(0,0,0,0.5);
+  --c-000000-a055: rgba(0,0,0,0.55);
+  --c-000000-a08: rgba(0,0,0,0.8);
+  --c-000000-a38: rgba(0,0,0,.38);
+  --c-00f5e1-a05: rgba(0,245,225,0.5);
+  --c-05080c-a2: rgba(5,8,12,.2);
+  --c-06080c-a05: rgba(6,8,12,0.5);
+  --c-080a0e-a038: rgba(8,10,14,0.38);
+  --c-080c12-a038: rgba(8,12,18,0.38);
+  --c-0a0e14-a038: rgba(10,14,20,0.38);
+  --c-0a0e14-a04: rgba(10,14,20,0.4);
+  --c-0a1016-a026: rgba(10,16,22,0.26);
+  --c-0e1218-a04: rgba(14,18,24,0.4);
+  --c-12dfff: #12dfff;
+  --c-12dfff-a01: rgba(18,223,255,0.1);
+  --c-12dfff-a028: rgba(18,223,255,0.28);
+  --c-12dfff-a07: rgba(18,223,255,0.7);
+  --c-140c0c-a034: rgba(20,12,12,0.34);
+  --c-181e26-a05: rgba(24,30,38,0.5);
+  --c-78ffaa-a022: rgba(120,255,170,0.22);
+  --c-fff: #fbfaf8;
+  --c-fff0f0-a06: rgba(255,240,240,0.6);
+  --c-ffffff-a0: rgba(255,255,255,0);
+  --c-ffffff-a007: rgba(255,255,255,0.07);
+  --c-ffffff-a009: rgba(255,255,255,0.09);
+  --c-ffffff-a01: rgba(255,255,255,0.1);
+  --c-ffffff-a012: rgba(255,255,255,0.12);
+  --c-ffffff-a014: rgba(255,255,255,0.14);
+  --c-ffffff-a016: rgba(255,255,255,0.16);
+  --c-ffffff-a02: rgba(255,255,255,0.2);
+  --c-ffffff-a022: rgba(255,255,255,0.22);
+  --c-ffffff-a026: rgba(255,255,255,0.26);
+  --c-ffffff-a028: rgba(255,255,255,0.28);
+  --c-ffffff-a03: rgba(255,255,255,0.3);
+  --c-ffffff-a042: rgba(255,255,255,0.42);
+  --c-ffffff-a082: rgba(255,255,255,0.82);
+  --c-ffffff-a088: rgba(255,255,255,0.88);
+}
 /* ==========================================================================
    Crestwood HUD - thème "verre" transparent, plus compact.
    Chargé en DERNIER (après hud.css / hud-finance.css / literal-hud.css).
@@ -33,7 +81,7 @@
 .hud-root .project-logo {
   width: clamp(84px, 9.6vw, 126px);
   opacity: 0.6;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 1px 3px var(--c-000000-a05));
 }
 
 /* ----------------------- Panneau d'infos (haut droite) ------------------- */
@@ -117,8 +165,8 @@
   width: 30px;
   height: 30px;
   border-radius: 6px;
-  background-color: rgba(0, 0, 0, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  background-color: var(--c-000000-a02);
+  box-shadow: inset 0 0 0 1px var(--c-ffffff-a022);
 }
 
 .hud-root .literal-life-box .literal-life-bar {
@@ -194,32 +242,32 @@
   padding: 7px 9px;
   border: 1px solid var(--glass-border);
   border-radius: 12px;
-  color: #fff;
-  background: rgba(10, 14, 20, 0.4);
+  color: var(--c-fff);
+  background: var(--c-0a0e14-a04);
   box-shadow: none;
 }
 
 .hud-root .phone-call-toast { grid-template-columns: 28px minmax(0, 1fr) auto; }
-.hud-root .phone-toast-title { color: #fff; text-shadow: var(--glass-text-shadow); }
-.hud-root .phone-toast-text { color: rgba(255, 255, 255, 0.82); text-shadow: var(--glass-text-shadow); }
+.hud-root .phone-toast-title { color: var(--c-fff); text-shadow: var(--glass-text-shadow); }
+.hud-root .phone-toast-text { color: var(--c-ffffff-a082); text-shadow: var(--glass-text-shadow); }
 
 /* ------------------------------- Chat ------------------------------------ */
 .hud-root .floating-chat-composer {
   border: 1px solid var(--glass-border);
   border-radius: 12px;
-  background: rgba(8, 12, 18, 0.38);
+  background: var(--c-080c12-a038);
   box-shadow: none;
 }
 
 .hud-root .floating-chat-composer input {
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--c-ffffff-a01);
 }
 
 .hud-root .chat-send {
   border-radius: 8px;
-  color: #fff;
-  background: rgba(0, 245, 225, 0.5);
+  color: var(--c-fff);
+  background: var(--c-00f5e1-a05);
 }
 
 /* ------------------------- Menu rapide (roue) ---------------------------- */
@@ -229,14 +277,14 @@
   width: clamp(210px, 24vw, 280px);
   border: 1px solid var(--glass-border);
   background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.14) 0 22%, transparent 23%),
-    rgba(10, 16, 22, 0.26);
+    radial-gradient(circle, var(--c-ffffff-a014) 0 22%, transparent 23%),
+    var(--c-0a1016-a026);
   box-shadow: none;
 }
 
 .hud-root .wheel-center {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--c-fff);
+  background: var(--c-ffffff-a01);
   text-shadow: var(--glass-text-shadow);
   box-shadow: none;
 }
@@ -244,7 +292,7 @@
 .hud-root .wheel-slot {
   width: 44px;
   height: 44px;
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--c-ffffff-a009);
   border: 1px solid var(--glass-border);
 }
 
@@ -256,7 +304,7 @@
 /* ------------------------------ Radar ------------------------------------ */
 .hud-root .radarbot-alert {
   border: 1px solid var(--glass-border);
-  background: rgba(10, 14, 20, 0.38);
+  background: var(--c-0a0e14-a038);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -269,7 +317,7 @@
   --mm-left: 0px;
   --mm-top: 0px;
   --mm-size: min(33vh, 15.3vw);
-  --mm-accent: #12dfff;
+  --mm-accent: var(--c-12dfff);
   position: absolute;
   left: calc(var(--mm-left) + env(safe-area-inset-left));
   top: calc(var(--mm-top) + env(safe-area-inset-top));
@@ -277,15 +325,15 @@
   height: var(--mm-size);
   z-index: 3;
   pointer-events: none;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--c-ffffff-a03);
   border-radius: 7px;
   background:
-    linear-gradient(135deg, rgba(18, 223, 255, 0.1), transparent 34%),
-    linear-gradient(315deg, rgba(0, 0, 0, 0.24), transparent 40%);
+    linear-gradient(135deg, var(--c-12dfff-a01), transparent 34%),
+    linear-gradient(315deg, var(--c-000000-a024), transparent 40%);
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.4),
-    0 0 12px rgba(18, 223, 255, 0.28),
-    inset 0 0 14px rgba(0, 0, 0, 0.42);
+    0 0 0 1px var(--c-000000-a04),
+    0 0 12px var(--c-12dfff-a028),
+    inset 0 0 14px var(--c-000000-a042);
 }
 
 .hud-root .minimap-frame i {
@@ -295,7 +343,7 @@
   min-width: 8px;
   min-height: 8px;
   border: 0 solid var(--mm-accent);
-  filter: drop-shadow(0 0 2px rgba(18, 223, 255, 0.7));
+  filter: drop-shadow(0 0 2px var(--c-12dfff-a07));
 }
 
 .hud-root .minimap-frame i:nth-child(1) { left: -1px; top: -1px; border-left-width: 2px; border-top-width: 2px; border-top-left-radius: 7px; }
@@ -320,7 +368,7 @@
 .hud-root .quick-actions { top: calc(min(33vh, 15.3vw) + 8px + env(safe-area-inset-top)); }
 
 /* Ajustements demandés : minimap circulaire, sans halo bleu, HUD gauche décalé vers le bord. */
-.hud-root .minimap-frame{--mm-left:0px;--mm-top:2px;--mm-size:min(34vh,16vw);left:var(--mm-left)!important;box-sizing:border-box!important;border:2px solid #fff!important;border-radius:50%!important;background:rgba(5,8,12,.2)!important;box-shadow:0 2px 8px rgba(0,0,0,.38)!important;overflow:hidden!important}
+.hud-root .minimap-frame{--mm-left:0px;--mm-top:2px;--mm-size:min(34vh,16vw);left:var(--mm-left)!important;box-sizing:border-box!important;border:2px solid var(--c-fff)!important;border-radius:50%!important;background:var(--c-05080c-a2)!important;box-shadow:0 2px 8px var(--c-000000-a38)!important;overflow:hidden!important}
 .hud-root .minimap-frame .minimap-canvas{border-radius:50%!important;clip-path:circle(50% at 50% 50%)}
 .hud-root .minimap-frame::before,.hud-root .minimap-frame::after,.hud-root .minimap-frame i{display:none!important;content:none!important;box-shadow:none!important;filter:none!important}
 .hud-root .quick-actions{left:0!important;top:calc(min(34vh,16vw) + 6px + env(safe-area-inset-top))!important}
@@ -332,7 +380,7 @@
   --hud-item-scale: 0.8;
   width: clamp(150px, 17vw, 230px);
   opacity: 0.92;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 2px 6px var(--c-000000-a055));
 }
 
 /* ------------------------------------------------------------------
@@ -346,7 +394,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  color: #fff;
+  color: var(--c-fff);
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   background: var(--glass-bg);
@@ -361,9 +409,9 @@
 .hud-root .clothes-test-action svg {
   width: 22px;
   height: 22px;
-  fill: #fff;
+  fill: var(--c-fff);
   opacity: 0.92;
-  filter: var(--glass-icon-shadow, drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)));
+  filter: var(--glass-icon-shadow, drop-shadow(0 1px 2px var(--c-000000-a08)));
   pointer-events: none;
 }
 .hud-root .clothes-test-action small { display: none; }
@@ -399,10 +447,10 @@
   height: 34px !important;
   padding: 0 12px 0 8px !important;
   gap: 8px !important;
-  border: 1.5px solid rgba(255, 240, 240, 0.6) !important;
+  border: 1.5px solid var(--c-fff0f0-a06) !important;
   border-radius: 11px !important;
-  background: rgba(20, 12, 12, 0.34) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+  background: var(--c-140c0c-a034) !important;
+  box-shadow: inset 0 0 0 1px var(--c-ffffff-a016), 0 2px 6px var(--c-000000-a028) !important;
 }
 .hud-root .hud-info-panel .info-pill.location { min-width: 116px !important; }
 .hud-root .hud-info-panel .info-pill.time     { min-width: 84px !important; }
@@ -415,7 +463,7 @@
   width: 26px !important;
   height: 24px !important;
   flex: 0 0 26px !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-right: 1px solid var(--c-ffffff-a028) !important;
   padding-right: 6px !important;
   box-sizing: content-box !important;
 }
@@ -494,13 +542,13 @@
 .hud-root .hud-info-panel .info-pill.coin {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  border: 1px solid var(--c-ffffff-a042) !important;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(135deg, rgba(24, 30, 38, 0.5), rgba(8, 10, 14, 0.38)) !important;
+    linear-gradient(180deg, var(--c-ffffff-a014), var(--c-ffffff-a0) 55%),
+    linear-gradient(135deg, var(--c-181e26-a05), var(--c-080a0e-a038)) !important;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 3px 8px rgba(0, 0, 0, 0.35) !important;
+    inset 0 0 0 1px var(--c-ffffff-a007),
+    0 3px 8px var(--c-000000-a035) !important;
 }
 
 /* liseré lumineux en bas de chaque pastille */
@@ -521,17 +569,17 @@
   background: linear-gradient(90deg, transparent, var(--hud-gold), transparent);
 }
 
-.hud-root .hud-info-panel .info-pill .capital-pill-icon svg { stroke: #fff; }
+.hud-root .hud-info-panel .info-pill .capital-pill-icon svg { stroke: var(--c-fff); }
 
 /* Banque / argent : texte net, argent en vert doux, banque en blanc cassé */
 .hud-root .hud-info-panel .info-pill.account strong {
-  color: rgba(255, 255, 255, 0.88) !important;
+  color: var(--c-ffffff-a088) !important;
   text-shadow: var(--glass-text-shadow) !important;
 }
 .hud-root .hud-info-panel .info-pill.money strong {
   color: var(--hud-money) !important;
   letter-spacing: 0.02em !important;
-  text-shadow: var(--glass-text-shadow), 0 0 8px rgba(120, 255, 170, 0.22) !important;
+  text-shadow: var(--glass-text-shadow), 0 0 8px var(--c-78ffaa-a022) !important;
 }
 
 /* ----- Jauges de statut : carrés plus nets, reflet, barre plus lisible ----- */
@@ -541,10 +589,10 @@
   width: 31px;
   height: 31px;
   border-radius: 8px;
-  background-color: rgba(6, 8, 12, 0.5);
+  background-color: var(--c-06080c-a05);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
-    0 3px 7px rgba(0, 0, 0, 0.42);
+    inset 0 0 0 1px var(--c-ffffff-a026),
+    0 3px 7px var(--c-000000-a042);
 }
 
 .hud-root .literal-life-box .literal-life-bar {
@@ -559,18 +607,18 @@
   inset: 0;
   z-index: 3;
   border-radius: 8px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 48%);
+  background: linear-gradient(180deg, var(--c-ffffff-a02), var(--c-ffffff-a0) 48%);
   pointer-events: none;
 }
 
 .hud-root .literal-life-box .literal-image-box img {
-  filter: var(--glass-icon-shadow) drop-shadow(0 0 3px rgba(0, 0, 0, 0.45));
+  filter: var(--glass-icon-shadow) drop-shadow(0 0 3px var(--c-000000-a045));
 }
 
 /* ----- Cadre de la minimap : liseré blanc plus fin + ombre douce ----- */
 .hud-root .minimap-frame {
   border-width: 2px !important;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: 0 3px 10px var(--c-000000-a045), inset 0 0 12px var(--c-000000-a03) !important;
 }
 
 /* ----- Boutons rapides (réglages, chat, tenues, téléphone) : même verre ----- */
@@ -578,7 +626,7 @@
 .hud-root .chat-action,
 .hud-root .clothes-test-action {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 60%),
-    rgba(14, 18, 24, 0.4);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    linear-gradient(180deg, var(--c-ffffff-a012), var(--c-ffffff-a0) 60%),
+    var(--c-0e1218-a04);
+  box-shadow: 0 3px 8px var(--c-000000-a035);
 }

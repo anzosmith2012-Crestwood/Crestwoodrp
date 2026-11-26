@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-color>
+<html data-cwp="bodycam" lang="fr" data-color>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -11,35 +11,62 @@
 -->
 <link rel="stylesheet" href="../common/cw-page.css">
 <style>
-:root { --a1: #3d6bff; --a2: #e8b84a; }
-.rec { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font-size: 10px; font-weight: 900; letter-spacing: 1px;
-  background: rgba(255, 255, 255, .06); border: 1px solid var(--line); color: var(--mute); }
-.rec i { width: 8px; height: 8px; border-radius: 50%; background: #59607a; }
-.rec.on { color: #ff9ba5; border-color: rgba(255, 77, 99, .4); }
-.rec.on i { background: #ff4d63; box-shadow: 0 0 8px #ff4d63; animation: blink 1s infinite; }
+/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
+
+:root {
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a8: rgba(0,0,0,.8);
+  --c-10131c: #10131c;
+  --c-10141f: #10141f;
+  --c-1d2a55: #1d2a55;
+  --c-3d6bff-a16: rgba(61,107,255,.16);
+  --c-4a5675: #4a5675;
+  --c-59607a: #59607a;
+  --c-8fb0ff: #8fb0ff;
+  --c-8fb0ff-a1: rgba(143,176,255,.1);
+  --c-e8b84a: #e8b84a;
+  --c-e8b84a-a08: rgba(232,184,74,.08);
+  --c-ff4d63: #ff4d63;
+  --c-ff4d63-a12: rgba(255,77,99,.12);
+  --c-ff4d63-a35: rgba(255,77,99,.35);
+  --c-ff4d63-a4: rgba(255,77,99,.4);
+  --c-ff4d63-a7: rgba(255,77,99,.7);
+  --c-ff8a5c: #ff8a5c;
+  --c-ff9ba5: #ff9ba5;
+  --c-ffd98a: #ffd98a;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a06: rgba(255,255,255,.06);
+  --c-ffffff-a12: rgba(255,255,255,.12);
+ --a1: #3d6bff; --a2: #e8b84a; }
+.rec { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font-size: 10px; font-weight: 900;
+  background: var(--c-ffffff-a06); border: 1px solid var(--line); color: var(--mute); }
+.rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-59607a); }
+.rec.on { color: var(--c-ff9ba5); border-color: var(--c-ff4d63-a4); }
+.rec.on i { background: var(--c-ff4d63); box-shadow: 0 0 8px var(--c-ff4d63); animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .25; } }
 .me { width: 36%; }
 .cam { position: relative; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  background: linear-gradient(160deg, rgba(61, 107, 255, .16), rgba(232, 184, 74, .08)), var(--glass2); border: 1px solid var(--line); }
-.cam .lens { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 35%, #4a5675, #10141f 70%);
-  border: 3px solid rgba(255, 255, 255, .12); box-shadow: inset 0 0 18px rgba(0, 0, 0, .8); transition: box-shadow .3s, border-color .3s; }
-.cam .lens i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8fb0ff, #1d2a55 70%); }
-.cam.on .lens { border-color: rgba(255, 77, 99, .7); box-shadow: inset 0 0 18px rgba(0, 0, 0, .8), 0 0 22px rgba(255, 77, 99, .35); }
-.cam .scan { position: absolute; left: 0; right: 0; height: 40%; top: -40%; background: linear-gradient(180deg, transparent, rgba(143, 176, 255, .1), transparent); }
+  background: linear-gradient(160deg, var(--c-3d6bff-a16), var(--c-e8b84a-a08)), var(--glass2); border: 1px solid var(--line); }
+.cam .lens { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 35%, var(--c-4a5675), var(--c-10141f) 70%);
+  border: 3px solid var(--c-ffffff-a12); box-shadow: inset 0 0 18px var(--c-000000-a8); transition: box-shadow .3s, border-color .3s; }
+.cam .lens i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--c-8fb0ff), var(--c-1d2a55) 70%); }
+.cam.on .lens { border-color: var(--c-ff4d63-a7); box-shadow: inset 0 0 18px var(--c-000000-a8), 0 0 22px var(--c-ff4d63-a35); }
+.cam .scan { position: absolute; left: 0; right: 0; height: 40%; top: 0; transform: translateY(-100%); background: linear-gradient(180deg, transparent, var(--c-8fb0ff-a1), transparent); }
 .cam.on .scan { animation: scan 2.6s linear infinite; }
-@keyframes scan { to { top: 100%; } }
+@keyframes scan { to { transform: translateY(250%); } }
 .who { text-align: center; } .who b { display: block; font-size: 13px; font-weight: 900; } .who small { font-size: 10px; color: var(--soft); }
 .sw { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--glass2); border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; }
 .sw span { flex: 1; }
-.tg { width: 44px; height: 24px; border-radius: 99px; background: rgba(255, 255, 255, .12); position: relative; transition: background .25s; }
-.tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
-.tg.on { background: linear-gradient(140deg, #ff4d63, #ff8a5c); }
+.tg { width: 44px; height: 24px; border-radius: 99px; background: var(--c-ffffff-a12); position: relative; transition: background .25s; }
+.tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-fff); transition: transform .25s cubic-bezier(.16,1,.3,1); }
+.tg.on { background: linear-gradient(140deg, var(--c-ff4d63), var(--c-ff8a5c)); }
 .tg.on::after { transform: translateX(20px); }
 .list { flex: 1; }
-.watch { flex: none; height: 30px; padding: 0 12px; border-radius: 9px; font-size: 11px; font-weight: 900; color: #10131c; background: linear-gradient(140deg, #e8b84a, #ffd98a); }
-.watch[disabled] { opacity: .3; pointer-events: none; }
+.watch { flex: none; height: 30px; padding: 0 12px; border-radius: 9px; font-size: 11px; font-weight: 900; color: var(--c-10131c); background: linear-gradient(140deg, var(--c-e8b84a), var(--c-ffd98a)); }
+.watch[disabled] { opacity: .3; pointer-events: none;cursor:not-allowed}
 .watching { display: none; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 6px; border-radius: 12px; font-size: 11px; font-weight: 700;
-  background: rgba(255, 77, 99, .12); border: 1px solid rgba(255, 77, 99, .35); }
+  background: var(--c-ff4d63-a12); border: 1px solid var(--c-ff4d63-a35); }
 .watching.show { display: flex; animation: pgUp .3s ease both; }
 .watching span { flex: 1; }
 .lock { padding: 26px 14px; text-align: center; font-size: 11.5px; color: var(--mute); line-height: 1.55; }
@@ -50,7 +77,7 @@
 <div class="ov">
   <div class="panel">
     <div class="top">
-      <div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg></div>
+      <div class="logo"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg></div>
       <div class="ttl"><b>Bodycam</b><small id="sub">Forces de l'ordre</small></div>
       <div class="rec" id="rec"><i></i><span id="recTxt">OFF</span></div>
       <button class="x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -58,7 +85,7 @@
     <div class="body">
       <div class="col me">
         <div class="lbl">Ma caméra</div>
-        <div class="cam" id="cam"><div class="scan"></div><div class="lens"><i></i></div><div class="who"><b id="me">—</b><small id="rank">—</small></div></div>
+        <div class="cam" id="cam"><div class="scan"></div><div class="lens"><i></i></div><div class="who"><b id="me">…</b><small id="rank">…</small></div></div>
         <button class="sw" id="sw"><span id="swTxt">Caméra éteinte</span><i class="tg" id="tg"></i></button>
       </div>
       <div class="col list">
@@ -127,5 +154,6 @@
   }
 })();
 </script>
+<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

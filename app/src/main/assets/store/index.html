@@ -39,7 +39,7 @@
       <nav class="nav" id="nav"></nav>
       <div class="wallet">
         <button class="pill" id="wCC" onclick="go('coins')" aria-label="Mes CrestCoins"><svg class="coin"><use href="#cc"/></svg><span id="balCC">0</span></button>
-        <div class="pill usd" id="wUSD"><svg class="coin"><use href="#usd"/></svg><span id="balUSD">0 $</span></div>
+        <div class="pill usd" id="wUSD"><svg aria-hidden="true" class="coin"><use href="#usd"/></svg><span id="balUSD">0 $</span></div>
       </div>
       <button class="x" onclick="Store.close()" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
@@ -49,5 +49,6 @@
   </div>
 </div>
 <script src="store.js"></script>
+<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

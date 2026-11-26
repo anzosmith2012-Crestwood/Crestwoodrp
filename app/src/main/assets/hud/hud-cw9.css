@@ -1,3 +1,25 @@
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000: #060607;
+  --c-000000-a018: rgba(0,0,0,0.18);
+  --c-000000-a042: rgba(0,0,0,0.42);
+  --c-000000-a05: rgba(0,0,0,0.5);
+  --c-000000-a06: rgba(0,0,0,0.6);
+  --c-000000-a085: rgba(0,0,0,0.85);
+  --c-000000-a09: rgba(0,0,0,0.9);
+  --c-f2f2f2: #f2f2f2;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a002: rgba(255,255,255,0.02);
+  --c-ffffff-a0045: rgba(255,255,255,0.045);
+  --c-ffffff-a006: rgba(255,255,255,0.06);
+  --c-ffffff-a007: rgba(255,255,255,0.07);
+  --c-ffffff-a012: rgba(255,255,255,0.12);
+  --c-ffffff-a014: rgba(255,255,255,0.14);
+  --c-ffffff-a018: rgba(255,255,255,0.18);
+  --c-ffffff-a045: rgba(255,255,255,0.45);
+  --c-ffffff-a075: rgba(255,255,255,0.75);
+  --font-1: Roboto, sans-serif;
+}
 /* ==========================================================================
    Crestwood v9 : logo plus petit, chat HTML (masquable), main sans texte
    ========================================================================== */
@@ -19,18 +41,18 @@
   gap: 2px;
   pointer-events: none;
   z-index: 30;
-  font: 600 12.5px/1.35 "Inter", "Segoe UI", system-ui, sans-serif;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px);
-          mask-image: linear-gradient(to bottom, transparent 0, #000 22px);
+  font: 600 12.5px/1.35 var(--font-1);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--c-000) 22px);
+          mask-image: linear-gradient(to bottom, transparent 0, var(--c-000) 22px);
 }
 .cw-chat-line {
   align-self: flex-start;
   max-width: 100%;
   padding: 3px 9px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.42);
-  color: #f2f2f2;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  background: var(--c-000000-a042);
+  color: var(--c-f2f2f2);
+  text-shadow: 0 1px 2px var(--c-000000-a085);
   word-wrap: break-word;
   overflow-wrap: anywhere;
   animation: cwChatIn 0.18s ease-out;
@@ -40,7 +62,7 @@
 .cw-chat-line.old { opacity: 0; }
 body.cw-chat-typing .cw-chat { max-height: 46vh; overflow-y: auto; pointer-events: auto; }
 body.cw-chat-typing .cw-chat-line.old { opacity: 0.92; }
-body.cw-chat-typing .cw-chat-line { background: rgba(0, 0, 0, 0.6); }
+body.cw-chat-typing .cw-chat-line { background: var(--c-000000-a06); }
 body.cw-chat-off .cw-chat { display: none; }
 @keyframes cwChatIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -71,8 +93,8 @@ body.cw-chat-off .cw-chat { display: none; }
   gap: 5px;
   padding: 5px;
   border-radius: 7px;
-  background: rgba(0, 0, 0, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--c-000000-a018);
+  border: 1px solid var(--c-ffffff-a007);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   z-index: 40;
@@ -85,18 +107,18 @@ body.cw-chat-off .cw-chat { display: none; }
   aspect-ratio: 1 / 1;
   height: auto;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: var(--c-ffffff-a0045);
+  border: 1px solid var(--c-ffffff-a014);
+  box-shadow: inset 0 1px 0 var(--c-ffffff-a006);
   display: grid;
   place-items: center;
   padding: 0;
   transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
 }
-.cw-hot-slot img { width: 62%; height: 62%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
-.cw-hot-slot.empty { background: rgba(255, 255, 255, 0.02); border-color: rgba(255, 255, 255, 0.07); }
+.cw-hot-slot img { width: 62%; height: 62%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 2px var(--c-000000-a05)); }
+.cw-hot-slot.empty { background: var(--c-ffffff-a002); border-color: var(--c-ffffff-a007); }
 .cw-hot-slot.none img { opacity: 0.35; }
-.cw-hot-slot.active { border-color: rgba(255, 255, 255, 0.75); background: rgba(255, 255, 255, 0.12); }
-.cw-hot-slot.tap { transform: scale(0.92); background: rgba(255, 255, 255, 0.18); }
-.cw-hot-key { position: absolute; left: 4px; top: 2px; font-size: 9px; font-weight: 700; color: rgba(255, 255, 255, 0.45); }
-.cw-hot-qty { position: absolute; right: 4px; bottom: 2px; font-size: 9.5px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.cw-hot-slot.active { border-color: var(--c-ffffff-a075); background: var(--c-ffffff-a012); }
+.cw-hot-slot.tap { transform: scale(0.92); background: var(--c-ffffff-a018); }
+.cw-hot-key { position: absolute; left: 4px; top: 2px; font-size: 9px; font-weight: 700; color: var(--c-ffffff-a045); }
+.cw-hot-qty { position: absolute; right: 4px; bottom: 2px; font-size: 9.5px; font-weight: 800; color: var(--c-fff); text-shadow: 0 1px 2px var(--c-000000-a09); }

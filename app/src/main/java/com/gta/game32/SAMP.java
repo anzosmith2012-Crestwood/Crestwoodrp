@@ -4488,6 +4488,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 String pr = o.optString("promo", "").toUpperCase().replaceAll("[^A-Z0-9]", "");
                 final String promo = pr.length() > 15 ? pr.substring(0, 15) : pr;
                 final boolean choose = o.optInt("choose", 0) == 1;
+                String gu = o.optString("gu", "").trim();   // [v67] worker Cloudflare envoye par le serveur
+                com.crestwood.ui.CwGoogleAuth.verifyUrl = gu.startsWith("https://") && gu.length() < 200 ? gu.replaceAll("[^A-Za-z0-9:/._\\-]", "") : "";
                 String h = null;
                 try { h = getIntent() != null ? getIntent().getStringExtra("server_host") : null; } catch (Throwable ignored) { }
                 if (h == null || h.isEmpty()) h = getSharedPreferences("crestwood_server", MODE_PRIVATE).getString("host", "51.38.205.167");

@@ -1,0 +1,179 @@
+/* Hallmark · checked · built: the project · redesign: full · shape: app screen · theme: custom · idea: "chaque panneau parle la langue d'un menu de jeu : bandeau de couleur, liste, barre de selection blanche" · vibe: "menu de jeu, plat, net, lisible en un coup d'oeil" · v2.0.0 */
+/* Hallmark · paper: asphalte translucide sur le jeu floute · accent: une couleur par service (banque, police, 24/7...) · faces: DIN Black (titres, chiffres) + Muller (texte) · posture: dark/grotesk-heavy/chromatic */
+/* ==========================================================================================
+   CRESTWOOD : STYLE "MENU DE JEU" (v66)
+   Charge en DERNIER sur toutes les pages de panneau (lien juste avant </body>).
+   Remplace les effets "site web genere" des couches precedentes (degrades, reflets qui passent,
+   halos de couleur, texte en degrade, tuiles d'icones en degrade) par une grammaire de jeu :
+     - bandeau plein de la couleur du service, titre DIN Black en capitales ;
+     - fond asphalte translucide, le jeu reste visible et floute derriere ;
+     - lignes et tuiles plates ; la selection = barre blanche, texte noir ;
+     - bouton principal blanc, texte noir ; secondaire gris ; danger rouge.
+   ========================================================================================== */
+@font-face{font-family:"CwgDisplay";src:url("fonts/din_pro_black.ttf") format("truetype");font-weight:400 900;font-display:swap}
+@font-face{font-family:"CwgBody";src:url("fonts/muller_regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"CwgBody";src:url("fonts/muller_medium.ttf") format("truetype");font-weight:500 600;font-display:swap}
+@font-face{font-family:"CwgBody";src:url("fonts/muller_bold.ttf") format("truetype");font-weight:700 900;font-display:swap}
+
+:root{
+  --g-acc-bodycam: #1e3a8a;
+  --g-acc-bourse: #0f766e;
+  --g-acc-casino: #7c2d12;
+  --g-acc-event: #9f1239;
+  --g-acc-repair: #c2410c;
+  --g-acc-ticket: #1e3a8a;
+
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a24: rgba(0,0,0,.24);
+  --c-000000-a25: rgba(0,0,0,.25);
+  --c-000000-a28: rgba(0,0,0,.28);
+  --c-000000-a32: rgba(0,0,0,.32);
+  --c-000000-a4: rgba(0,0,0,.4);
+  --c-000000-a45: rgba(0,0,0,.45);
+  --c-0369a1: #0369a1;
+  --c-047857: #047857;
+  --c-0c0c0d: #0c0c0d;
+  --c-0f766e: #0f766e;
+  --c-15803d: #15803d;
+  --c-1d4ed8: #1d4ed8;
+  --c-1e3a8a: #1e3a8a;
+  --c-1e40af: #1e40af;
+  --c-2457d6: #2457d6;
+  --c-3f3f46: #3f3f46;
+  --c-6d28d9: #6d28d9;
+  --c-9f1239: #9f1239;
+  --c-b45309: #b45309;
+  --c-b91c1c: #b91c1c;
+  --c-be123c: #be123c;
+  --c-c2410c: #c2410c;
+  --c-d9d8d3: #d9d8d3;
+  --c-f3f2ee: #f3f2ee;
+  --c-fbfaf8: #fbfaf8;
+  --c-ffffff-a06: rgba(255,255,255,.06);
+  --c-ffffff-a12: rgba(255,255,255,.12);
+  --c-ffffff-a22: rgba(255,255,255,.22);
+
+  --g-ground: rgba(11,12,14,.9);
+  --g-ground-2: rgba(255,255,255,.055);
+  --g-ground-3: rgba(255,255,255,.1);
+  --g-line: rgba(255,255,255,.09);
+  --g-ink: #f3f2ee;
+  --g-ink-2: #b9b8b1;
+  --g-ink-3: #8d8c86;
+  --g-sel: #f3f2ee;
+  --g-sel-ink: #0c0c0d;
+  --g-danger: #c8102e;
+  --g-ok: #2fb46a;
+  --g-acc: #2457d6;          /* Crestwood par defaut */
+  --g-r: 10px;               /* panneaux */
+  --g-r2: 6px;               /* lignes, boutons, champs */
+  --g-f-d: "CwgDisplay", "CwDin", sans-serif;
+  --g-f-b: "CwgBody", "CwGame", Roboto, sans-serif;
+  --c-focus: #f3f2ee;
+}
+/* une couleur par service, assez sombre pour porter un titre blanc */
+html[data-rp="bank"]{--g-acc:var(--c-c2410c)} html[data-rp="shop"]{--g-acc:var(--c-15803d)} html[data-rp="job"]{--g-acc:var(--c-b45309)}
+html[data-rp="faction"]{--g-acc:var(--c-1d4ed8)} html[data-rp="police"]{--g-acc:var(--c-1e3a8a)} html[data-rp="locker"]{--g-acc:var(--c-1e40af)}
+html[data-rp="gov"]{--g-acc:var(--c-047857)} html[data-rp="house"]{--g-acc:var(--c-0f766e)} html[data-rp="gang"]{--g-acc:var(--c-be123c)}
+html[data-rp="fish"]{--g-acc:var(--c-0369a1)} html[data-rp="svc"]{--g-acc:var(--c-c2410c)} html[data-rp="service"]{--g-acc:var(--c-b91c1c)}
+html[data-rp="admin"]{--g-acc:var(--c-3f3f46)} html[data-rp="report"]{--g-acc:var(--c-9f1239)} html[data-rp="anim"]{--g-acc:var(--c-6d28d9)}
+html[data-rp="inventory"]{--g-acc:var(--c-3f3f46)} html[data-rp="map"]{--g-acc:var(--c-2457d6)} html[data-rp="jbl"]{--g-acc:var(--c-c2410c)}
+html[data-rp="npc"]{--g-acc:var(--c-c2410c)} html[data-rp="rp"]{--g-acc:var(--c-2457d6)} html[data-rp="mapadmin"]{--g-acc:var(--c-3f3f46)}
+html[data-rp="config"]{--g-acc:var(--c-2457d6)} html[data-rp="ui"]{--g-acc:var(--c-2457d6)} html[data-rp="gov"]{--g-acc:var(--c-047857)}
+
+/* ------------------------------------------------------------------ texte */
+html body{font-family:var(--g-f-b)!important;color:var(--g-ink);-webkit-font-smoothing:antialiased}
+html:not(#cwg1):not(#cwg2) body :is(h1,h2,.title,.ttl,.head-title,.panel-title,.ttl b,.title h1){
+  font-family:var(--g-f-d)!important;font-weight:900!important;font-style:normal!important;text-transform:uppercase!important;
+  letter-spacing:0!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--g-ink)!important;
+  overflow-wrap:break-word;min-width:0}
+html:not(#cwg1):not(#cwg2) body :is(h3,h4){font-family:var(--g-f-b)!important;font-weight:700!important;font-style:normal!important;text-shadow:none!important}
+html:not(#cwg1):not(#cwg2) body :is(small,.muted,.sub,.hint,.desc,p.lead){text-shadow:none!important}
+html:not(#cwg1):not(#cwg2) body :is(.price,.amount,.money,.cost,.sh-price,.bk-cash,.num,.big,.kpi b,.stat b){font-family:var(--g-f-d)!important;font-weight:900!important;font-variant-numeric:tabular-nums;text-shadow:none!important;letter-spacing:0!important}
+
+/* ------------------------------------------------------------------ panneaux : asphalte plat */
+html:not(#cwg1):not(#cwg2) body :is([class$="-panel"],.panel,.frame,.glass,.dg,.modal-card,.bk-box,.iv-detail,.iv-center,.iv-left,.iv-right,.side,.sheet,.card-main){
+  background:var(--g-ground)!important;background-image:none!important;
+  border:1px solid var(--g-line)!important;border-radius:var(--g-r)!important;
+  box-shadow:0 24px 60px var(--c-000000-a45)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.05);backdrop-filter:blur(16px) saturate(1.05)}
+html:not(#cwg1):not(#cwg2) body :is([class$="-panel"],.panel,.frame,.glass,.dg)::before{background:none!important;box-shadow:none!important;animation:none!important}
+html:not(#cwg1):not(#cwg2) body :is(.glass) .glass{background:var(--g-ground-2)!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ------------------------------------------------------------------ bandeau : la couleur du service */
+html:not(#cwg1):not(#cwg2) body :is(.sh-head,.pl-head,.lk-head,.inv-head,.rp-head,.bk-head,.jb-ahead,.sv-head,.gv-head,.panel > .head,.panel > .top,.panel > header,section > .head,header.top,.dg-head,.adm-top){
+  background:var(--g-acc)!important;background-image:none!important;color:var(--c-fbfaf8)!important;
+  border:0!important;box-shadow:none!important;border-radius:var(--g-r) var(--g-r) 0 0}
+html:not(#cwg1):not(#cwg2) body :is(.sh-head,.pl-head,.lk-head,.inv-head,.rp-head,.bk-head,.jb-ahead,.sv-head,.gv-head,.panel > .head,.panel > .top,.panel > header,section > .head,header.top,.dg-head,.adm-top) :is(h1,h2,.title,.ttl,b,strong,span,small,p,em){
+  color:var(--c-fbfaf8)!important;text-shadow:none!important;-webkit-text-fill-color:var(--c-fbfaf8)!important}
+html:not(#cwg1):not(#cwg2) body :is(.sh-head,.pl-head,.lk-head,.bk-head,.panel > .head,.panel > .top,header.top) :is(small,p,.sub){opacity:.82}
+html:not(#cwg1):not(#cwg2) body :is(.sh-head,.pl-head,.lk-head,.bk-head,.panel > .head,.panel > .top,header.top)::after,
+html:not(#cwg1):not(#cwg2) body :is(.sh-head,.pl-head,.lk-head,.bk-head,.panel > .head,.panel > .top,header.top)::before{display:none!important}
+/* pastilles et icones posees sur le bandeau */
+html:not(#cwg1):not(#cwg2) body :is(.bk-logo,.sh-logo,.pl-logo,.lk-logo,.head > .ico,.top > .ico,.logo,.sh-badge,.pl-dot){
+  background:var(--c-000000-a24)!important;background-image:none!important;box-shadow:none!important;border:0!important;color:var(--c-fbfaf8)!important}
+html:not(#cwg1):not(#cwg2) body :is(.sh-chip,.pill,.sh-wallet > *,.wallet,.chip-money){background:var(--c-000000-a24)!important;border:0!important;box-shadow:none!important;color:var(--c-fbfaf8)!important}
+/* fermer : rond sombre sur le bandeau */
+html:not(#cwg1):not(#cwg2) body :is(.sh-close,.pl-close,.lk-close,.inv-close,.iv-close,.rp-close,.bk-x,.jb-x,.jb-aclose,.x,.close,.round,#close){
+  background:var(--c-000000-a28)!important;background-image:none!important;border:0!important;box-shadow:none!important;color:var(--c-fbfaf8)!important;border-radius:999px!important}
+html:not(#cwg1):not(#cwg2) body :is(.sh-close,.pl-close,.lk-close,.inv-close,.iv-close,.rp-close,.bk-x,.x,.close,.round,#close):active{background:var(--c-000000-a45)!important}
+
+/* ------------------------------------------------------------------ lignes et tuiles plates */
+html:not(#cwg1):not(#cwg2) body :is(.card,.tile,.item,.row-card,.sh-card,.inv-slot,.slot,.opt,.box,.stat,.kpi,.cell,.qs,.row,.pl-act,.pl-group,.bk-sec,.it,.pack){
+  background-image:none!important;box-shadow:none!important;text-shadow:none!important}
+html:not(#cwg1):not(#cwg2) body :is(.card,.tile,.row-card,.sh-card,.opt,.stat,.kpi,.cell,.qs,.pl-act,.it){
+  background-color:var(--g-ground-2)!important;border:1px solid transparent!important;border-radius:var(--g-r2)!important}
+html:not(#cwg1):not(#cwg2) body :is(.card,.tile,.row-card,.sh-card,.opt,.kpi,.pl-act,.it)::before,
+html:not(#cwg1):not(#cwg2) body :is(.card,.tile,.row-card,.sh-card,.opt,.kpi,.pl-act,.it)::after{box-shadow:none!important}
+html:not(#cwg1):not(#cwg2) body :is(.kpi,.stat)::before{display:none!important}
+/* tuiles d'icones : plus de degrade, l'icone prend la couleur du service */
+html:not(#cwg1):not(#cwg2) body :is(.ico,.icon-tile,.app-ico,.tile-ico,.sys-ico){background-image:none!important;box-shadow:none!important}
+
+/* ------------------------------------------------------------------ selection : la barre blanche */
+html:not(#cwg1):not(#cwg2) body :is(.tab.on,.tab.active,.iv-tab.on,.sh-seg-btn.on,.cat.on,.cats .on,.tabs .on,nav .on,.chip.on,.opt.on,.sel,.selected,[aria-selected="true"],.side-item.on,.nav-item.on,.lk-row.sel,.pl-act.on){
+  background:var(--g-sel)!important;background-image:none!important;color:var(--g-sel-ink)!important;border-color:var(--g-sel)!important;box-shadow:none!important;text-shadow:none!important}
+html:not(#cwg1):not(#cwg2) body :is(.tab.on,.tab.active,.iv-tab.on,.sh-seg-btn.on,.cat.on,.cats .on,.tabs .on,nav .on,.chip.on,.opt.on,.sel,.selected,[aria-selected="true"],.side-item.on,.nav-item.on,.lk-row.sel,.pl-act.on) :is(b,span,small,i,em,strong){
+  color:var(--g-sel-ink)!important;-webkit-text-fill-color:var(--g-sel-ink)!important}
+html:not(#cwg1):not(#cwg2) body :is(.tabs,.seg,.sh-seg,.iv-tabs,.cats){background:var(--c-000000-a25)!important;box-shadow:none!important;border:0!important}
+html:not(#cwg1):not(#cwg2) body :is(.tab,.iv-tab,.sh-seg-btn,.cat,.chip,.pill,.side-item,.nav-item){border-radius:var(--g-r2)!important}
+
+/* ------------------------------------------------------------------ boutons */
+html:not(#cwg1):not(#cwg2) body :is(.sh-buy,.bk-btn,.btn,.lk-btn,.jb-btn,.rp-btn,.pl-confirm,.primary,.btn-primary,.confirm,.chip-btn,.adm-btn,.gx-btn,.choice,.pay > button){
+  background-image:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;border-radius:var(--g-r2)!important;
+  font-family:var(--g-f-b)!important;font-weight:700!important;font-style:normal!important;letter-spacing:0!important}
+html:not(#cwg1):not(#cwg2) body :is(.sh-buy,.bk-btn,.btn,.lk-btn,.jb-btn,.rp-btn,.pl-confirm,.primary,.btn-primary,.confirm,.chip-btn,.adm-btn)::after{display:none!important;animation:none!important}
+html:not(#cwg1):not(#cwg2) body :is(.sh-buy,.bk-btn.main,.btn.main,.lk-btn.main,.jb-btn.main,.primary,.btn-primary,.confirm,.pl-confirm,.adm-btn.primary,.btn.go,.btn.ok,.gx-btn.main,.choice.primary,.pay > button:first-child):not(:disabled){
+  background:var(--g-sel)!important;color:var(--g-sel-ink)!important;border:1px solid var(--g-sel)!important;
+  font-family:var(--g-f-d)!important;font-weight:900!important;text-transform:uppercase!important}
+html:not(#cwg1):not(#cwg2) body :is(.sh-buy,.bk-btn.main,.btn.main,.lk-btn.main,.jb-btn.main,.primary,.btn-primary,.confirm,.pl-confirm,.adm-btn.primary):not(:disabled) :is(b,span,small,i,em){color:var(--g-sel-ink)!important;-webkit-text-fill-color:var(--g-sel-ink)!important}
+html:not(#cwg1):not(#cwg2) body :is(.sh-buy,.bk-btn.main,.btn.main,.lk-btn.main,.jb-btn.main,.primary,.btn-primary,.confirm,.pl-confirm,.adm-btn.primary):not(:disabled):active{background:var(--c-d9d8d3)!important;transform:scale(.985)}
+html:not(#cwg1):not(#cwg2) body :is(.bk-btn,.btn,.lk-btn,.jb-btn,.rp-btn,.chip-btn,.adm-btn,.gx-btn,.choice):not(.main):not(.primary):not(.danger):not(.red):not(.go):not(.ok):not(:disabled){
+  background:var(--g-ground-3)!important;color:var(--g-ink)!important;border:1px solid transparent!important}
+html:not(#cwg1):not(#cwg2) body :is(.btn,.bk-btn,.lk-btn,.jb-btn,.rp-btn,.adm-btn,.chip-btn):is(.red,.danger){background:var(--g-danger)!important;color:var(--c-fbfaf8)!important;border-color:var(--g-danger)!important}
+html:not(#cwg1):not(#cwg2) body :is(.sh-buy,.bk-btn,.btn,.lk-btn,.jb-btn,.rp-btn,.pl-confirm,.primary,.btn-primary,.confirm,.chip-btn,.adm-btn):disabled{
+  background:var(--c-ffffff-a06)!important;color:var(--g-ink-3)!important;border-color:transparent!important;cursor:not-allowed}
+
+/* ------------------------------------------------------------------ champs */
+html:not(#cwg1):not(#cwg2) body :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select){
+  background:var(--c-000000-a32)!important;border:1px solid var(--c-ffffff-a12)!important;border-radius:var(--g-r2)!important;
+  color:var(--g-ink)!important;box-shadow:none!important;font-family:var(--g-f-b)!important}
+html:not(#cwg1):not(#cwg2) body :is(input,textarea,select):focus{outline:2px solid var(--g-sel)!important;outline-offset:0!important;border-color:transparent!important}
+html:not(#cwg1):not(#cwg2) body input[type=range]{accent-color:var(--g-sel)}
+
+/* ------------------------------------------------------------------ petits restes "site web" */
+html:not(#cwg1):not(#cwg2) body :is(.badge,.tag,.sh-tag,.state,.tg){background-image:none!important;box-shadow:none!important;text-shadow:none!important}
+html:not(#cwg1):not(#cwg2) body :is(.toast,.sh-toast,.bk-toast,.iv-toast,.lk-toast){background:var(--c-f3f2ee)!important;color:var(--c-0c0c0d)!important;border:0!important;box-shadow:0 10px 30px var(--c-000000-a4)!important;border-radius:var(--g-r2)!important}
+html:not(#cwg1):not(#cwg2) body :is(.toast,.sh-toast,.bk-toast,.iv-toast,.lk-toast) *{color:var(--c-0c0c0d)!important}
+::-webkit-scrollbar-thumb{background:var(--c-ffffff-a22)!important;border-radius:999px!important}
+html:not([data-flat]):not([data-sg])::before{background:var(--c-000000-a28)!important}
+@media (prefers-reduced-motion:reduce){html:not(#cwg1):not(#cwg2) body *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* pages "cw-page" (bodycam, bourse, casino...) : couleur de service et bouton .btn = action principale */
+html[data-cwp="bodycam"]{--g-acc:var(--g-acc-bodycam)}
+html[data-cwp="bourse"]{--g-acc:var(--g-acc-bourse)}
+html[data-cwp="casino"]{--g-acc:var(--g-acc-casino)}
+html[data-cwp="event"]{--g-acc:var(--g-acc-event)}
+html[data-cwp="repair"]{--g-acc:var(--g-acc-repair)}
+html[data-cwp="ticket"]{--g-acc:var(--g-acc-ticket)}
+html:not(#cwg1):not(#cwg2)[data-cwp] body .btn:not(.ghost):not(.red):not(.danger):not(:disabled){background:var(--g-sel)!important;color:var(--g-sel-ink)!important;border:1px solid var(--g-sel)!important;font-family:var(--g-f-d)!important;font-weight:900!important;text-transform:uppercase!important}
+html:not(#cwg1):not(#cwg2)[data-cwp] body .btn.ghost:not(:disabled){background:var(--g-ground-3)!important;color:var(--g-ink)!important;border:1px solid transparent!important}

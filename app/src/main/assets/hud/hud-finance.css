@@ -1,3 +1,22 @@
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a30: rgba(0,0,0,.30);
+  --c-000000-a92: rgba(0,0,0,.92);
+  --c-03070c-a82: rgba(3,7,12,.82);
+  --c-070c12-a91: rgba(7,12,18,.91);
+  --c-12dfff: #12dfff;
+  --c-12dfff-a95: rgba(18,223,255,.95);
+  --c-2a6c9a-a055: rgba(42,108,154,.055);
+  --c-486f94-a10: rgba(72,111,148,.10);
+  --c-71bdff-a76: rgba(113,189,255,.76);
+  --c-93a9be-a44: rgba(147,169,190,.44);
+  --c-aec4d6-a25: rgba(174,196,214,.25);
+  --c-b9f8ff: #b9f8ff;
+  --c-e9f7ff: #e9f7ff;
+  --c-f8fbff: #f8fbff;
+  --c-ffffff-a055: rgba(255,255,255,.055);
+  --font-1: Roboto, sans-serif;
+}
 /* HUD financeiro oficial. Carregado por ultimo para isolar o layout das
    regras legadas do restante do HUD. */
 .hud-info-panel {
@@ -42,10 +61,10 @@
   justify-content: flex-start !important;
   gap: 12px !important;
   overflow: hidden !important;
-  border: 1px solid rgba(147, 169, 190, .44) !important;
+  border: 1px solid var(--c-93a9be-a44) !important;
   border-radius: 13px !important;
-  background: radial-gradient(circle at 24% 35%, rgba(72,111,148,.10), transparent 44%), linear-gradient(145deg, rgba(7,12,18,.91), rgba(3,7,12,.82)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.055), inset 0 0 18px rgba(42,108,154,.055), 0 5px 17px rgba(0,0,0,.30) !important;
+  background: radial-gradient(circle at 24% 35%, var(--c-486f94-a10), transparent 44%), linear-gradient(145deg, var(--c-070c12-a91), var(--c-03070c-a82)) !important;
+  box-shadow: inset 0 1px 0 var(--c-ffffff-a055), inset 0 0 18px var(--c-2a6c9a-a055), 0 5px 17px var(--c-000000-a30) !important;
   backdrop-filter: blur(8px) !important;
 }
 
@@ -62,7 +81,7 @@
   display: grid !important;
   place-items: center !important;
   flex: 0 0 35px !important;
-  border-right: 1px solid rgba(174,196,214,.25) !important;
+  border-right: 1px solid var(--c-aec4d6-a25) !important;
 }
 
 .hud-info-panel .capital-pill-icon svg {
@@ -70,35 +89,35 @@
   height: 27px !important;
   overflow: visible !important;
   fill: none !important;
-  stroke: #e9f7ff !important;
+  stroke: var(--c-e9f7ff) !important;
   stroke-width: 1.75 !important;
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
-  filter: drop-shadow(0 0 3px rgba(113,189,255,.76)) !important;
+  filter: drop-shadow(0 0 3px var(--c-71bdff-a76)) !important;
 }
 
 .hud-info-panel .capital-pill-icon .cyan-stroke {
-  stroke: #12dfff !important;
-  filter: drop-shadow(0 0 3px rgba(18,223,255,.95)) !important;
+  stroke: var(--c-12dfff) !important;
+  filter: drop-shadow(0 0 3px var(--c-12dfff-a95)) !important;
 }
 
 .hud-info-panel .capital-pill-icon .cyan-fill {
-  fill: #12dfff !important;
-  stroke: #b9f8ff !important;
+  fill: var(--c-12dfff) !important;
+  stroke: var(--c-b9f8ff) !important;
   stroke-width: .85 !important;
-  filter: drop-shadow(0 0 3px rgba(18,223,255,.95)) !important;
+  filter: drop-shadow(0 0 3px var(--c-12dfff-a95)) !important;
 }
 
 .hud-info-panel .info-pill strong {
   min-width: 0 !important;
-  color: #f8fbff !important;
-  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  color: var(--c-f8fbff) !important;
+  font-family: var(--font-1) !important;
   font-size: 17px !important;
   font-weight: 500 !important;
   line-height: 1 !important;
   letter-spacing: 0 !important;
   white-space: nowrap !important;
-  text-shadow: 0 1px 4px rgba(0,0,0,.92) !important;
+  text-shadow: 0 1px 4px var(--c-000000-a92) !important;
 }
 
 .hud-info-panel .info-pill.account strong,

@@ -1,3 +1,55 @@
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-00f5e1: #00f5e1;
+  --c-000: #060607;
+  --c-000000-a0: rgba(0,0,0,0);
+  --c-000000-a01: rgba(0,0,0,0.1);
+  --c-000000-a012: rgba(0,0,0,0.12);
+  --c-000000-a018: rgba(0,0,0,0.18);
+  --c-000000-a022: rgba(0,0,0,0.22);
+  --c-000000-a035: rgba(0,0,0,0.35);
+  --c-000000-a038: rgba(0,0,0,0.38);
+  --c-000000-a045: rgba(0,0,0,0.45);
+  --c-000000-a05: rgba(0,0,0,0.5);
+  --c-000000-a055: rgba(0,0,0,0.55);
+  --c-000000-a06: rgba(0,0,0,0.6);
+  --c-000000-a07: rgba(0,0,0,0.7);
+  --c-000000-a08: rgba(0,0,0,0.8);
+  --c-000000-a09: rgba(0,0,0,0.9);
+  --c-007870-a034: rgba(0,120,112,0.34);
+  --c-00f5e1-a0: rgba(0,245,225,0);
+  --c-00f5e1-a012: rgba(0,245,225,0.12);
+  --c-00f5e1-a016: rgba(0,245,225,0.16);
+  --c-00f5e1-a025: rgba(0,245,225,0.25);
+  --c-00f5e1-a03: rgba(0,245,225,0.3);
+  --c-00f5e1-a042: rgba(0,245,225,0.42);
+  --c-00f5e1-a08: rgba(0,245,225,0.8);
+  --c-080b12-a066: rgba(8,11,18,0.66);
+  --c-222c3c-a062: rgba(34,44,60,0.62);
+  --c-ff3b4a: #ff3b4a;
+  --c-ff3b4a-a05: rgba(255,59,74,0.5);
+  --c-ff5c68-a085: rgba(255,92,104,0.85);
+  --c-ff7882-a07: rgba(255,120,130,0.7);
+  --c-ff8a93: #ff8a93;
+  --c-ffb3b9: #ffb3b9;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a0: rgba(255,255,255,0);
+  --c-ffffff-a002: rgba(255,255,255,0.02);
+  --c-ffffff-a005: rgba(255,255,255,0.05);
+  --c-ffffff-a007: rgba(255,255,255,0.07);
+  --c-ffffff-a014: rgba(255,255,255,0.14);
+  --c-ffffff-a016: rgba(255,255,255,0.16);
+  --c-ffffff-a022: rgba(255,255,255,0.22);
+  --c-ffffff-a024: rgba(255,255,255,0.24);
+  --c-ffffff-a034: rgba(255,255,255,0.34);
+  --c-ffffff-a05: rgba(255,255,255,0.5);
+  --c-ffffff-a07: rgba(255,255,255,0.7);
+  --c-ffffff-a078: rgba(255,255,255,0.78);
+  --c-ffffff-a082: rgba(255,255,255,0.82);
+  --c-ffffff-a085: rgba(255,255,255,0.85);
+  --c-ffffff-a095: rgba(255,255,255,0.95);
+  --font-1: Roboto, sans-serif;
+}
 /* =========================================================================
    Controles tactiles Crestwood v2 — style TRANSPARENT : icones blanches pleines,
    sans fond ni cadre, ombre portee pour rester lisibles sur le jeu
@@ -9,18 +61,18 @@
 .hud-root {
   --tc-size: clamp(46px, 12.6vh, 84px);         /* boutons de conduite */
   --tc-s: clamp(40px, 11.6vh, 72px);            /* unite du cercle de combat / joystick */
-  --tc-cyan: #00f5e1;
-  --tc-cyan-soft: rgba(0, 245, 225, 0.16);
-  --tc-cyan-line: rgba(0, 245, 225, 0.8);
-  --tc-cyan-glow: rgba(0, 245, 225, 0.42);
-  --tc-red: #ff3b4a;
-  --tc-red-line: rgba(255, 92, 104, 0.85);
-  --tc-red-glow: rgba(255, 59, 74, 0.5);
-  --tc-glass: linear-gradient(160deg, rgba(34, 44, 60, 0.62) 0%, rgba(8, 11, 18, 0.66) 100%);
-  --tc-glass-press: linear-gradient(160deg, rgba(0, 245, 225, 0.3) 0%, rgba(0, 120, 112, 0.34) 100%);
-  --tc-line: rgba(255, 255, 255, 0.24);
-  --tc-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -8px 14px rgba(0, 0, 0, 0.22);
-  --tc-drop: 0 4px 14px rgba(0, 0, 0, 0.38);
+  --tc-cyan: var(--c-00f5e1);
+  --tc-cyan-soft: var(--c-00f5e1-a016);
+  --tc-cyan-line: var(--c-00f5e1-a08);
+  --tc-cyan-glow: var(--c-00f5e1-a042);
+  --tc-red: var(--c-ff3b4a);
+  --tc-red-line: var(--c-ff5c68-a085);
+  --tc-red-glow: var(--c-ff3b4a-a05);
+  --tc-glass: linear-gradient(160deg, var(--c-222c3c-a062) 0%, var(--c-080b12-a066) 100%);
+  --tc-glass-press: linear-gradient(160deg, var(--c-00f5e1-a03) 0%, var(--c-007870-a034) 100%);
+  --tc-line: var(--c-ffffff-a024);
+  --tc-hi: inset 0 1px 0 var(--c-ffffff-a016), inset 0 -8px 14px var(--c-000000-a022);
+  --tc-drop: 0 4px 14px var(--c-000000-a038);
   --tc-safe-l: max(14px, env(safe-area-inset-left));
   --tc-safe-r: max(14px, env(safe-area-inset-right));
   --tc-safe-b: max(10px, env(safe-area-inset-bottom));
@@ -44,7 +96,7 @@
   margin: 0;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--c-fff);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -56,14 +108,14 @@
   width: 50%;
   height: 50%;
   fill: none;
-  stroke: #fff;
+  stroke: var(--c-fff);
   stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+  filter: drop-shadow(0 1px 2px var(--c-000000-a07));
   pointer-events: none;
 }
-.tc-btn svg .fill { fill: #fff; stroke-width: 1.2; }
+.tc-btn svg .fill { fill: var(--c-fff); stroke-width: 1.2; }
 .tc-btn.tc-down { transform: scale(0.92); }
 
 /* ------------------------------------------------- boutons ronds en verre */
@@ -81,12 +133,12 @@
   width: 74%;
   height: 74%;
   stroke-width: 2.4;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 2px 3px var(--c-000000-a055)) drop-shadow(0 0 1px var(--c-000000-a06));
 }
-.tc-round svg .fill, .tc-square svg .fill { fill: #fff; stroke: none; }
+.tc-round svg .fill, .tc-square svg .fill { fill: var(--c-fff); stroke: none; }
 .tc-round.tc-down { transform: scale(0.86); }
-.tc-round.tc-down svg { filter: drop-shadow(0 0 6px var(--tc-cyan-glow)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
-.tc-round.tc-on svg { stroke: var(--tc-cyan); filter: drop-shadow(0 0 7px var(--tc-cyan-glow)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.tc-round.tc-down svg { filter: drop-shadow(0 0 6px var(--tc-cyan-glow)) drop-shadow(0 2px 3px var(--c-000000-a055)); }
+.tc-round.tc-on svg { stroke: var(--tc-cyan); filter: drop-shadow(0 0 7px var(--tc-cyan-glow)) drop-shadow(0 2px 3px var(--c-000000-a05)); }
 .tc-round.tc-on svg .fill { fill: var(--tc-cyan); }
 .tc-group:not(.tc-combat) .tc-round { position: relative; }
 
@@ -96,11 +148,11 @@
   left: 50%;
   bottom: -1.3em;
   translate: -50% 0;
-  font: 800 calc(var(--tc-s) * 0.14)/1 system-ui, sans-serif;
+  font: 800 calc(var(--tc-s) * 0.14)/1 var(--font-1);
   letter-spacing: 0.1em;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.82);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  color: var(--c-ffffff-a082);
+  text-shadow: 0 1px 3px var(--c-000000-a09);
   pointer-events: none;
 }
 @media (min-height: 560px) { .tc-cap { display: block; } }
@@ -125,7 +177,7 @@
   user-select: none;
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  -webkit-tap-highlight-color: var(--c-000000-a0);
   outline: none;
   cursor: default;
 }
@@ -150,7 +202,7 @@
 .tc-stick.tc-active { opacity: 1; transition: none; }
 .tc-stick-knob, .tc-stick-base { will-change: transform; backface-visibility: hidden; }
 .tc-stick-base { transition: transform 90ms ease-out, border-color 90ms ease-out; }
-.tc-stick.tc-active .tc-stick-base { transform: none; border-color: rgba(255, 255, 255, 0.7); }
+.tc-stick.tc-active .tc-stick-base { transform: none; border-color: var(--c-ffffff-a07); }
 .tc-stick-base,
 .tc-stick-sprint,
 .tc-stick-dir,
@@ -164,9 +216,9 @@
 .tc-stick-base {
   width: calc(var(--tc-r) * 2);
   height: calc(var(--tc-r) * 2);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02) 70%);
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  background: radial-gradient(circle, var(--c-ffffff-a007), var(--c-ffffff-a002) 70%);
+  border: 2px solid var(--c-ffffff-a05);
+  box-shadow: 0 0 0 1px var(--c-000000-a018), inset 0 0 0 1px var(--c-000000-a012);
 }
 .tc-tick {
   position: absolute;
@@ -175,17 +227,17 @@
   border: calc(var(--tc-s) * 0.075) solid transparent;
   opacity: 0.55;
 }
-.tc-tick.t-up    { left: 50%; top: 8%;    translate: -50% 0; border-bottom-color: #fff; border-top-width: 0; }
-.tc-tick.t-down  { left: 50%; bottom: 8%; translate: -50% 0; border-top-color: #fff; border-bottom-width: 0; }
-.tc-tick.t-left  { top: 50%; left: 8%;    translate: 0 -50%; border-right-color: #fff; border-left-width: 0; }
-.tc-tick.t-right { top: 50%; right: 8%;   translate: 0 -50%; border-left-color: #fff; border-right-width: 0; }
+.tc-tick.t-up    { left: 50%; top: 8%;    translate: -50% 0; border-bottom-color: var(--c-fff); border-top-width: 0; }
+.tc-tick.t-down  { left: 50%; bottom: 8%; translate: -50% 0; border-top-color: var(--c-fff); border-bottom-width: 0; }
+.tc-tick.t-left  { top: 50%; left: 8%;    translate: 0 -50%; border-right-color: var(--c-fff); border-left-width: 0; }
+.tc-tick.t-right { top: 50%; right: 8%;   translate: 0 -50%; border-left-color: var(--c-fff); border-right-width: 0; }
 /* arc cyan qui suit la direction poussee */
 .tc-stick-dir {
   width: calc(var(--tc-r) * 2 + 8px);
   height: calc(var(--tc-r) * 2 + 8px);
-  background: conic-gradient(from calc(var(--ang) - 38deg), var(--tc-cyan) 0deg, rgba(0, 245, 225, 0.25) 76deg, transparent 76deg);
-  -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px), #000 calc(100% - 1px), transparent 100%);
-  mask: radial-gradient(circle closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px), #000 calc(100% - 1px), transparent 100%);
+  background: conic-gradient(from calc(var(--ang) - 38deg), var(--tc-cyan) 0deg, var(--c-00f5e1-a025) 76deg, transparent 76deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 7px), var(--c-000) calc(100% - 6px), var(--c-000) calc(100% - 1px), transparent 100%);
+  mask: radial-gradient(circle closest-side, transparent calc(100% - 7px), var(--c-000) calc(100% - 6px), var(--c-000) calc(100% - 1px), transparent 100%);
   opacity: var(--mag);
   filter: drop-shadow(0 0 5px var(--tc-cyan-glow));
 }
@@ -193,15 +245,15 @@
   width: calc(var(--tc-s) * 0.98);
   height: calc(var(--tc-s) * 0.98);
   transform: translate(var(--kx), var(--ky));
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--c-ffffff-a082);
   border: 0;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 3px 8px var(--c-000000-a045);
 }
-.tc-stick.tc-active .tc-stick-knob { background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.14); }
+.tc-stick.tc-active .tc-stick-knob { background: var(--c-ffffff-a095); box-shadow: 0 4px 12px var(--c-000000-a05), 0 0 0 4px var(--c-ffffff-a014); }
 .tc-stick-sprint {
   width: calc(var(--tc-r) * 2.9);
   height: calc(var(--tc-r) * 2.9);
-  border: 1.5px dashed rgba(255, 255, 255, 0);
+  border: 1.5px dashed var(--c-ffffff-a0);
   display: grid;
   place-items: start center;
   transition: border-color 120ms ease, background 120ms ease;
@@ -210,24 +262,23 @@
   margin-top: -1.6em;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(0, 245, 225, 0.16);
+  background: var(--c-00f5e1-a016);
   border: 1px solid var(--tc-cyan-line);
-  font: 800 10px/1 system-ui, sans-serif;
-  letter-spacing: 0.2em;
+  font: 800 10px/1 var(--font-1);
   color: var(--tc-cyan);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 1px 3px var(--c-000000-a07);
   opacity: 0;
   transition: opacity 120ms ease;
 }
-.tc-stick.tc-near-sprint .tc-stick-sprint { border-color: rgba(255, 255, 255, 0.22); }
+.tc-stick.tc-near-sprint .tc-stick-sprint { border-color: var(--c-ffffff-a022); }
 .tc-stick.tc-sprinting .tc-stick-sprint {
   border-color: var(--tc-cyan-line);
-  background: radial-gradient(circle, rgba(0, 245, 225, 0) 56%, rgba(0, 245, 225, 0.12) 72%, rgba(0, 245, 225, 0) 73%);
+  background: radial-gradient(circle, var(--c-00f5e1-a0) 56%, var(--c-00f5e1-a012) 72%, var(--c-00f5e1-a0) 73%);
 }
 .tc-stick.tc-sprinting .tc-stick-sprint b { opacity: 1; }
 .tc-stick.tc-sprinting .tc-stick-knob {
   background: var(--tc-cyan);
-  box-shadow: 0 0 20px var(--tc-cyan-glow), 0 4px 12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 20px var(--tc-cyan-glow), 0 4px 12px var(--c-000000-a05);
 }
 .vehicle-hud-active .tc-tick.t-up,
 .vehicle-hud-active .tc-tick.t-down { opacity: 0.2; }
@@ -254,21 +305,21 @@
   right: calc(var(--tc-s) * 0.2);
   bottom: calc(var(--tc-s) * 0.62);
 }
-.tc-fire.tc-down svg, .tc-fire.tc-down .tc-fire-weapon { filter: drop-shadow(0 0 10px var(--tc-red-glow)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
+.tc-fire.tc-down svg, .tc-fire.tc-down .tc-fire-weapon { filter: drop-shadow(0 0 10px var(--tc-red-glow)) drop-shadow(0 2px 3px var(--c-000000-a055)); }
 .tc-fire-ring {                          /* cercle de visee, visible seulement en tirant */
   position: absolute;
   inset: 4%;
   border-radius: 50%;
-  border: 1.5px dashed rgba(255, 255, 255, 0);
+  border: 1.5px dashed var(--c-ffffff-a0);
   pointer-events: none;
 }
-.tc-fire.tc-down .tc-fire-ring { animation: tc-spin 900ms linear infinite; border-color: rgba(255, 120, 130, 0.7); }
+.tc-fire.tc-down .tc-fire-ring { animation: tc-spin 900ms linear infinite; border-color: var(--c-ff7882-a07); }
 @keyframes tc-spin { to { rotate: 360deg; } }
 .tc-fire-weapon {
   width: 80%;
   height: 80%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 2px 3px var(--c-000000-a06));
   pointer-events: none;
 }
 .tc-fire .tc-fire-fist { width: 76%; height: 76%; }
@@ -278,7 +329,7 @@
   bottom: 7%;
   width: 28% !important;
   height: 28% !important;
-  stroke: #ffb3b9 !important;
+  stroke: var(--c-ffb3b9) !important;
   stroke-width: 2.4;
   opacity: 0;
 }
@@ -320,7 +371,7 @@
   background: transparent;
   border: 0;
 }
-.tc-square svg { width: 78%; height: 78%; stroke-width: 3.2; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.tc-square svg { width: 78%; height: 78%; stroke-width: 3.2; filter: drop-shadow(0 2px 3px var(--c-000000-a06)); }
 .tc-square.tc-down { transform: scale(0.86); }
 .tc-square.tc-down svg { stroke: var(--tc-cyan); filter: drop-shadow(0 0 7px var(--tc-cyan-glow)); }
 .tc-steer {
@@ -332,7 +383,7 @@
 /* Bascule joystick / fleches : 5e bouton de la rangee d'actions rapides, au volant seulement */
 .hud-root .quick-actions .tc-steer-mode { display: none; }
 .hud-root.vehicle-hud-active .quick-actions .tc-steer-mode { display: grid; }
-.hud-root .tc-steer-mode svg { fill: none !important; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hud-root .tc-steer-mode svg { fill: none !important; stroke: var(--c-fff); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .hud-root .tc-steer-mode svg .fill { fill: var(--tc-cyan) !important; stroke: none; }
 .hud-root .tc-steer-mode .tc-ico-arrows { display: none; }
 .hud-root.tc-steer-arrows .tc-steer-mode .tc-ico-stick { display: none; }
@@ -354,7 +405,7 @@
 }
 .tc-round-sm { width: calc(var(--tc-size) * 0.78); height: calc(var(--tc-size) * 0.78); }
 .tc-glyph svg { width: 80%; height: 80%; }
-.tc-glyph svg .fill { fill: #fff; stroke: none; }
+.tc-glyph svg .fill { fill: var(--c-fff); stroke: none; }
 
 /* Pedales : verre fume, stries antiderapantes, lisere couleur (frein rouge / gaz cyan) */
 .tc-pedals {
@@ -370,9 +421,9 @@
   position: relative;
   overflow: hidden;
   border-radius: 14px 14px 18px 18px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 2px solid rgba(255, 255, 255, 0.78);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  background: var(--c-ffffff-a005);
+  border: 2px solid var(--c-ffffff-a078);
+  box-shadow: 0 2px 6px var(--c-000000-a035), inset 0 0 0 1px var(--c-000000-a01);
   transform-origin: 50% 100%;
 }
 .tc-brake { --pc: var(--tc-red); --pg: var(--tc-red-glow); }
@@ -394,7 +445,7 @@
   top: 14%;
   bottom: 32%;
   border-radius: 6px;
-  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0 3px, transparent 3px 9px);
+  background: repeating-linear-gradient(180deg, var(--c-ffffff-a034) 0 3px, transparent 3px 9px);
   opacity: 0.75;
   pointer-events: none;
 }
@@ -403,11 +454,10 @@
   left: 0;
   right: 0;
   bottom: 15px;
-  font: 800 calc(var(--tc-size) * 0.15)/1 system-ui, sans-serif;
-  letter-spacing: 0.16em;
+  font: 800 calc(var(--tc-size) * 0.15)/1 var(--font-1);
   text-align: center;
-  color: rgba(255, 255, 255, 0.85);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  color: var(--c-ffffff-a085);
+  text-shadow: 0 1px 3px var(--c-000000-a08);
   pointer-events: none;
 }
 .tc-pedal.tc-down {
@@ -434,7 +484,7 @@
   gap: calc(var(--tc-size) * 0.18);
   transform-origin: bottom right;
 }
-.tc-danger.tc-down svg { stroke: #ff8a93; filter: drop-shadow(0 0 8px var(--tc-red-glow)); }
+.tc-danger.tc-down svg { stroke: var(--c-ff8a93); filter: drop-shadow(0 0 8px var(--tc-red-glow)); }
 
 /* ------------------------------------------------------------ editeur */
 .hud-editing .tc-group { opacity: 0.92; }

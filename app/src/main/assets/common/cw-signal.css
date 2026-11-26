@@ -1,3 +1,88 @@
+:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a035: rgba(0,0,0,0.35);
+  --c-000000-a05: rgba(0,0,0,0.5);
+  --c-000000-a12: rgba(0,0,0,.12);
+  --c-000000-a35: rgba(0,0,0,.35);
+  --c-000000-a55: rgba(0,0,0,.55);
+  --c-000000-a58: rgba(0,0,0,.58);
+  --c-06b6d4: #06b6d4;
+  --c-08090d-a93: rgba(8,9,13,.93);
+  --c-0b0d12-a88: rgba(11,13,18,.88);
+  --c-0b0d12-a92: rgba(11,13,18,.92);
+  --c-0c0e13-a92: rgba(12,14,19,.92);
+  --c-0ea5e9: #0ea5e9;
+  --c-10b981: #10b981;
+  --c-14181f-a86: rgba(20,24,31,.86);
+  --c-14b8a6: #14b8a6;
+  --c-1d4ed8: #1d4ed8;
+  --c-22c55e: #22c55e;
+  --c-22d3ee: #22d3ee;
+  --c-2563d6: #2563d6;
+  --c-2563eb: #2563eb;
+  --c-2f74f0: #2f74f0;
+  --c-38bdf8: #38bdf8;
+  --c-3a7ef5: #3a7ef5;
+  --c-3b82f6: #3b82f6;
+  --c-3b82ff: #3b82ff;
+  --c-3b82ff-a018: rgba(59,130,255,0.18);
+  --c-3b82ff-a022: rgba(59,130,255,0.22);
+  --c-3b82ff-a045: rgba(59,130,255,0.45);
+  --c-3b82ff-a055: rgba(59,130,255,0.55);
+  --c-3b82ff-a07: rgba(59,130,255,.07);
+  --c-3b82ff-a22: rgba(59,130,255,.22);
+  --c-3b82ff-a55: rgba(59,130,255,.55);
+  --c-4b8fff: #4b8fff;
+  --c-5797ff: #5797ff;
+  --c-5eead4: #5eead4;
+  --c-6366f1: #6366f1;
+  --c-67e8f9: #67e8f9;
+  --c-6ee7b7: #6ee7b7;
+  --c-7cc4ff: #7cc4ff;
+  --c-8b5cf6: #8b5cf6;
+  --c-93c5fd: #93c5fd;
+  --c-99f6e4: #99f6e4;
+  --c-a3e635: #a3e635;
+  --c-a5b4fc: #a5b4fc;
+  --c-a5f3fc: #a5f3fc;
+  --c-c084fc: #c084fc;
+  --c-d03a3e: #d03a3e;
+  --c-d946ef: #d946ef;
+  --c-e11d48: #e11d48;
+  --c-ec4899: #ec4899;
+  --c-ec5a5e: #ec5a5e;
+  --c-eef1f6: #eef1f6;
+  --c-ef4444: #ef4444;
+  --c-f43f5e: #f43f5e;
+  --c-f59e0b: #f59e0b;
+  --c-f97316: #f97316;
+  --c-f9a8d4: #f9a8d4;
+  --c-facc15: #facc15;
+  --c-fb7185: #fb7185;
+  --c-fb923c: #fb923c;
+  --c-fca5a5: #fca5a5;
+  --c-fcd34d: #fcd34d;
+  --c-fdba74: #fdba74;
+  --c-fde047: #fde047;
+  --c-ff5a6a-a022: rgba(255,90,106,0.22);
+  --c-ff7a1a: #ff7a1a;
+  --c-ffc04a: #ffc04a;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a0: rgba(255,255,255,0);
+  --c-ffffff-a006: rgba(255,255,255,0.06);
+  --c-ffffff-a03: rgba(255,255,255,.03);
+  --c-ffffff-a045: rgba(255,255,255,.045);
+  --c-ffffff-a055: rgba(255,255,255,.055);
+  --c-ffffff-a08: rgba(255,255,255,.08);
+  --c-ffffff-a12: rgba(255,255,255,.12);
+  --c-ffffff-a2: rgba(255,255,255,.2);
+  --c-ffffff-a32: rgba(255,255,255,.32);
+  --c-ffffff-a35: rgba(255,255,255,.35);
+  --c-ffffff-a38: rgba(255,255,255,.38);
+  --font-1: "CwMont",Roboto,"Segoe UI",sans-serif;
+  --font-2: "CwMont",Roboto,sans-serif;
+  --font-3: CwGame,"CwMont",Montserrat,sans-serif;
+}
 /* ==========================================================================
    Crestwood RP v19b - "signaletique" commune des panneaux (chargee EN DERNIER).
    La ville comme reference : asphalte gris transparent (le jeu reste visible), texte craie,
@@ -32,18 +117,18 @@ html[data-sg] :is(h1, h2, h3, h4, legend, dt, th, small, label, button, .tab, .c
   letter-spacing: 0.005em !important;
 }
 html[data-sg] :is(h1, h2, .title, .ttl, .head-title, .panel-title){
-  font-family: "CwMont", Roboto, "Segoe UI", sans-serif !important;
+  font-family: var(--font-1) !important;
   font-weight: 700 !important;
   letter-spacing: 0 !important;
 }
-html[data-sg] :is(h3, h4){ font-family: "CwMont", Roboto, sans-serif !important; font-weight: 700 !important; }
+html[data-sg] :is(h3, h4){ font-family: var(--font-2) !important; font-weight: 700 !important; }
 
 /* ---------- panneaux : asphalte, filet fin, coins doux ---------- */
 html[data-sg] :is(.sh-panel, .pl-panel, .lk-panel, .inv-panel, .rp-panel, .panel, .frame){
   border-radius: var(--sg-r-panel) !important;
   border: 1px solid var(--sg-line) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 22px 56px rgba(0, 0, 0, 0.5) !important;
-  overflow: hidden;
+  box-shadow: inset 0 1px 0 var(--c-ffffff-a006), 0 0 0 1px var(--c-000000-a035), 0 22px 56px var(--c-000000-a05) !important;
+  overflow:clip;
 }
 /* cartes et tuiles internes : arrondi intermediaire */
 html[data-sg] :is(.card, .tile, .item, .row-card, .sh-card, .inv-slot, .slot, .opt, .box, .stat){
@@ -63,26 +148,26 @@ html[data-sg] :is(.sh-close, .pl-close, .lk-close, .inv-close, .rp-close, .bk-x,
   color: var(--sg-chalk-2) !important;
 }
 html[data-sg] :is(.sh-close, .pl-close, .lk-close, .inv-close, .rp-close, .bk-x, .jb-x, .jb-aclose, .x, .close, .round):active{
-  background: rgba(255, 90, 106, 0.22) !important;
-  color: #fff !important;
+  background: var(--c-ff5a6a-a022) !important;
+  color: var(--c-fff) !important;
 }
 
 /* ---------- bouton principal : la plaque bleue ---------- */
 html[data-sg] :is(.sh-buy, .bk-btn.main, .btn.main, .lk-btn.main, .jb-btn.main, .primary, .btn-primary, .confirm, .pl-confirm):not(:disabled){
-  background: linear-gradient(180deg, #4b8fff, #2f74f0) !important;
-  color: #fff !important;
+  background: linear-gradient(180deg, var(--c-4b8fff), var(--c-2f74f0)) !important;
+  color: var(--c-fff) !important;
   border-color: transparent !important;
   box-shadow: var(--sg-rule) !important;
   text-shadow: none !important;
 }
 html[data-sg] :is(.sh-buy, .bk-btn.main, .btn.main, .lk-btn.main, .jb-btn.main, .primary, .btn-primary, .confirm, .pl-confirm):not(:disabled):active{
-  background: linear-gradient(180deg, #3a7ef5, #2563d6) !important;
+  background: linear-gradient(180deg, var(--c-3a7ef5), var(--c-2563d6)) !important;
   box-shadow: var(--sg-rule-down) !important;
   transform: translateY(1px);
 }
 html[data-sg] :is(.sh-buy, .bk-btn, .btn, .lk-btn, .jb-btn, .rp-btn, .pl-confirm, .primary, .btn-primary, .confirm){
   border-radius: var(--sg-r-btn) !important;
-  font-family: "CwMont", Roboto, sans-serif !important;
+  font-family: var(--font-2) !important;
   font-weight: 700 !important;
 }
 /* boutons secondaires : gris beton, filet fin */
@@ -95,10 +180,10 @@ html[data-sg] :is(.bk-btn, .btn, .lk-btn, .jb-btn, .rp-btn):not(.main):not(.prim
 
 /* ---------- choix selectionnes : marquage bleu au lieu du blanc plein ---------- */
 html[data-sg] :is(.opt.on, .sh-seg-btn.on, .seg .on, .pill.on){
-  background: rgba(59, 130, 255, 0.18) !important;
-  color: #fff !important;
+  background: var(--c-3b82ff-a018) !important;
+  color: var(--c-fff) !important;
   border-color: var(--sg-plate) !important;
-  box-shadow: inset 0 0 0 1px rgba(59, 130, 255, 0.55) !important;
+  box-shadow: inset 0 0 0 1px var(--c-3b82ff-a055) !important;
 }
 html[data-sg] :is(.sh-seg-btn, .seg > *, .pill, .chip, .tag, .badge){ border-radius: 999px !important; }
 html[data-sg] :is(.tab, .nav-item, .side-item){ border-radius: 10px !important; }
@@ -109,22 +194,22 @@ html[data-sg] :is(input:not([type=range]):not([type=checkbox]):not([type=radio])
   border-radius: var(--sg-r-field) !important;
 }
 html[data-sg] :is(input, textarea, select):focus{
-  border-color: var(--sg-plate) !important;
-  box-shadow: 0 0 0 3px rgba(59, 130, 255, 0.22) !important;
+  outline:2px solid var(--sg-plate) !important;outline-offset:-2px;
+  box-shadow: 0 0 0 3px var(--c-3b82ff-a022) !important;
 }
 
 /* ---------- icones de titre : pastille bleue ---------- */
 html[data-sg] :is(.bk-logo, .sh-logo, .pl-logo, .lk-logo, .head > .ico, .top > .ico){
   border-radius: 11px !important;
-  background: linear-gradient(160deg, #5797ff, #2f74f0) !important;
-  color: #fff !important;
+  background: linear-gradient(160deg, var(--c-5797ff), var(--c-2f74f0)) !important;
+  color: var(--c-fff) !important;
   box-shadow: var(--sg-rule) !important;
 }
 html[data-sg] :is(.bk-logo, .sh-logo, .pl-logo, .lk-logo, .head > .ico, .top > .ico) svg{ fill: currentColor; }
 
 /* ---------- divers ---------- */
 html[data-sg] :is(.price, .amount, .money, .cost, .sh-price){ color: var(--sg-chalk) !important; font-weight: 700; }
-::-webkit-scrollbar-thumb{ background: rgba(59, 130, 255, 0.45) !important; border-radius: 999px !important; }
+::-webkit-scrollbar-thumb{ background: var(--c-3b82ff-a045) !important; border-radius: 999px !important; }
 html[data-sg] :is(button, [role="button"], a):focus-visible{ outline: 2px solid var(--sg-plate) !important; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce){ html[data-sg] *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
@@ -141,9 +226,9 @@ html.cw-re body > :not(script):not(style):not(template):not(link){ animation-nam
    onglets en pilule, boutons bleus en degrade, Montserrat pour les titres.
    ========================================================================== */
 html[data-sg]{
-  --cw-glass: linear-gradient(180deg, rgba(59,130,255,.07), rgba(255,255,255,0) 30%), linear-gradient(180deg, rgba(20,24,31,.86), rgba(11,13,18,.88));
-  --cw-tile: rgba(255,255,255,.045);
-  --cw-tile-line: rgba(255,255,255,.08);
+  --cw-glass: linear-gradient(180deg, var(--c-3b82ff-a07), var(--c-ffffff-a0) 30%), linear-gradient(180deg, var(--c-14181f-a86), var(--c-0b0d12-a88));
+  --cw-tile: var(--c-ffffff-a045);
+  --cw-tile-line: var(--c-ffffff-a08);
 }
 html[data-sg] :is(.sh-panel, .pl-panel, .lk-panel, .inv-panel, .rp-panel, .panel, .frame, .iv-detail, .bk-card, .bk-panel, .jb-panel, .sv-panel, .gv-panel){
   background: var(--cw-glass) !important;
@@ -156,12 +241,12 @@ html[data-sg] :is(.card, .tile, .item, .sh-card, .cell, .qs, .slot, .stat, .box,
 html[data-sg] :is(.tabs, .seg, .sh-seg, .iv-tabs){ border-radius: 999px !important; }
 html[data-sg] :is(.tab, .iv-tab, .sh-seg-btn){ border-radius: 999px !important; }
 html[data-sg] :is(.tab.on, .tab.active, .iv-tab.on, .sh-seg-btn.on){
-  background: rgba(59,130,255,.22) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(59,130,255,.55) !important;
+  background: var(--c-3b82ff-a22) !important; color: var(--c-fff) !important; box-shadow: inset 0 0 0 1px var(--c-3b82ff-a55) !important;
 }
 html[data-sg] :is(.iv-close, .iv-av){ border-radius: 50% !important; }
 html[data-sg] :is(.iv-toast, .toast, .sh-toast, .bk-toast){ border-radius: 999px !important; }
 html[data-sg] :is(.btn, .bk-btn, .sh-buy, .lk-btn, .jb-btn, .rp-btn).danger,
-html[data-sg] :is(.btn, .bk-btn, .lk-btn, .jb-btn, .rp-btn).red{ background: linear-gradient(180deg, #ec5a5e, #d03a3e) !important; color: #fff !important; border-color: transparent !important; }
+html[data-sg] :is(.btn, .bk-btn, .lk-btn, .jb-btn, .rp-btn).red{ background: linear-gradient(180deg, var(--c-ec5a5e), var(--c-d03a3e)) !important; color: var(--c-fff) !important; border-color: transparent !important; }
 html[data-sg] :is(h1, h2, .title, .ttl, .head-title, .panel-title){ letter-spacing: -.005em !important; }
 
 /* ==========================================================================
@@ -170,48 +255,48 @@ html[data-sg] :is(h1, h2, .title, .ttl, .head-title, .panel-title){ letter-spaci
    Couleur de la page : <html data-rp="bank"> ... (variables --a1 / --a2 ci-dessous).
    Le jeu reste visible derriere. Animations legeres (transform / opacity) : ok sur petits telephones.
    ========================================================================== */
-html[data-rp]{ --a1:#3b82ff; --a2:#7cc4ff; }
-html[data-rp="bank"]     { --a1:#ff7a1a; --a2:#ffc04a; }   /* banque : orange (Eclipse Bank) */
-html[data-rp="shop"]     { --a1:#22c55e; --a2:#a3e635; }   /* superette 24/7 : vert */
-html[data-rp="job"]      { --a1:#f59e0b; --a2:#fde047; }   /* emploi : jaune chantier */
-html[data-rp="faction"]  { --a1:#2563eb; --a2:#38bdf8; }   /* faction : bleu */
-html[data-rp="police"]   { --a1:#1d4ed8; --a2:#ef4444; }   /* police : gyrophare bleu / rouge */
-html[data-rp="locker"]   { --a1:#3b82f6; --a2:#93c5fd; }   /* vestiaire : bleu police */
-html[data-rp="gov"]      { --a1:#10b981; --a2:#6ee7b7; }   /* gouvernement : emeraude */
-html[data-rp="house"]    { --a1:#14b8a6; --a2:#5eead4; }   /* immobilier : turquoise */
-html[data-rp="gang"]     { --a1:#e11d48; --a2:#fb7185; }   /* gangs : rouge */
-html[data-rp="fish"]     { --a1:#0ea5e9; --a2:#67e8f9; }   /* peche : ocean */
-html[data-rp="svc"]      { --a1:#f97316; --a2:#facc15; }   /* station / location : carburant */
-html[data-rp="service"]  { --a1:#ef4444; --a2:#fca5a5; }   /* services (medecin, mecano...) : rouge */
-html[data-rp="report"]   { --a1:#f43f5e; --a2:#fb923c; }   /* signalement : rouge-orange */
-html[data-rp="admin"]    { --a1:#8b5cf6; --a2:#c084fc; }   /* staff : violet */
-html[data-rp="mapadmin"] { --a1:#6366f1; --a2:#a5b4fc; }   /* mappings : indigo */
-html[data-rp="rp"]       { --a1:#6366f1; --a2:#22d3ee; }   /* tablette RP : indigo / cyan */
-html[data-rp="anim"]     { --a1:#ec4899; --a2:#f9a8d4; }   /* animations : rose */
-html[data-rp="jbl"]      { --a1:#d946ef; --a2:#22d3ee; }   /* enceinte : neon */
-html[data-rp="npc"]      { --a1:#f97316; --a2:#fdba74; }   /* PNJ : orange */
-html[data-rp="config"]   { --a1:#06b6d4; --a2:#a5f3fc; }   /* parametres : cyan */
-html[data-rp="map"]      { --a1:#14b8a6; --a2:#99f6e4; }   /* carte : turquoise */
-html[data-rp="ui"]       { --a1:#3b82f6; --a2:#22d3ee; }   /* menu d'interaction */
-html[data-rp="inventory"]{ --a1:#f59e0b; --a2:#fcd34d; }   /* sac : ambre */
-html[data-rp="blazer"]   { --a1:#0ea5e9; --a2:#38bdf8; }
+html[data-rp]{ --a1:var(--c-3b82ff); --a2:var(--c-7cc4ff); }
+html[data-rp="bank"]     { --a1:var(--c-ff7a1a); --a2:var(--c-ffc04a); }   /* banque : orange (Eclipse Bank) */
+html[data-rp="shop"]     { --a1:var(--c-22c55e); --a2:var(--c-a3e635); }   /* superette 24/7 : vert */
+html[data-rp="job"]      { --a1:var(--c-f59e0b); --a2:var(--c-fde047); }   /* emploi : jaune chantier */
+html[data-rp="faction"]  { --a1:var(--c-2563eb); --a2:var(--c-38bdf8); }   /* faction : bleu */
+html[data-rp="police"]   { --a1:var(--c-1d4ed8); --a2:var(--c-ef4444); }   /* police : gyrophare bleu / rouge */
+html[data-rp="locker"]   { --a1:var(--c-3b82f6); --a2:var(--c-93c5fd); }   /* vestiaire : bleu police */
+html[data-rp="gov"]      { --a1:var(--c-10b981); --a2:var(--c-6ee7b7); }   /* gouvernement : emeraude */
+html[data-rp="house"]    { --a1:var(--c-14b8a6); --a2:var(--c-5eead4); }   /* immobilier : turquoise */
+html[data-rp="gang"]     { --a1:var(--c-e11d48); --a2:var(--c-fb7185); }   /* gangs : rouge */
+html[data-rp="fish"]     { --a1:var(--c-0ea5e9); --a2:var(--c-67e8f9); }   /* peche : ocean */
+html[data-rp="svc"]      { --a1:var(--c-f97316); --a2:var(--c-facc15); }   /* station / location : carburant */
+html[data-rp="service"]  { --a1:var(--c-ef4444); --a2:var(--c-fca5a5); }   /* services (medecin, mecano...) : rouge */
+html[data-rp="report"]   { --a1:var(--c-f43f5e); --a2:var(--c-fb923c); }   /* signalement : rouge-orange */
+html[data-rp="admin"]    { --a1:var(--c-8b5cf6); --a2:var(--c-c084fc); }   /* staff : violet */
+html[data-rp="mapadmin"] { --a1:var(--c-6366f1); --a2:var(--c-a5b4fc); }   /* mappings : indigo */
+html[data-rp="rp"]       { --a1:var(--c-6366f1); --a2:var(--c-22d3ee); }   /* tablette RP : indigo / cyan */
+html[data-rp="anim"]     { --a1:var(--c-ec4899); --a2:var(--c-f9a8d4); }   /* animations : rose */
+html[data-rp="jbl"]      { --a1:var(--c-d946ef); --a2:var(--c-22d3ee); }   /* enceinte : neon */
+html[data-rp="npc"]      { --a1:var(--c-f97316); --a2:var(--c-fdba74); }   /* PNJ : orange */
+html[data-rp="config"]   { --a1:var(--c-06b6d4); --a2:var(--c-a5f3fc); }   /* parametres : cyan */
+html[data-rp="map"]      { --a1:var(--c-14b8a6); --a2:var(--c-99f6e4); }   /* carte : turquoise */
+html[data-rp="ui"]       { --a1:var(--c-3b82f6); --a2:var(--c-22d3ee); }   /* menu d'interaction */
+html[data-rp="inventory"]{ --a1:var(--c-f59e0b); --a2:var(--c-fcd34d); }   /* sac : ambre */
+html[data-rp="blazer"]   { --a1:var(--c-0ea5e9); --a2:var(--c-38bdf8); }
 html[data-rp]{
   --a-soft: color-mix(in srgb, var(--a1) 22%, transparent);
   --a-line: color-mix(in srgb, var(--a1) 60%, transparent);
   --a-glow: color-mix(in srgb, var(--a1) 45%, transparent);
   /* anciennes variables "bleu" des pages : prennent la couleur de la page */
   --sg-plate: var(--a1) !important; --sg-plate-down: var(--a1) !important;
-  --sg-rule: inset 0 1px 0 rgba(255,255,255,.32), 0 8px 22px var(--a-glow) !important;
-  --sg-rule-down: inset 0 1px 0 rgba(255,255,255,.2), 0 3px 10px var(--a-glow) !important;
+  --sg-rule: inset 0 1px 0 var(--c-ffffff-a32), 0 8px 22px var(--a-glow) !important;
+  --sg-rule-down: inset 0 1px 0 var(--c-ffffff-a2), 0 3px 10px var(--a-glow) !important;
   --cw-accent: var(--a1) !important; --cw-accent-soft: var(--a-soft) !important; --cw-accent-line: var(--a-line) !important;
   --gold: var(--a2) !important; --cw-gold: var(--a2) !important;
   --blue: var(--a1); --accent: var(--a1); --cyan: var(--a2);
-  --cw-glass: linear-gradient(160deg, color-mix(in srgb, var(--a1) 16%, rgba(12,14,19,.92)) 0%, rgba(11,13,18,.92) 45%, rgba(8,9,13,.93) 100%) !important;
+  --cw-glass: linear-gradient(160deg, color-mix(in srgb, var(--a1) 16%, var(--c-0c0e13-a92)) 0%, var(--c-0b0d12-a92) 45%, var(--c-08090d-a93) 100%) !important;
 }
 
 /* ---- fond : le jeu se voit, voile + halo anime de la couleur de la page (plus de photo de ville) ---- */
 html[data-rp]:not([data-flat]):not(#cw-rp){
-  background: radial-gradient(130% 120% at 50% 45%, rgba(0,0,0,.12), rgba(0,0,0,.58)) !important;
+  background: radial-gradient(130% 120% at 50% 45%, var(--c-000000-a12), var(--c-000000-a58)) !important;
 }
 html[data-rp]:not(#cw-rp)::before{
   content:"" !important; display:block !important; position:fixed !important; inset:-20% !important; z-index:0 !important; pointer-events:none !important;
@@ -228,44 +313,44 @@ html[data-rp] body{ position:relative; z-index:1; }
 /* ---- panneaux : verre sombre teinte + liseret de la couleur de la page ---- */
 html[data-rp]:not(#cw-rp) :is(.sh-panel,.pl-panel,.lk-panel,.inv-panel,.rp-panel,.dg,.panel,.frame,.iv-detail,.bk-card,.bk-panel,.jb-panel,.sv-panel,.gv-panel){
   background: var(--cw-glass) !important;
-  border: 1px solid color-mix(in srgb, var(--a1) 28%, rgba(255,255,255,.08)) !important;
+  border: 1px solid color-mix(in srgb, var(--a1) 28%, var(--c-ffffff-a08)) !important;
   border-radius: 18px !important;
-  box-shadow: inset 0 2px 0 var(--a-line), inset 0 0 0 1px rgba(255,255,255,.03), 0 26px 70px rgba(0,0,0,.55), 0 0 60px -20px var(--a-glow) !important;
-  animation: rpPanelIn .42s cubic-bezier(.18,.9,.25,1.12) both !important;
+  box-shadow: inset 0 2px 0 var(--a-line), inset 0 0 0 1px var(--c-ffffff-a03), 0 26px 70px var(--c-000000-a55), 0 0 60px -20px var(--a-glow) !important;
+  animation: rpPanelIn .42s cubic-bezier(.16,1,.3,1) both !important;
 }
 @keyframes rpPanelIn{ 0%{ opacity:0; transform: translateY(16px) scale(.95); } 100%{ opacity:1; transform:none; } }
 
 /* ---- titres : italique facon GTA, petite barre de couleur ---- */
 html[data-rp]:not(#cw-rp) :is(h1, h2, .title, .ttl, .head-title, .panel-title):not(.cni *):not([class*="cni-"] *){
-  font-family: CwGame, "CwMont", Montserrat, sans-serif !important;
-  font-weight: 900 !important; font-style: italic !important; text-transform: uppercase !important; letter-spacing: .01em !important;
+  font-family: var(--font-3) !important;
+  font-weight: 900 !important; font-style: normal !important; text-transform: uppercase !important; letter-spacing: .01em !important;
   text-shadow: 0 2px 14px var(--a-glow);
 }
 
 /* ---- bouton principal : degrade lumineux + reflet qui passe ---- */
 html[data-rp]:not(#cw-rp) :is(.sh-buy,.bk-btn.main,.btn.main,.lk-btn.main,.jb-btn.main,.btn.primary,.lk-btn.primary,.jb-btn.primary,.rp-btn.primary,.dg-btn.primary,.btn-use,.primary,.btn-primary,.confirm,.pl-confirm,[class*="-primary"]):not(:disabled){
-  position: relative; overflow: hidden;
+  position: relative; overflow:clip;
   background: linear-gradient(135deg, var(--a1), var(--a2)) !important;
-  color: #fff !important; border: 1px solid color-mix(in srgb, var(--a2) 70%, #fff) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px var(--a-glow) !important;
-  text-shadow: 0 1px 2px rgba(0,0,0,.35) !important;
+  color: var(--c-fff) !important; border: 1px solid color-mix(in srgb, var(--a2) 70%, var(--c-fff)) !important;
+  box-shadow: inset 0 1px 0 var(--c-ffffff-a35), 0 8px 22px var(--a-glow) !important;
+  text-shadow: 0 1px 2px var(--c-000000-a35) !important;
   font-weight: 900 !important; font-style: italic; text-transform: uppercase;
 }
 html[data-rp]:not(#cw-rp) :is(.sh-buy,.bk-btn.main,.btn.main,.lk-btn.main,.jb-btn.main,.btn.primary,.btn-use,.primary,.btn-primary,.confirm,.pl-confirm,[class*="-primary"]):not(:disabled)::after{
-  content:"" !important; display:block !important; position:absolute; top:0; bottom:0; left:-60%; width:45%; pointer-events:none;
-  background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent);
-  transform: skewX(-20deg); animation: rpShine 3.6s ease-in-out infinite;
+  content:"" !important; display:block !important; position:absolute; top:0; bottom:0; left:0; width:45%; pointer-events:none;
+  background: linear-gradient(100deg, transparent, var(--c-ffffff-a38), transparent);
+  transform: translateX(-133%) skewX(-20deg); animation: rpShine 3.6s ease-in-out infinite;
 }
-@keyframes rpShine{ 0%, 55%{ left:-60%; } 85%, 100%{ left:130%; } }
+@keyframes rpShine{ 0%, 55%{ transform:translateX(-133%) skewX(-20deg); } 85%, 100%{ transform:translateX(289%) skewX(-20deg); } }
 html[data-rp]:not(#cw-rp) :is(.sh-buy,.bk-btn.main,.btn.main,.primary,.btn-primary,.confirm,.pl-confirm,[class*="-primary"]):not(:disabled):active{
   transform: scale(.96) !important; filter: brightness(.92);
 }
 
 /* ---- boutons secondaires ---- */
 html[data-rp]:not(#cw-rp) :is(.bk-btn,.btn,.lk-btn,.jb-btn,.rp-btn,.dg-btn):not(.main):not(.primary):not(.danger):not(.red):not(:disabled){
-  background: rgba(255,255,255,.055) !important;
-  border: 1px solid rgba(255,255,255,.12) !important;
-  color: #eef1f6 !important; box-shadow: none !important;
+  background: var(--c-ffffff-a055) !important;
+  border: 1px solid var(--c-ffffff-a12) !important;
+  color: var(--c-eef1f6) !important; box-shadow: none !important;
   transition: transform .12s, background-color .15s, border-color .15s !important;
 }
 html[data-rp]:not(#cw-rp) :is(.bk-btn,.btn,.lk-btn,.jb-btn,.rp-btn,.dg-btn):not(.main):not(.primary):not(:disabled):active{
@@ -275,15 +360,15 @@ html[data-rp]:not(#cw-rp) :is(.bk-btn,.btn,.lk-btn,.jb-btn,.rp-btn,.dg-btn):not(
 /* ---- onglets / choix selectionnes ---- */
 html[data-rp]:not(#cw-rp) :is(.opt.on,.sh-seg-btn.on,.seg .on,.pill.on,.tab.on,.tab.active,.iv-tab.on,.chip.on,.cat.on,.cat.active,.nav-item.active,.nav-item.on,.side-item.active,.side-item.on,[aria-selected="true"]){
   background: linear-gradient(135deg, color-mix(in srgb, var(--a1) 36%, transparent), color-mix(in srgb, var(--a2) 16%, transparent)) !important;
-  color: #fff !important; border-color: var(--a-line) !important;
+  color: var(--c-fff) !important; border-color: var(--a-line) !important;
   box-shadow: inset 0 0 0 1px var(--a-line), 0 6px 18px -6px var(--a-glow) !important;
 }
 
 /* ---- icones de titre ---- */
 html[data-rp]:not(#cw-rp) :is(.bk-logo,.sh-logo,.pl-logo,.lk-logo,.head > .ico,.top > .ico){
-  background: linear-gradient(145deg, var(--a2), var(--a1)) !important; color: #fff !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 18px var(--a-glow) !important;
-  animation: rpPop .5s .12s cubic-bezier(.2,1.4,.4,1) both;
+  background: linear-gradient(145deg, var(--a2), var(--a1)) !important; color: var(--c-fff) !important;
+  box-shadow: inset 0 1px 0 var(--c-ffffff-a35), 0 6px 18px var(--a-glow) !important;
+  animation: rpPop .5s .12s cubic-bezier(.16,1,.3,1) both;
 }
 @keyframes rpPop{ from{ transform: scale(.4) rotate(-12deg); opacity:0; } to{ transform:none; opacity:1; } }
 
@@ -303,12 +388,12 @@ html[data-rp] :is(.card,.tile,.sh-card,.row-card,.stat,.opt,.item,.cell):nth-chi
 
 /* ---- champs, montants, divers ---- */
 html[data-rp]:not(#cw-rp) :is(input, textarea, select):focus{
-  border-color: var(--a-line) !important; box-shadow: 0 0 0 3px var(--a-soft) !important;
+  outline:2px solid var(--a-line) !important;outline-offset:-2px; box-shadow: 0 0 0 3px var(--a-soft) !important;
 }
 html[data-rp] input[type=range]{ accent-color: var(--a1) !important; }
 html[data-rp]:not(#cw-rp) :is(.price,.amount,.money,.cost,.sh-price){ color: var(--a2) !important; text-shadow: 0 0 14px var(--a-glow); }
 html[data-rp] ::-webkit-scrollbar-thumb{ background: var(--a-line) !important; }
-html[data-rp] ::selection{ background: var(--a-soft) !important; color:#fff; }
+html[data-rp] ::selection{ background: var(--a-soft) !important; color:var(--c-fff); }
 html[data-rp]:not(#cw-rp) :is(button, [role="button"], a):focus-visible{ outline: 2px solid var(--a2) !important; }
 @media (prefers-reduced-motion: reduce){ html[data-rp] *, html[data-rp]::before{ animation: none !important; } }
 
@@ -321,6 +406,6 @@ html[data-rp]:not(#cw-rp) :is(button, [role="button"], a):focus-visible{ outline
 @font-face{ font-family:"CwMont"; src:url("fonts/montserrat_black.ttf") format("truetype"); font-weight:800 900; font-display:swap; }
 html[data-sg] body,
 html[data-sg] body :is(div, p, span, b, strong, em, small, label, li, td, th, a, button, input, select, textarea, h5, h6, dd, dt, legend):not([class*="icon"]):not([class*="material"]):not([class*="emoji"]){
-  font-family: "CwMont", Roboto, "Segoe UI", sans-serif !important;
+  font-family: var(--font-1) !important;
 }
 html[data-sg] :is(b, strong, th, button){ font-weight: 700; }

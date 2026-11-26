@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-th="green" data-sg data-rp="fish">
 <head>
+<script>document.documentElement.classList.add('js');document.documentElement.setAttribute('data-js','')</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Pêche</title>
@@ -11,56 +12,85 @@
   Le serveur verifie le temps d'attente : ferrer avant la touche fait fuir le poisson.
 -->
 <link rel="stylesheet" href="crestwood-ui.css">
-<style>
+<style>:root{
+  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
+  --c-000000-a048: rgba(0,0,0,0.48);
+  --c-000000-a056: rgba(0,0,0,0.56);
+  --c-050910-a058: rgba(5,9,16,0.58);
+  --c-858585: #858585;
+  --c-858585-a025: rgba(133,133,133,0.25);
+  --c-858585-a075: rgba(133,133,133,0.75);
+  --c-858585-a08: rgba(133,133,133,0.8);
+  --c-a3a3a3-a016: rgba(163,163,163,0.16);
+  --c-c8c8c8: #c8c8c8;
+  --c-e0e0e0: #e0e0e0;
+  --c-f5c451: #f5c451;
+  --c-f5c451-a18: rgba(245,196,81,.18);
+  --c-f5fbff: #f5fbff;
+  --c-ff4d4d: #ff4d4d;
+  --c-ff6bd5: #ff6bd5;
+  --c-fff: #fbfaf8;
+  --c-ffffff-a0051: rgba(255,255,255,0.051);
+  --c-ffffff-a0056: rgba(255,255,255,0.056);
+  --c-ffffff-a0074: rgba(255,255,255,0.074);
+  --c-ffffff-a04: rgba(255,255,255,.04);
+  --c-ffffff-a05: rgba(255,255,255,.05);
+  --c-ffffff-a06: rgba(255,255,255,.06);
+  --c-ffffff-a08: rgba(255,255,255,.08);
+  --c-ffffff-a25: rgba(255,255,255,.25);
+  --c-ffffff-a35: rgba(255,255,255,.35);
+  --c-ffffff-a65: rgba(255,255,255,.65);
+}
+
   .view { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 1.4vw; }
   .lake { display: flex; flex-direction: column; overflow: hidden; }
   .water { position: relative; flex: 1; min-height: 0; border-radius: 4px 4px 0 0; overflow: hidden;
-    background: linear-gradient(180deg, rgba(255,255,255,0.056) 0%, rgba(255,255,255,0.074) 45%, rgba(255,255,255,0.051) 100%); }
+    background: linear-gradient(180deg, var(--c-ffffff-a0056) 0%, var(--c-ffffff-a0074) 45%, var(--c-ffffff-a0051) 100%); }
   .water::before { content: ""; position: absolute; inset: 0; opacity: .5;
-    background: repeating-linear-gradient(170deg, rgba(255,255,255,.05) 0 2px, transparent 2px 22px); animation: waves 6s linear infinite; }
+    background: repeating-linear-gradient(170deg, var(--c-ffffff-a05) 0 2px, transparent 2px 22px); animation: waves 6s linear infinite; }
   @keyframes waves { to { background-position: 0 44px; } }
-  .sky { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(180deg, rgba(245, 196, 81, .18), transparent); }
-  .line { position: absolute; left: 50%; top: 0; width: 2px; height: 46%; background: linear-gradient(rgba(255,255,255,.65), rgba(255,255,255,.25)); transform: translateX(-50%); transform-origin: top; }
+  .sky { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(180deg, var(--c-f5c451-a18), transparent); }
+  .line { position: absolute; left: 50%; top: 0; width: 2px; height: 46%; background: linear-gradient(var(--c-ffffff-a65), var(--c-ffffff-a25)); transform: translateX(-50%); transform-origin: top; }
   .bobber { position: absolute; left: 50%; top: 46%; width: 22px; height: 30px; transform: translate(-50%, -50%); }
-  .bobber i { position: absolute; left: 0; right: 0; top: 0; height: 50%; border-radius: 4px 4px 0 0; background: #ff4d4d; }
-  .bobber b { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; border-radius: 0 0 4px 4px; background: #f5fbff; }
+  .bobber i { position: absolute; left: 0; right: 0; top: 0; height: 50%; border-radius: 4px 4px 0 0; background: var(--c-ff4d4d); }
+  .bobber b { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; border-radius: 0 0 4px 4px; background: var(--c-f5fbff); }
   .lake.cast .bobber { animation: bob 1.8s ease-in-out infinite; }
   .lake.bite .bobber { animation: bite 0.22s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translate(-50%, -38%); } }
   @keyframes bite { 50% { transform: translate(-50%, -10%) rotate(14deg); } }
-  .ripple { position: absolute; left: 50%; top: 52%; width: 70px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); transform: translate(-50%, -50%) scale(.4); opacity: 0; }
+  :where([data-js]) .ripple { position: absolute; left: 50%; top: 52%; width: 70px; height: 18px; border-radius: 50%; border: 2px solid var(--c-ffffff-a35); transform: translate(-50%, -50%) scale(.4); opacity: 0; }
   .lake.cast .ripple, .lake.bite .ripple { animation: ripple 1.8s ease-out infinite; }
-  .lake.bite .ripple { animation-duration: .5s; border-color: rgba(133,133,133,0.8); }
+  .lake.bite .ripple { animation-duration: .5s; border-color: var(--c-858585-a08); }
   @keyframes ripple { from { opacity: .9; transform: translate(-50%, -50%) scale(.4); } to { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
   .lake.idle .line, .lake.idle .bobber { opacity: .25; }
   .status { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; padding: 0 12px; }
-  .status h2 { font-size: clamp(16px, 4.4vh, 24px); font-weight: 900; letter-spacing: .04em; text-shadow: 0 2px 8px rgba(0,0,0,0.48); }
-  .status p { margin-top: 4px; font-size: 12.5px; color: #e0e0e0; text-shadow: 0 1px 4px rgba(0,0,0,0.56); }
+  .status h2 { font-size: clamp(16px, 4.4vh, 24px); font-weight: 900; letter-spacing: .04em; text-shadow: 0 2px 8px var(--c-000000-a048); }
+  .status p { margin-top: 4px; font-size: 12.5px; color: var(--c-e0e0e0); text-shadow: 0 1px 4px var(--c-000000-a056); }
   .lake.bite .status h2 { color: var(--green); }
-  .gauge { position: relative; height: 20px; margin: 1.4vh 14px 0; border-radius: 3px; background: rgba(255,255,255,.08); border: 1px solid var(--line); overflow: hidden; }
-  .gauge .zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(133,133,133,0.25), rgba(133,133,133,0.75), rgba(133,133,133,0.25)); }
-  .gauge .cursor { position: absolute; top: -2px; bottom: -2px; width: 5px; margin-left: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 8px #fff; }
+  .gauge { position: relative; height: 20px; margin: 1.4vh 14px 0; border-radius: 3px; background: var(--c-ffffff-a08); border: 1px solid var(--line); overflow: hidden; }
+  .gauge .zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, var(--c-858585-a025), var(--c-858585-a075), var(--c-858585-a025)); }
+  .gauge .cursor { position: absolute; top: -2px; bottom: -2px; width: 5px; margin-left: -2px; border-radius: 3px; background: var(--c-fff); box-shadow: 0 0 8px var(--c-fff); }
   .controls { flex: none; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 1.4vh 12px 1.6vh; }
   .big { height: 48px; padding: 0 22px 0 6px; font-size: 14px; }
   .big .ico { width: 36px; height: 36px; }
   .side { display: flex; flex-direction: column; padding: 1.8vh 1.2vw; gap: 1vh; }
   .cooler { flex: 1; min-height: 0; display: grid; gap: 6px; align-content: start; }
-  .fish { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: .9vh 10px; border-radius: 4px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
-  .fish .fi { width: 34px; height: 34px; border-radius: 4px; display: grid; place-items: center; background: rgba(163,163,163,0.16); }
+  .fish { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: .9vh 10px; border-radius: 4px; background: var(--c-ffffff-a04); border: 1px solid var(--c-ffffff-a06); }
+  .fish .fi { width: 34px; height: 34px; border-radius: 4px; display: grid; place-items: center; background: var(--c-a3a3a3-a016); }
   .fish .fi svg { width: 20px; height: 20px; fill: var(--c); }
   .fish b { display: block; font-size: 13px; font-weight: 800; }
   .fish small { display: block; font-size: 11px; color: var(--muted); }
   .fish .v { font-size: 13px; font-weight: 900; color: var(--gold); }
-  .r0 { --c: #c8c8c8; } .r1 { --c: #858585; } .r2 { --c: #f5c451; } .r3 { --c: #ff6bd5; }
+  .r0 { --c: var(--c-c8c8c8); } .r1 { --c: var(--c-858585); } .r2 { --c: var(--c-f5c451); } .r3 { --c: var(--c-ff6bd5); }
   .total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 1vh; border-top: 1px solid var(--line); }
-  .total div small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .total div small { display: block; font-size: 10px; font-weight: 800; color: var(--muted); }
   .total div b { font-size: clamp(16px, 4vh, 20px); font-weight: 900; color: var(--gold); }
   .stats { display: flex; gap: 8px; }
-  .stats div { flex: 1; padding: .8vh 10px; border-radius: 4px; background: rgba(255,255,255,.04); }
-  .stats small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .stats div { flex: 1; padding: .8vh 10px; border-radius: 4px; background: var(--c-ffffff-a04); }
+  .stats small { display: block; font-size: 9.5px; font-weight: 800; color: var(--muted); }
   .stats b { display: block; margin-top: 2px; font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .catch { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 14px 22px; border-radius: 4px; text-align: center;
-    background: rgba(5,9,16,0.58); border: 1px solid var(--c); box-shadow: 0 0 30px -6px var(--c); animation: pop .35s cubic-bezier(.2,.9,.3,1.3) both; }
+    background: var(--c-050910-a058); border: 1px solid var(--c); box-shadow: 0 0 30px -6px var(--c); animation: pop .35s cubic-bezier(.16,1,.3,1) both; }
   .catch svg { width: 54px; height: 54px; margin: 0 auto 6px; fill: var(--c); }
   .catch b { display: block; font-size: 18px; font-weight: 900; }
   .catch small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
@@ -94,15 +124,16 @@
     </div>
     <div class="glass side">
       <div class="ph"><span>Ma glacière</span><span id="coolerCount"></span></div>
-      <div class="stats"><div><small>Total pêché</small><b id="statKg">0 kg</b></div><div><small>Record</small><b id="statBest">—</b></div></div>
+      <div class="stats"><div><small>Total pêché</small><b id="statKg">0 kg</b></div><div><small>Record</small><b id="statBest">…</b></div></div>
       <div class="cooler scroll" id="cooler"></div>
       <div class="total"><div><small>Valeur au marché</small><b id="value">0 $</b></div>
-        <button class="chip-btn gold" type="button" data-act="sell" id="sellBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.4 4.5 3.2-2 3-4.5 3-4.5-1.3-4.5-3"/></svg></span>Tout vendre</button>
+        <button class="chip-btn gold" type="button" data-act="sell" id="sellBtn"><span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.4 4.5 3.2-2 3-4.5 3-4.5-1.3-4.5-3"/></svg></span>Tout vendre</button>
       </div>
     </div>
   </section>
   <div class="toast" id="toast" role="status" hidden></div>
 </main>
 <script src="fish.js"></script>
+<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>
