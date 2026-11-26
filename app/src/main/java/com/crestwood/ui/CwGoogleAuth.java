@@ -274,13 +274,13 @@ public final class CwGoogleAuth {
             IO.execute(() -> {
                 String err = "Serveur de connexion Google injoignable.";
                 String ticket = null;
+                final String wu = verifyUrl == null ? "" : verifyUrl.trim();
+                final boolean worker = wu.startsWith("https://");   // [v67] worker Cloudflare
                 HttpURLConnection con = null;
                 try {
                     JSONObject body = new JSONObject();
                     body.put("token", idToken);
                     body.put("name", playerName == null ? "" : playerName);
-                    final String wu = verifyUrl == null ? "" : verifyUrl.trim();
-                    final boolean worker = wu.startsWith("https://");
                     URL url = new URL(worker ? wu.replaceAll("/+$", "") + "/verify" : "http://" + host + ":" + port + "/gauth/verify");
                     con = (HttpURLConnection) url.openConnection();
                     con.setConnectTimeout(6000);
