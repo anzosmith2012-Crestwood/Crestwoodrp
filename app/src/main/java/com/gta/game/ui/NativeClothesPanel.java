@@ -297,7 +297,7 @@ public class NativeClothesPanel extends FrameLayout {
         head.addView(closeX, new LinearLayout.LayoutParams(dp(38), dp(38)));
         panel.addView(head);
 
-        creationBanner = CwUi.text(c, "CRÉATION DU PERSONNAGE — choisis ton visage et tes cheveux. Les vêtements s’achètent en magasin.", 10.5f, 0xFFFFFFFF, CwUi.bold(c));
+        creationBanner = CwUi.text(c, (CREATION_FACE_ONLY ? "CRÉATION DU PERSONNAGE — choisis ton visage et tes cheveux. Les vêtements s’achètent en magasin." : "CRÉATION DU PERSONNAGE — choisis ta tenue de départ, puis enregistre."), 10.5f, 0xFFFFFFFF, CwUi.bold(c));
         creationBanner.setBackground(CwUi.box(c, CwUi.ACCENT, 0));
         creationBanner.setPadding(dp(10), dp(7), dp(10), dp(7));
         creationBanner.setVisibility(GONE);
@@ -471,8 +471,10 @@ public class NativeClothesPanel extends FrameLayout {
     // =====================================================================
     // [v30] creation du personnage : on part en sous-vetements, seulement le corps (visage, cheveux).
     //       Les vetements s'achetent ensuite dans un magasin de vetements.
+    // [PORT Crestwood-claude-23] false = creation avec tous les onglets (tenue complete) ; a garder aligne avec CLOTH_CREATE_FULL du gamemode
+    private static final boolean CREATION_FACE_ONLY = false;
     private static boolean creationTab(String tab) {
-        return "visage".equals(tab) || "cheveux".equals(tab);
+        return !CREATION_FACE_ONLY || "visage".equals(tab) || "cheveux".equals(tab);
     }
 
     private boolean hasTab(String tab) {

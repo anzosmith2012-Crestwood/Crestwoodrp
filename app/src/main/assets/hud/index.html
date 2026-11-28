@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="fr">
   <head>
-<script>document.documentElement.classList.add('js');document.documentElement.setAttribute('data-js','')</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, viewport-fit=cover" />
     <script src="../common/i18n.js"></script>
@@ -79,7 +78,7 @@
 
       <!-- Objectifs de mission (metiers, missions...) : pilote par le serveur ("@obj", dialogue 9650) -->
       <section class="obj-tracker" id="objTracker" aria-live="polite" aria-label="Objectifs" hidden>
-        <header class="obj-head"><strong id="objTitle">Mission</strong><small id="objSub"></small></header>
+        <header class="obj-head"><strong id="objTitle">MISSION</strong><small id="objSub"></small></header>
         <ol class="obj-list" id="objList"></ol>
       </section>
 
@@ -141,7 +140,7 @@
           <!-- Arme en main : silhouette + munitions (chargeur / reserve), juste sous l'argent. Affichee seulement
                avec une arme a feu. Toucher = arme suivante, maintenir = arme precedente (hud-ring.js). -->
           <button class="info-pill weapon-ammo mm-weapon no-ammo" id="mmWeapon" type="button" aria-label="Arme (toucher : suivante, maintenir : précédente)">
-            <img class="mm-weapon-icon" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" hidden />
+            <img class="mm-weapon-icon" alt="" hidden />
             <span class="mm-weapon-ammo"><b data-mm-clip>0</b><i>/</i><span data-mm-reserve>0</span></span>
           </button>
         </div>
@@ -180,7 +179,7 @@
         <button class="clothes-test-action tc-steer-mode" id="tcSteerMode" type="button" aria-label="Direction : joystick ou flèches" title="Direction">
           <svg class="tc-ico-stick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle class="fill" cx="12" cy="12" r="3.6"/></svg>
           <svg class="tc-ico-arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6 4 12l5.5 6M14.5 6 20 12l-5.5 6"/></svg>
-          <small data-steer-label>Direction</small>
+          <small data-steer-label>DIRECTION</small>
         </button>
       </div>
 
@@ -192,7 +191,7 @@
       <button class="voice-talk-button hud-movable" type="button" aria-label="Maintenir pour parler" data-hud-key="voice">
         <span class="voice-ring" aria-hidden="true"></span>
         <svg class="voice-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
-        <span class="voice-label">Vocal</span>
+        <span class="voice-label">VOCAL</span>
         <span class="voice-lock" aria-hidden="true">
           <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         </span>
@@ -215,7 +214,7 @@
       <!-- Joystick flottant : marche a pied, direction au volant -->
       <div class="tc-touch-zone tc-stick-zone" id="tcStickZone" aria-label="Joystick de déplacement">
         <div class="tc-stick" id="tcStick" aria-hidden="true">
-          <span class="tc-stick-sprint"><b>Sprint</b></span>
+          <span class="tc-stick-sprint"><b>SPRINT</b></span>
           <span class="tc-stick-base">
             <i class="tc-tick t-up"></i><i class="tc-tick t-right"></i><i class="tc-tick t-down"></i><i class="tc-tick t-left"></i>
           </span>
@@ -247,7 +246,7 @@
       </div>
 
       <div class="tc-group tc-pedals hud-movable" data-hud-key="tcPedals" aria-label="Pédales">
-        <button class="tc-btn tc-pedal tc-brake" type="button" data-tc-key="brake" aria-label="Frein"><span class="tc-pedal-grip"></span><span class="tc-pedal-label">Frein</span></button>
+        <button class="tc-btn tc-pedal tc-brake" type="button" data-tc-key="brake" aria-label="Frein"><span class="tc-pedal-grip"></span><span class="tc-pedal-label">FREIN</span></button>
         <button class="tc-btn tc-pedal tc-accel" type="button" data-tc-key="accelerate" aria-label="Accélérateur"><span class="tc-pedal-grip"></span><span class="tc-pedal-label">GAZ</span></button>
       </div>
 
@@ -265,36 +264,36 @@
       <div class="tc-group tc-combat hud-movable" data-hud-key="tcCombat" aria-label="Actions à pied">
         <button class="tc-btn tc-round tc-fire" type="button" data-tc-key="fire" aria-label="Tirer / frapper">
           <span class="tc-fire-ring" aria-hidden="true"></span>
-          <img class="tc-fire-weapon" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" hidden />
+          <img class="tc-fire-weapon" alt="" hidden />
           <svg class="tc-fire-fist" viewBox="0 0 24 24"><g class="fill"><rect x="5.2" y="4.6" width="10.6" height="3.5" rx="1.75"/><rect x="4.4" y="8.5" width="12.2" height="3.5" rx="1.75"/><rect x="4.4" y="12.4" width="12.2" height="3.5" rx="1.75"/><rect x="5.2" y="16.3" width="10.2" height="3.4" rx="1.7"/><path d="M15.2 5.4h1.6a3.2 3.2 0 0 1 3.2 3.2v7.1a5.6 5.6 0 0 1-5.6 5.6h-1.2l1.4-3.1h.2a2.3 2.3 0 0 0 2.3-2.3V8.6a1.6 1.6 0 0 0-1.6-1.6h-.3z"/><path d="M3 13.4c0-1 .8-1.8 1.8-1.8h5.4a1.9 1.9 0 0 1 0 3.8H6.6v2.2H4.8A1.8 1.8 0 0 1 3 15.8z"/></g></svg>
           <svg class="tc-fire-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v4.500M12 17v4.500M2.500 12H7M17 12h4.500"/><circle class="fill" cx="12" cy="12" r="1.400"/></svg>
         </button>
         <button class="tc-btn tc-round tc-sat tc-aim" type="button" data-tc-toggle="aim" aria-label="Viser" aria-pressed="false">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.200"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg>
-          <span class="tc-cap">Viser</span>
+          <span class="tc-cap">VISER</span>
         </button>
         <button class="tc-btn tc-round tc-sat tc-jump" type="button" data-tc-key="jump" aria-label="Sauter">
           <svg viewBox="0 0 24 24"><path class="fill" d="M12 3.2 20.4 12h-5.1v8.8H8.7V12H3.6z"/></svg>
-          <span class="tc-cap">Saut</span>
+          <span class="tc-cap">SAUT</span>
         </button>
         <button class="tc-btn tc-round tc-sat tc-crouch" type="button" data-tc-key="crouch" aria-label="S'accroupir">
           <svg viewBox="0 0 24 24"><path class="fill" d="M12 20.8 3.6 12h5.1V3.2h6.6V12h5.1z"/></svg>
-          <span class="tc-cap">Accroupi</span>
+          <span class="tc-cap">ACCROUPI</span>
         </button>
         <button class="tc-btn tc-round tc-sat tc-swap" type="button" data-tc-swap aria-label="Changer d'arme (appui long : arme précédente)">
           <svg viewBox="0 0 24 24"><path d="M4 9h13.500l-3.500-3.500M20 15H6.500l3.500 3.500"/></svg>
         </button>
         <button class="tc-btn tc-round tc-sat tc-sprint" type="button" data-tc-key="sprint" aria-label="Sprinter">
           <svg viewBox="0 0 24 24"><path class="fill" d="M1.6 17.2c0-1.3.9-2.3 2.2-2.5l4.6-.7 2.9-5.2c.4-.8 1.4-1 2.1-.6l1.3.8-.7 1.5 1.5.8.7-1.4 1.6 1c.6.4 1 1 1.1 1.7l.4 2.4c2.4.4 3.5 1.3 3.5 2.6v.7H1.6z"/><path class="fill" d="M1.6 19.4h20.8v.4c0 .8-.6 1.4-1.4 1.4H3a1.4 1.4 0 0 1-1.4-1.4z" opacity=".75"/></svg>
-          <span class="tc-cap">Sprint</span>
+          <span class="tc-cap">SPRINT</span>
         </button>
         <button class="tc-btn tc-round tc-sat tc-enter" type="button" data-tc-key="enter" aria-label="Monter dans le véhicule (conducteur)">
           <svg viewBox="0 0 24 24"><path class="fill" fill-rule="evenodd" d="M4.2 10.6 6 6.4a2.2 2.2 0 0 1 2-1.3h8a2.2 2.2 0 0 1 2 1.3l1.8 4.2c1.3.3 2.2 1.4 2.2 2.7v4.4a1 1 0 0 1-1 1h-1.7a1 1 0 0 1-1-1v-1.1H5.7v1.1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.4c0-1.3.9-2.4 2.2-2.7zM8.1 7.1 6.7 10.4h10.6l-1.4-3.3zM5 12.6a1.3 1.3 0 1 0 0 2.6h1.6a1.3 1.3 0 1 0 0-2.6zm12.4 0a1.3 1.3 0 1 0 0 2.6H19a1.3 1.3 0 1 0 0-2.6zm-7.3 1v1.2h3.8v-1.2z"/></svg>
-          <span class="tc-cap">Monter</span>
+          <span class="tc-cap">MONTER</span>
         </button>
         <button class="tc-btn tc-round tc-sat tc-passenger" type="button" data-tc-key="passenger" aria-label="Monter en passager">
           <svg viewBox="0 0 24 24"><path class="fill" d="M7.6 3.5a2 2 0 0 1 2.4 1.5l1.9 8.3h5.4a2.2 2.2 0 0 1 2.1 1.6l1.3 4.9a1.5 1.5 0 0 1-2.9.8l-1.1-4.2h-6a2.4 2.4 0 0 1-2.3-1.8L6.1 5.9a2 2 0 0 1 1.5-2.4z"/><path class="fill" d="M4.6 17.5h8.4a1.4 1.4 0 0 1 0 2.8H4.6a1.4 1.4 0 0 1 0-2.8z"/></svg>
-          <span class="tc-cap">Passager</span>
+          <span class="tc-cap">PASSAGER</span>
         </button>
       </div>
 
@@ -430,7 +429,7 @@
           <footer class="first-steps-footer">
             <span class="first-steps-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 0 0-12 0c0 5.8 6 11 6 11z"/><circle cx="12" cy="10" r="2"/></svg></span>
             <small id="firstStepsHint">Sélectionne une étape pour marquer la prochaine destination.</small>
-            <button class="first-steps-start" id="firstStepsStart" type="button" disabled><svg aria-hidden="true" viewBox="0 0 10 10" width="10" height="10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg><b>Lancer l’objectif</b></button>
+            <button class="first-steps-start" id="firstStepsStart" type="button" disabled><span aria-hidden="true">▶</span><b>LANCER L'OBJECTIF</b></button>
           </footer>
         </div>
       </section>
@@ -438,14 +437,14 @@
         <span class="speed-fine-accent"></span>
         <img class="speed-fine-icon" src="assets/speedometer-fine.png" alt="" />
         <span class="speed-fine-text">
-          <strong>Amende : excès de vitesse</strong>
+          <strong>AMENDE - EXCÈS DE VITESSE</strong>
           <small>| Vitesse : <b data-speed-fine-speed>0</b> km/h</small>
         </span>
       </section>
       <section class="radarbot-alert hud-movable" data-hud-key="radarbot" aria-live="polite" aria-label="Alerte radar" hidden>
         <div class="radarbot-limit"><strong data-radarbot-limit>80</strong><small>km/h</small></div>
         <div class="radarbot-copy">
-          <strong>Radar devant</strong>
+          <strong>RADAR DEVANT</strong>
           <small><b data-radarbot-distance>100</b> mètres</small>
         </div>
       </section>
@@ -459,15 +458,15 @@
           <header class="id-header">
             <img class="id-crest" src="assets/project-logo.png" alt="Crestwood" />
             <span>
-              <strong>Crestwood</strong>
-              <small>Gouvernement</small>
+              <strong>CRESTWOOD</strong>
+              <small>GOUVERNEMENT</small>
               <em>Service d'identification civile</em>
             </span>
             <button class="id-close" type="button" data-id-close aria-label="Fermer">×</button>
           </header>
 
           <div class="id-title">
-            <b>Carte d’identité</b>
+            <b>CARTE D'IDENTITÉ</b>
             <span>Document officiel de roleplay</span>
           </div>
 
@@ -481,21 +480,21 @@
             <div><dt>Numéro d'identité</dt><dd id="idRg">000</dd></div>
             <div><dt>Sexe / Sex</dt><dd id="idSex">M</dd></div>
             <div><dt>Date de naissance</dt><dd id="idBirth">Aujourd'hui</dd></div>
-            <div><dt>Nationalité</dt><dd>Crestwoodienne</dd></div>
+            <div><dt>Nationalité</dt><dd>CRESTWOODIENNE</dd></div>
             <div><dt>Lieu de naissance</dt><dd>Crestwood</dd></div>
             <div><dt>Validité</dt><dd id="idExpiry">31/12/2099</dd></div>
           </dl>
 
           <div class="id-signature">
             <button type="button" id="idSignButton">
-              <img id="idSignatureImage" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" hidden />
+              <img id="idSignatureImage" alt="" hidden />
               <span id="idSignatureHint">Signer la carte d'identité</span>
             </button>
             <small>Signature du titulaire / Cardholder signature</small>
           </div>
 
           <footer class="id-footer">
-            <span>Crestwood Roleplay</span>
+            <span>CRESTWOOD ROLEPLAY</span>
             <b id="idIssued">Délivrée aujourd'hui</b>
           </footer>
         </article>
@@ -547,7 +546,7 @@
           <button type="button" data-mode="selfie">Selfie</button>
         </div>
         <div class="pc-bottom" id="pcBottom">
-          <button type="button" class="pc-thumb" id="pcGallery" aria-label="Photos"><img id="pcThumb" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v8.6l3.5-3.6 2.5 2.5 3.5-4.1L19 15V7z"/></svg></button>
+          <button type="button" class="pc-thumb" id="pcGallery" aria-label="Photos"><img id="pcThumb" alt="" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v8.6l3.5-3.6 2.5 2.5 3.5-4.1L19 15V7z"/></svg></button>
           <button type="button" class="pc-shutter" id="pcShutter" aria-label="Prendre la photo"><span></span></button>
           <button type="button" class="pc-round" id="pcFlip" aria-label="Selfie"><svg viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9zm3 4a5 5 0 0 1 4.6 3H19l-3 3.2-3-3.2h1.6A3 3 0 0 0 9.2 11.6L7.8 10.2A5 5 0 0 1 12 8zm-4.6 5H5l3-3.2 3 3.2H9.4a3 3 0 0 0 5.4 1.4l1.4 1.4A5 5 0 0 1 7.4 13z"/></svg></button>
         </div>

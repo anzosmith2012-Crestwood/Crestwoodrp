@@ -18,311 +18,165 @@
   Page -> serveur : SampUi.action(type, {"arg":"..."}) puis /uiact <type> (voir SAMP.java)
 -->
 <style>
-/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
-/* Hallmark · waive 2b · gradient text on html[data-th] .title h1 · dégradé sur le titre, signature de la charte Crestwood pour « Gestion du véhicule » */
-
 :root{
-  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
-  --c-ffd9a8: #ffd9a8;
-  --c-000: #060607;
-  --c-000000-a048: rgba(0,0,0,0.48);
-  --c-000000-a052: rgba(0,0,0,0.52);
-  --c-000000-a0606: rgba(0,0,0,0.606);
-  --c-000000-a0611: rgba(0,0,0,0.611);
-  --c-000000-a0624: rgba(0,0,0,0.624);
-  --c-000000-a18: rgba(0,0,0,.18);
-  --c-000000-a3: rgba(0,0,0,.3);
-  --c-000000-a35: rgba(0,0,0,.35);
-  --c-000000-a4: rgba(0,0,0,.4);
-  --c-000000-a5: rgba(0,0,0,.5);
-  --c-000000-a55: rgba(0,0,0,.55);
-  --c-03060d-a45: rgba(3,6,13,.45);
-  --c-06080e-a0528: rgba(6,8,14,0.528);
-  --c-06080e-a3: rgba(6,8,14,.3);
-  --c-0a0c10-a048: rgba(10,12,16,0.48);
-  --c-0a0c10-a0576: rgba(10,12,16,0.576);
-  --c-0a0c10-a058: rgba(10,12,16,0.58);
-  --c-0a0c10-a06: rgba(10,12,16,0.6);
-  --c-0a0c10-a0656: rgba(10,12,16,0.656);
-  --c-0a281a-a061: rgba(10,40,26,0.61);
-  --c-0e0f12-a058: rgba(14,15,18,0.58);
-  --c-163c26-a062: rgba(22,60,38,0.62);
-  --c-1a1e28-a061: rgba(26,30,40,0.61);
-  --c-282c36-a061: rgba(40,44,54,0.61);
-  --c-2a2c34-a059: rgba(42,44,52,0.59);
-  --c-2a2c34-a061: rgba(42,44,52,0.61);
-  --c-2a2c34-a068: rgba(42,44,52,0.68);
-  --c-2f313a: #2f313a;
-  --c-300a0e-a061: rgba(48,10,14,0.61);
-  --c-33353e: #33353e;
-  --c-363841: #363841;
-  --c-363841-a061: rgba(54,56,65,0.61);
-  --c-3ad070-a18: rgba(58,208,112,.18);
-  --c-46141a-a062: rgba(70,20,26,0.62);
-  --c-474953: #474953;
-  --c-474953-a98: rgba(71,73,83,.98);
-  --c-4a4d58: #4a4d58;
-  --c-4f515b: #4f515b;
-  --c-4f515b-a98: rgba(79,81,91,.98);
-  --c-5a5c66: #5a5c66;
-  --c-5fdca0-a18: rgba(95,220,160,.18);
-  --c-5fdca0-a5: rgba(95,220,160,.5);
-  --c-5fdca0-a6: rgba(95,220,160,.6);
-  --c-666666: #666666;
-  --c-858585-a018: rgba(133,133,133,0.18);
-  --c-858585-a03: rgba(133,133,133,0.3);
-  --c-8b8b8b: #8b8b8b;
-  --c-8b8b8b-a032: rgba(139,139,139,0.32);
-  --c-b0b0b0: #b0b0b0;
-  --c-bababa-a025: rgba(186,186,186,0.25);
-  --c-bababa-a055: rgba(186,186,186,0.55);
-  --c-bdbdbd: #bdbdbd;
-  --c-bff5d2: #bff5d2;
-  --c-c1c1c1: #c1c1c1;
-  --c-dedede: #dedede;
-  --c-e6e6e6: #e6e6e6;
-  --c-e7e7e7: #e7e7e7;
-  --c-f3f5f9: #f3f5f9;
-  --c-ff4d57-a22: rgba(255,77,87,.22);
-  --c-ff5a6a-a18: rgba(255,90,106,.18);
-  --c-ff5a6a-a25: rgba(255,90,106,.25);
-  --c-ff6b72-a15: rgba(255,107,114,.15);
-  --c-ff6b72-a3: rgba(255,107,114,.3);
-  --c-ff6b72-a35: rgba(255,107,114,.35);
-  --c-ff6b72-a45: rgba(255,107,114,.45);
-  --c-ff6b72-a6: rgba(255,107,114,.6);
-  --c-ff9aa0: #ff9aa0;
-  --c-ffb3b8: #ffb3b8;
-  --c-ffb3ba: #ffb3ba;
-  --c-ffb454-a2: rgba(255,180,84,.2);
-  --c-ffc9cf: #ffc9cf;
-  --c-ffcf8f: #ffcf8f;
-  --c-fff: #fbfaf8;
-  --c-ffffff-a0069: rgba(255,255,255,0.069);
-  --c-ffffff-a025: rgba(255,255,255,.025);
-  --c-ffffff-a04: rgba(255,255,255,.04);
-  --c-ffffff-a05: rgba(255,255,255,.05);
-  --c-ffffff-a06: rgba(255,255,255,.06);
-  --c-ffffff-a07: rgba(255,255,255,.07);
-  --c-ffffff-a08: rgba(255,255,255,.08);
-  --c-ffffff-a1: rgba(255,255,255,.1);
-  --c-ffffff-a12: rgba(255,255,255,.12);
-  --c-ffffff-a6: rgba(255,255,255,.6);
-  --c-ffffff-a85: rgba(255,255,255,.85);
-  --font-1: Roboto, sans-serif;
-  --font-2: "Segoe Script","Brush Script MT",cursive;
-  --font-3: "Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif;
-
   --ink:#03060d; --royal:#676767; --blue:#858585; --sky:#bababa;
   --text:#eeeeee; --soft:#d0d0d0; --muted:#b0b0b0;
   --line:rgba(186,186,186,0.16); --line-strong:rgba(186,186,186,0.38);
   --danger:#ff6b72; --ok:#5fdca0; --gold:#ffb454;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{width:100%;height:100%;overflow:clip;background:transparent;font-family:var(--font-1);color:var(--text)}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;color:var(--text)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hidden{display:none!important}
-.ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--c-03060d-a45);animation:fade .18s ease-out}
+.ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,6,13,.45);animation:fade .18s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .card{width:min(92vw,360px);max-height:92vh;overflow-y:auto;border-radius:4px;border:1px solid var(--line-strong);
-  background:linear-gradient(180deg,var(--c-000000-a0606),var(--c-000000-a0611));box-shadow:0 18px 60px var(--c-000000-a048);padding:1.8vh 16px 1.8vh;
+  background:linear-gradient(180deg,rgba(0,0,0,0.606),rgba(0,0,0,0.611));box-shadow:0 18px 60px rgba(0,0,0,0.48);padding:1.8vh 16px 1.8vh;
   animation:pop .18s ease-out}
 @keyframes pop{from{transform:translateY(8px) scale(.98)}to{transform:none}}
 .head{display:flex;align-items:center;gap:10px;padding-bottom:1.2vh;margin-bottom:1.4vh;border-bottom:1px solid var(--line)}
 .head .ic{width:clamp(28px,7vh,36px);height:clamp(28px,7vh,36px);border-radius:4px;display:grid;place-items:center;flex:none;
-  background:var(--c-858585-a018);border:1px solid var(--line-strong);color:var(--sky)}
+  background:rgba(133,133,133,0.18);border:1px solid var(--line-strong);color:var(--sky)}
 .head .ic svg{width:58%;height:58%}
 .head h1{font-size:clamp(13px,3.4vh,17px);font-weight:800;line-height:1.15}
 .head p{font-size:clamp(9.5px,2.3vh,11.5px);color:var(--muted);margin-top:2px}
-.x{margin-left:auto;width:clamp(28px,6.6vh,34px);height:clamp(28px,6.6vh,34px);border-radius:50%;flex:none;background:var(--c-ffffff-a06);border:1px solid var(--line);font-size:15px}
-.x:active{background:var(--c-ff6b72-a35)}
+.x{margin-left:auto;width:clamp(28px,6.6vh,34px);height:clamp(28px,6.6vh,34px);border-radius:50%;flex:none;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:15px}
+.x:active{background:rgba(255,107,114,.35)}
 .list{display:flex;flex-direction:column;gap:.9vh}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:.9vh}
 .btn{display:flex;align-items:center;gap:10px;padding:1.5vh 12px;border-radius:4px;font-weight:700;font-size:clamp(11px,2.8vh,13.5px);
-  background:var(--c-ffffff-a05);border:1px solid var(--line);text-align:left}
+  background:rgba(255,255,255,.05);border:1px solid var(--line);text-align:left}
 .btn svg{width:18px;height:18px;flex:none;color:var(--sky)}
-.btn small{margin-left:auto;font-size:clamp(8.5px,2.1vh,10.5px);font-weight:800;color:var(--muted)}
+.btn small{margin-left:auto;font-size:clamp(8.5px,2.1vh,10.5px);font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .btn small.on{color:var(--ok)}
-.btn:active{transform:scale(.97);background:var(--c-858585-a03)}
+.btn:active{transform:scale(.97);background:rgba(133,133,133,0.3)}
 .btn.danger svg{color:var(--danger)}
-.btn.danger:active{background:var(--c-ff6b72-a3)}
+.btn.danger:active{background:rgba(255,107,114,.3)}
 .btn.span{grid-column:span 2}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled]{opacity:.4}
 /* ---------- Menu d'interaction (appui long) : style Reduto ----------
    Pastille "oeil" sur le joueur + colonne de boutons sombres a cote de lui. */
 .ix{position:fixed;inset:0;background:transparent;animation:fade .14s ease-out}
 .ix-eye{position:absolute;width:clamp(30px,8vh,40px);height:clamp(30px,8vh,40px);margin:calc(clamp(30px,8vh,40px)/-2) 0 0 calc(clamp(30px,8vh,40px)/-2);
-  border-radius:50%;display:grid;place-items:center;background:var(--c-0a0c10-a0656);border:1.5px solid var(--c-ffffff-a85);color:var(--c-fff);
-  box-shadow:0 0 0 4px var(--c-ffffff-a08),0 6px 18px var(--c-000000-a5);animation:eyeIn .2s ease-out}
+  border-radius:50%;display:grid;place-items:center;background:rgba(10,12,16,0.656);border:1.5px solid rgba(255,255,255,.85);color:#fff;
+  box-shadow:0 0 0 4px rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.5);animation:eyeIn .2s ease-out}
 .ix-eye svg{width:58%;height:58%}
 @keyframes eyeIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .ix-col{position:absolute;width:clamp(138px,19vw,186px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;gap:4px;animation:colIn .18s ease-out}
 .ix-col.left{animation-name:colInL}
 @keyframes colIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 @keyframes colInL{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
-.ix-who{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:4px;background:var(--c-0a0c10-a058);border:1px solid var(--c-ffffff-a08)}
-.ix-who b{flex:1;min-width:0;font-size:clamp(10.5px,2.7vh,12.5px);font-weight:800;color:var(--c-fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ix-who{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:4px;background:rgba(10,12,16,0.58);border:1px solid rgba(255,255,255,.08)}
+.ix-who b{flex:1;min-width:0;font-size:clamp(10.5px,2.7vh,12.5px);font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ix-who small{font-size:clamp(8.5px,2.1vh,10px);font-weight:700;color:var(--muted)}
 .ix-flags{display:flex;flex-wrap:wrap;gap:4px}
-.ix-flag{font-size:clamp(8px,2vh,9.5px);font-weight:900;padding:2px 6px;border-radius:3px;
-  background:var(--c-ffffff-a08);color:var(--c-e6e6e6)}
-.ix-flag.red{background:var(--c-ff4d57-a22);color:var(--c-ff9aa0)}
-.ix-flag.amber{background:var(--c-ffb454-a2);color:var(--c-ffcf8f)}
+.ix-flag{font-size:clamp(8px,2vh,9.5px);font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:3px;
+  background:rgba(255,255,255,.08);color:#e6e6e6}
+.ix-flag.red{background:rgba(255,77,87,.22);color:#ff9aa0}
+.ix-flag.amber{background:rgba(255,180,84,.2);color:#ffcf8f}
 .ix-tabs{display:flex;flex-wrap:wrap;gap:4px}
 .ix-tabs::-webkit-scrollbar{display:none}
 .ix-tab{flex:1 0 auto;padding:4px 6px;border-radius:4px;font-size:clamp(8px,2.05vh,9.5px);font-weight:900;letter-spacing:.03em;text-transform:uppercase;
-  background:var(--c-0a0c10-a0576);color:var(--c-c1c1c1);border:1px solid transparent}
-.ix-tab.on{background:var(--c-0a0c10-a06);color:var(--c-fff);border-color:var(--tc,var(--c-fff))}
+  background:rgba(10,12,16,0.576);color:#c1c1c1;border:1px solid transparent}
+.ix-tab.on{background:rgba(10,12,16,0.6);color:#fff;border-color:var(--tc,#fff)}
 .ix-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(var(--c-000) calc(100% - 18px),transparent);mask-image:linear-gradient(var(--c-000) calc(100% - 18px),transparent);padding-bottom:10px}
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent);padding-bottom:10px}
 .ix-list.end{-webkit-mask-image:none;mask-image:none}
 .ix-list::-webkit-scrollbar{display:none}
 .ix-btn{position:relative;flex:none;display:flex;align-items:center;justify-content:center;min-height:clamp(26px,7.4vh,34px);padding:0 24px;border-radius:4px;
-  background:var(--c-0e0f12-a058);border:1px solid var(--c-ffffff-a06);color:var(--c-f3f5f9);font-size:clamp(10px,2.65vh,12.5px);font-weight:600;
-  text-align:center;line-height:1.15;box-shadow:0 4px 14px var(--c-000000-a35);transition:background .12s,transform .08s}
-.ix-btn::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--tc,var(--c-fff));opacity:.9}
-.ix-btn svg{position:absolute;left:9px;width:13px;height:13px;color:var(--tc,var(--c-fff));opacity:.9}
-.ix-btn:active{transform:scale(.97);background:var(--c-282c36-a061)}
-.ix-btn.on{background:var(--c-1a1e28-a061);border-color:var(--tc,var(--c-fff))}
-.ix-btn.danger{color:var(--c-ffb3b8)}
-.ix-btn[disabled]{opacity:.38;cursor:not-allowed}
+  background:rgba(14,15,18,0.58);border:1px solid rgba(255,255,255,.06);color:#f3f5f9;font-size:clamp(10px,2.65vh,12.5px);font-weight:600;
+  text-align:center;line-height:1.15;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:background .12s,transform .08s}
+.ix-btn::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--tc,#fff);opacity:.9}
+.ix-btn svg{position:absolute;left:9px;width:13px;height:13px;color:var(--tc,#fff);opacity:.9}
+.ix-btn:active{transform:scale(.97);background:rgba(40,44,54,0.61)}
+.ix-btn.on{background:rgba(26,30,40,0.61);border-color:var(--tc,#fff)}
+.ix-btn.danger{color:#ffb3b8}
+.ix-btn[disabled]{opacity:.38}
 .ix-btn .lk{position:absolute;right:8px;font-size:10px;opacity:.75}
-.ix-sep{height:1px;margin:2px 4px;background:var(--c-ffffff-a08)}
-.ix-hint{padding:4px 8px;font-size:clamp(8.5px,2.1vh,10px);color:var(--c-b0b0b0);text-align:center;background:var(--c-0a0c10-a048);border-radius:4px}
+.ix-sep{height:1px;margin:2px 4px;background:rgba(255,255,255,.08)}
+.ix-hint{padding:4px 8px;font-size:clamp(8.5px,2.1vh,10px);color:#b0b0b0;text-align:center;background:rgba(10,12,16,0.48);border-radius:4px}
 /* Carte d'identite */
 .idcard{width:min(92vw,400px);border-radius:4px;padding:1.8vh 16px;color:var(--text);position:relative;overflow:hidden;
-  background:radial-gradient(circle at 85% 10%,var(--c-bababa-a025),transparent 45%),linear-gradient(135deg,var(--c-ffffff-a0069),var(--c-000000-a0624));
-  border:1.5px solid var(--c-bababa-a055);box-shadow:0 18px 60px var(--c-000000-a052);animation:pop .18s ease-out}
-.idcard::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,var(--c-ffffff-a025) 0 2px,transparent 2px 7px);pointer-events:none}
+  background:radial-gradient(circle at 85% 10%,rgba(186,186,186,0.25),transparent 45%),linear-gradient(135deg,rgba(255,255,255,0.069),rgba(0,0,0,0.624));
+  border:1.5px solid rgba(186,186,186,0.55);box-shadow:0 18px 60px rgba(0,0,0,0.52);animation:pop .18s ease-out}
+.idcard::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px);pointer-events:none}
 .id-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:1.4vh}
 .id-top b{font-size:clamp(9.5px,2.4vh,12px);letter-spacing:.14em;color:var(--sky)}
 .id-top span{font-size:clamp(8.5px,2.1vh,10px);color:var(--muted);letter-spacing:.06em}
 .id-body{display:flex;gap:14px;align-items:center}
 .id-photo{width:clamp(64px,19vh,86px);aspect-ratio:.8;border-radius:4px;display:grid;place-items:center;flex:none;
-  background:linear-gradient(180deg,var(--c-ffffff-a12),var(--c-ffffff-a04));border:1px solid var(--line-strong);color:var(--muted)}
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid var(--line-strong);color:var(--muted)}
 .id-photo svg{width:55%;height:55%}
 .id-fields{display:grid;grid-template-columns:auto 1fr;gap:.6vh 10px;font-size:clamp(10.5px,2.7vh,13px)}
 .id-fields dt{color:var(--muted)}
 .id-fields dd{font-weight:800}
 .id-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:1.4vh;font-size:clamp(8.5px,2.1vh,10px);color:var(--muted)}
-.id-foot .sig{font-family:var(--font-2);font-size:clamp(14px,4vh,20px);color:var(--c-dedede);transform:rotate(-4deg)}
+.id-foot .sig{font-family:"Segoe Script","Brush Script MT",cursive;font-size:clamp(14px,4vh,20px);color:#dedede;transform:rotate(-4deg)}
 .idcard .btn{margin-top:1.4vh;justify-content:center;position:relative;z-index:1}
 /* Licences */
-.lic{display:flex;align-items:center;justify-content:space-between;padding:1.3vh 12px;border-radius:4px;background:var(--c-ffffff-a04);
+.lic{display:flex;align-items:center;justify-content:space-between;padding:1.3vh 12px;border-radius:4px;background:rgba(255,255,255,.04);
   border:1px solid var(--line);font-size:clamp(11px,2.8vh,13px);font-weight:600}
-.badge{font-size:clamp(8.5px,2.1vh,10.5px);font-weight:900;padding:4px 9px;border-radius:3px}
-.badge.valide{background:var(--c-5fdca0-a18);color:var(--ok);border:1px solid var(--c-5fdca0-a5)}
-.badge.expire{background:var(--c-ff6b72-a15);color:var(--danger);border:1px solid var(--c-ff6b72-a45)}
-.badge.none{background:var(--c-ffffff-a06);color:var(--muted);border:1px solid var(--line)}
+.badge{font-size:clamp(8.5px,2.1vh,10.5px);font-weight:900;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:3px}
+.badge.valide{background:rgba(95,220,160,.18);color:var(--ok);border:1px solid rgba(95,220,160,.5)}
+.badge.expire{background:rgba(255,107,114,.15);color:var(--danger);border:1px solid rgba(255,107,114,.45)}
+.badge.none{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);max-width:80vw;padding:1.2vh 16px;border-radius:4px;font-weight:700;
-  font-size:clamp(11px,2.7vh,13px);background:var(--c-0a281a-a061);border:1px solid var(--c-5fdca0-a6);color:var(--ok);z-index:5}
-.toast.err{background:var(--c-300a0e-a061);border-color:var(--c-ff6b72-a6);color:var(--danger)}
+  font-size:clamp(11px,2.7vh,13px);background:rgba(10,40,26,0.61);border:1px solid rgba(95,220,160,.6);color:var(--ok);z-index:5}
+.toast.err{background:rgba(48,10,14,0.61);border-color:rgba(255,107,114,.6);color:var(--danger)}
 
 /* ================= Thème Crestwood (même style que les panneaux faction / gouvernement / menu RP) ================= */
 :root{--text:#f4f5f8;--soft:#c9ccd6;--muted:#9a9eab;--sky:#8b8b8b;--blue:#8b8b8b;--royal:#8b8b8b;
   --line:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.12);--ok:#3ad070;--danger:#ff5a6a;--gold:#ffb84d}
-html,body{font-family:var(--font-3)}
-.ui{background:radial-gradient(ellipse at 50% 50%,var(--c-06080e-a3),var(--c-06080e-a0528))}
+html,body{font-family:"Poppins","Montserrat","Segoe UI",Roboto,Arial,sans-serif}
+.ui{background:radial-gradient(ellipse at 50% 50%,rgba(6,8,14,.3),rgba(6,8,14,0.528))}
 .card{width:min(92vw,380px);border:0;border-radius:4px;padding:clamp(12px,2.8vh,18px) clamp(12px,2vw,18px);
-  background:var(--c-33353e);box-shadow:0 0 0 clamp(5px,1.2vh,9px) var(--c-ffffff-a07),0 30px 80px var(--c-000000-a55)}
+  background:#33353e;box-shadow:0 0 0 clamp(5px,1.2vh,9px) rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.55)}
 .head{border-bottom:0;padding-bottom:clamp(6px,1.6vh,10px);margin-bottom:clamp(6px,1.6vh,10px)}
-.head .ic{border:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,var(--c-666666),var(--c-000000-a0624) 72%);color:var(--c-fff);box-shadow:0 0 0 3px var(--c-ffffff-a06),0 6px 16px var(--c-000000-a4)}
+.head .ic{border:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#666666,rgba(0,0,0,0.624) 72%);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.06),0 6px 16px rgba(0,0,0,.4)}
 .head h1{font-weight:800;letter-spacing:.01em}
 .head p{color:var(--soft)}
-.x{border:0;background:var(--c-ffffff-a07);color:var(--soft)}
-.x:active{background:var(--c-ff5a6a-a25);color:var(--c-fff)}
+.x{border:0;background:rgba(255,255,255,.07);color:var(--soft)}
+.x:active{background:rgba(255,90,106,.25);color:#fff}
 .list,.grid{gap:clamp(5px,1.4vh,9px)}
 .btn{position:relative;border:0;border-radius:4px;padding:clamp(9px,2.3vh,13px) 12px clamp(9px,2.3vh,13px) 16px;
-  background:linear-gradient(180deg,var(--c-4f515b),var(--c-474953));box-shadow:0 6px 16px var(--c-000000-a18);color:var(--text)}
+  background:linear-gradient(180deg,#4f515b,#474953);box-shadow:0 6px 16px rgba(0,0,0,.18);color:var(--text)}
 .btn::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:var(--blue)}
 .btn svg{color:var(--blue)}
 .btn small{color:var(--soft)}
 .btn small.on{color:var(--ok)}
-.btn:active{background:linear-gradient(180deg,var(--c-5a5c66),var(--c-4f515b))}
+.btn:active{background:linear-gradient(180deg,#5a5c66,#4f515b)}
 .btn.danger::before{background:var(--danger)}
 .btn.danger svg{color:var(--danger)}
 /* menu d'interaction (appui long) : mêmes gris que les panneaux */
-.ix-who{border-radius:4px;background:var(--c-2a2c34-a061);border:0;padding:6px 10px}
-.ix-tab{border-radius:4px;background:var(--c-2a2c34-a068);color:var(--soft)}
-.ix-tab.on{background:var(--c-363841);color:var(--c-fff)}
-.ix-btn{border-radius:4px;background:var(--c-363841-a061);border:0;font-weight:700;box-shadow:0 6px 16px var(--c-000000-a3)}
-.ix-btn:active{background:var(--c-4f515b-a98)}
-.ix-btn.on{background:var(--c-474953-a98);box-shadow:inset 0 0 0 1px var(--tc,var(--c-8b8b8b)),0 6px 16px var(--c-000000-a3)}
-.ix-btn.danger{color:var(--c-ffb3ba)}
-.ix-hint{border-radius:4px;background:var(--c-2a2c34-a068);color:var(--soft)}
-.ix-eye{background:var(--c-2a2c34-a059)}
+.ix-who{border-radius:4px;background:rgba(42,44,52,0.61);border:0;padding:6px 10px}
+.ix-tab{border-radius:4px;background:rgba(42,44,52,0.68);color:var(--soft)}
+.ix-tab.on{background:#363841;color:#fff}
+.ix-btn{border-radius:4px;background:rgba(54,56,65,0.61);border:0;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.ix-btn:active{background:rgba(79,81,91,.98)}
+.ix-btn.on{background:rgba(71,73,83,.98);box-shadow:inset 0 0 0 1px var(--tc,#8b8b8b),0 6px 16px rgba(0,0,0,.3)}
+.ix-btn.danger{color:#ffb3ba}
+.ix-hint{border-radius:4px;background:rgba(42,44,52,0.68);color:var(--soft)}
+.ix-eye{background:rgba(42,44,52,0.59)}
 /* carte d'identité */
-.idcard{border:0;border-radius:4px;background:radial-gradient(circle at 88% 8%,var(--c-8b8b8b-a032),transparent 46%),linear-gradient(135deg,var(--c-4a4d58),var(--c-2f313a));
-  box-shadow:0 0 0 clamp(5px,1.2vh,9px) var(--c-ffffff-a07),0 30px 80px var(--c-000000-a55)}
-.id-top b{color:var(--c-bdbdbd)}
-.id-photo{border:0;background:var(--c-ffffff-a1)}
-.id-fields dt{color:var(--c-ffffff-a6)}
-.id-foot .sig{color:var(--c-e7e7e7)}
+.idcard{border:0;border-radius:4px;background:radial-gradient(circle at 88% 8%,rgba(139,139,139,0.32),transparent 46%),linear-gradient(135deg,#4a4d58,#2f313a);
+  box-shadow:0 0 0 clamp(5px,1.2vh,9px) rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.55)}
+.id-top b{color:#bdbdbd}
+.id-photo{border:0;background:rgba(255,255,255,.1)}
+.id-fields dt{color:rgba(255,255,255,.6)}
+.id-foot .sig{color:#e7e7e7}
 /* permis */
-.lic{border:0;border-radius:4px;background:linear-gradient(180deg,var(--c-4f515b),var(--c-474953))}
-.badge.valide{background:var(--c-3ad070-a18);border:0;color:var(--ok)}
-.badge.expire{background:var(--c-ff5a6a-a18);border:0;color:var(--danger)}
-.badge.none{background:var(--c-ffffff-a07);border:0;color:var(--soft)}
-.toast{border:0;border-radius:4px;background:var(--c-163c26-a062);color:var(--c-bff5d2);box-shadow:0 10px 30px var(--c-000000-a4)}
-.toast.err{background:var(--c-46141a-a062);color:var(--c-ffc9cf)}
+.lic{border:0;border-radius:4px;background:linear-gradient(180deg,#4f515b,#474953)}
+.badge.valide{background:rgba(58,208,112,.18);border:0;color:var(--ok)}
+.badge.expire{background:rgba(255,90,106,.18);border:0;color:var(--danger)}
+.badge.none{background:rgba(255,255,255,.07);border:0;color:var(--soft)}
+.toast{border:0;border-radius:4px;background:rgba(22,60,38,0.62);color:#bff5d2;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.err{background:rgba(70,20,26,0.62);color:#ffc9cf}
 .idcard .btn{width:100%}
 </style>
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
-<style>:root{
-  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
-  --c-000: #060607;
-  --c-000000-a18: rgba(0,0,0,.18);
-  --c-000000-a25: rgba(0,0,0,.25);
-  --c-000000-a55: rgba(0,0,0,.55);
-  --c-0a0b0e-a84: rgba(10,11,14,.84);
-  --c-0b1730: #0b1730;
-  --c-0b1f4d: #0b1f4d;
-  --c-0d1b36: #0d1b36;
-  --c-0f2a5f: #0f2a5f;
-  --c-0f2a5f-a07: rgba(15,42,95,.07);
-  --c-0f2a5f-a08: rgba(15,42,95,.08);
-  --c-0f2a5f-a25: rgba(15,42,95,.25);
-  --c-0f2a5f-a35: rgba(15,42,95,.35);
-  --c-28303c-a45: rgba(40,48,60,.45);
-  --c-3b5c96: #3b5c96;
-  --c-3b82ff: #3b82ff;
-  --c-3b82ff-a05: rgba(59,130,255,.05);
-  --c-3b82ff-a10: rgba(59,130,255,.10);
-  --c-3b82ff-a55: rgba(59,130,255,.55);
-  --c-41526e: #41526e;
-  --c-4e6489: #4e6489;
-  --c-8d95a1: #8d95a1;
-  --c-8fb6ff: #8fb6ff;
-  --c-9cc0ff: #9cc0ff;
-  --c-9fb0c9: #9fb0c9;
-  --c-a6f2e0: #a6f2e0;
-  --c-a9b0bb: #a9b0bb;
-  --c-b4232c: #b4232c;
-  --c-c9d3e3: #c9d3e3;
-  --c-c9d4e6: #c9d4e6;
-  --c-d6e1f1: #d6e1f1;
-  --c-d9dde3: #d9dde3;
-  --c-dfe8f5: #dfe8f5;
-  --c-e2b6ff: #e2b6ff;
-  --c-e6e9ee: #e6e9ee;
-  --c-e9eef6: #e9eef6;
-  --c-f3f4f6: #f3f4f6;
-  --c-f3f6fb: #f3f6fb;
-  --c-fff: #fbfaf8;
-  --c-fff3a8: #fff3a8;
-  --c-ffffff-a08: rgba(255,255,255,.08);
-  --c-ffffff-a55: rgba(255,255,255,.55);
-  --c-ffffff-a6: rgba(255,255,255,.6);
-  --c-ffffff-a72: rgba(255,255,255,.72);
-  --font-1: Montserrat,system-ui,sans-serif;
-  --font-2: "Segoe Script","Brush Script MT","Dancing Script",cursive;
-  --font-3: Montserrat,sans-serif;
-  --font-4: "OCR B","OCR-B","Courier New",monospace;
-}
-
+<style>
 /* ===== v18 : CARTE NATIONALE D'IDENTITE · REPUBLIQUE DE CRESTWOOD ===== */
 #v-id{display:flex;align-items:center;justify-content:center}
 #v-id.hidden{display:none}
@@ -332,77 +186,77 @@ html,body{font-family:var(--font-3)}
 .cni.flip{transform:rotateY(180deg)}
 @keyframes cniIn{from{opacity:0;transform:translateY(14px) rotateX(10deg) scale(.96)}to{opacity:1;transform:none}}
 .cni-face{position:absolute;inset:0;border-radius:7px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  background:linear-gradient(135deg,var(--c-f3f6fb) 0%,var(--c-dfe8f5) 46%,var(--c-e9eef6) 70%,var(--c-d6e1f1) 100%);color:var(--c-0d1b36);font-family:var(--font-1);
-  box-shadow:0 18px 50px var(--c-000000-a55),0 0 0 1px var(--c-ffffff-a6) inset,0 0 0 2px var(--c-0f2a5f-a25)}
+  background:linear-gradient(135deg,#f3f6fb 0%,#dfe8f5 46%,#e9eef6 70%,#d6e1f1 100%);color:#0d1b36;font-family:Montserrat,system-ui,sans-serif;
+  box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.6) inset,0 0 0 2px rgba(15,42,95,.25)}
 .cni-back{transform:rotateY(180deg)}
 .cni-guil{position:absolute;inset:0;opacity:.55;pointer-events:none;
-  background:repeating-radial-gradient(circle at 18% 120%,transparent 0 6px,var(--c-3b82ff-a10) 6px 7px),
-             repeating-radial-gradient(circle at 92% -20%,transparent 0 9px,var(--c-0f2a5f-a07) 9px 10px),
-             repeating-linear-gradient(115deg,transparent 0 3px,var(--c-3b82ff-a05) 3px 4px)}
+  background:repeating-radial-gradient(circle at 18% 120%,transparent 0 6px,rgba(59,130,255,.10) 6px 7px),
+             repeating-radial-gradient(circle at 92% -20%,transparent 0 9px,rgba(15,42,95,.07) 9px 10px),
+             repeating-linear-gradient(115deg,transparent 0 3px,rgba(59,130,255,.05) 3px 4px)}
 .cni-wm{position:absolute;right:20%;top:22%;width:38%;opacity:.07;filter:grayscale(1)}
 .cni-head{position:relative;display:flex;align-items:center;gap:2.4%;padding:2.6% 3.6% 1.6%}
-.cni-arms{width:8.6%;flex:none;filter:drop-shadow(0 1px 1px var(--c-000000-a25))}
+.cni-arms{width:8.6%;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .cni-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15em}
-.cni-title b{font-weight:900;letter-spacing:.14em;color:var(--c-0f2a5f);font-size:clamp(10px,3.2vh,15px);white-space:nowrap}
-.cni-title span{font-weight:700;letter-spacing:.08em;color:var(--c-3b5c96);font-size:clamp(6.5px,1.9vh,9px);white-space:nowrap}
+.cni-title b{font-weight:900;letter-spacing:.14em;color:#0f2a5f;font-size:clamp(10px,3.2vh,15px);white-space:nowrap}
+.cni-title span{font-weight:700;letter-spacing:.08em;color:#3b5c96;font-size:clamp(6.5px,1.9vh,9px);white-space:nowrap}
 .cni-title i,.cni-face small i{font-style:italic;font-weight:500;opacity:.8}
-.cni-cc{flex:none;background:var(--c-0f2a5f);color:var(--c-fff);font-weight:900;letter-spacing:.06em;font-size:clamp(9px,2.8vh,13px);padding:.35em .55em;border-radius:2px;box-shadow:0 0 0 2px var(--c-3b82ff) inset}
-.cni-band{position:relative;height:1.6%;margin:0 3.6%;background:linear-gradient(90deg,var(--c-0f2a5f) 0 33%,var(--c-3b82ff) 33% 66%,var(--c-c9d4e6) 66%);border-radius:1px}
+.cni-cc{flex:none;background:#0f2a5f;color:#fff;font-weight:900;letter-spacing:.06em;font-size:clamp(9px,2.8vh,13px);padding:.35em .55em;border-radius:2px;box-shadow:0 0 0 2px #3b82ff inset}
+.cni-band{position:relative;height:1.6%;margin:0 3.6%;background:linear-gradient(90deg,#0f2a5f 0 33%,#3b82ff 33% 66%,#c9d4e6 66%);border-radius:1px}
 .cni-body{position:relative;display:flex;gap:3%;padding:2.6% 3.6% 0;height:70%}
 .cni-left{width:24%;flex:none;display:flex;flex-direction:column;gap:6%}
 .cni-photo{position:relative;width:100%;aspect-ratio:.78;border-radius:3px;overflow:hidden;
-  background:linear-gradient(180deg,var(--c-c9d3e3),var(--c-9fb0c9));box-shadow:0 0 0 1px var(--c-0f2a5f-a35),0 2px 6px var(--c-000000-a18)}
+  background:linear-gradient(180deg,#c9d3e3,#9fb0c9);box-shadow:0 0 0 1px rgba(15,42,95,.35),0 2px 6px rgba(0,0,0,.18)}
 .cni-photo img.ph,.cni-ghost img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cni-photo img.ph{filter:contrast(1.04) saturate(.9)}
 .cni-ghost{position:relative;overflow:hidden}
 .cni-ghost img.ph{filter:grayscale(1);opacity:.45;mix-blend-mode:multiply}
 .cni-photo.has svg,.cni-ghost.has svg{display:none}
-.cni-photo svg{position:absolute;left:8%;bottom:-6%;width:84%;height:84%;color:var(--c-41526e)}
-.cni-photo em{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,var(--c-ffffff-a08) 5px 6px)}
+.cni-photo svg{position:absolute;left:8%;bottom:-6%;width:84%;height:84%;color:#41526e}
+.cni-photo em{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.08) 5px 6px)}
 .cni-chip{width:46%;aspect-ratio:1.3;border-radius:16%;display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:6%;
-  background:linear-gradient(135deg,var(--c-e6e9ee),var(--c-a9b0bb) 45%,var(--c-d9dde3) 60%,var(--c-8d95a1));box-shadow:0 0 0 1px var(--c-000000-a25) inset}
-.cni-chip i{border:1px solid var(--c-28303c-a45);border-radius:2px}
+  background:linear-gradient(135deg,#e6e9ee,#a9b0bb 45%,#d9dde3 60%,#8d95a1);box-shadow:0 0 0 1px rgba(0,0,0,.25) inset}
+.cni-chip i{border:1px solid rgba(40,48,60,.45);border-radius:2px}
 .cni-fields{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:3.2% 4%;align-content:start}
 .cni-fields .f{min-width:0;display:flex;flex-direction:column;gap:.1em}
 .cni-fields .w2{grid-column:span 2}
-.cni-face small{font-size:clamp(5.5px,1.65vh,8px);font-weight:700;color:var(--c-4e6489);}
-.cni-fields b{font-size:clamp(8.5px,2.75vh,13px);font-weight:800;color:var(--c-0b1730);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cni-face small{font-size:clamp(5.5px,1.65vh,8px);font-weight:700;letter-spacing:.06em;color:#4e6489;text-transform:uppercase}
+.cni-fields b{font-size:clamp(8.5px,2.75vh,13px);font-weight:800;color:#0b1730;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sigf{margin-top:1%}
-.cni-sig{display:block;height:clamp(16px,5.4vh,28px);font-family:var(--font-2);font-size:clamp(12px,3.8vh,19px);color:var(--c-0b1f4d);transform:rotate(-3deg);transform-origin:left;white-space:nowrap}
+.cni-sig{display:block;height:clamp(16px,5.4vh,28px);font-family:"Segoe Script","Brush Script MT","Dancing Script",cursive;font-size:clamp(12px,3.8vh,19px);color:#0b1f4d;transform:rotate(-3deg);transform-origin:left;white-space:nowrap}
 .cni-sig img{height:100%;width:auto;max-width:100%;transform:rotate(3deg)}
-.cni-sig.none{font-family:var(--font-3);font-size:clamp(8px,2.2vh,10px);color:var(--c-b4232c);transform:none;font-weight:800;}
+.cni-sig.none{font-family:Montserrat,sans-serif;font-size:clamp(8px,2.2vh,10px);color:#b4232c;transform:none;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .cni-side{width:15%;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7%}
 .cni-num{text-align:right}
-.cni-num b{display:block;font-family:var(--font-4);font-size:clamp(8px,2.4vh,12px);color:var(--c-b4232c);letter-spacing:.04em;font-weight:800}
-.cni-ghost{width:78%;aspect-ratio:.78;border-radius:2px;background:var(--c-0f2a5f-a08);opacity:.7}
-.cni-ghost svg{width:100%;height:100%;color:var(--c-0f2a5f-a35)}
+.cni-num b{display:block;font-family:"OCR B","OCR-B","Courier New",monospace;font-size:clamp(8px,2.4vh,12px);color:#b4232c;letter-spacing:.04em;font-weight:800}
+.cni-ghost{width:78%;aspect-ratio:.78;border-radius:2px;background:rgba(15,42,95,.08);opacity:.7}
+.cni-ghost svg{width:100%;height:100%;color:rgba(15,42,95,.35)}
 .cni-holo{width:78%;aspect-ratio:1;border-radius:50%;opacity:.55;mix-blend-mode:multiply;
-  background:conic-gradient(from 0deg,var(--c-fff3a8),var(--c-ffd9a8),var(--c-a6f2e0),var(--c-fff3a8));animation:holo 6s linear infinite;
-  -webkit-mask:radial-gradient(circle,transparent 28%,var(--c-000) 30%,var(--c-000) 60%,transparent 62%,transparent 70%,var(--c-000) 72%);mask:radial-gradient(circle,transparent 28%,var(--c-000) 30%,var(--c-000) 60%,transparent 62%,transparent 70%,var(--c-000) 72%)}
+  background:conic-gradient(from 0deg,#9cc0ff,#e2b6ff,#a6f2e0,#fff3a8,#9cc0ff);animation:holo 6s linear infinite;
+  -webkit-mask:radial-gradient(circle,transparent 28%,#000 30%,#000 60%,transparent 62%,transparent 70%,#000 72%);mask:radial-gradient(circle,transparent 28%,#000 30%,#000 60%,transparent 62%,transparent 70%,#000 72%)}
 @keyframes holo{to{filter:hue-rotate(360deg)}}
-.cni-front::after{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(115deg,transparent 42%,var(--c-ffffff-a55) 50%,transparent 58%);
+.cni-front::after{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);
   transform:translateX(-60%);animation:cniShine 5.5s ease-in-out 0.6s infinite}
 @keyframes cniShine{0%,70%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
 .cni-back-top{position:relative;display:flex;gap:4%;padding:4% 4.4% 2%}
 .cni-backinfo{flex:1;display:flex;flex-direction:column;gap:.9vh}
-.cni-backinfo b{display:block;font-size:clamp(8px,2.4vh,11.5px);font-weight:800;color:var(--c-0b1730)}
-.cni-stamp{width:24%;aspect-ratio:1;border-radius:50%;border:2px dashed var(--c-3b82ff-a55);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);color:var(--c-3b82ff)}
+.cni-backinfo b{display:block;font-size:clamp(8px,2.4vh,11.5px);font-weight:800;color:#0b1730}
+.cni-stamp{width:24%;aspect-ratio:1;border-radius:50%;border:2px dashed rgba(59,130,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);color:#3b82ff}
 .cni-stamp svg{width:46%;opacity:.55}
 .cni-stamp span{font-size:clamp(5px,1.5vh,7.5px);font-weight:900;letter-spacing:.14em;margin-top:4%}
 .cni-bar{position:relative;display:flex;align-items:stretch;height:11%;margin:0 4.4%}
-.cni-bar i{display:block;background:var(--c-0b1730);flex:none}
-.cni-mrz{position:absolute;left:0;right:0;bottom:0;margin:0;padding:2.4% 4.4% 3.2%;background:var(--c-ffffff-a55);
-  font-family:var(--font-4);font-weight:700;color:var(--c-0b1730);letter-spacing:.16em;line-height:1.35;
+.cni-bar i{display:block;background:#0b1730;flex:none}
+.cni-mrz{position:absolute;left:0;right:0;bottom:0;margin:0;padding:2.4% 4.4% 3.2%;background:rgba(255,255,255,.55);
+  font-family:"OCR B","OCR-B","Courier New",monospace;font-weight:700;color:#0b1730;letter-spacing:.16em;line-height:1.35;
   font-size:clamp(7px,2.35vh,11.5px);white-space:pre;overflow:hidden}
-.cni-meta{width:min(92vw,128vh,560px);display:flex;justify-content:space-between;gap:10px;font-size:clamp(9px,2.2vh,11px);color:var(--c-ffffff-a72);}
-.cni-flip{color:var(--c-8fb6ff)}
-html body .cni-wrap button.btn.btn{width:min(92vw,128vh,560px);justify-content:center;background:var(--c-0a0b0e-a84)!important;background-image:none!important;color:var(--c-f3f4f6)!important;border:1px solid var(--c-3b82ff-a55)!important;border-radius:3px!important;font-weight:800;}
-html body .cni-wrap button.btn.btn:active{background:var(--c-3b82ff)!important}
+.cni-meta{width:min(92vw,128vh,560px);display:flex;justify-content:space-between;gap:10px;font-size:clamp(9px,2.2vh,11px);color:rgba(255,255,255,.72);letter-spacing:.04em}
+.cni-flip{color:#8fb6ff}
+html body .cni-wrap button.btn.btn{width:min(92vw,128vh,560px);justify-content:center;background:rgba(10,11,14,.84)!important;background-image:none!important;color:#f3f4f6!important;border:1px solid rgba(59,130,255,.55)!important;border-radius:3px!important;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+html body .cni-wrap button.btn.btn:active{background:#3b82ff!important}
 </style>
 <link rel="stylesheet" href="../common/cw-signal.css">
 </head>
 <body>
-<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<svg width="0" height="0" style="position:absolute">
   <defs>
     <symbol id="i-users" viewBox="0 0 24 24"><path fill="currentColor" d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6v1H2v-1Zm15.5 1v-1c0-1.8-.7-3.4-1.9-4.6 3.3.2 6.4 2.2 6.4 5.6v0H17.5Z"/></symbol>
     <symbol id="i-hand" viewBox="0 0 24 24"><path fill="currentColor" d="M3 12.5 7.6 8a3 3 0 0 1 4.2 0l.7.7.7-.7a3 3 0 0 1 4.2 0L21 12.5l-1.4 1.4-1.6-1.6-4.6 4.6a2 2 0 0 1-2.8 0L9 15.3a1 1 0 0 1 1.4-1.4l1.6 1.6.4-.4-3.6-3.6-4.4 4.4L3 12.5Z"/></symbol>
@@ -433,9 +287,9 @@ html body .cni-wrap button.btn.btn:active{background:var(--c-3b82ff)!important}
 
 <!-- 1. Interaction avec un joueur (appui long) : oeil sur le joueur + colonne de boutons -->
 <div id="v-player" class="ui ix hidden">
-  <div class="ix-eye" id="ix-eye"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c5 0 9 4.2 10 7-1 2.8-5 7-10 7S3 14.8 2 12c1-2.8 5-7 10-7Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z"/></svg></div>
+  <div class="ix-eye" id="ix-eye"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c5 0 9 4.2 10 7-1 2.8-5 7-10 7S3 14.8 2 12c1-2.8 5-7 10-7Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z"/></svg></div>
   <div class="ix-col" id="ix-col">
-    <div class="ix-who"><b id="pl-name">…</b><small id="pl-id"></small></div>
+    <div class="ix-who"><b id="pl-name">—</b><small id="pl-id"></small></div>
     <div class="ix-flags" id="ix-flags"></div>
     <div class="ix-tabs" id="ix-tabs"></div>
     <div class="ix-list" id="ix-list"></div>
@@ -444,14 +298,14 @@ html body .cni-wrap button.btn.btn:active{background:var(--c-3b82ff)!important}
 
 <!-- 2. Vehicule -->
 <div id="v-vehicle" class="ui hidden"><div class="card">
-  <div class="head"><span class="ic"><svg aria-hidden="true"><use href="#i-car"/></svg></span><div><h1>Gestion du véhicule</h1><p id="vh-name">…</p></div><button class="x" data-close>&#10005;</button></div>
+  <div class="head"><span class="ic"><svg><use href="#i-car"/></svg></span><div><h1>Gestion du véhicule</h1><p id="vh-name">—</p></div><button class="x" data-close>&#10005;</button></div>
   <div class="grid">
-    <button class="btn" data-act="engine" id="vh-engine"><svg aria-hidden="true"><use href="#i-key"/></svg>Moteur<small></small></button>
-    <button class="btn" data-act="lock" id="vh-lock"><svg aria-hidden="true"><use href="#i-lock"/></svg>Portières<small></small></button>
-    <button class="btn" data-act="boot" id="vh-boot"><svg aria-hidden="true"><use href="#i-box"/></svg>Coffre<small></small></button>
-    <button class="btn" data-act="bonnet" id="vh-bonnet"><svg aria-hidden="true"><use href="#i-wrench"/></svg>Capot<small></small></button>
-    <button class="btn" data-act="lights" id="vh-lights"><svg aria-hidden="true"><use href="#i-star"/></svg>Phares<small></small></button>
-    <button class="btn" data-act="doors" id="vh-doors"><svg aria-hidden="true"><use href="#i-door"/></svg>Ouvrir les portes<small></small></button>
+    <button class="btn" data-act="engine" id="vh-engine"><svg><use href="#i-key"/></svg>Moteur<small></small></button>
+    <button class="btn" data-act="lock" id="vh-lock"><svg><use href="#i-lock"/></svg>Portières<small></small></button>
+    <button class="btn" data-act="boot" id="vh-boot"><svg><use href="#i-box"/></svg>Coffre<small></small></button>
+    <button class="btn" data-act="bonnet" id="vh-bonnet"><svg><use href="#i-wrench"/></svg>Capot<small></small></button>
+    <button class="btn" data-act="lights" id="vh-lights"><svg><use href="#i-star"/></svg>Phares<small></small></button>
+    <button class="btn" data-act="doors" id="vh-doors"><svg><use href="#i-door"/></svg>Ouvrir les portes<small></small></button>
   </div>
 </div></div>
 
@@ -461,34 +315,34 @@ html body .cni-wrap button.btn.btn:active{background:var(--c-3b82ff)!important}
     <!-- RECTO -->
     <div class="cni-face cni-front">
       <div class="cni-guil"></div>
-      <svg aria-hidden="true" class="cni-wm" viewBox="0 0 100 110"><use href="#cw-arms"/></svg>
+      <svg class="cni-wm" viewBox="0 0 100 110"><use href="#cw-arms"/></svg>
       <div class="cni-head">
-        <svg aria-hidden="true" class="cni-arms" viewBox="0 0 100 110"><use href="#cw-arms"/></svg>
+        <svg class="cni-arms" viewBox="0 0 100 110"><use href="#cw-arms"/></svg>
         <div class="cni-title">
-          <b>République de Crestwood</b>
-          <span>Carte nationale d’identité <i>Identity card</i></span>
+          <b>RÉPUBLIQUE DE CRESTWOOD</b>
+          <span>CARTE NATIONALE D'IDENTITÉ · <i>IDENTITY CARD</i></span>
         </div>
         <div class="cni-cc">CW</div>
       </div>
       <div class="cni-band"></div>
       <div class="cni-body">
         <div class="cni-left">
-          <div class="cni-photo"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-user"/></svg><em></em></div>
+          <div class="cni-photo"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg><em></em></div>
           <div class="cni-chip"><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="cni-fields">
-          <div class="f w2"><small>Nom / <i>Surname</i></small><b id="id-nom">…</b></div>
-          <div class="f w2"><small>Prénom(s) / <i>Given names</i></small><b id="id-prenom">…</b></div>
-          <div class="f"><small>Sexe / <i>Sex</i></small><b id="id-sexe">…</b></div>
-          <div class="f"><small>Âge / <i>Age</i></small><b id="id-age">…</b></div>
-          <div class="f w2"><small>Lieu de naissance / <i>Place of birth</i></small><b id="id-origine">…</b></div>
-          <div class="f"><small>Délivrée le / <i>Issued</i></small><b id="id-issued">…</b></div>
-          <div class="f"><small>Expire le / <i>Expiry</i></small><b id="id-exp">…</b></div>
+          <div class="f w2"><small>Nom / <i>Surname</i></small><b id="id-nom">—</b></div>
+          <div class="f w2"><small>Prénom(s) / <i>Given names</i></small><b id="id-prenom">—</b></div>
+          <div class="f"><small>Sexe / <i>Sex</i></small><b id="id-sexe">—</b></div>
+          <div class="f"><small>Âge / <i>Age</i></small><b id="id-age">—</b></div>
+          <div class="f w2"><small>Lieu de naissance / <i>Place of birth</i></small><b id="id-origine">—</b></div>
+          <div class="f"><small>Délivrée le / <i>Issued</i></small><b id="id-issued">—</b></div>
+          <div class="f"><small>Expire le / <i>Expiry</i></small><b id="id-exp">—</b></div>
           <div class="f w2 sigf"><small>Signature du titulaire</small><span class="cni-sig" id="id-sig"></span></div>
         </div>
         <div class="cni-side">
-          <div class="cni-num"><small>N°</small><b id="id-num">…</b></div>
-          <div class="cni-ghost"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-user"/></svg></div>
+          <div class="cni-num"><small>N°</small><b id="id-num">—</b></div>
+          <div class="cni-ghost"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></div>
           <div class="cni-holo"></div>
         </div>
       </div>
@@ -502,7 +356,7 @@ html body .cni-wrap button.btn.btn:active{background:var(--c-3b82ff)!important}
           <div><small>Nationalité / <i>Nationality</i></small><b>Crestwoodienne (CRW)</b></div>
           <div><small>Validité / <i>Validity</i></small><b>10 ans</b></div>
         </div>
-        <div class="cni-stamp"><svg aria-hidden="true" viewBox="0 0 100 110"><use href="#cw-arms"/></svg><span>État civil</span></div>
+        <div class="cni-stamp"><svg viewBox="0 0 100 110"><use href="#cw-arms"/></svg><span>ÉTAT CIVIL</span></div>
       </div>
       <div class="cni-bar" id="id-bar"></div>
       <pre class="cni-mrz" id="id-mrz"></pre>
@@ -514,22 +368,22 @@ html body .cni-wrap button.btn.btn:active{background:var(--c-3b82ff)!important}
 
 <!-- 4. Permis et licences -->
 <div id="v-licences" class="ui hidden"><div class="card">
-  <div class="head"><span class="ic"><svg aria-hidden="true"><use href="#i-badge"/></svg></span><div><h1>Permis &amp; licences</h1><p id="lic-by">Documents officiels</p></div><button class="x" data-close>&#10005;</button></div>
+  <div class="head"><span class="ic"><svg><use href="#i-badge"/></svg></span><div><h1>Permis &amp; licences</h1><p id="lic-by">Documents officiels</p></div><button class="x" data-close>&#10005;</button></div>
   <div class="list">
-    <div class="lic"><span>Permis de conduire</span><span id="lic-drive" class="badge none">…</span></div>
-    <div class="lic"><span>Permis port d'armes</span><span id="lic-weapon" class="badge none">…</span></div>
-    <div class="lic"><span>Permis poids lourds</span><span id="lic-truck" class="badge none">…</span></div>
-    <div class="lic"><span>Permis navire</span><span id="lic-boat" class="badge none">…</span></div>
+    <div class="lic"><span>Permis de conduire</span><span id="lic-drive" class="badge none">—</span></div>
+    <div class="lic"><span>Permis port d'armes</span><span id="lic-weapon" class="badge none">—</span></div>
+    <div class="lic"><span>Permis poids lourds</span><span id="lic-truck" class="badge none">—</span></div>
+    <div class="lic"><span>Permis navire</span><span id="lic-boat" class="badge none">—</span></div>
   </div>
 </div></div>
 
 <!-- 5. Tenues -->
 <div id="v-outfits" class="ui hidden"><div class="card">
-  <div class="head"><span class="ic"><svg aria-hidden="true"><use href="#i-shirt"/></svg></span><div><h1>Garde-robe</h1><p id="of-state">…</p></div><button class="x" data-close>&#10005;</button></div>
+  <div class="head"><span class="ic"><svg><use href="#i-shirt"/></svg></span><div><h1>Garde-robe</h1><p id="of-state">—</p></div><button class="x" data-close>&#10005;</button></div>
   <div class="list">
-    <button class="btn" data-act="civil"><svg aria-hidden="true"><use href="#i-user"/></svg>Tenue civile</button>
-    <button class="btn" data-act="locker" id="of-locker"><svg aria-hidden="true"><use href="#i-shield"/></svg>Tenue de service<small>Vestiaire</small></button>
-    <button class="btn" data-act="edit"><svg aria-hidden="true"><use href="#i-shirt"/></svg>Modifier mon apparence</button>
+    <button class="btn" data-act="civil"><svg><use href="#i-user"/></svg>Tenue civile</button>
+    <button class="btn" data-act="locker" id="of-locker"><svg><use href="#i-shield"/></svg>Tenue de service<small>Vestiaire</small></button>
+    <button class="btn" data-act="edit"><svg><use href="#i-shirt"/></svg>Modifier mon apparence</button>
   </div>
 </div></div>
 
@@ -840,6 +694,5 @@ html body .cni-wrap button.btn.btn:active{background:var(--c-3b82ff)!important}
   try { if (bridge && typeof bridge.ready === "function") bridge.ready(); } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

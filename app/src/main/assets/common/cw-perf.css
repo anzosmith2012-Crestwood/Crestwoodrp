@@ -17,8 +17,3 @@ html, body {
 
 /* Crestwood: no backdrop blur on Android WebView */
 *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-
-/* [Hallmark polish] focus visible, mouvement reduit */
-:root{--c-brand-focus:#f5a524}
-:where(button,a,input,select,textarea,summary,[role="button"],[tabindex]):focus-visible{outline:2px solid var(--c-focus,var(--c-brand-focus));outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

@@ -5,62 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Carte - Crestwood</title>
 <style>
-/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
-/* Hallmark · waive 2b · gradient text on html[data-th] .title h1 · dégradé sur le titre, signature de la charte Crestwood pour « Carte San Andreas, Crestwood » */
-:root{
-  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
-  --c-000: #060607;
-  --c-000000-a22: rgba(0,0,0,.22);
-  --c-000000-a45: rgba(0,0,0,.45);
-  --c-000000-a8: rgba(0,0,0,.8);
-  --c-00f5e1-a018: rgba(0,245,225,0.18);
-  --c-00f5e1-a02: rgba(0,245,225,0.2);
-  --c-00f5e1-a075: rgba(0,245,225,0.75);
-  --c-00f5e1-a25: rgba(0,245,225,.25);
-  --c-04080d-a05: rgba(4,8,13,0.5);
-  --c-0a0e14-a05: rgba(10,14,20,0.5);
-  --c-0a0e14-a055: rgba(10,14,20,0.55);
-  --c-0a0e14-a5: rgba(10,14,20,.5);
-  --c-0b0b0d-a062: rgba(11,11,13,0.62);
-  --c-1c062c-a9: rgba(28,6,44,.9);
-  --c-34e27e: #34e27e;
-  --c-34e27e-a3: rgba(52,226,126,.3);
-  --c-34e27e-a35: rgba(52,226,126,.35);
-  --c-8a8a8a: #8a8a8a;
-  --c-8a8a8a-a016: rgba(138,138,138,0.16);
-  --c-8a8a8a-a035: rgba(138,138,138,0.35);
-  --c-8a8a8a-a045: rgba(138,138,138,0.45);
-  --c-b3b3b3: #b3b3b3;
-  --c-d8d8d8-a09: rgba(216,216,216,0.9);
-  --c-f3e6ff: #f3e6ff;
-  --c-ff3b5c: #ff3b5c;
-  --c-ff3b5c-a35: rgba(255,59,92,.35);
-  --c-ff3b5c-a45: rgba(255,59,92,.45);
-  --c-ffb454: #ffb454;
-  --c-ffb454-a35: rgba(255,180,84,.35);
-  --c-fff: #fbfaf8;
-  --c-ffffff-a005: rgba(255,255,255,0.05);
-  --c-ffffff-a006: rgba(255,255,255,0.06);
-  --c-ffffff-a02: rgba(255,255,255,0.2);
-  --c-ffffff-a06: rgba(255,255,255,.06);
-  --c-ffffff-a22: rgba(255,255,255,.22);
-  --c-ffffff-a26: rgba(255,255,255,.26);
-  --c-ffffff-a3: rgba(255,255,255,.3);
-  --c-ffffff-a55: rgba(255,255,255,.55);
-  --c-ffffff-a6: rgba(255,255,255,.6);
-  --c-ffffff-a65: rgba(255,255,255,.65);
-  --c-ffffff-a8: rgba(255,255,255,.8);
-  --c-ffffff-a82: rgba(255,255,255,.82);
-  --font-1: Roboto, sans-serif;
-  --font-2: inherit;
-}
-
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow:clip; background: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
   body {
-    font-family: var(--font-1);
-    color: var(--c-fff);
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #fff;
     -webkit-user-select: none; user-select: none;
   }
 
@@ -68,13 +17,13 @@
     position: fixed; inset: 0;
     display: flex; gap: 10px;
     padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    background: var(--c-04080d-a05);
+    background: rgba(4, 8, 13, 0.5);
   }
 
   .glass {
-    border: 1px solid var(--c-ffffff-a02);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 4px;
-    background: var(--c-ffffff-a005);
+    background: rgba(255, 255, 255, 0.05);
   }
 
   /* ----------------------------- Panneau gauche ----------------------------- */
@@ -88,31 +37,31 @@
   .side-foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
   .btn-row { display: flex; gap: 6px; }
   .btn-row .btn.ghost { flex: 0 0 38%; }
-  .side h1 { margin: 0; font-size: 20px; font-weight: 800; text-shadow: 0 1px 3px var(--c-000); }
-  .side h1 small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: var(--c-ffffff-a65); }
-  .side h2 { margin: 6px 0 0; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-ffffff-a6); }
+  .side h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 1px 3px #000; }
+  .side h1 small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: rgba(255,255,255,.65); }
+  .side h2 { margin: 6px 0 0; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
 
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip {
-    padding: 6px 9px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: var(--c-fff);
-    border: 1px solid var(--c-ffffff-a02); background: var(--c-ffffff-a006);
+    padding: 6px 9px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06);
   }
-  .chip:active { background: var(--c-00f5e1-a018); border-color: var(--c-00f5e1-a075); }
+  .chip:active { background: rgba(0, 245, 225, 0.18); border-color: rgba(0, 245, 225, 0.75); }
 
-  .legend { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 5px 6px; font-size: 10.5px; color: var(--c-ffffff-a82); }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 6px; font-size: 10.5px; color: rgba(255,255,255,.82); }
   .legend span { display: flex; align-items: center; gap: 7px; }
   .legend i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; }
 
-  .coords { padding: 6px 8px; border-radius: 4px; font-size: 11px; line-height: 1.35; color: var(--c-ffffff-a8); background: var(--c-000000-a22); }
-  .coords b { color: var(--c-b3b3b3); }
+  .coords { padding: 6px 8px; border-radius: 4px; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.8); background: rgba(0,0,0,.22); }
+  .coords b { color: #b3b3b3; }
 
   .btn {
-    width: 100%; padding: 10px 8px; border-radius: 4px; font: 800 12px/1 var(--font-2); letter-spacing: .04em; text-transform: uppercase; color: var(--c-fff);
-    border: 1px solid var(--c-00f5e1-a075); background: var(--c-00f5e1-a02);
+    width: 100%; padding: 10px 8px; border-radius: 4px; font: 800 12px/1 inherit; letter-spacing: .04em; text-transform: uppercase; color: #fff;
+    border: 1px solid rgba(0, 245, 225, 0.75); background: rgba(0, 245, 225, 0.2);
   }
-  .btn.ghost { border-color: var(--c-ffffff-a22); background: var(--c-ffffff-a06); font-weight: 700; }
+  .btn.ghost { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.06); font-weight: 700; }
   .btn:active { transform: scale(.97); }
-  .btn[disabled] { opacity: .4;cursor:not-allowed}
+  .btn[disabled] { opacity: .4; }
 
   /* -------------------------------- Carte --------------------------------- */
   .mapbox { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; }
@@ -122,77 +71,68 @@
   .mapimg { object-fit: fill; }
 
   .pin { position: absolute; transform: translate(-50%, -50%) scale(calc(1 / var(--s, 1))); pointer-events: none; text-align: center; white-space: nowrap; }
-  .pin .dot { display: block; margin: 0 auto 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-fff); box-shadow: 0 0 0 2px var(--c-000000-a45); }
-  .pin.city .dot { width: 10px; height: 10px; background: var(--c-b3b3b3); }
+  .pin .dot { display: block; margin: 0 auto 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.45); }
+  .pin.city .dot { width: 10px; height: 10px; background: #b3b3b3; }
   .pin.county .dot { display: none; }
-  .pin span { font-size: 11px; font-weight: 700; text-shadow: 0 1px 3px var(--c-000), 0 0 6px var(--c-000); }
+  .pin span { font-size: 11px; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
   .pin.city span { font-size: 13px; font-weight: 800; }
-  .pin.county span { font-size: 10px; font-weight: 600; color: var(--c-ffffff-a55); }
-  .pin.wp .dot { width: 14px; height: 14px; background: var(--c-ff3b5c); box-shadow: 0 0 0 3px var(--c-ff3b5c-a35), 0 0 12px var(--c-ff3b5c); }
-  .pin.me .dot { width: 14px; height: 14px; background: var(--c-34e27e); box-shadow: 0 0 0 3px var(--c-34e27e-a35), 0 0 12px var(--c-34e27e); }
-  .pin.gps .dot { width: 14px; height: 14px; background: var(--c-ffb454); box-shadow: 0 0 0 3px var(--c-ffb454-a35), 0 0 12px var(--c-ffb454); }
-  .pin.blip img { display: block; width: 20px; height: 20px; margin: 0 auto; filter: drop-shadow(0 1px 2px var(--c-000)) drop-shadow(0 0 3px var(--c-000000-a8)); }
+  .pin.county span { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  .pin.wp .dot { width: 14px; height: 14px; background: #ff3b5c; box-shadow: 0 0 0 3px rgba(255,59,92,.35), 0 0 12px #ff3b5c; }
+  .pin.me .dot { width: 14px; height: 14px; background: #34e27e; box-shadow: 0 0 0 3px rgba(52,226,126,.35), 0 0 12px #34e27e; }
+  .pin.gps .dot { width: 14px; height: 14px; background: #ffb454; box-shadow: 0 0 0 3px rgba(255,180,84,.35), 0 0 12px #ffb454; }
+  .pin.blip img { display: block; width: 20px; height: 20px; margin: 0 auto; filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px rgba(0,0,0,.8)); }
   .pin[hidden] { display: none; }
-  .mapbox { background: var(--c-0b0b0d-a062); }
+  .mapbox { background: rgba(11,11,13,0.62); }
 
   /* Itineraire GPS (violet, style GTA V) */
   #routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   #routes polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  #routes .edge { stroke: var(--c-1c062c-a9); }
-  #routes .main { stroke: var(--c-8a8a8a); }
-  #routes .preview { stroke: var(--c-d8d8d8-a09); }
-  .pin.gps .dot { background: var(--c-8a8a8a) !important; box-shadow: 0 0 0 3px var(--c-8a8a8a-a035), 0 0 12px var(--c-8a8a8a) !important; }
-  .route-info { display: none; padding: 6px 8px; border-radius: 4px; font-size: 11.5px; line-height: 1.35; color: var(--c-f3e6ff); background: var(--c-8a8a8a-a016); border: 1px solid var(--c-8a8a8a-a045); }
+  #routes .edge { stroke: rgba(28, 6, 44, .9); }
+  #routes .main { stroke: #8a8a8a; }
+  #routes .preview { stroke: rgba(216,216,216,0.9); }
+  .pin.gps .dot { background: #8a8a8a !important; box-shadow: 0 0 0 3px rgba(138,138,138,0.35), 0 0 12px #8a8a8a !important; }
+  .route-info { display: none; padding: 6px 8px; border-radius: 4px; font-size: 11.5px; line-height: 1.35; color: #f3e6ff; background: rgba(138,138,138,0.16); border: 1px solid rgba(138,138,138,0.45); }
   .route-info.on { display: block; }
-  .route-info b { color: var(--c-fff); font-size: 13px; }
-  .me-btn { position: absolute; left: 46px; top: 10px; z-index: 5; height: 38px; padding: 0 12px; border-radius: 4px; font: 700 12px/1 var(--font-2); color: var(--c-fff); border: 1px solid var(--c-ffffff-a26); background: var(--c-0a0e14-a055); }
-  .me-btn:active { background: var(--c-34e27e-a3); }
+  .route-info b { color: #fff; font-size: 13px; }
+  .me-btn { position: absolute; left: 46px; top: 10px; z-index: 5; height: 38px; padding: 0 12px; border-radius: 4px; font: 700 12px/1 inherit; color: #fff; border: 1px solid rgba(255,255,255,.26); background: rgba(10, 14, 20, 0.55); }
+  .me-btn:active { background: rgba(52,226,126,.3); }
 
   /* Commandes flottantes */
   .close {
     position: absolute; top: 8px; right: 8px; z-index: 5;
-    width: 42px; height: 42px; border-radius: 4px; font-size: 26px; line-height: 1; color: var(--c-fff);
-    border: 1px solid var(--c-ffffff-a3); background: var(--c-0a0e14-a05);
+    width: 42px; height: 42px; border-radius: 4px; font-size: 26px; line-height: 1; color: #fff;
+    border: 1px solid rgba(255,255,255,.3); background: rgba(10, 14, 20, 0.5);
   }
-  .close:active { background: var(--c-ff3b5c-a45); }
+  .close:active { background: rgba(255, 59, 92, .45); }
   .zoom { position: absolute; right: 8px; bottom: 8px; z-index: 5; display: grid; gap: 6px; }
   .zoom button {
-    width: 38px; height: 38px; border-radius: 4px; font-size: 20px; font-weight: 700; line-height: 1; color: var(--c-fff);
-    border: 1px solid var(--c-ffffff-a26); background: var(--c-0a0e14-a05);
+    width: 38px; height: 38px; border-radius: 4px; font-size: 20px; font-weight: 700; line-height: 1; color: #fff;
+    border: 1px solid rgba(255,255,255,.26); background: rgba(10, 14, 20, 0.5);
   }
-  .zoom button:active { background: var(--c-00f5e1-a25); }
-  .compass { position: absolute; left: 10px; top: 10px; z-index: 5; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; border: 1px solid var(--c-ffffff-a3); background: var(--c-0a0e14-a5); }
-  .hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; padding: 5px 10px; border-radius: 3px; font-size: 10.5px; color: var(--c-ffffff-a8); background: var(--c-0a0e14-a5); pointer-events: none; white-space: nowrap; }
+  .zoom button:active { background: rgba(0,245,225,.25); }
+  .compass { position: absolute; left: 10px; top: 10px; z-index: 5; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; border: 1px solid rgba(255,255,255,.3); background: rgba(10,14,20,.5); }
+  .hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; padding: 5px 10px; border-radius: 3px; font-size: 10.5px; color: rgba(255,255,255,.8); background: rgba(10,14,20,.5); pointer-events: none; white-space: nowrap; }
 </style>
 <link rel="stylesheet" href="../common/crestwood-theme.css" />
   <link rel="stylesheet" href="../common/cw-pro.css">
   <link rel="stylesheet" href="../common/cw-perf.css">
 <link rel="stylesheet" href="../common/cw-signal.css">
-<style>
-:root{
-  /* [Hallmark polish] couleurs des styles en ligne (valeurs d'origine) */
-  --c-34e27e: #34e27e;
-  --c-8a8a8a: #8a8a8a;
-  --c-b3b3b3: #b3b3b3;
-  --c-ff3b5c: #ff3b5c;
-}
-</style>
 </head>
 <body>
 <div class="screen">
   <aside class="side glass">
     <div class="side-scroll">
-      <h1>Carte<small>San Andreas, Crestwood</small></h1>
+      <h1>Carte<small>San Andreas &middot; Crestwood</small></h1>
 
       <h2>Aller &agrave;</h2>
       <div class="chips" id="chips"></div>
 
       <h2>L&eacute;gende</h2>
       <div class="legend">
-        <span><i style="background:var(--c-b3b3b3)"></i>Ville</span>
-        <span><i style="background:var(--c-ff3b5c)"></i>Point plac&eacute;</span>
-        <span><i style="background:var(--c-8a8a8a)"></i>GPS</span>
-        <span><i style="background:var(--c-34e27e)"></i>Moi</span>
+        <span><i style="background:#b3b3b3"></i>Ville</span>
+        <span><i style="background:#ff3b5c"></i>Point plac&eacute;</span>
+        <span><i style="background:#8a8a8a"></i>GPS</span>
+        <span><i style="background:#34e27e"></i>Moi</span>
         <span><img src="../hud/radar/blips/blip_178.png" alt="" style="width:12px;height:12px">Banque</span>
         <span><img src="../hud/radar/blips/blip_176.png" alt="" style="width:12px;height:12px">Boutique</span>
         <span><img src="../hud/radar/blips/blip_35.png" alt="" style="width:12px;height:12px">Emplois</span>
@@ -221,7 +161,7 @@
       <button id="zfit" type="button" aria-label="Recentrer">&#9678;</button>
     </div>
     <button class="me-btn" id="zme" type="button">&#9673; Ma position</button>
-    <div class="hint">Glisse pour d&eacute;placer, pince pour zoomer, touche pour placer un point.</div>
+    <div class="hint">Glisse pour d&eacute;placer &middot; pince pour zoomer &middot; touche pour placer un point</div>
   </main>
 </div>
 
@@ -579,6 +519,5 @@
   fit();
 })();
 </script>
-<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

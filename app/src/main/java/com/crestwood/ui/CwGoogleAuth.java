@@ -257,10 +257,7 @@ public final class CwGoogleAuth {
                 });
     }
 
-    /** [v67] adresse du worker Cloudflare (https://...) envoyee par le serveur ; vide = service Node port 7790. */
-    public static volatile String verifyUrl = "";
-
-    /** Firebase ID token -> worker Cloudflare (ou service Node du serveur) -> ticket. */
+    /** Firebase ID token -> service Node du serveur -> ticket. */
     private static void exchange(final FirebaseUser u, final String host, final int port, final String playerName, final Callback cb) {
         final String email = u.getEmail() == null ? "" : u.getEmail();
         u.getIdToken(true).addOnCompleteListener(t -> {
@@ -274,14 +271,12 @@ public final class CwGoogleAuth {
             IO.execute(() -> {
                 String err = "Serveur de connexion Google injoignable.";
                 String ticket = null;
-                final String wu = verifyUrl == null ? "" : verifyUrl.trim();
-                final boolean worker = wu.startsWith("https://");   // [v67] worker Cloudflare
                 HttpURLConnection con = null;
                 try {
                     JSONObject body = new JSONObject();
                     body.put("token", idToken);
                     body.put("name", playerName == null ? "" : playerName);
-                    URL url = new URL(worker ? wu.replaceAll("/+$", "") + "/verify" : "http://" + host + ":" + port + "/gauth/verify");
+                    URL url = new URL("http://" + host + ":" + port + "/gauth/verify");
                     con = (HttpURLConnection) url.openConnection();
                     con.setConnectTimeout(6000);
                     con.setReadTimeout(9000);
@@ -295,20 +290,10 @@ public final class CwGoogleAuth {
                     InputStream is = code >= 400 ? con.getErrorStream() : con.getInputStream();
                     String txt = read(is);
                     JSONObject r = new JSONObject(txt.isEmpty() ? "{}" : txt);
-                    if (code == 200 && r.optInt("ok") == 1) ticket = r.optString("ticket", "").replaceAll(worker ? "[^A-Za-z0-9|@._+\\-]" : "[^A-Za-z0-9]", "");
+                    if (code == 200 && r.optInt("ok") == 1) ticket = r.optString("ticket", "").replaceAll("[^A-Za-z0-9]", "");
                     else if (r.has("err")) err = r.optString("err");
                 } catch (Throwable e) {
                     Log.w(TAG, "verify " + host + ":" + port, e);
-                    // [v65] message precis : le joueur (ou le staff) sait quoi reparer
-                    if (worker && (e instanceof java.net.ConnectException || e instanceof java.net.SocketTimeoutException))
-                        err = "Le service de connexion Google ne répond pas. Réessaie dans un instant.";
-                    else if (e instanceof java.net.ConnectException)
-                        err = "Service de connexion arrêté sur le serveur (" + host + ":" + port + "). Le staff doit lancer LANCER-SERVICES.";
-                    else if (e instanceof java.net.SocketTimeoutException)
-                        err = "Le serveur ne répond pas sur le port " + port + " (pare-feu fermé ?).";
-                    else if (e instanceof java.net.UnknownHostException)
-                        err = "Pas d’accès à internet.";
-                    try { com.gta.game32.CrashLog.log("[gauth] verify " + host + ":" + port + " : " + e); } catch (Throwable ignored) { }
                 } finally {
                     if (con != null) con.disconnect();
                 }

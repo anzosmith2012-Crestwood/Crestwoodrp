@@ -12,22 +12,7 @@
 -->
 <link rel="stylesheet" href="../common/cw-page.css">
 <style>
-:root {
-  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
-  --c-22c55e: #22c55e;
-  --c-3b4150: #3b4150;
-  --c-5a2e0c: #5a2e0c;
-  --c-6b4a00: #6b4a00;
-  --c-c3c7cf: #c3c7cf;
-  --c-c7ccd6: #c7ccd6;
-  --c-d99863: #d99863;
-  --c-eef0f4: #eef0f4;
-  --c-f3c9a2: #f3c9a2;
-  --c-f5c542: #f5c542;
-  --c-ffe08a: #ffe08a;
-  --c-fff: #fbfaf8;
-  --font-1: "CwGame",sans-serif;
- --a1: #1e9a52; --a2: #5fd38f; }
+:root { --a1: #1e9a52; --a2: #5fd38f; }
 .panel { width: min(95vw, 800px); height: min(92vh, 400px); }
 .body { gap: 12px; }
 .left { width: 52%; }
@@ -35,14 +20,14 @@
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
 .kpi { position: relative; padding: 9px 10px 8px; border-radius: 13px; background: var(--glass2); border: 1px solid var(--line); overflow: hidden; animation: pgUp .3s ease both; }
 .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--a1), var(--a2)); }
-.kpi small { display: block; font-size: 9.5px; font-weight: 700; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi small { display: block; font-size: 9.5px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi b { display: block; margin-top: 2px; font-size: 19px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi b.sm { font-size: 15px; margin-top: 4px; }
 .kpi em { display: block; font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--ok); }
 .kpi em.z { color: var(--mute); }
 .kpi.big { grid-column: span 3; display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--a1) 22%, transparent), var(--glass2)); }
 .kpi.big b { font-size: 24px; }
-.crest { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 15px; font-weight: 900; color: var(--c-fff);
+.crest { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 15px; font-weight: 900; color: #fff;
   background: linear-gradient(140deg, var(--a1), var(--a2)); box-shadow: 0 6px 16px color-mix(in srgb, var(--a1) 45%, transparent); }
 .crest.tag { font-size: 13px; letter-spacing: .5px; }
 .idd { margin-left: auto; text-align: right; }
@@ -51,18 +36,18 @@
 .row2 .btn { flex: 1; height: 36px; font-size: 11.5px; }
 .vault { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 13px; background: var(--glass2); border: 1px solid var(--line); }
 .vault .meta b { font-size: 16px; }
-.vault input { width: 92px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: var(--c-fff); padding: 0 9px; font: 700 12px var(--font-1); outline: none; color: var(--txt); }
-.vault button { height: 32px; padding: 0 11px; border-radius: 10px; font-size: 11px; font-weight: 900; color: var(--c-fff); background: linear-gradient(140deg, var(--a1), var(--a2)); }
-.vault button.g { background: var(--c-fff); color: var(--txt); border: 1px solid var(--line); }
+.vault input { width: 92px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: #fff; padding: 0 9px; font: 700 12px "CwGame", sans-serif; outline: none; color: var(--txt); }
+.vault button { height: 32px; padding: 0 11px; border-radius: 10px; font-size: 11px; font-weight: 900; color: #fff; background: linear-gradient(140deg, var(--a1), var(--a2)); }
+.vault button.g { background: #fff; color: var(--txt); border: 1px solid var(--line); }
 .rank { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 11px; margin-bottom: 5px; background: var(--glass2); border: 1px solid var(--line); animation: pgUp .3s ease both; }
-.rank .n { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 900; background: var(--c-fff); color: var(--soft); }
-.rank:nth-child(1) .n { background: linear-gradient(140deg, var(--c-f5c542), var(--c-ffe08a)); color: var(--c-6b4a00); }
-.rank:nth-child(2) .n { background: linear-gradient(140deg, var(--c-c7ccd6), var(--c-eef0f4)); color: var(--c-3b4150); }
-.rank:nth-child(3) .n { background: linear-gradient(140deg, var(--c-d99863), var(--c-f3c9a2)); color: var(--c-5a2e0c); }
+.rank .n { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 900; background: #fff; color: var(--soft); }
+.rank:nth-child(1) .n { background: linear-gradient(140deg, #f5c542, #ffe08a); color: #6b4a00; }
+.rank:nth-child(2) .n { background: linear-gradient(140deg, #c7ccd6, #eef0f4); color: #3b4150; }
+.rank:nth-child(3) .n { background: linear-gradient(140deg, #d99863, #f3c9a2); color: #5a2e0c; }
 .rank b { flex: 1; min-width: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank span { font-size: 12px; font-weight: 900; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c-c3c7cf); flex: none; }
-.dot.on { background: var(--c-22c55e); box-shadow: 0 0 6px var(--c-22c55e); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #c3c7cf; flex: none; }
+.dot.on { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
 .log { font-size: 10.5px; color: var(--soft); padding: 5px 2px; border-bottom: 1px dashed var(--line); line-height: 1.35; }
 .log i { font-style: normal; font-weight: 700; color: var(--mute); margin-right: 5px; }
 .hint { font-size: 10.5px; color: var(--soft); line-height: 1.45; padding: 8px 10px; border-radius: 12px; background: var(--glass2); border: 1px dashed var(--line); }
@@ -75,7 +60,7 @@
 <div class="ov">
   <div class="panel">
     <div class="top">
-      <div class="logo" id="logo"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.3c2.6.2 4.4 2 4.9 4.7"/></svg></div>
+      <div class="logo" id="logo"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.3c2.6.2 4.4 2 4.9 4.7"/></svg></div>
       <div class="ttl"><b id="title">Mon groupe</b><small id="sub">Tes stats et celles de ton groupe</small></div>
       <div class="tabs" id="tabs"></div>
       <button class="x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -285,6 +270,5 @@
   }
 })();
 </script>
-<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-cwp="bourse" lang="fr">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -11,29 +11,15 @@
 -->
 <link rel="stylesheet" href="../common/cw-page.css">
 <style>
-/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
-
-:root {
-  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
-  --c-000000-a25: rgba(0,0,0,.25);
-  --c-1fa971-a12: rgba(31,169,113,.12);
-  --c-5be3a8: #5be3a8;
-  --c-5be3a8-a2: rgba(91,227,168,.2);
-  --c-cfeede: #cfeede;
-  --c-ff8a95: #ff8a95;
-  --c-fff: #fbfaf8;
-  --c-ffffff-a03: rgba(255,255,255,.03);
-  --c-ffffff-a08: rgba(255,255,255,.08);
- --a1: #1fa971; --a2: #5be3a8; }
+:root { --a1: #1fa971; --a2: #5be3a8; }
 .left { width: 44%; } .right { flex: 1; }
-.co .tk { flex: none; width: 46px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 10px; font-weight: 900; background: var(--c-ffffff-a08); }
+.co .tk { flex: none; width: 46px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 10px; font-weight: 900; background: rgba(255,255,255,.08); }
 .co .px { flex: none; text-align: right; }
 .co .px b { display: block; font-size: 12.5px; }
 .co .px small { font-size: 10px; font-weight: 900; }
-.up { color: var(--c-5be3a8); } .down { color: var(--c-ff8a95); }
+.up { color: #5be3a8; } .down { color: #ff8a95; }
 .spark { flex: none; width: 54px; height: 24px; }
-.chart { width: 100%; height: 120px; border-radius: 12px; background: var(--c-ffffff-a03); border: 1px solid var(--line); }
+.chart { width: 100%; height: 120px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
 .big { display: flex; align-items: baseline; gap: 10px; }
 .big b { font-size: 22px; font-weight: 900; }
 .kv { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -41,15 +27,15 @@
 .kv b { display: block; font-size: 12.5px; color: var(--txt); }
 .qty { display: flex; align-items: center; gap: 6px; }
 .qty button { height: 32px; min-width: 40px; padding: 0 8px; border-radius: 9px; font-size: 11px; font-weight: 900; background: var(--glass2); border: 1px solid var(--line); }
-.qty input { flex: 1; min-width: 0; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--c-000000-a25); color: var(--c-fff); text-align: center; font: inherit; font-weight: 900; }
-.news { font-size: 10.5px; color: var(--c-cfeede); padding: 7px 10px; border-radius: 10px; background: var(--c-1fa971-a12); border: 1px solid var(--c-5be3a8-a2); }
+.qty input { flex: 1; min-width: 0; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: rgba(0,0,0,.25); color: #fff; text-align: center; font: inherit; font-weight: 900; }
+.news { font-size: 10.5px; color: #cfeede; padding: 7px 10px; border-radius: 10px; background: rgba(31, 169, 113, .12); border: 1px solid rgba(91, 227, 168, .2); }
 </style>
 </head>
 <body>
 <div class="ov">
   <div class="panel">
     <div class="top">
-      <div class="logo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
       <div class="ttl"><b>Bourse de Crestwood</b><small id="sub">Cours mis à jour toutes les 5 minutes</small></div>
       <button class="x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
@@ -138,6 +124,5 @@
   if (!window.SampPage) window.PageApp.openFromNative({ bank: 125000, next: 240, fee: 1, pf: 8400, news: "Seance calme.", cos: [[0, "Crestwood Petroleum", "CWP", 430, 420, [400, 410, 415, 405, 420, 430], 20, 400], [1, "Wave Telecom", "WAVE", 170, 180, [190, 185, 182, 175, 180, 170], 0, 0]] });
 })();
 </script>
-<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>

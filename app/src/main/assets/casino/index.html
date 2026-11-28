@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-cwp="casino" lang="fr">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -10,84 +10,50 @@
 -->
 <link rel="stylesheet" href="../common/cw-page.css">
 <style>
-/* Hallmark · checked · built: the project · redesign: polish · shape: app screen · genre: atmospheric · theme: brand (Crestwood) · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, polish garde le look d'origine (demande d'Anzo) ; on retire seulement les tics */
-
-:root {
-  /* [Hallmark polish] couleurs et polices de la page (valeurs d'origine, inchangees) */
-  --c-000000-a18: rgba(0,0,0,.18);
-  --c-000000-a4: rgba(0,0,0,.4);
-  --c-000000-a5: rgba(0,0,0,.5);
-  --c-000000-a6: rgba(0,0,0,.6);
-  --c-061e12-a75: rgba(6,30,18,.75);
-  --c-105c34-a55: rgba(16,92,52,.55);
-  --c-111: #111;
-  --c-1a1a1a: #1a1a1a;
-  --c-1b1b1b: #1b1b1b;
-  --c-1b8f4a: #1b8f4a;
-  --c-222: #222;
-  --c-2b2b2b: #2b2b2b;
-  --c-444: #444;
-  --c-8b1a1a: #8b1a1a;
-  --c-8ff0b4: #8ff0b4;
-  --c-a52a2a: #a52a2a;
-  --c-b71c1c: #b71c1c;
-  --c-c62828: #c62828;
-  --c-cfe8d6: #cfe8d6;
-  --c-e8e2d4: #e8e2d4;
-  --c-ffd54a: #ffd54a;
-  --c-ffd54a-a16: rgba(255,213,74,.16);
-  --c-ffd54a-a18: rgba(255,213,74,.18);
-  --c-ffd54a-a5: rgba(255,213,74,.5);
-  --c-ffd54a-a55: rgba(255,213,74,.55);
-  --c-ffd54a-a7: rgba(255,213,74,.7);
-  --c-ffe9a6: #ffe9a6;
-  --c-fff: #fbfaf8;
-  --c-ffffff-a08: rgba(255,255,255,.08);
- --a1: #c9971c; --a2: #ffd54a; }
+:root { --a1: #c9971c; --a2: #ffd54a; }
 .cash { flex: none; text-align: right; font-size: 10px; color: var(--soft); }
-.cash b { display: block; font-size: 15px; color: var(--c-8ff0b4); }
+.cash b { display: block; font-size: 15px; color: #8ff0b4; }
 .body { flex-direction: column; gap: 8px; }
 .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 14px;
-  background: radial-gradient(ellipse at center, var(--c-105c34-a55), var(--c-061e12-a75)); border: 1px solid var(--c-ffd54a-a18); position: relative; overflow: hidden; }
+  background: radial-gradient(ellipse at center, rgba(16, 92, 52, .55), rgba(6, 30, 18, .75)); border: 1px solid rgba(255, 213, 74, .18); position: relative; overflow: hidden; }
 .reel { width: 74px; height: 86px; border-radius: 14px; display: grid; place-items: center; font-size: 38px; font-weight: 900;
-  background: linear-gradient(180deg, var(--c-fff), var(--c-e8e2d4)); color: var(--c-1b1b1b); box-shadow: inset 0 -6px 12px var(--c-000000-a18), 0 6px 16px var(--c-000000-a4); }
+  background: linear-gradient(180deg, #fff, #e8e2d4); color: #1b1b1b; box-shadow: inset 0 -6px 12px rgba(0,0,0,.18), 0 6px 16px rgba(0,0,0,.4); }
 .reel.spin { animation: reelSpin .12s linear infinite; }
 @keyframes reelSpin { 50% { transform: translateY(-4px); filter: blur(1px); } }
-.reel.win { box-shadow: 0 0 0 3px var(--c-ffd54a), 0 0 22px var(--c-ffd54a-a7); }
+.reel.win { box-shadow: 0 0 0 3px #ffd54a, 0 0 22px rgba(255, 213, 74, .7); }
 .bar { font-size: 20px; letter-spacing: 1px; }
-.res { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12px; font-weight: 900; color: var(--c-ffe9a6); text-shadow: 0 2px 6px var(--c-000000-a6); }
-.ball { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 900; color: var(--c-fff);
-  background: var(--c-1a1a1a); border: 4px solid var(--c-ffd54a); box-shadow: 0 8px 22px var(--c-000000-a5); transition: background .3s; }
-.ball.red { background: var(--c-c62828); } .ball.green { background: var(--c-1b8f4a); }
+.res { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12px; font-weight: 900; color: #ffe9a6; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+.ball { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 900; color: #fff;
+  background: #1a1a1a; border: 4px solid #ffd54a; box-shadow: 0 8px 22px rgba(0,0,0,.5); transition: background .3s; }
+.ball.red { background: #c62828; } .ball.green { background: #1b8f4a; }
 .ball.spin { animation: ballSpin .5s linear infinite; }
 @keyframes ballSpin { to { transform: rotate(360deg); } }
 .rgrid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; }
-.rgrid button { height: 22px; border-radius: 6px; font-size: 9.5px; font-weight: 900; color: var(--c-fff); background: var(--c-222); border: 1px solid var(--c-ffffff-a08); }
-.rgrid button.r { background: var(--c-b71c1c); } .rgrid button.z { background: var(--c-1b8f4a); }
-.rgrid button.on { outline: 2px solid var(--c-ffd54a); }
+.rgrid button { height: 22px; border-radius: 6px; font-size: 9.5px; font-weight: 900; color: #fff; background: #222; border: 1px solid rgba(255,255,255,.08); }
+.rgrid button.r { background: #b71c1c; } .rgrid button.z { background: #1b8f4a; }
+.rgrid button.on { outline: 2px solid #ffd54a; }
 .rbets { display: flex; gap: 6px; }
 .rbets button { flex: 1; height: 30px; border-radius: 9px; font-size: 11px; font-weight: 900; background: var(--glass2); border: 1px solid var(--line); }
-.rbets button.on { border-color: var(--c-ffd54a); background: var(--c-ffd54a-a16); }
+.rbets button.on { border-color: #ffd54a; background: rgba(255, 213, 74, .16); }
 .hand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.hand small { font-size: 10px; color: var(--c-cfe8d6); font-weight: 700; }
+.hand small { font-size: 10px; color: #cfe8d6; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .cards { display: flex; gap: 5px; min-height: 66px; }
-.cardx { width: 46px; height: 66px; border-radius: 8px; background: var(--c-fff); color: var(--c-111); display: flex; flex-direction: column; justify-content: space-between; padding: 4px 5px;
-  font-size: 15px; font-weight: 900; box-shadow: 0 4px 10px var(--c-000000-a4); animation: pgUp .25s ease both; }
-.cardx.red { color: var(--c-c62828); } .cardx i { font-style: normal; align-self: flex-end; font-size: 16px; }
-.cardx.back { background: repeating-linear-gradient(45deg, var(--c-8b1a1a), var(--c-8b1a1a) 5px, var(--c-a52a2a) 5px, var(--c-a52a2a) 10px); }
+.cardx { width: 46px; height: 66px; border-radius: 8px; background: #fff; color: #111; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 5px;
+  font-size: 15px; font-weight: 900; box-shadow: 0 4px 10px rgba(0,0,0,.4); animation: pgUp .25s ease both; }
+.cardx.red { color: #c62828; } .cardx i { font-style: normal; align-self: flex-end; font-size: 16px; }
+.cardx.back { background: repeating-linear-gradient(45deg, #8b1a1a, #8b1a1a 5px, #a52a2a 5px, #a52a2a 10px); }
 .chips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-.chip { height: 30px; min-width: 46px; padding: 0 8px; border-radius: 99px; font-size: 10.5px; font-weight: 900; color: var(--c-fff);
-  background: radial-gradient(circle, var(--c-2b2b2b) 55%, var(--c-444) 56%); border: 2px dashed var(--c-ffd54a-a55); }
-.chip.on { border-style: solid; border-color: var(--c-ffd54a); box-shadow: 0 0 12px var(--c-ffd54a-a5); }
-.bet { font-size: 11px; color: var(--soft); margin-left: auto; } .bet b { color: var(--c-ffd54a); font-size: 13px; }
+.chip { height: 30px; min-width: 46px; padding: 0 8px; border-radius: 99px; font-size: 10.5px; font-weight: 900; color: #fff;
+  background: radial-gradient(circle, #2b2b2b 55%, #444 56%); border: 2px dashed rgba(255, 213, 74, .55); }
+.chip.on { border-style: solid; border-color: #ffd54a; box-shadow: 0 0 12px rgba(255, 213, 74, .5); }
+.bet { font-size: 11px; color: var(--soft); margin-left: auto; } .bet b { color: #ffd54a; font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="ov">
   <div class="panel">
     <div class="top">
-      <div class="logo"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg></div>
+      <div class="logo"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg></div>
       <div class="ttl"><b id="title">Casino</b><small id="sub">Jouez de façon responsable · mises de 100 à 50 000 $</small></div>
       <div class="tabs" id="tabs"><button data-v="slot" class="on">Machine</button><button data-v="roul">Roulette</button><button data-v="bj">Blackjack</button></div>
       <div class="cash">Liquide<b id="cash">0 $</b></div>
@@ -201,6 +167,5 @@
   if (!window.SampPage) window.PageApp.openFromNative({ name: "Casino Alhambra", cash: 48200, bj: { on: 0, p: [], d: [] }, res: {} });
 })();
 </script>
-<link rel="stylesheet" href="../common/cw-game.css">
 </body>
 </html>
