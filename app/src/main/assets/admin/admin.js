@@ -977,7 +977,6 @@ function renderFactions() {
     { cat: "Boutique (CrestCoins)", c: "/commandefaite", lvl: 6, d: "Marquer une commande comme livrée.", p: [P.n] },
     { cat: "Boutique (CrestCoins)", c: "/rembourser", lvl: 6, d: "Rembourser une commande.", p: [P.n], danger: true },
     { cat: "Boutique (CrestCoins)", c: "/donnercc", lvl: 8, d: "Donner (ou retirer avec -) des CrestCoins.", p: [P.id, P.amount] },
-    { cat: "Comptes (v50)", c: "/gunlink", lvl: 4, d: "Retirer la liaison Google d'un compte (le joueur pourra lier un autre compte Google ou revenir au mot de passe).", p: [{ ph: "Pseudo (Prénom_Nom)", w: 170 }], danger: true },
     { cat: "Réseaux sociaux", c: "/igdel", lvl: 3, d: "Supprimer une publication Instagram.", p: [P.n], danger: true },
     { cat: "Mappings", c: "/mappings", lvl: 4, d: "Panneau des mappings, portails et points." }
   ];

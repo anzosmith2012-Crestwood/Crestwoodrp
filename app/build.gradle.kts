@@ -12,58 +12,13 @@ plugins {
     id("com.android.application")
 }
 
-// [v50] FIREBASE SANS PLUGIN google-services : on lit app/google-services.json et on genere les
-//       ressources que Firebase attend (google_app_id, google_api_key, project_id,
-//       default_web_client_id...). Le client du package de l'appli est prefere ; sinon le premier.
-//       Le client OAuth "Web" (default_web_client_id) n'existe qu'une fois le fournisseur Google
-//       active dans la console Firebase (Authentication > Sign-in method > Google).
-//       Forcer une valeur : -Pcrestwood.googleWebClientId=xxxx.apps.googleusercontent.com
-fun cwFirebaseConfig(f: File, pkg: String): Map<String, String> {
-    val out = linkedMapOf(
-        "google_app_id" to "", "google_api_key" to "", "project_id" to "",
-        "gcm_defaultSenderId" to "", "google_storage_bucket" to "", "default_web_client_id" to ""
-    )
-    if (!f.isFile) return out
-    val root = groovy.json.JsonSlurper().parse(f) as? Map<*, *> ?: return out
-    val info = root["project_info"] as? Map<*, *>
-    out["project_id"] = info?.get("project_id")?.toString() ?: ""
-    out["gcm_defaultSenderId"] = info?.get("project_number")?.toString() ?: ""
-    out["google_storage_bucket"] = info?.get("storage_bucket")?.toString() ?: ""
-    val clients = (root["client"] as? List<*>)?.filterIsInstance<Map<*, *>>() ?: emptyList()
-    fun pkgOf(c: Map<*, *>): String? =
-        ((c["client_info"] as? Map<*, *>)?.get("android_client_info") as? Map<*, *>)?.get("package_name")?.toString()
-    val c = clients.firstOrNull { pkgOf(it) == pkg } ?: clients.firstOrNull()
-    if (c != null) {
-        out["google_app_id"] = (c["client_info"] as? Map<*, *>)?.get("mobilesdk_app_id")?.toString() ?: ""
-        out["google_api_key"] = ((c["api_key"] as? List<*>)?.firstOrNull() as? Map<*, *>)?.get("current_key")?.toString() ?: ""
-    }
-    val oauth = mutableListOf<Map<*, *>>()
-    clients.forEach { cl ->
-        (cl["oauth_client"] as? List<*>)?.filterIsInstance<Map<*, *>>()?.let { oauth.addAll(it) }
-        val inv = (cl["services"] as? Map<*, *>)?.get("appinvite_service") as? Map<*, *>
-        (inv?.get("other_platform_oauth_client") as? List<*>)?.filterIsInstance<Map<*, *>>()?.let { oauth.addAll(it) }
-    }
-    out["default_web_client_id"] = oauth.firstOrNull { it["client_type"]?.toString() == "3" }?.get("client_id")?.toString() ?: ""
-    return out
-}
-val cwFirebase = cwFirebaseConfig(file("google-services.json"), "com.crestwoodroleplay").toMutableMap().also { m ->
-    (findProperty("crestwood.googleWebClientId") as String?)?.takeIf { it.isNotBlank() }?.let { m["default_web_client_id"] = it.trim() }
-}
-// [v52] projet Firebase de Crestwood : crestwoodrp-3e53d. Rappel au build si le fichier n'est pas encore le bon.
-if (cwFirebase["project_id"] != "crestwoodrp-3e53d") {
-    logger.warn("[crestwood] google-services.json = projet '${cwFirebase["project_id"]}' : remplace-le par celui de crestwoodrp-3e53d (appli com.crestwoodroleplay)")
-}
-if (cwFirebase["default_web_client_id"].isNullOrEmpty()) {
-    logger.warn("[crestwood] aucun client Web OAuth dans google-services.json : active Google dans Authentication puis retelecharge le fichier")
-}
-
 android {
     compileSdk = 36
 
     namespace = "com.gta.game"
 
     defaultConfig {
-        applicationId = "com.crestwoodroleplay"   // [v54] = appli Android du projet Firebase crestwoodrp-3e53d
+        applicationId = "com.crestwoodroleplay"
         minSdk = 28
         targetSdk = 36
         versionCode = 4
@@ -77,16 +32,10 @@ android {
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        // [v50] configuration Firebase (connexion Google) : voir cwFirebaseConfig plus haut
-        cwFirebase.forEach { (k, v) -> resValue("string", k, v) }
     }
 
-    // [v50] SIGNATURE FIXE (debug ET release) : sans elle, chaque build GitHub Actions signe avec une
-    //       nouvelle cle de debug -> l'empreinte SHA-1 change et Google refuse la connexion.
-    //       Empreintes a declarer dans Firebase (Parametres du projet > appli Android com.crestwoodroleplay) :
-    //         SHA-1   FF:62:E8:37:A6:AF:89:C3:89:1C:CE:14:8D:5A:CB:4F:5C:00:43:92
-    //         SHA-256 F0:2D:60:AB:22:9E:C0:C3:BD:B1:53:CE:8A:A7:15:67:DF:F2:83:E1:5A:59:1F:30:2E:F5:C3:71:4C:86:D3:F4
+    // SIGNATURE FIXE (debug ET release) : sans elle, chaque build GitHub Actions signe avec une
+    // nouvelle cle de debug et les joueurs doivent desinstaller l'appli a chaque mise a jour.
     signingConfigs {
         create("crestwood") {
             storeFile = file("crestwood-debug.jks")
@@ -161,7 +110,6 @@ android {
 
     buildFeatures {
         prefab = true
-        resValues = true   // [v50] ressources Firebase generees
     }
 }
 
@@ -190,12 +138,6 @@ dependencies {
     implementation("com.bytedance.android:shadowhook:1.0.10")
     implementation("androidx.multidex:multidex:2.0.1")
     implementation("com.github.amitshekhariitbhu:PRDownloader:1.0.2")
-    // [v50] connexion Google -> Firebase Authentication (com.crestwood.ui.CwGoogleAuth)
-    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("androidx.credentials:credentials:1.3.0")
-    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
-    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 }
 
 // [v47] PAGES PROTEGEES : les .html .js .css .json de NOS dossiers d'assets sont chiffres dans l'APK

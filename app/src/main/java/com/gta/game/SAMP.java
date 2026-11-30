@@ -40,7 +40,6 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import com.akazuki.sampmobilecef.CefJavaManager;
 import com.akazuki.sampmobilecef.CefClientManager;
 
-//import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.joom.paranoid.Obfuscate;
 import com.gta.game.ui.AttachEdit;
 import com.gta.game.ui.LoadingScreen;
@@ -304,7 +303,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     public void exitGame() {
-        //FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false);
         finishAndRemoveTask();
         System.exit(0);
     }
@@ -4252,7 +4250,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             if (dialogId == 9522) {            // fermeture demandee par le serveur (connexion reussie)
                 closeAuthPage();
             } else if (dialogId == 9520) {     // ouverture
-                rememberCharacterName(json);   // [v51]
                 openAuthPage(json);
             } else if (authOpen) {             // 9521 : reponse (succes / erreur / changement d'onglet)
                 hudWebView.evaluateJavascript("window.DXAuth && DXAuth.handleResponse(" + JSONObject.quote(json) + ")", null);
@@ -4382,39 +4379,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                         command = "/authact recover " + user + " " + cleanAuthToken(o.optString("code", ""), 18)
                                 + " " + cleanAuthToken(o.optString("newPassword", ""), 100);
                         break;
-                    // [v51] arrivee en ville : creation du personnage, ancien personnage, salon, point d'apparition
-                    case "create": {
-                        String nm = o.optString("name", "").replaceAll("[^A-Za-z_]", "");
-                        if (nm.length() > 24) nm = nm.substring(0, 24);
-                        String birth = o.optString("birth", "").replaceAll("[^0-9/]", "");
-                        if (birth.length() > 10) birth = birth.substring(0, 10);
-                        int g = o.optInt("gender", 0) == 1 ? 1 : 0;
-                        String origin = o.optString("origin", "").replaceAll("[^A-Za-z_-]", "");
-                        if (origin.length() > 22) origin = origin.substring(0, 22);
-                        String promo = o.optString("promo", "").toUpperCase().replaceAll("[^A-Z0-9]", "");
-                        if (promo.length() > 15) promo = promo.substring(0, 15);
-                        if (nm.length() < 5 || birth.isEmpty() || origin.isEmpty()) return;
-                        command = "/authact create " + nm + " " + birth + " " + g + " " + origin + (promo.length() >= 3 ? " " + promo : "");
-                        break;
-                    }
-                    case "link":
-                        command = "/authact link " + user + " " + cleanAuthToken(o.optString("password", ""), 80);
-                        break;
-                    case "gpreview":
-                        command = "/authact gpreview " + (o.optInt("gender", 0) == 1 ? 1 : 0);
-                        break;
-                    case "spawnsel":
-                    case "spawn": {
-                        int n = o.optInt("n", 0);
-                        if (n < 0 || n > 30) n = 0;
-                        command = "/authact " + t + " " + n;
-                        break;
-                    }
-                    case "enter":
-                    case "back":
-                    case "introskip":
-                        command = "/authact " + t;
-                        break;
                     default:
                         return;
                 }
@@ -4436,56 +4400,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             Log.i(TAG, "[auth] page affichee");
         }
 
-        // [v50] connexion Google (Firebase) -> ticket -> /authact google <ticket> [PROMO]
-        //       page : SampAuth.google('{"name":"Prenom_Nom","port":7790,"promo":"","choose":0}')
-        @JavascriptInterface public String googleAccount() {
-            return com.crestwood.ui.CwGoogleAuth.currentAccount(SAMP.this);
-        }
-        @JavascriptInterface public void googleSignOut() {
-            com.crestwood.ui.CwGoogleAuth.signOut(SAMP.this);
-        }
-        @JavascriptInterface public void google(String json) {
-            try {
-                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
-                final String name = cleanAuthToken(o.optString("name", ""), 24).replaceAll("[^A-Za-z0-9_\\[\\]\\.$@=()]", "");
-                int p = o.optInt("port", 7790);
-                final int port = (p > 0 && p < 65536) ? p : 7790;
-                String pr = o.optString("promo", "").toUpperCase().replaceAll("[^A-Z0-9]", "");
-                final String promo = pr.length() > 15 ? pr.substring(0, 15) : pr;
-                final boolean choose = o.optInt("choose", 0) == 1;
-                String h = null;
-                try { h = getIntent() != null ? getIntent().getStringExtra("server_host") : null; } catch (Throwable ignored) { }
-                if (h == null || h.isEmpty()) h = getSharedPreferences("crestwood_server", MODE_PRIVATE).getString("host", "51.38.205.167");
-                final String host = h.replaceAll("[^A-Za-z0-9.\\-:\\[\\]]", "");
-                com.crestwood.ui.CwGoogleAuth.start(SAMP.this, host, port, name, choose, new com.crestwood.ui.CwGoogleAuth.Callback() {
-                    @Override public void onTicket(String ticket, String email) {
-                        sendHudCommand("/authact google " + ticket + (promo.length() >= 3 ? " " + promo : ""));
-                        authJs("window.DXAuth && DXAuth.googleStep && DXAuth.googleStep(" + JSONObject.quote(email) + ")");
-                    }
-                    @Override public void onError(String message, boolean cancelled) {
-                        authJs("window.DXAuth && DXAuth.googleError && DXAuth.googleError(" + JSONObject.quote(message) + "," + cancelled + ")");
-                    }
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "auth google", e);
-            }
-        }
-    }
-
-    /** [v51] salon : le serveur donne le nom du personnage -> le launcher se connecte avec ce nom la prochaine fois. */
-    private void rememberCharacterName(String json) {
-        try {
-            JSONObject o = new JSONObject(json);
-            if (!"lobby".equals(o.optString("screen", ""))) return;
-            String nm = o.optString("name", "");
-            if (!nm.matches("[A-Za-z0-9_\\[\\]\\.$@=()]{3,24}")) return;
-            getSharedPreferences("crestwood_launcher", MODE_PRIVATE).edit().putString("saved_nickname", nm).apply();
-        } catch (Exception ignored) { }
-    }
-
-    /** [v50] JS dans la page de connexion (thread principal). */
-    private void authJs(final String js) {
-        runOnUiThread(() -> { if (hudWebView != null && authOpen) hudWebView.evaluateJavascript(js, null); });
     }
 
     /** Un seul argument de commande : ni espace ni caractere de controle, longueur bornee. */

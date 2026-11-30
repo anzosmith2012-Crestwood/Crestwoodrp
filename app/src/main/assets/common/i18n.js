@@ -27,17 +27,9 @@
     "Inscription": ["Sign up", "Cadastro"],
     "Mot de passe": ["Password", "Senha"],
     "Content de te revoir": ["Welcome back", "Bom te ver de novo"],
-    // [v50] refonte + Google
+    // [v50] refonte
     "Reprends ta vie là où tu l'as laissée.": ["Pick up your life where you left it.", "Retome sua vida de onde parou."],
-    "Continuer avec Google": ["Continue with Google", "Continuar com o Google"],
-    "S'inscrire avec Google": ["Sign up with Google", "Cadastrar com o Google"],
-    "Continuer en tant que": ["Continue as", "Continuar como"],
-    "Changer de compte": ["Switch account", "Trocar de conta"],
-    "ou avec ton mot de passe": ["or with your password", "ou com sua senha"],
-    "ou crée un mot de passe": ["or create a password", "ou crie uma senha"],
-    "Connexion à Google…": ["Connecting to Google…", "Conectando ao Google…"],
     "Vérification du compte…": ["Checking your account…", "Verificando a conta…"],
-    "Mets à jour l'application pour te connecter avec Google.": ["Update the app to sign in with Google.", "Atualize o app para entrar com o Google."],
     "Serveur roleplay francophone": ["French-speaking roleplay server", "Servidor de roleplay francófono"],
     "En ligne": ["Online", "Online"],
     "Ta vie commence": ["Your life starts", "Sua vida começa"],
