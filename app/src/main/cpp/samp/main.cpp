@@ -307,6 +307,8 @@ void Crestwood_ApplyGameSetting(int key, int value);
 void Crestwood_SetHiddenPlayers(const char* csv);
 void Crestwood_SetPlayerTags(const char* data);   // [v46]
 void Crestwood_ProcessHiddenPlayers();
+void Crestwood_AdaptiveTick();   // [v65] game/CwAdaptive.cpp : mesure le FPS, ajuste distance / effets
+float Crestwood_AdaptiveHudInterval();   // [v65] cadence d'envoi de l'etat au HUD
 
 extern "C" {
 		static void SetNativeStoragePath(JNIEnv* env, jstring path)
@@ -483,11 +485,12 @@ void MainLoop()
 	DoInitStuff();
 	Crestwood_ProcessHiddenPlayers();   // [v15] admins invisibles
 	if (bGameInited) SouthModelLoader::PreloadBodies();   // [v13] corps Homme/Femme de l'APK sur leurs emplacements dedies
+	if (bGameInited) Crestwood_AdaptiveTick();   // [v65] qualite adaptative
 
 	static auto lastHudUpdate = std::chrono::steady_clock::now();
 	const auto nowHud = std::chrono::steady_clock::now();
 	const float hudDelta = std::chrono::duration<float>(nowHud - lastHudUpdate).count();
-	if (pJavaWrapper && pGame && hudDelta >= 0.10f) {
+	if (pJavaWrapper && pGame && hudDelta >= Crestwood_AdaptiveHudInterval()) {   // [v65] 0,10 s, 0,15 s si le jeu rame
 		lastHudUpdate = nowHud;
 		CPlayerPed* localPed = pGame->FindPlayerPed();
 		if (localPed && localPed->m_pPed) {

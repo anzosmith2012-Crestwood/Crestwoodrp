@@ -676,6 +676,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         CrashLog.log("Dossier des donnees du jeu : '" + GetGameBaseDirectory() + "'");
         super.onCreate(savedInstanceState);
         requestMaxRefreshRate();   // [v28] ecran 90/120 Hz : sans ca Android garde le jeu a 60 Hz
+        registerThermalListener();   // [v65] telephone qui chauffe -> FPS plafonne (CwAdaptive.cpp)
         // Vocal de proximite : on demande le micro des le lancement du jeu (sinon SampVoice ne peut pas enregistrer)
         requestMicPermission();
         CrashLog.log("Activite du jeu creee (moteur 2.10)");
@@ -846,6 +847,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
         try { if (mHeightProvider != null) mHeightProvider.dismiss(); } catch (Throwable ignored) { }   // [v22d]
+        unregisterThermalListener();   // [v65]
         if (hudWebView != null) {
             stopBackdrop();
             for (HudWebView v : new HudWebView[] { hudPanel, hudMain }) {
@@ -5476,6 +5478,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         // [v38] l'ancien reglage "boutons Crestwood" (coupe par defaut avant) est remis a OUI une fois
         if (!sp.getBoolean("cw_btn_v38", false)) sp.edit().remove("cw_cw_buttons").putBoolean("cw_btn_v38", true).apply();
         try { applyGameSetting(3, cwDrawDist()); } catch (Throwable ignored) { }
+        if (cwThermalStatus > 0) sendThermalStatus(cwThermalStatus);   // [v65] statut recu avant le chargement du moteur
         for (String k : GAME_SETTING_KEYS) {
             if ("gfx_preset".equals(k) || "draw_dist".equals(k)) continue;
             // la limite FPS / la distance / l'echelle ne sont forcees que si le joueur les a changees
@@ -5600,6 +5603,40 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private static final String CMD_SYSTEM = "/hudaction";
 
     /** [v28] Demande le mode d'affichage le plus rapide (120 / 90 Hz) a la resolution actuelle. Le jeu est deja limite a 120 FPS. */
+    // [v65] CHAUFFE DU TELEPHONE -> moteur (game/CwAdaptive.cpp, cle 7).
+    //   Android 10+ (PowerManager thermal status) : MODERATE = 60 FPS max, SEVERE = 45 FPS max + distance reduite,
+    //   CRITICAL = 30 FPS max. Quand le telephone refroidit, la limite choisie par le joueur revient toute seule.
+    private Object cwThermalListener;
+    private volatile int cwThermalStatus = 0;
+
+    private void registerThermalListener() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return;
+        try {
+            final android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm == null) return;
+            final android.os.PowerManager.OnThermalStatusChangedListener l = status -> sendThermalStatus(status);
+            pm.addThermalStatusListener(l);
+            cwThermalListener = l;
+            cwThermalStatus = pm.getCurrentThermalStatus();
+        } catch (Throwable t) {
+            Log.w(TAG, "[thermal] indisponible", t);
+        }
+    }
+
+    private void sendThermalStatus(int status) {
+        cwThermalStatus = status;
+        try { applyGameSetting(7, status); } catch (Throwable ignored) { }   // moteur pas encore charge : renvoye par applySavedGameSettings
+    }
+
+    private void unregisterThermalListener() {
+        if (android.os.Build.VERSION.SDK_INT < 29 || cwThermalListener == null) return;
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) pm.removeThermalStatusListener((android.os.PowerManager.OnThermalStatusChangedListener) cwThermalListener);
+        } catch (Throwable ignored) { }
+        cwThermalListener = null;
+    }
+
     /** [v39] petit telephone (4 Go de RAM ou moins / Android Go) : on economise le GPU et la batterie. */
     private Boolean cwLowEnd;
     private boolean isLowEndDevice() {

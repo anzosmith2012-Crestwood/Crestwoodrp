@@ -388,7 +388,7 @@ public class MainActivity extends AppCompatActivity {
         View planet = findViewById(R.id.planetButton);
         View youtube = findViewById(R.id.youtubeButton);
         View discord = findViewById(R.id.discordButton);
-        if (planet != null) planet.setOnClickListener(view -> openExternal("https://www.google.com"));
+        if (planet != null) planet.setVisibility(View.GONE);   // pas de site web a ouvrir : bouton masque
         if (youtube != null) youtube.setOnClickListener(view -> openExternal("https://www.youtube.com"));
         if (discord != null) discord.setOnClickListener(view -> openExternal("https://discord.com"));
     }

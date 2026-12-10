@@ -5,6 +5,7 @@
 //      1 compteur FPS (0/1)          2 limite FPS (30..120)
 //      3 distance d'affichage (%)    4 effets visuels / post-traitement (0/1)
 //      5 bouton micro (0/1)          6 icones Crestwood des boutons (0/1)
+//      7 statut thermique Android (0..6)   8 qualite adaptative (0/1)   -> game/CwAdaptive.cpp [v65]
 //    Crestwood_SetHiddenPlayers("3,7")    <- JNI setHiddenPlayers (dialogue serveur "@hide" 9517)
 //    Crestwood_ProcessHiddenPlayers()     <- MainLoop, chaque image
 // ============================================================================
@@ -24,6 +25,8 @@ extern CNetGame* pNetGame;
 extern CSettings* pSettings;
 extern std::atomic<bool> g_cwCustomButtons;   // game/Widgets/WidgetGta.cpp
 void ApplyFPSPatch(uint8_t fps);              // game/patches.cpp
+int  Crestwood_AdaptiveFilter(int key, int value);     // [v65] game/CwAdaptive.cpp : qualite adaptative (FPS / distance / effets)
+void Crestwood_AdaptiveControl(int key, int value);    // [v65] cles 7 (chauffe) et 8 (on/off)
 
 std::atomic<bool> g_cwVoiceButton{true};
 
@@ -47,7 +50,7 @@ void Crestwood_ApplyGameSetting(int key, int value)
 			if (pSettings) pSettings->GetWrite().iFPSCounter = value != 0;
 			break;
 		case 2: {
-			int fps = value;
+			int fps = Crestwood_AdaptiveFilter(2, value);   // [v65] plafond si le telephone chauffe
 			if (fps < 20) fps = 20;
 			if (fps > 120) fps = 120;
 			ApplyFPSPatch((uint8_t)fps);
@@ -58,10 +61,12 @@ void Crestwood_ApplyGameSetting(int key, int value)
 			// distance des niveaux de detail : 100 % = jeu d'origine
 			float* lod = (float*)Cw_GameSym("_ZN9CRenderer15ms_lodDistScaleE");
 			int pct = value < 30 ? 30 : (value > 200 ? 200 : value);
+			pct = Crestwood_AdaptiveFilter(3, pct);   // [v65] reduit si le FPS est bas
 			if (lod) *lod = (float)pct / 100.0f;
 			break;
 		}
 		case 4: {
+			value = Crestwood_AdaptiveFilter(4, value);   // [v65] coupe les effets au niveau 3
 			const char* syms[] = { "_ZN12CPostEffects23m_bDisableAllPostEffectE", "_ZN12CPostEffects24m_bDisableAllPostEffectE" };
 			for (const char* s : syms) {
 				bool* off = (bool*)Cw_GameSym(s);
@@ -75,9 +80,20 @@ void Crestwood_ApplyGameSetting(int key, int value)
 		case 6:
 			g_cwCustomButtons.store(value != 0);
 			break;
+		case 7:
+		case 8:
+			Crestwood_AdaptiveControl(key, value);   // [v65] chauffe du telephone / interrupteur
+			break;
 		default:
 			break;
 	}
+}
+
+// [v65] limite FPS d'origine (fichier de reglages), lue par CwAdaptive.cpp avant de plafonner
+int Crestwood_AdaptiveDefaultFps()
+{
+	int fps = pSettings ? pSettings->Get().iFPSCount : 60;
+	return (fps >= 20 && fps <= 120) ? fps : 60;
 }
 
 // ---------------------------------------------------------------- joueurs caches
