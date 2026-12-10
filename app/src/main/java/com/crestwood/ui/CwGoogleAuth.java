@@ -81,7 +81,7 @@ public final class CwGoogleAuth {
         //       (com.crestwoodroleplay) : on cherche d'abord dans le bon paquet de ressources.
         try {
             String pkg;
-            try { pkg = c.getResources().getResourcePackageName(com.gta.game.R.string.google_app_id); }
+            try { pkg = c.getResources().getResourcePackageName(c.getResources().getIdentifier("google_app_id", "string", c.getPackageName())); }
             catch (Throwable t) { pkg = c.getPackageName(); }
             int id = c.getResources().getIdentifier(name, "string", pkg);
             if (id == 0) id = c.getResources().getIdentifier(name, "string", c.getPackageName());
