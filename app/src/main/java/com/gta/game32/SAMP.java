@@ -524,7 +524,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             final String capAuth = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
             final boolean authJson = looksJson(content);
             if (capAuth.startsWith("@auth") || authJson) {
-                Log.i(TAG, "[auth] dialogue " + dialogId + " intercepte");
+                authLog("[auth] dialogue " + dialogId + " intercepte");
                 handleAuthDialog(dialogId, content);
                 return;
             }
@@ -4271,17 +4271,23 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     // ---- Connexion (page assets/login/index.html) ----
+    /** [v65] evenements de connexion : Logcat + crestwood_log.txt (sans mot de passe). */
+    private static void authLog(String msg) {
+        try { CrashLog.log(msg); } catch (Throwable ignored) { }
+    }
+
     private void handleAuthDialog(final int dialogId, final String rawJson) {
         String tmp = rawJson == null ? "{}" : rawJson;
         int js = tmp.indexOf('{');
         int je = tmp.lastIndexOf('}');
         final String json = (js >= 0 && je > js) ? tmp.substring(js, je + 1) : "{}";
+        authLog("[auth] dialogue serveur id=" + dialogId + " " + (json.length() > 100 ? json.substring(0, 100) : json));
         // Le serveur parle : l'ecran de chargement ne doit plus masquer la page de connexion
         loadingClosedByGame = true;
         hideLoadingScreen();
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) {
-                Log.e(TAG, "[auth] WebView indisponible, ouverture impossible");
+                authLog("[auth] WebView indisponible, ouverture impossible");
                 return;
             }
             if (dialogId == 9522) {            // fermeture demandee par le serveur (connexion reussie)
@@ -4301,7 +4307,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.evaluateJavascript("window.DXAuth && DXAuth.openFromNative(" + JSONObject.quote(json) + ")", null);
             return;
         }
-        Log.i(TAG, "[auth] ouverture de la page de connexion");
+        authLog("[auth] ouverture de la page de connexion");
         authOpen = true;
         authReady = false;
         configOpen = true;
@@ -4319,7 +4325,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         cancelAuthWatchdog();
         authWatchdog = () -> {
             if (authOpen && !authReady) {
-                Log.e(TAG, "[auth] la page ne s'est pas affichee a temps -> fermeture de secours");
+                authLog("[auth] la page ne s'est pas affichee a temps -> fermeture de secours");
                 Toast.makeText(SAMP.this, "Ecran de connexion indisponible, reessaie.", Toast.LENGTH_SHORT).show();
                 closeAuthPage();
                 requestAuthOpenLater(2000);
@@ -4331,9 +4337,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     /** Si la page de connexion n'est pas ouverte, demande au serveur (/authact open) de l'envoyer ; 5 essais max. */
     private void requestAuthOpenLater(long delayMs) {
         authHandler.postDelayed(() -> {
-            if (authOpen || authOpenAttempts >= 5 || isFinishing()) return;
+            if (authOpen || isFinishing()) return;
+            if (authOpenAttempts >= 5) { authLog("[auth] ABANDON : le serveur n'a jamais envoye l'ecran de connexion (5 essais)"); return; }
             authOpenAttempts++;
-            Log.i(TAG, "[auth] ecran de connexion absent -> demande au serveur (essai " + authOpenAttempts + "/5)");
+            authLog("[auth] ecran de connexion absent -> demande au serveur (essai " + authOpenAttempts + "/5)");
             sendHudCommand("/authact open");
             sendHudCommand("/cwdev " + deviceRamMb());   // [v25] le serveur adapte le nombre d'objets de mapping a la RAM
             requestAuthOpenLater(4000);
@@ -4348,6 +4355,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private void closeAuthPage() {
+        authLog("[auth] page de connexion fermee");
         runOnUiThread(() -> {
             if (hudWebView == null) return;
             cancelAuthWatchdog();
@@ -4424,6 +4432,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     runOnUiThread(() -> Toast.makeText(SAMP.this, "Donnees trop longues (pseudo + mot de passe).", Toast.LENGTH_SHORT).show());
                     return;
                 }
+                { int sp = command.indexOf(' ', 9); authLog("[auth] commande envoyee : " + (sp > 0 ? command.substring(0, sp) : command)); }   // jamais le mot de passe
                 sendHudCommand(command);
             } catch (Exception e) {
                 Log.e(TAG, "auth action", e);
@@ -4434,7 +4443,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         @JavascriptInterface public void ready() {
             authReady = true;
             runOnUiThread(() -> cancelAuthWatchdog());
-            Log.i(TAG, "[auth] page affichee");
+            authLog("[auth] page affichee");
         }
 
     }
@@ -5739,6 +5748,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             if (!authBootstrapDone) {
                 authBootstrapDone = true;
+                authLog("[auth] HUD pret -> demande de l'ecran de connexion dans 2,5 s");
                 runOnUiThread(() -> requestAuthOpenLater(2500));
             }
             final String objNow = lastObjJson;

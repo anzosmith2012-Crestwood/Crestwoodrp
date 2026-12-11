@@ -218,6 +218,16 @@ void LoadState() {
     if (access((s_stateDir + "/disable.txt").c_str(), F_OK) == 0) { s_off = true; CwNativeLog("[mta] coupe par disable.txt"); }
 }
 
+// [v65] RAM totale du telephone (Ko) : /proc/meminfo
+static long MemTotalKb() {
+    FILE* f = fopen("/proc/meminfo", "r");
+    if (!f) return 0;
+    char line[128]; long kb = 0;
+    while (fgets(line, sizeof line, f)) { if (sscanf(line, "MemTotal: %ld kB", &kb) == 1) break; }
+    fclose(f);
+    return kb;
+}
+
 void Init() {
     s_init = true;
 #if VER_x32
@@ -225,6 +235,13 @@ void Init() {
 #else
     s_budget = 110L * 1024 * 1024;
 #endif
+    // [v65] telephone a petite RAM (journal : jeu tue par Android sur 2,8 Go) : budget des modeles reduit
+    const long ramKb = MemTotalKb();
+    if (ramKb > 0) {
+        if (ramKb < 3300L * 1024)      s_budget = 36L * 1024 * 1024;   // 3 Go et moins
+        else if (ramKb < 4600L * 1024) s_budget = (s_budget < 70L * 1024 * 1024) ? s_budget : 70L * 1024 * 1024;   // 4 Go
+        CwNativeLog("[mta] RAM %ld Mo -> budget modeles %ld Mo", ramKb / 1024, s_budget / (1024 * 1024));
+    }
     std::string txt = JavaStr("mtaModelsList", "");
     if (txt.empty()) { s_off = true; return; }
     for (size_t p = 0; p < txt.size();) {
