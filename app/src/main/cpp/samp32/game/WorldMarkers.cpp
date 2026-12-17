@@ -140,20 +140,20 @@ namespace
     }
 
     // [v22] Icone "main" : le marqueur bleu (carre arrondi) avec une main blanche, onde bleue = "touche ici"
-    void Hand(ImDrawList* dl, ImVec2 c, float r, float alpha, bool pressed)
+    void Hand(ImDrawList* dl, ImVec2 c, float r, float alpha, bool pressed, int cr = 59, int cg = 130, int cb = 255)
     {
         const float k = pressed ? 0.9f : 1.0f;
         r *= k;
         const float t = NowSec(), rr = r * 0.42f;
         const float pulse = std::fmod(t * 1.1f, 1.0f);
         const float pr = r * (1.08f + 0.38f * pulse);
-        dl->AddRect(ImVec2(c.x - pr, c.y - pr), ImVec2(c.x + pr, c.y + pr), Col(59, 130, 255, 0.55f * (1.0f - pulse) * alpha), rr * (pr / r), ImDrawCornerFlags_All, std::fmax(1.5f, r * 0.07f));
+        dl->AddRect(ImVec2(c.x - pr, c.y - pr), ImVec2(c.x + pr, c.y + pr), Col(cr, cg, cb, 0.55f * (1.0f - pulse) * alpha), rr * (pr / r), ImDrawCornerFlags_All, std::fmax(1.5f, r * 0.07f));
         dl->AddRectFilled(ImVec2(c.x - r, c.y - r + r * 0.12f), ImVec2(c.x + r, c.y + r + r * 0.12f), Col(0, 0, 0, 0.32f * alpha), rr);
-        dl->AddRectFilled(ImVec2(c.x - r, c.y - r), ImVec2(c.x + r, c.y + r), pressed ? Col(37, 99, 220, alpha) : Col(59, 130, 255, 0.97f * alpha), rr);
+        dl->AddRectFilled(ImVec2(c.x - r, c.y - r), ImVec2(c.x + r, c.y + r), pressed ? Col(cr * 62 / 100, cg * 62 / 100, cb * 62 / 100, alpha) : Col(cr, cg, cb, 0.97f * alpha), rr);
         dl->AddRectFilled(ImVec2(c.x - r, c.y - r), ImVec2(c.x + r, c.y - r * 0.15f), Col(255, 255, 255, 0.12f * alpha), rr, ImDrawCornerFlags_Top);
         dl->AddRect(ImVec2(c.x - r, c.y - r), ImVec2(c.x + r, c.y + r), Col(255, 255, 255, 0.55f * alpha), rr, ImDrawCornerFlags_All, std::fmax(1.2f, r * 0.06f));
         const ImVec2 tri[3] = { ImVec2(c.x - r * 0.24f, c.y + r - 1.0f), ImVec2(c.x + r * 0.24f, c.y + r - 1.0f), ImVec2(c.x, c.y + r * 1.3f) };
-        dl->AddConvexPolyFilled(tri, 3, pressed ? Col(37, 99, 220, alpha) : Col(59, 130, 255, 0.97f * alpha));
+        dl->AddConvexPolyFilled(tri, 3, pressed ? Col(cr * 62 / 100, cg * 62 / 100, cb * 62 / 100, alpha) : Col(cr, cg, cb, 0.97f * alpha));
         // main blanche : 4 doigts en gelule, paume arrondie, pouce
         const ImU32 w = Col(255, 255, 255, alpha);
         const float u = r / 10.0f, fw = 1.55f * u;
@@ -179,6 +179,18 @@ namespace
         auto P = [&](float x, float y) { return ImVec2(c.x + x * u, c.y + y * u); };
         switch (type)
         {
+        case 1: // vetements : t-shirt
+        {
+            dl->AddRectFilled(P(-3.4f, -3.2f), P(3.4f, 5.4f), wf, 0.6f * u);
+            const ImVec2 sh[4] = { P(-3.4f, -3.2f), P(-1.5f, -4.6f), P(1.5f, -4.6f), P(3.4f, -3.2f) };
+            const ImVec2 sl[4] = { P(-3.4f, -3.2f), P(-6.6f, -1.0f), P(-5.2f, 1.6f), P(-3.4f, 0.4f) };
+            const ImVec2 sr[4] = { P(3.4f, -3.2f), P(3.4f, 0.4f), P(5.2f, 1.6f), P(6.6f, -1.0f) };
+            dl->AddConvexPolyFilled(sh, 4, wf);
+            dl->AddConvexPolyFilled(sl, 4, wf);
+            dl->AddConvexPolyFilled(sr, 4, wf);
+            dl->AddTriangleFilled(P(-1.5f, -4.6f), P(1.5f, -4.6f), P(0.0f, -2.6f), Col(0, 0, 0, 0.45f * alpha));
+            break;
+        }
         case 2: // garage : voiture
             dl->AddRectFilled(P(-6.0f, -1.0f), P(6.0f, 3.0f), wf, 1.5f * u);
             { const ImVec2 cab[4] = { P(-3.6f, -1.0f), P(-2.2f, -4.2f), P(2.4f, -4.2f), P(3.8f, -1.0f) }; dl->AddConvexPolyFilled(cab, 4, wf); }
@@ -310,32 +322,148 @@ namespace
         return "Point d'intérêt";
     }
 
-    // [v22] marqueur bleu facon "point de collecte" : carre bleu arrondi + pictogramme blanc + pointe,
-    //       nom du lieu et distance a droite
+
+    // ======================================================================
+    //  [v51] Style propre a chaque type de point : couleur, forme du badge et anneau au sol
+    // ======================================================================
+    enum class Shape { Circle, Squircle, Hex, Octagon, Diamond, Shield };
+    enum class Ring  { Solid, Dots, Double, Pulse };
+    struct Style { int r, g, b; Shape shape; Ring ring; float ringR; };
+
+    Style StyleOf(int type)
+    {
+        switch (type)
+        {
+            case 1:  return { 236,  72, 153, Shape::Diamond,  Ring::Double, 0.42f };   // vetements : rose
+            case 2:  return { 249, 115,  22, Shape::Hex,      Ring::Solid,  0.70f };   // garage : orange
+            case 4:  return {  34, 197,  94, Shape::Circle,   Ring::Dots,   0.46f };   // 24/7 : vert
+            case 5:  return {   6, 182, 212, Shape::Squircle, Ring::Solid,  0.42f };   // vestiaire : cyan
+            case 6:  return { 234, 179,   8, Shape::Shield,   Ring::Double, 0.52f };   // banque : or
+            case 7:  return {  59, 130, 246, Shape::Octagon,  Ring::Solid,  0.44f };   // emploi : bleu
+            case 8:  return { 168,  85, 247, Shape::Circle,   Ring::Double, 0.70f };   // entree : violet
+            case 9:  return {  99, 102, 241, Shape::Circle,   Ring::Dots,   0.70f };   // sortie : indigo
+            case 10: return {  20, 184, 166, Shape::Diamond,  Ring::Pulse,  0.46f };   // peche : turquoise
+            case 11: return {  56, 189, 248, Shape::Octagon,  Ring::Double, 0.50f };   // maison : ciel
+            case 12: return { 239,  68,  68, Shape::Diamond,  Ring::Pulse,  0.55f };   // braquage : rouge
+            case 13: return { 217,  70, 239, Shape::Circle,   Ring::Solid,  0.40f };   // accessoires : fuchsia
+            case 14: return { 129, 140, 248, Shape::Hex,      Ring::Dots,   0.42f };   // barbier : lavande
+            case 15: return { 244,  63,  94, Shape::Shield,   Ring::Solid,  0.42f };   // tatouage : framboise
+            case 16: return { 132, 204,  22, Shape::Hex,      Ring::Pulse,  0.60f };   // station-service : lime
+            case 17: return {  45, 212, 191, Shape::Squircle, Ring::Dots,   0.50f };   // location : menthe
+            case 19: return {  74, 222, 128, Shape::Circle,   Ring::Pulse,  0.44f };   // velo : vert clair
+        }
+        return { 59, 130, 255, Shape::Circle, Ring::Solid, 0.45f };
+    }
+
+    // Contour du badge (sens horaire a l'ecran). Retourne le nombre de points (max 24).
+    int ShapePoints(Shape s, ImVec2 c, float r, ImVec2* p)
+    {
+        int n = 0;
+        auto add = [&](float x, float y) { p[n++] = ImVec2(c.x + x, c.y + y); };
+        switch (s)
+        {
+        case Shape::Circle:
+            for (int i = 0; i < 20; i++) { const float a = (float)i / 20.0f * 6.2831853f; add(std::cos(a) * r, std::sin(a) * r); }
+            break;
+        case Shape::Squircle:
+        {
+            const float k = r * 0.42f, o = r - k;
+            const float cx[4] = { o, o, -o, -o }, cy[4] = { -o, o, o, -o };
+            for (int q = 0; q < 4; q++)
+                for (int i = 0; i < 5; i++)
+                {
+                    const float a = (-90.0f + 90.0f * q + 90.0f * (float)i / 4.0f) * 0.0174533f;
+                    add(cx[q] + std::cos(a) * k, cy[q] + std::sin(a) * k);
+                }
+            break;
+        }
+        case Shape::Hex:
+            for (int i = 0; i < 6; i++) { const float a = (-90.0f + 60.0f * i) * 0.0174533f; add(std::cos(a) * r * 1.08f, std::sin(a) * r * 1.08f); }
+            break;
+        case Shape::Octagon:
+            for (int i = 0; i < 8; i++) { const float a = (-67.5f + 45.0f * i) * 0.0174533f; add(std::cos(a) * r * 1.06f, std::sin(a) * r * 1.06f); }
+            break;
+        case Shape::Diamond:
+            add(0.0f, -r * 1.22f); add(r * 1.22f, 0.0f); add(0.0f, r * 1.22f); add(-r * 1.22f, 0.0f);
+            break;
+        case Shape::Shield:
+            add(-r, -r * 0.9f); add(r, -r * 0.9f); add(r, r * 0.05f); add(r * 0.72f, r * 0.62f);
+            add(0.0f, r * 1.12f); add(-r * 0.72f, r * 0.62f); add(-r, r * 0.05f);
+            break;
+        }
+        return n;
+    }
+
+    // Anneau au sol selon le style (cercle 3D projete)
+    void GroundStyle(ImDrawList* dl, const Marker& m, const Style& st, float ppm, float alpha, float pulse)
+    {
+        constexpr int N = 36;
+        const float thick = std::fmax(1.2f, ppm * 0.034f);
+        auto ring = [&](float radius, ImU32 col, bool dashed, float th)
+        {
+            ImVec2 pts[N];
+            for (int i = 0; i < N; i++)
+            {
+                const float a = (float)i / (float)N * 6.2831853f;
+                float d;
+                if (!ToScreen(m.x + std::cos(a) * radius, m.y + std::sin(a) * radius, m.z + 0.03f, pts[i], d)) return;
+            }
+            if (!dashed) { dl->AddPolyline(pts, N, col, true, th); return; }
+            for (int i = 0; i < N; i += 2) dl->AddLine(pts[i], pts[(i + 1) % N], col, th * 1.25f);
+        };
+        const float R = st.ringR;
+        switch (st.ring)
+        {
+        case Ring::Solid:
+            ring(R, Col(st.r, st.g, st.b, 0.9f * alpha), false, thick);
+            break;
+        case Ring::Dots:
+            ring(R, Col(st.r, st.g, st.b, 0.95f * alpha), true, thick);
+            break;
+        case Ring::Double:
+            ring(R, Col(st.r, st.g, st.b, 0.9f * alpha), false, thick);
+            ring(R * 0.7f, Col(255, 255, 255, 0.55f * alpha), false, thick * 0.7f);
+            break;
+        case Ring::Pulse:
+            ring(R, Col(st.r, st.g, st.b, 0.85f * alpha), false, thick);
+            ring(R + 0.3f * pulse, Col(st.r, st.g, st.b, 0.5f * (1.0f - pulse) * alpha), false, std::fmax(1.0f, thick * 0.8f));
+            break;
+        }
+    }
+
+    // [v51] badge : forme / couleur propres a chaque type, pictogramme blanc, pointe, nom et distance
     void Badge(ImDrawList* dl, ImGuiRenderer* renderer, int type, ImVec2 c, float r, float alpha, const char* name, float dist)
     {
-        const float rr = r * 0.42f;
-        dl->AddRectFilled(ImVec2(c.x - r, c.y - r + r * 0.14f), ImVec2(c.x + r, c.y + r + r * 0.14f), Col(0, 0, 0, 0.30f * alpha), rr);
-        dl->AddRectFilled(ImVec2(c.x - r, c.y - r), ImVec2(c.x + r, c.y + r), Col(59, 130, 255, 0.96f * alpha), rr);
-        dl->AddRectFilled(ImVec2(c.x - r, c.y - r), ImVec2(c.x + r, c.y - r * 0.15f), Col(255, 255, 255, 0.10f * alpha), rr, ImDrawCornerFlags_Top);
-        dl->AddRect(ImVec2(c.x - r, c.y - r), ImVec2(c.x + r, c.y + r), Col(255, 255, 255, 0.45f * alpha), rr, ImDrawCornerFlags_All, std::fmax(1.0f, r * 0.07f));
-        const ImVec2 tri[3] = { ImVec2(c.x - r * 0.26f, c.y + r - 1.0f), ImVec2(c.x + r * 0.26f, c.y + r - 1.0f), ImVec2(c.x, c.y + r * 1.34f) };
-        dl->AddConvexPolyFilled(tri, 3, Col(59, 130, 255, 0.96f * alpha));
-        Glyph(dl, renderer, type, c, r * 0.80f, alpha);
+        const Style st = StyleOf(type);
+        ImVec2 pts[24], sh[24];
+        const int n = ShapePoints(st.shape, c, r, pts);
+        for (int i = 0; i < n; i++) sh[i] = ImVec2(pts[i].x, pts[i].y + r * 0.14f);
+        dl->AddConvexPolyFilled(sh, n, Col(0, 0, 0, 0.30f * alpha));
+        dl->AddConvexPolyFilled(pts, n, Col(st.r, st.g, st.b, 0.96f * alpha));
+        dl->AddPolyline(pts, n, Col(255, 255, 255, 0.55f * alpha), true, std::fmax(1.0f, r * 0.07f));
+        const bool pointy = (st.shape == Shape::Diamond || st.shape == Shape::Shield);
+        if (!pointy)
+        {
+            const float by = c.y + r * (st.shape == Shape::Hex ? 1.0f : 1.0f);
+            const ImVec2 tri[3] = { ImVec2(c.x - r * 0.26f, by - 1.0f), ImVec2(c.x + r * 0.26f, by - 1.0f), ImVec2(c.x, by + r * 0.34f) };
+            dl->AddConvexPolyFilled(tri, 3, Col(st.r, st.g, st.b, 0.96f * alpha));
+        }
+        Glyph(dl, renderer, type, c, r * (pointy ? 0.62f : 0.80f), alpha);
         if (!renderer || !name || !name[0]) return;
         const float fs = UISettings::fontSize();
-        const float lf = std::fmax(fs * 0.62f, std::fmin(r * 0.82f, fs * 0.9f)), df = lf * 0.78f;
+        const float lf = std::fmax(fs * 0.55f, std::fmin(r * 0.80f, fs * 0.78f)), df = lf * 0.78f;
         const std::string nm(name);
         char d[16];
         if (dist >= 1000.0f) snprintf(d, sizeof(d), "%.1f km", dist / 1000.0f); else snprintf(d, sizeof(d), "%d m", (int)(dist + 0.5f));
         const std::string ds(d);
         const ImVec2 ns = renderer->calculateTextSize(nm, lf);
-        const float tx = c.x + r * 1.32f, ty = c.y - ns.y * 0.92f;
+        const float tx = c.x + r * 1.40f, ty = c.y - ns.y * 0.92f;
         const int a = (int)(255.0f * alpha);
         renderer->drawText(ImVec2(tx + 1.0f, ty + 1.0f), ImColor(0, 0, 0, (int)(a * 0.7f)), nm, false, lf);
         renderer->drawText(ImVec2(tx, ty), ImColor(255, 255, 255, a), nm, false, lf);
+        const int lr = (st.r + 255 * 2) / 3, lg = (st.g + 255 * 2) / 3, lb = (st.b + 255 * 2) / 3;   // distance : teinte claire du style
         renderer->drawText(ImVec2(tx + 1.0f, ty + ns.y * 1.04f + 1.0f), ImColor(0, 0, 0, (int)(a * 0.7f)), ds, false, df);
-        renderer->drawText(ImVec2(tx, ty + ns.y * 1.04f), ImColor(160, 192, 255, a), ds, false, df);
+        renderer->drawText(ImVec2(tx, ty + ns.y * 1.04f), ImColor(lr, lg, lb, a), ds, false, df);
     }
 
 }
@@ -629,7 +757,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
                     handM = &m;
                     handShown = true;
                     handX = hc.x; handY = hc.y;
-                    handR = std::fmax(UISettings::fontSize() * 1.25f, std::fmin(ppmH * 0.26f, UISettings::fontSize() * 2.6f));
+                    handR = std::fmax(UISettings::fontSize() * 0.95f, std::fmin(ppmH * 0.20f, UISettings::fontSize() * 1.9f));   // [v51] plus petite
                 }
             }
         }
@@ -670,21 +798,20 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         {
             // icone 3D : pastille qui flotte a ~1 m du sol + anneau au sol
             const float pulse = 0.5f + 0.5f * std::sin(t * 3.0f);
-            // entree / sortie de batiment (types 8 et 9) : cercle violet ; les autres : blanc + bleu
-            const bool violet = (m.type == 8 || m.type == 9);
-            GroundRing(dl, m, violet ? 0.9f : 0.55f, violet ? Col(176, 96, 255, 0.95f * alpha) : Col(255, 255, 255, 0.75f * alpha), std::fmax(1.5f, ppm * (violet ? 0.06f : 0.04f)));
-            GroundRing(dl, m, (violet ? 0.9f : 0.55f) + 0.25f * pulse, violet ? Col(176, 96, 255, 0.55f * (1.0f - pulse) * alpha) : Col(59, 130, 255, 0.4f * (1.0f - pulse) * alpha), std::fmax(1.0f, ppm * 0.03f));
+            // [v51] anneau au sol propre au type (couleur / trait / double / pulse), plus petit
+            const Style stl = StyleOf(m.type);
+            GroundStyle(dl, m, stl, ppm, alpha, pulse);
             // [v23] location de velos : le rond seulement (tout est sur la carte). Les autres lieux gardent leur pictogramme.
             if (m.type == 19) continue;
             ImVec2 c;
             float dc;
             const float bob = std::sin(t * 2.0f) * 0.06f;
-            if (!ToScreen(m.x, m.y, m.z + 1.0f + bob, c, dc)) continue;
-            dl->AddLine(base, ImVec2(c.x, c.y + ppm * 0.3f), Col(255, 255, 255, 0.35f * alpha), std::fmax(1.0f, ppm * 0.02f));
+            if (!ToScreen(m.x, m.y, m.z + 0.9f + bob, c, dc)) continue;
+            { const Style sl = StyleOf(m.type); dl->AddLine(base, ImVec2(c.x, c.y + ppm * 0.2f), Col(sl.r, sl.g, sl.b, 0.5f * alpha), std::fmax(1.0f, ppm * 0.016f)); }
             float dist = depth;
             if (onFoot) { const float ex = me.x - m.x, ey = me.y - m.y, ez = me.z - m.z; dist = std::sqrt(ex * ex + ey * ey + ez * ez); }
             const float fsz = UISettings::fontSize();
-            const float br = std::fmax(fsz * 0.85f, std::fmin(ppm * 0.26f, fsz * 1.5f));
+            const float br = std::fmax(fsz * 0.55f, std::fmin(ppm * 0.17f, fsz * 0.95f));   // [v51] ~35 % plus petit
             const bool withName = dist <= kLabelDist && labels < kMaxLabels;
             if (withName) labels++;
             Badge(dl, renderer, m.type, c, br, alpha, withName ? (m.label[0] ? m.label : TypeName(m.type)) : nullptr, dist);
@@ -704,7 +831,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         ImDrawList* fg = ImGui::GetForegroundDrawList();
         if (fg)
         {
-            Hand(fg, ImVec2(handX, handY), handR, 1.0f, pressed);
+            { const Style hs = StyleOf(handM ? handM->type : 0); Hand(fg, ImVec2(handX, handY), handR, 1.0f, pressed, hs.r, hs.g, hs.b); }
             // [v22] nom du lieu + "Toucher pour interagir" a droite de la main
             if (renderer && handM)
             {
@@ -717,7 +844,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
                 renderer->drawText(ImVec2(tx + 1.0f, ty + 1.0f), ImColor(0, 0, 0, 180), nm, false, lf);
                 renderer->drawText(ImVec2(tx, ty), ImColor(255, 255, 255, 255), nm, false, lf);
                 renderer->drawText(ImVec2(tx + 1.0f, ty + ns.y * 1.05f + 1.0f), ImColor(0, 0, 0, 170), hint, false, hf);
-                renderer->drawText(ImVec2(tx, ty + ns.y * 1.05f), ImColor(160, 192, 255, 255), hint, false, hf);
+                renderer->drawText(ImVec2(tx, ty + ns.y * 1.05f), ImColor(220, 228, 245, 255), hint, false, hf);
             }
 
         }
