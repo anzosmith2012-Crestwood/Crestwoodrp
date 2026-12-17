@@ -51,6 +51,10 @@
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
+        <meta-data
+            android:name="firebase_sessions_enabled"
+            android:value="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
@@ -63,7 +67,7 @@
 
         <activity
             android:name="com.gta.launcher.activity.MainActivity"
-            android:screenOrientation="landscape"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
             android:exported="true">
             <intent-filter>
@@ -71,6 +75,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- [v22] telechargement des donnees en arriere-plan (service de premier plan) -->
+        <service
+            android:name="com.rockstargames.oswrapper.DataDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <activity
             android:theme="@style/GameActivity"
@@ -92,7 +102,7 @@
 
         <activity
             android:name="com.gta.game.SAMP"
-            android:screenOrientation="landscape"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.Crestwood.Game"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
             android:launchMode="singleTask"
@@ -102,7 +112,7 @@
         <!-- Client 32 bits (armeabi-v7a) : moteur 2.10 -->
         <activity
             android:name="com.gta.game32.SAMP"
-            android:screenOrientation="landscape"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.Crestwood.Game"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
             android:launchMode="singleTask"

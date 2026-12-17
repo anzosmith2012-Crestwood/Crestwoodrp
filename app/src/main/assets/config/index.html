@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-sg data-rp="config">
+<html lang="fr" data-sg>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -98,7 +98,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     try { if (window.AndroidHUD && window.AndroidHUD.onHudAction) window.AndroidHUD.onHudAction(action, JSON.stringify(payload || {})); }
     catch (e) { console.log(e); }
   }
-  var V = { fps_counter: 0, fps_limit: 120, draw_dist: 100, post_fx: 1, voice_btn: 1, cw_buttons: 1, res_scale: 100, gfx_preset: 2, aspect: "16:9", screen: "" };
+  var V = { fps_counter: 0, fps_limit: 120, draw_dist: 100, post_fx: 1, voice_btn: 1, cw_buttons: 1, res_scale: 100, gfx_preset: 2, shadows: 1, fog: 1, aspect: "16:9", screen: "" };
   try {
     var q = new URLSearchParams(location.search).get("s");
     if (q) { var o = JSON.parse(q); for (var k in o) V[k] = o[k]; }
@@ -123,6 +123,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
         d: "Images par seconde maximum. 30 ou 45 économisent la batterie et chauffent moins le téléphone." },
       { k: "fps_counter", n: "Compteur de FPS", t: "list", o: ONOFF,
         d: "Affiche les images par seconde à gauche de l'écran." }
+    ] },
+    { id: "fx", n: "Effets avancés", rows: [
+      { k: "shadows", n: "Ombres", t: "list", o: [["Désactivées", 0], ["Activées", 1]],
+        d: "Ombres du monde. Les couper donne des FPS en plus sur les petits téléphones." },
+      { k: "fog", n: "Brouillard de distance", t: "list", o: [["Désactivé", 0], ["Activé", 1]],
+        d: "Voile de brouillard au loin. Le couper rend l'horizon plus net." }
     ] },
     { id: "screen", n: "Affichage", rows: [
       { k: "aspect", n: "Format d'image", t: "list", o: [["16:9", "16:9"], ["16:10", "16:10"], ["4:3", "4:3"], ["5:4", "5:4"]],
@@ -175,7 +181,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
       if (v !== Number(V[r.k])) apply(r.k, v);
     } else if (r.t === "btn") {
       send("settings:reset", {});
-      V = Object.assign(V, { fps_counter: 0, fps_limit: 120, draw_dist: 100, post_fx: 1, voice_btn: 1, cw_buttons: 1, res_scale: 100, gfx_preset: 2, aspect: "16:9" });
+      V = Object.assign(V, { fps_counter: 0, fps_limit: 120, draw_dist: 100, post_fx: 1, voice_btn: 1, cw_buttons: 1, res_scale: 100, gfx_preset: 2, shadows: 1, fog: 1, aspect: "16:9" });
       toast("Paramètres réinitialisés");
     }
     render();

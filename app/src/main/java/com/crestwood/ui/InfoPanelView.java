@@ -65,8 +65,8 @@ public class InfoPanelView extends View {
         small.setTextAlign(Paint.Align.RIGHT);
         small.setShadowLayer(3f, 0, 1f, 0xAA000000);
         int teal = 0xFF6FE3D2;
-        icPin = tint(c, R.drawable.cw_ic_pin, teal);
-        icClock = tint(c, R.drawable.cw_ic_clock, teal);
+        icPin = tint(c, R.drawable.cw_ic_pin, 0xFFFFFFFF);
+        icClock = tint(c, R.drawable.cw_ic_clock, 0xFFFFFFFF);
         icCoin = tint(c, R.drawable.cw_ic_coin, teal);
         icId = tint(c, R.drawable.cw_ic_id, 0xFFDDE3EA);
         icCash = tint(c, R.drawable.cw_ic_cash, 0xFFDDE3EA);
@@ -112,89 +112,82 @@ public class InfoPanelView extends View {
     }
 
     // ---------------------------------------------------------------- dessin (aligne a droite)
+    // [v49] style "capture" : une pastille  [horloge] 19:07 | [pin] Los Santos  puis une pastille argent  $ 705 478 $
+    //       (fond sombre quasi opaque, coins tres arrondis), puis les etoiles de recherche.
     @Override protected void onDraw(Canvas cv) {
         final float W = getWidth(), H = getHeight();
-        final float ph = H * 0.30f;              // hauteur d'une pastille
-        final float pad = ph * 0.42f, gap = ph * 0.22f, ic = ph * 0.52f;
-        text.setTextSize(ph * 0.40f);
-        float x = W;
-        x = pillAt(cv, x, 0, ph, pad, ic, icCoin, hasCoins ? nf.format(coins) : "0");
-        x = pillAt(cv, x - gap, 0, ph, pad, ic, icClock, time);
+        final float ph = H * 0.25f;              // hauteur d'une pastille
+        final float pad = ph * 0.42f, ic = ph * 0.50f, gap = ph * 0.16f;
+        pill.setColor(0xE6131316);
+        text.setTextSize(ph * 0.42f);
         long now = SystemClock.uptimeMillis();
-        float la = locAt == 0 ? 1f : Math.min(1f, (now - locAt) / 350f);
-        if (la < 1f) {
-            cv.saveLayerAlpha(0, 0, x, ph, Math.round(255 * la));
-            cv.translate(0, (1f - la) * -ph * 0.25f);
-            pillAt(cv, x - gap, 0, ph, pad, ic, icPin, location);
-            cv.restore();
-            postInvalidateOnAnimation();
-        } else pillAt(cv, x - gap, 0, ph, pad, ic, icPin, location);
 
-        // lignes de droite : numero de compte, argent
-        small.setTextSize(ph * 0.38f);
-        float lineY = ph + ph * 0.62f;
-        float rx = W - pad * 0.3f;
-        if (account > 0) {
-            line(cv, rx, lineY, ph * 0.42f, icId, nf.format(account));
-            lineY += ph * 0.62f;
-        }
-        // argent : defile vers la nouvelle valeur (600 ms) + petit pop
+        // --- pastille 1 : heure | lieu
+        float tw1 = text.measureText(time), tw2 = text.measureText(location);
+        float w1 = pad + ic + gap + tw1 + pad + 1f + pad + ic + gap + tw2 + pad;
+        float left = W - w1;
+        rect.set(left, 0, W, ph);
+        cv.drawRoundRect(rect, ph / 2f, ph / 2f, pill);
+        Paint.FontMetrics fm = text.getFontMetrics();
+        float base = ph / 2f - (fm.ascent + fm.descent) / 2f, cy = ph / 2f;
+        float x = left + pad;
+        drawIcon(cv, icClock, x + ic / 2f, cy, ic);
+        x += ic + gap;
+        cv.drawText(time, x, base, text);
+        x += tw1 + pad;
+        cv.drawRect(x, ph * 0.24f, x + Math.max(1f, ph * 0.035f), ph * 0.76f, sep);
+        x += 1f + pad;
+        float la = locAt == 0 ? 1f : Math.min(1f, (now - locAt) / 350f);   // le lieu apparait en fondu
+        int save = cv.saveLayerAlpha(x - 2, 0, W, ph, Math.round(255 * la));
+        drawIcon(cv, icPin, x + ic / 2f, cy, ic);
+        cv.drawText(location, x + ic + gap, base, text);
+        cv.restoreToCount(save);
+        if (la < 1f) postInvalidateOnAnimation();
+
+        // --- pastille 2 : argent (defile vers la nouvelle valeur + petit "pop")
         float mk = moneyAt == 0 ? 1f : Math.min(1f, (now - moneyAt) / 600f);
         float ease = 1f - (1f - mk) * (1f - mk) * (1f - mk);
         shownMoney = mk >= 1f ? money : moneyFrom + (money - moneyFrom) * ease;
-        float pop = mk < 1f ? 1f + 0.14f * (float) Math.sin(mk * Math.PI) : 1f;
-        if (pop != 1f) { cv.save(); cv.scale(pop, pop, rx, lineY - small.getTextSize() * 0.36f); }
-        line(cv, rx, lineY, ph * 0.42f, icCash, nf.format(Math.round(shownMoney)) + " $");
-        if (pop != 1f) cv.restore();
+        String amount = nf.format(Math.round(shownMoney)) + " $";
+        text.setTextSize(ph * 0.46f);
+        Paint.FontMetrics fm2 = text.getFontMetrics();
+        float dollarW = text.measureText("$");
+        float amountW = text.measureText(amount);
+        float w2 = pad + dollarW + gap * 1.6f + amountW + pad;
+        float top2 = ph + ph * 0.26f;
+        float pop = mk < 1f ? 1f + 0.10f * (float) Math.sin(mk * Math.PI) : 1f;
+        cv.save();
+        if (pop != 1f) cv.scale(pop, pop, W, top2 + ph / 2f);
+        rect.set(W - w2, top2, W, top2 + ph);
+        cv.drawRoundRect(rect, ph / 2f, ph / 2f, pill);
+        float base2 = top2 + ph / 2f - (fm2.ascent + fm2.descent) / 2f;
+        text.setColor(0xFF22C55E);
+        cv.drawText("$", W - w2 + pad, base2, text);
+        text.setColor(0xFFFFFFFF);
+        cv.drawText(amount, W - w2 + pad + dollarW + gap * 1.6f, base2, text);
+        cv.restore();
+        text.setTextSize(ph * 0.42f);
         if (mk < 1f) postInvalidateOnAnimation();
-        lineY += ph * 0.62f;
 
-        // etoiles de recherche
+        // --- etoiles de recherche
         if (wanted > 0 && icStar != null) {
-            float s = ph * 0.46f;
+            float s = ph * 0.52f, lineY = top2 + ph + ph * 0.7f, rx = W - pad * 0.3f;
             for (int i = 0; i < wanted; i++) {
                 float cx = rx - s / 2f - i * (s * 1.1f);
                 icStar.setBounds(Math.round(cx - s / 2f), Math.round(lineY - s * 0.8f), Math.round(cx + s / 2f), Math.round(lineY + s * 0.2f));
-                // [v47b] les etoiles respirent (memes couleurs)
                 float br = 1f + 0.12f * (float) Math.sin((now / 260.0) + i * 0.6);
                 cv.save(); cv.scale(br, br, cx, lineY - s * 0.3f);
                 icStar.draw(cv);
                 cv.restore();
             }
-            postInvalidateDelayed(90);   // [v48] opti : ~11 images/s suffisent pour la respiration des etoiles
+            postInvalidateDelayed(90);
         }
     }
 
-    /** pastille ancree par son bord DROIT a x ; retourne le bord gauche */
-    private float pillAt(Canvas cv, float right, float top, float h, float pad, float ic, Drawable icon, String label) {
-        float tw = text.measureText(label);
-        float w = pad + ic + pad * 0.9f + tw + pad;
-        float left = right - w;
-        float r = h * 0.32f;
-        rect.set(left + 1, top + 1, right - 1, top + h - 1);
-        cv.drawRoundRect(rect, r, r, pill);
-        pillStroke.setStrokeWidth(Math.max(1f, h * 0.035f));
-        cv.drawRoundRect(rect, r, r, pillStroke);
-        if (icon != null) {
-            float cx = left + pad + ic / 2f, cy = top + h / 2f;
-            icon.setBounds(Math.round(cx - ic / 2f), Math.round(cy - ic / 2f), Math.round(cx + ic / 2f), Math.round(cy + ic / 2f));
-            icon.draw(cv);
-            float sx = left + pad + ic + pad * 0.45f;
-            cv.drawRect(sx, top + h * 0.25f, sx + Math.max(1f, h * 0.03f), top + h * 0.75f, sep);
-        }
-        Paint.FontMetrics fm = text.getFontMetrics();
-        cv.drawText(label, left + pad + ic + pad * 0.9f, top + h / 2f - (fm.ascent + fm.descent) / 2f, text);
-        return left;
-    }
-
-    private void line(Canvas cv, float right, float baseline, float ic, Drawable icon, String label) {
-        cv.drawText(label, right, baseline, small);
-        float tw = small.measureText(label);
-        if (icon != null) {
-            float cx = right - tw - ic * 0.9f, cy = baseline - small.getTextSize() * 0.36f;
-            icon.setBounds(Math.round(cx - ic / 2f), Math.round(cy - ic / 2f), Math.round(cx + ic / 2f), Math.round(cy + ic / 2f));
-            icon.draw(cv);
-        }
+    private static void drawIcon(Canvas cv, Drawable icon, float cx, float cy, float size) {
+        if (icon == null) return;
+        icon.setBounds(Math.round(cx - size / 2f), Math.round(cy - size / 2f), Math.round(cx + size / 2f), Math.round(cy + size / 2f));
+        icon.draw(cv);
     }
 
     /** Ville / region de San Andreas d'apres la position (meme decoupage que les zones de ville SA-MP). */

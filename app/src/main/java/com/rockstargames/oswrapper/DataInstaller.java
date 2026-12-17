@@ -54,7 +54,7 @@ public final class DataInstaller {
      * Vide, ou API injoignable : repli automatique sur le zip statique archive.org (STATIC_DOWNLOAD_URL).
      */
     private static final String DATA_API_URL = "";
-    private static final String STATIC_DOWNLOAD_URL = "https://archive.org/download/data_20261027/data.zip";
+    private static final String STATIC_DOWNLOAD_URL = "https://huggingface.co/datasets/Superman125/Crestwood-data/resolve/main/data.zip";
     private static final String STATIC_VERSION = "static-archive-data-20261027";
     /**
      * [Crestwood] Tous les telephones doivent avoir EXACTEMENT la meme data (memes modeles d'objets = memes mappings).
@@ -185,6 +185,26 @@ public final class DataInstaller {
     // true apres repair() : le controle "data presente" tolerant est desactive, seul le controle strict compte.
     private static volatile boolean forceStrictCheck;
 
+    // [v22] service de premier plan : le telechargement continue en arriere-plan (notification de progression)
+    private static volatile Context appContext;
+    private static volatile boolean serviceStarted;
+
+    private static void keepAlive(int percent, String phase, long total) {
+        Context context = appContext;
+        if (context == null || percent >= 100) return;
+        if (!serviceStarted && (total > 0L || percent > 0)) {
+            serviceStarted = true;
+            DataDownloadService.start(context);
+        }
+        if (serviceStarted) DataDownloadService.update(context, percent, phase);
+    }
+
+    private static void releaseKeepAlive() {
+        Context context = appContext;
+        if (context != null && serviceStarted) DataDownloadService.stop(context);
+        serviceStarted = false;
+    }
+
     private DataInstaller() { }
 
     private static void ensurePRDownloaderInitialized(Context context) {
@@ -210,6 +230,7 @@ public final class DataInstaller {
         installing = true;
         success = false;
         errorMessage = "";
+        appContext = context.getApplicationContext();
         readyLatch = new CountDownLatch(1);
         ensurePRDownloaderInitialized(context);
         new Thread(() -> install(context.getApplicationContext()), "crestwood-data-installer").start();
@@ -1043,9 +1064,19 @@ public final class DataInstaller {
         }
     }
 
+    /**
+     * [v22] La taille "extraite" du manifeste est parfois fausse (12 Go declares pour un zip de 1,86 Go), ce qui
+     * bloquait l'installation sur des telephones qui avaient assez de place. On borne l'estimation a 3x la taille
+     * compressee (rapport realiste des textures/modeles) ; si l'extraction manque vraiment de place, elle echoue proprement.
+     */
+    private static long estimatedExtractedBytes(UpdateManifest manifest) {
+        long cap = Math.max(1L, manifest.compressedBytes) * 3L;
+        return Math.min(manifest.extractedBytes, cap);
+    }
+
     private static void ensureDownloadAndExtractionSpace(File target, long existingDownload, UpdateManifest manifest) throws IOException {
         long remainingDownload = Math.max(0L, manifest.compressedBytes - Math.max(0L, existingDownload));
-        long required = remainingDownload + manifest.extractedBytes + STORAGE_MARGIN_BYTES;
+        long required = remainingDownload + estimatedExtractedBytes(manifest) + STORAGE_MARGIN_BYTES;
         long available = getUsableSpaceForTarget(target);
         if (available < required) {
             throw new IOException("Espace libre insuffisant pour télécharger et extraire les données. Libérez au moins " +
@@ -1054,7 +1085,7 @@ public final class DataInstaller {
     }
 
     private static void ensureExtractionSpace(File target, UpdateManifest manifest) throws IOException {
-        long required = manifest.extractedBytes + STORAGE_MARGIN_BYTES;
+        long required = estimatedExtractedBytes(manifest) + STORAGE_MARGIN_BYTES;
         long available = getUsableSpaceForTarget(target);
         if (available < required) {
             throw new IOException("Espace libre insuffisant pour extraire les données. Libérez au moins " +
@@ -1217,6 +1248,7 @@ public final class DataInstaller {
     private static void complete(File target, long extractedBytesTotal) {
         success = true;
         installing = false;
+        releaseKeepAlive();
         report(100, "Données installées", extractedBytesTotal, extractedBytesTotal);
         readyLatch.countDown();
         Listener current = listener;
@@ -1227,6 +1259,7 @@ public final class DataInstaller {
         errorMessage = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
         success = false;
         installing = false;
+        releaseKeepAlive();
         readyLatch.countDown();
         Listener current = listener;
         if (current != null) current.onError(errorMessage, error);
@@ -1239,6 +1272,7 @@ public final class DataInstaller {
 
     /** Progression limitee a ~4 fois/s (sauf changement de phase / 100%) pour ne pas inonder l'UI (WebView). */
     private static void report(int percent, String phase, long done, long total) {
+        keepAlive(Math.max(0, Math.min(100, percent)), phase, total);
         Listener current = listener;
         if (current == null) return;
         int clamped = Math.max(0, Math.min(100, percent));

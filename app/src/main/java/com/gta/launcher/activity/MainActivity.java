@@ -56,7 +56,8 @@ public class MainActivity extends AppCompatActivity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Button startButton;
-    private EditText nickInput;
+    private EditText firstInput;
+    private EditText lastInput;
     private TextView authorText;
     private TextView connectionStatus;
     private FrameLayout updateOverlay;
@@ -100,35 +101,61 @@ public class MainActivity extends AppCompatActivity {
 
     private void initViews() {
         startButton = findViewById(R.id.startButton);
-        nickInput = findViewById(R.id.nickInput);
+        firstInput = findViewById(R.id.firstInput);
+        lastInput = findViewById(R.id.lastInput);
         authorText = findViewById(R.id.authorText);
         connectionStatus = findViewById(R.id.connectionStatus);
         restoreAndPersistNickname();
         setStartEnabled(false);
     }
 
+    /** [v22] Prenom + Nom -> "Prenom_Nom" (lettres seulement, majuscule initiale, 24 car. max). */
+    private static String cleanPart(CharSequence v) {
+        if (v == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < v.length(); i++) {
+            char c = v.charAt(i);
+            if (Character.isLetter(c) && c < 0x250) sb.append(c);
+        }
+        if (sb.length() == 0) return "";
+        String t = sb.toString().toLowerCase(java.util.Locale.ROOT);
+        return Character.toUpperCase(t.charAt(0)) + t.substring(1);
+    }
+
+    private String buildNickname() {
+        String f = cleanPart(firstInput == null ? "" : firstInput.getText());
+        String l = cleanPart(lastInput == null ? "" : lastInput.getText());
+        if (f.isEmpty() || l.isEmpty()) return "";
+        String n = f + "_" + l;
+        return n.length() > 24 ? n.substring(0, 24) : n;
+    }
+
     private void restoreAndPersistNickname() {
-        if (nickInput == null) return;
+        if (firstInput == null || lastInput == null) return;
         SharedPreferences preferences = getSharedPreferences(LAUNCHER_PREFERENCES, MODE_PRIVATE);
         String saved = preferences.getString(SAVED_NICKNAME_KEY, "");
-        if (!TextUtils.isEmpty(saved)) {
-            nickInput.setText(saved);
-            nickInput.setSelection(saved.length());
+        int us = saved.indexOf('_');
+        if (us > 0 && us < saved.length() - 1) {
+            firstInput.setText(saved.substring(0, us));
+            lastInput.setText(saved.substring(us + 1).replace("_", ""));
         }
-        nickInput.addTextChangedListener(new TextWatcher() {
+        TextWatcher watcher = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence value, int start, int before, int count) { }
             @Override public void afterTextChanged(Editable value) {
-                getSharedPreferences(LAUNCHER_PREFERENCES, MODE_PRIVATE).edit()
-                        .putString(SAVED_NICKNAME_KEY, value == null ? "" : value.toString().trim())
-                        .apply();
+                String n = buildNickname();
+                if (!n.isEmpty()) {
+                    getSharedPreferences(LAUNCHER_PREFERENCES, MODE_PRIVATE).edit()
+                            .putString(SAVED_NICKNAME_KEY, n).apply();
+                }
             }
-        });
+        };
+        firstInput.addTextChangedListener(watcher);
+        lastInput.addTextChangedListener(watcher);
     }
 
-    private void initializeUpdateScreen() {
-        updateOverlay = new FrameLayout(this);
-        updateOverlay.setBackgroundColor(Color.rgb(5, 5, 6));
+    /** [v38] RAM : la WebView de l'ecran de mise a jour n'existe que pendant l'affichage de l'overlay. */
+    private void createUpdateWebView() {
         updateWebView = new WebView(this);
         updateWebView.setBackgroundColor(Color.TRANSPARENT);
         updateWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -139,17 +166,12 @@ public class MainActivity extends AppCompatActivity {
         settings.setDomStorageEnabled(true);   // [v21] langue + reglement memorises
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(false);
+        // [v22] le lecteur de musique est masque : la musique doit demarrer toute seule (sinon Android la bloque
+        // tant que le joueur n'a pas appuye sur le bouton lecture, qui n'existe plus)
+        settings.setMediaPlaybackRequiresUserGesture(false);
         updateWebView.addJavascriptInterface(new LauncherUpdateBridge(), "AndroidLoading");
         updateWebView.setWebViewClient(new WebViewClient() {
-            // [v47] pages protegees : HTML/JS/CSS/JSON chiffres dans l'APK, dechiffres ici (com.crestwood.ui.CwAssets)
-            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view, android.webkit.WebResourceRequest request) {
-                android.webkit.WebResourceResponse cwr = com.crestwood.ui.CwAssets.intercept(view.getContext(), request);
-                return cwr != null ? cwr : super.shouldInterceptRequest(view, request);
-            }
-            @Override public void onPageFinished(WebView view, String url) {
-                com.crestwood.ui.CwAssets.checkPage(view, url);   // [v60] page restee chiffree -> reconstruite en clair
-                renderUpdateState();
-            }
+            @Override public void onPageFinished(WebView view, String url) { renderUpdateState(); }
             // [v19] moteur de rendu perdu : on recree l'ecran (2 fois max) au lieu de laisser Android fermer l'appli
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 Log.e("Launcher", "[webview] moteur de rendu perdu");
@@ -166,6 +188,35 @@ public class MainActivity extends AppCompatActivity {
         });
         updateOverlay.addView(updateWebView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void releaseUpdateWebView() {
+        WebView w = updateWebView;
+        if (w == null) return;
+        updateWebView = null;
+        loadingPageLoaded = false;
+        try {
+            w.stopLoading();
+            w.removeJavascriptInterface("AndroidLoading");
+            ViewGroup par = (ViewGroup) w.getParent();
+            if (par != null) par.removeView(w);
+            w.destroy();
+        } catch (Throwable ignored) { }
+    }
+
+    private void showUpdateOverlay() {
+        if (updateOverlay == null) return;
+        if (updateWebView == null) {
+            createUpdateWebView();
+            loadLoadingPage();
+        }
+        updateOverlay.setVisibility(View.VISIBLE);
+    }
+
+    private void initializeUpdateScreen() {
+        updateOverlay = new FrameLayout(this);
+        updateOverlay.setBackgroundColor(Color.rgb(5, 5, 6));
+        createUpdateWebView();
         addContentView(updateOverlay, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -214,7 +265,7 @@ public class MainActivity extends AppCompatActivity {
     private void loadLoadingPage() {
         if (loadingPageLoaded || updateWebView == null) return;
         loadingPageLoaded = true;
-        com.crestwood.ui.CwAssets.load(updateWebView, LOADING_URL);
+        updateWebView.loadUrl(LOADING_URL);
     }
 
     private void initializeStorageAccessLaunchers() {
@@ -276,14 +327,15 @@ public class MainActivity extends AppCompatActivity {
         dataReady = false;
         setStartEnabled(false);
         if (connectionStatus != null) connectionStatus.setText("Installation interrompue. Réparez les données pour continuer.");
-        if (updateOverlay != null) updateOverlay.setVisibility(View.VISIBLE);
+        showUpdateOverlay();
         evaluateUpdate("window.LoadingBridge&&LoadingBridge.error(" + quoteJs(message) + ")");
     }
 
     private void hideUpdateScreen() {
         if (!dataReady || !DataInstaller.isInstallReady(this)) return;
-        setStartEnabled(true);
         if (updateOverlay != null) updateOverlay.setVisibility(View.GONE);
+        releaseUpdateWebView();   // [v38] libere la WebView (et la musique) pendant le jeu
+        setStartEnabled(true);
     }
 
     private void beginDataRepair(String message) {
@@ -303,7 +355,7 @@ public class MainActivity extends AppCompatActivity {
         handler.removeCallbacksAndMessages(null);
         setStartEnabled(false);
         if (connectionStatus != null) connectionStatus.setText("Réparation des données du jeu...");
-        if (updateOverlay != null) updateOverlay.setVisibility(View.VISIBLE);
+        showUpdateOverlay();
         DataInstaller.repair(this);
     }
 
@@ -326,12 +378,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         try {
-            // pseudo saisi dans le lanceur : c'est aussi le pseudo du compte (connexion / inscription en jeu)
-            String nickname = nickInput != null && nickInput.getText() != null
-                    ? nickInput.getText().toString().trim()
-                    : getSharedPreferences(LAUNCHER_PREFERENCES, MODE_PRIVATE).getString(SAVED_NICKNAME_KEY, "");
-            if (nickname == null || !nickname.matches("[A-Za-z0-9_\\[\\]\\.$@=()]{3,24}")) {
-                Toast.makeText(this, "Pseudo invalide : 3 à 24 caractères (lettres, chiffres, _ [ ] . $ @ = ( ))", Toast.LENGTH_LONG).show();
+            String nickname = buildNickname();
+            if (TextUtils.isEmpty(nickname)) {
+                Toast.makeText(this, "Entre ton prénom et ton nom (lettres uniquement)", Toast.LENGTH_LONG).show();
+                if (firstInput != null) firstInput.requestFocus();
                 return;
             }
             getSharedPreferences(LAUNCHER_PREFERENCES, MODE_PRIVATE).edit()
@@ -388,7 +438,7 @@ public class MainActivity extends AppCompatActivity {
         View planet = findViewById(R.id.planetButton);
         View youtube = findViewById(R.id.youtubeButton);
         View discord = findViewById(R.id.discordButton);
-        if (planet != null) planet.setVisibility(View.GONE);   // pas de site web a ouvrir : bouton masque
+        if (planet != null) planet.setOnClickListener(view -> openExternal("https://www.google.com"));
         if (youtube != null) youtube.setOnClickListener(view -> openExternal("https://www.youtube.com"));
         if (discord != null) discord.setOnClickListener(view -> openExternal("https://discord.com"));
     }

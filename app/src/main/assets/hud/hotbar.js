@@ -12,7 +12,7 @@
   const NAMES = {
     eau_kirene: "Eau", vody: "Vody", hamburger: "Burger", bandage: "Bandage", gilet_tactique: "Gilet", tablette_job: "Tablette",
     liasse_billets: "Billets", enceinte_jbl: "JBL", carte_sim: "Puce", iphone_orange: "iPhone", iphone_noir: "iPhone",
-    apple_watch: "Montre"
+    apple_watch: "Montre", frites: "Frites", pizza: "Pizza", soda: "Soda"
   };
   let last = "";
   let lock = 0;

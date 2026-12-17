@@ -103,9 +103,15 @@
     document.querySelectorAll(".cw-screen").forEach((s) => s.classList.toggle("active", s === next));
     document.querySelectorAll(".cw-tab").forEach((t) => t.classList.toggle("active", t.dataset.screen === name));
     if (name !== "identity") tabsBox.dataset.active = name;
+    if (name === "register" && !$("registerUsername").value) regStep(false);
     card.classList.toggle("identity", name === "identity");
     card.scrollTop = 0;
   }
+  // Inscription : choix Google / Crestwood avant le formulaire
+  function regStep(form) { $("regChoice").hidden = !!form; $("registerForm").hidden = !form; card.scrollTop = 0; }
+  $("btnCrestwood").addEventListener("click", () => regStep(true));
+  $("regBack").addEventListener("click", () => regStep(false));
+  $("btnGoogle").addEventListener("click", () => notify(T("Connexion Google bientôt disponible. Utilise « Continuer avec Crestwood » pour l'instant."), "info"));
   document.querySelectorAll(".cw-tab").forEach((t) => t.addEventListener("click", () => showScreen(t.dataset.screen)));
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => showScreen(b.dataset.go)));
   document.querySelectorAll("[data-eye]").forEach((b) => b.addEventListener("click", () => {
@@ -296,21 +302,15 @@
   }
 
   // ---------------------------------------------------------------- musique (pistes de l'ecran de chargement)
-  const TRACKS = [
-    { src: "../loading/music/track1.mp3", title: "SPRINTER · Central Cee x Dave" },
-    { src: "../loading/music/track2.mp3", title: "PILIER · Ninho" },
-    { src: "../loading/music/track3.mp3", title: "PACMAN DE PANICAT · MC Ryan SP" },
-    { src: "../loading/music/track4.mp3", title: "EU PREFIRO A RUA · Pacman de Panicat" },
-    { src: "../loading/music/track5.mp3", title: "BASE AUTOMOTIVA · Pacman de Panicat" },
-    { src: "../loading/music/track6.mp3", title: "MERIDIAN · Tiakola x Dave" }
-  ];
+  const TRACKS = (window.CW_PLAYLIST || []).map((t) => ({ src: "../loading/" + t.src, title: t.title }));
+  if (!TRACKS.length) { const pl = document.querySelector(".cw-player"); if (pl) pl.style.display = "none"; }
   const audio = new Audio();
   audio.preload = "auto";
   let trackIndex = Math.floor(Math.random() * TRACKS.length), musicStopped = false, musicErrors = 0;
   const icon = $("musicIcon"), vol = $("musicVolume");
   const ICON_PAUSE = "M7 5h4v14H7zM13 5h4v14h-4z", ICON_PLAY = "M8 5v14l11-7z";
-  function loadTrack(i) { trackIndex = (i + TRACKS.length) % TRACKS.length; audio.src = TRACKS[trackIndex].src; $("musicTitle").textContent = TRACKS[trackIndex].title; }
-  function play() { if (musicStopped) return; const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+  function loadTrack(i) { if (!TRACKS.length) return; trackIndex = (i + TRACKS.length) % TRACKS.length; audio.src = TRACKS[trackIndex].src; $("musicTitle").textContent = TRACKS[trackIndex].title; }
+  function play() { if (musicStopped || !TRACKS.length) return; const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
   function setVol(v) { v = Math.max(0, Math.min(100, Number(v) || 0)); audio.volume = v / 100; vol.style.setProperty("--v", v + "%"); }
   audio.addEventListener("play", () => icon.setAttribute("d", ICON_PAUSE));
   audio.addEventListener("pause", () => icon.setAttribute("d", ICON_PLAY));
@@ -331,6 +331,10 @@
     if (e.target && e.target.closest && e.target.closest(".cw-player")) return;
     if (audio.paused && !musicStopped) play();
   }, { capture: true, once: true }));
+  // [v23] la musique se coupe quand on quitte le jeu (sans fermer l'appli) et reprend au retour
+  let cwWasPlaying = false;
+  window.__cwAudioPause = () => { cwWasPlaying = !audio.paused; if (cwWasPlaying) audio.pause(); };
+  window.__cwAudioResume = () => { if (cwWasPlaying && !musicStopped) play(); cwWasPlaying = false; };
   function stopMusic() { musicStopped = true; try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (_) {} }
 
   // ---------------------------------------------------------------- API appelee par le jeu

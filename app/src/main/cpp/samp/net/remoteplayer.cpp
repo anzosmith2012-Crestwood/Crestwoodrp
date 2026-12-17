@@ -188,6 +188,7 @@ void CRemotePlayer::Process()
 			//SyncHead();
 			m_bPassengerDriveByMode = false;
 			//ProcessSpecialActions(m_ofSync.byteSpecialAction);
+			m_pPlayerPed->Cw_Carry(m_ofSync.byteSpecialAction == SPECIAL_ACTION_CARRY);   // [v16]
 
             if (m_byteWeaponShotID != 0xFF)
             {

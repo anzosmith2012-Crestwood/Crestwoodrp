@@ -1,0 +1,137 @@
+/* [v48] HUD "capture" : colonne de 3 boutons a droite de la minimap, fil de chat en pastilles grises,
+   carte de notification sombre avec icone, bouton micro rond, menu d'interaction rotatif.
+   Charge en dernier : tout est en !important pour passer devant les anciennes couches. */
+:root{
+  --cw48-tile:rgba(22,23,26,.88);
+  --cw48-gap:5px;
+  --cw48-bw:40px;
+  --cw48-bh:36px;
+  --cw48-left:calc(var(--cw19-mm,min(34vh,16vw)) + 8px + env(safe-area-inset-left));
+}
+
+/* ---------- colonne de boutons : Reglages / Sac / Interaction ---------- */
+html body main.hud-root .quick-actions{
+  position:fixed!important;left:var(--cw48-left)!important;top:calc(9px + env(safe-area-inset-top))!important;right:auto!important;bottom:auto!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:var(--cw48-gap)!important;
+  width:auto!important;height:auto!important;margin:0!important;padding:0!important;transform:none!important;
+  background:none!important;border:0!important;box-shadow:none!important;z-index:30!important;
+}
+html body main.hud-root .quick-actions > button:not([hidden]){
+  position:relative!important;inset:auto!important;flex:0 0 auto!important;width:var(--cw48-bw)!important;height:var(--cw48-bh)!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;
+  background:var(--cw48-tile)!important;box-shadow:none!important;filter:none!important;color:#fff!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+html body main.hud-root .quick-actions > button:not([hidden]):active{background:rgba(59,130,255,.42)!important;transform:scale(.95)!important}
+html body main.hud-root .quick-actions > button:not([hidden]) svg{
+  width:20px!important;height:20px!important;fill:none!important;stroke:#fff!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;opacity:1!important;
+}
+html body main.hud-root .quick-actions > button:not([hidden]) svg .cw25-fill,
+html body main.hud-root .quick-actions > button:not([hidden]) svg circle.cw25-fill{fill:#fff!important}
+html body main.hud-root .quick-actions .cw19-qa-label,
+html body main.hud-root .quick-actions .close-icon{display:none!important}
+html body main.hud-root .quick-actions #cwQaSettings{order:1!important}
+html body main.hud-root .quick-actions #cwQaInv{order:2!important}
+html body main.hud-root .quick-actions .corner-action{order:3!important}
+html body main.hud-root .quick-actions #cwQaPhone{display:none!important}   /* le telephone est dans le menu d'interaction */
+html body main.hud-root .quick-actions > #tcSteerMode:not([hidden]){display:none!important}   /* controles tactiles perso desactives */
+
+/* petit bouton chat : sous la colonne */
+html body main.hud-root .cw18-chatpin{
+  position:fixed!important;left:var(--cw48-left)!important;
+  top:calc(9px + env(safe-area-inset-top) + 3 * (var(--cw48-bh) + var(--cw48-gap)))!important;
+  width:var(--cw48-bw)!important;height:30px!important;border:0!important;border-radius:12px!important;
+  background:var(--cw48-tile)!important;box-shadow:none!important;z-index:30!important;
+}
+html body main.hud-root .cw18-chatpin::before{display:none!important}
+html body main.hud-root .cw18-chatpin svg{width:18px!important;height:18px!important}
+
+/* ---------- fil du chat : pastilles grises translucides ---------- */
+html body main.hud-root .cw-chat{
+  position:fixed!important;
+  left:calc(var(--cw48-left) + var(--cw48-bw) + 10px)!important;
+  top:calc(14px + env(safe-area-inset-top))!important;bottom:auto!important;right:auto!important;
+  width:min(30vw,270px)!important;max-height:30vh!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;
+  font:500 clamp(10px,2.75vh,11.5px)/1.28 Montserrat,"Inter",system-ui,sans-serif!important;
+}
+html body main.hud-root .cw-chat .cw-chat-line{
+  display:block!important;width:fit-content!important;max-width:100%!important;box-sizing:border-box!important;
+  background:rgba(78,74,76,.66)!important;border:0!important;border-radius:10px!important;
+  padding:5px 10px!important;margin:0!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.45)!important;
+  word-break:break-word!important;
+}
+html body main.hud-root .cw-chat .cw-chat-line b{font-weight:700!important}
+body.cw-chat-typing main.hud-root .cw-chat .cw-chat-line{background:rgba(40,40,44,.82)!important}
+body.cw-minimap-off main.hud-root .cw-chat{left:calc(var(--cw48-left) + var(--cw48-bw) + 10px)!important}
+
+/* ---------- notification : carte sombre, icone ronde a gauche ---------- */
+html body main.hud-root .game-notification-stack:not([style*="left"]){
+  position:fixed!important;left:auto!important;right:calc(10px + env(safe-area-inset-right))!important;
+  top:calc(min(22vh,92px) + env(safe-area-inset-top))!important;bottom:auto!important;transform:none!important;
+  width:min(31vw,200px)!important;display:block!important;
+}
+html body main.hud-root .sa-help.cw-note{
+  display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px!important;
+  width:100%!important;box-sizing:border-box!important;padding:8px 10px!important;margin:0!important;
+  background:rgba(22,24,28,.93)!important;border:0!important;border-radius:12px!important;box-shadow:none!important;text-align:left!important;
+}
+html body main.hud-root .sa-help.cw-note .cw-note-dot{
+  width:17px!important;height:17px!important;min-width:17px!important;margin:2px 0 0!important;border-radius:50%!important;
+  background:var(--sa-accent,#2f8cff)!important;display:grid!important;place-items:center!important;position:relative!important;
+}
+html body main.hud-root .sa-help.cw-note .cw-note-dot::before,
+html body main.hud-root .sa-help.cw-note .cw-note-dot::after{display:none!important}
+html body main.hud-root .sa-help.cw-note .cw-note-dot svg{width:11px!important;height:11px!important;fill:#fff!important;stroke:#fff!important;stroke-width:.4!important}
+html body main.hud-root .sa-help.cw-note .cw-note-more{right:-5px!important;bottom:-5px!important}
+html body main.hud-root .sa-help.cw-note .cw-note-card{
+  flex:1 1 auto!important;width:auto!important;min-width:0!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;overflow:visible!important;
+}
+html body main.hud-root .sa-help.cw-note .sa-help-title{margin:0 0 2px!important;font:700 clamp(10px,2.9vh,12px)/1.2 Montserrat,"Inter",system-ui,sans-serif!important;color:var(--sa-accent,#2f8cff)!important}
+html body main.hud-root .sa-help.cw-note .sa-help-text{margin:0!important;font:500 clamp(9.5px,2.6vh,11px)/1.3 Montserrat,"Inter",system-ui,sans-serif!important;color:#fff!important}
+html body main.hud-root .sa-help.cw-note .cw-note-bar{display:none!important}
+html body main.hud-root .sa-help.cw-note .cw-note-count{top:5px!important;right:8px!important}
+
+/* ---------- micro : rond, sombre, sur le cote droit ---------- */
+html body main.hud-root .voice-talk-button[data-hud-key="voice"]{
+  position:fixed!important;right:calc(14px + env(safe-area-inset-right))!important;left:auto!important;bottom:auto!important;top:46vh!important;
+  width:clamp(46px,13.2vh,56px)!important;height:clamp(46px,13.2vh,56px)!important;border:0!important;border-radius:50%!important;
+  background:var(--cw48-tile)!important;box-shadow:none!important;filter:none!important;padding:0!important;
+}
+html body main.hud-root .voice-talk-button[data-hud-key="voice"] .voice-label{display:none!important}
+html body main.hud-root .voice-talk-button[data-hud-key="voice"] .voice-mic{width:55%!important;height:55%!important;stroke:#fff!important;fill:none!important}
+html body main.hud-root .voice-talk-button[data-hud-key="voice"].talking,
+html body main.hud-root .voice-talk-button[data-hud-key="voice"].active,
+html body main.hud-root .voice-talk-button[data-hud-key="voice"].locked{background:rgba(59,130,255,.55)!important}
+
+/* ---------- menu d'interaction rotatif ---------- */
+#cwRadial{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.42);touch-action:none;-webkit-user-select:none;user-select:none}
+#cwRadial.on{display:block}
+#cwRadial .cwr-ring{
+  position:absolute;left:50%;top:52%;width:0;height:0;
+  --cwr-r:min(34vh,150px);--cwr-rot:0deg;
+}
+#cwRadial .cwr-ring::before{
+  content:"";position:absolute;left:calc(var(--cwr-r) * -1);top:calc(var(--cwr-r) * -1);width:calc(var(--cwr-r) * 2);height:calc(var(--cwr-r) * 2);
+  border-radius:50%;border:1.5px dashed rgba(255,255,255,.22);box-sizing:border-box;
+}
+#cwRadial .cwr-item{
+  position:absolute;left:0;top:0;width:clamp(44px,13vh,54px);height:clamp(44px,13vh,54px);margin:calc(clamp(44px,13vh,54px) / -2) 0 0 calc(clamp(44px,13vh,54px) / -2);
+  border:0;border-radius:16px;background:var(--cw48-tile);color:#fff;padding:0;display:grid;place-items:center;
+  transform:rotate(calc(var(--a) + var(--cwr-rot))) translateY(calc(var(--cwr-r) * -1)) rotate(calc((var(--a) + var(--cwr-rot)) * -1));
+}
+#cwRadial.snap .cwr-item,#cwRadial.snap .cwr-ring{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+#cwRadial .cwr-item svg{width:55%;height:55%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cwRadial .cwr-item:active,#cwRadial .cwr-item.top{background:rgba(59,130,255,.78)}
+#cwRadial .cwr-hub{
+  position:absolute;left:0;top:0;width:clamp(64px,19vh,82px);height:clamp(64px,19vh,82px);margin:calc(clamp(64px,19vh,82px) / -2) 0 0 calc(clamp(64px,19vh,82px) / -2);
+  border:0;border-radius:50%;background:var(--cw48-tile);color:#fff;display:grid;place-items:center;text-align:center;padding:6px;box-sizing:border-box;
+  font:700 clamp(9px,2.6vh,11px)/1.15 Montserrat,"Inter",system-ui,sans-serif;
+}
+#cwRadial .cwr-hub small{display:block;font:500 clamp(7px,2vh,8.5px)/1.2 Montserrat,"Inter",system-ui,sans-serif;color:#aab0ba;margin-top:2px}
+
+/* alignement a gauche dans la carte de notification */
+html body main.hud-root .sa-help.cw-note .cw-note-card,
+html body main.hud-root .sa-help.cw-note .sa-help-title,
+html body main.hud-root .sa-help.cw-note .sa-help-text{text-align:left!important}
+html body main.hud-root .cw18-chatpin .cw18-hold{display:none!important}

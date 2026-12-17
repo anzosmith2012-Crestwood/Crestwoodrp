@@ -242,7 +242,7 @@ void DoInitStuff()
 		pUI->chat()->setVisible(false); // chat SA-MP classique desactive (le HUD gere la saisie, l'envoi passe toujours par sendChatInput)
 		pUI->buttonpanel()->setVisible(false);  // [Crestwood] barre de touches SA-MP (TAB, Y, N, H, ALT...) supprimee
 		pUI->voicebutton()->setVisible(false);
-		pUI->spawn()->setVisible(false);   // [v45] la page de connexion fait apparaitre le joueur
+		pUI->spawn()->setVisible(true);
 
 		pGame->Initialize();
 		pGame->SetMaxStats();
@@ -305,10 +305,7 @@ void DoInitStuff()
 // [v15] game/CwSettings.cpp
 void Crestwood_ApplyGameSetting(int key, int value);
 void Crestwood_SetHiddenPlayers(const char* csv);
-void Crestwood_SetPlayerTags(const char* data);   // [v46]
 void Crestwood_ProcessHiddenPlayers();
-void Crestwood_AdaptiveTick();   // [v65] game/CwAdaptive.cpp : mesure le FPS, ajuste distance / effets
-float Crestwood_AdaptiveHudInterval();   // [v65] cadence d'envoi de l'etat au HUD
 
 extern "C" {
 		static void SetNativeStoragePath(JNIEnv* env, jstring path)
@@ -403,14 +400,6 @@ extern "C" {
 			Crestwood_SetHiddenPlayers(text);
 			if (text) pEnv->ReleaseStringUTFChars(data, text);
 		}
-		// [v46] identifiants du jour au-dessus des tetes : "1|3:4821,7:1290" (dialogue serveur "@tags" 9518)
-		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setPlayerTags(JNIEnv *pEnv, jobject thiz, jstring data)
-		{
-			if (!data) { Crestwood_SetPlayerTags(nullptr); return; }
-			const char* text = pEnv->GetStringUTFChars(data, nullptr);
-			Crestwood_SetPlayerTags(text);
-			if (text) pEnv->ReleaseStringUTFChars(data, text);
-		}
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
 		{
 			g_bHudVoiceTalk.store(talk == JNI_TRUE);
@@ -485,12 +474,11 @@ void MainLoop()
 	DoInitStuff();
 	Crestwood_ProcessHiddenPlayers();   // [v15] admins invisibles
 	if (bGameInited) SouthModelLoader::PreloadBodies();   // [v13] corps Homme/Femme de l'APK sur leurs emplacements dedies
-	if (bGameInited) Crestwood_AdaptiveTick();   // [v65] qualite adaptative
 
 	static auto lastHudUpdate = std::chrono::steady_clock::now();
 	const auto nowHud = std::chrono::steady_clock::now();
 	const float hudDelta = std::chrono::duration<float>(nowHud - lastHudUpdate).count();
-	if (pJavaWrapper && pGame && hudDelta >= Crestwood_AdaptiveHudInterval()) {   // [v65] 0,10 s, 0,15 s si le jeu rame
+	if (pJavaWrapper && pGame && hudDelta >= 0.10f) {
 		lastHudUpdate = nowHud;
 		CPlayerPed* localPed = pGame->FindPlayerPed();
 		if (localPed && localPed->m_pPed) {
@@ -735,7 +723,7 @@ void Log(const char* fmt, ...)
 	if (g_logMirror)
 	{
 		static FILE* flCrash = nullptr;
-		if (!flCrash) flCrash = fopen("/storage/emulated/0/Android/data/com.crestwoodroleplay/files/crestwood_log.txt", "a");
+		if (!flCrash) flCrash = fopen("/storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_log.txt", "a");
 		if (flCrash) { fprintf(flCrash, "  [natif] %s\n", buffer); fflush(flCrash); }
 	}
 	if (flLog == nullptr) return;

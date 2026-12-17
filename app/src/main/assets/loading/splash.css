@@ -1,0 +1,70 @@
+/* ==========================================================================
+   Crestwood RP v22 - introduction animee "CRESTWOOD" (logo cinematique, ~5 s).
+   Noir -> trait de lumiere bleu -> lettres qui se forment une a une -> reflet qui passe
+   -> "ROLEPLAY" -> fondu vers l'ecran de chargement. Un appui sur l'ecran passe l'intro.
+   ========================================================================== */
+.splash{position:fixed;inset:0;z-index:10000;background:#030406;display:grid;place-items:center;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;transition:opacity .8s ease}
+.splash.out{opacity:0;pointer-events:none}
+
+/* halo bleu tres doux derriere le mot, qui "respire" */
+.sp-glow{position:absolute;left:50%;top:50%;width:90vmax;height:46vmax;transform:translate(-50%,-50%) scale(.6);opacity:0;
+  background:radial-gradient(closest-side,rgba(59,130,255,.30),rgba(59,130,255,.08) 55%,transparent 75%);
+  animation:spGlow 4.6s ease-out .5s forwards}
+@keyframes spGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}40%{opacity:1}100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}}
+
+/* vignette + leger grain pour un rendu "cinema" */
+.splash::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.78) 100%)}
+.sp-grain{display:none;position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:screen;
+  background-image:repeating-radial-gradient(circle at 17% 32%,#fff 0 .5px,transparent .5px 3px),
+                   repeating-radial-gradient(circle at 83% 68%,#fff 0 .5px,transparent .5px 4px);
+  animation:spGrain .5s steps(4) infinite}
+@keyframes spGrain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
+
+.sp-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,3vh,18px);
+  padding:0 4vw;max-width:100vw;overflow:hidden}
+
+/* trait de lumiere qui s'ouvre depuis le centre */
+.sp-line{width:min(70vw,560px);height:2px;background:linear-gradient(90deg,transparent,#3b82ff 30%,#9cc1ff 50%,#3b82ff 70%,transparent);
+  box-shadow:0 0 18px 2px rgba(59,130,255,.7);transform:scaleX(0);opacity:0;
+  animation:spLine 1.1s cubic-bezier(.2,.8,.2,1) .35s forwards}
+.sp-line.bot{animation-delay:3.0s}
+@keyframes spLine{0%{transform:scaleX(0);opacity:0}30%{opacity:1}100%{transform:scaleX(1);opacity:.9}}
+
+/* le mot : les lettres se resserrent (letter-spacing) pendant qu'elles apparaissent */
+.sp-word{display:flex;margin:0;font:900 clamp(34px,13vh,92px)/1 CwMont,Montserrat,"Segoe UI",sans-serif;color:#f4f6fb;
+  letter-spacing:.9em;text-indent:.9em;white-space:nowrap;text-shadow:0 0 28px rgba(59,130,255,.35);
+  animation:spTrack 3.4s cubic-bezier(.16,.8,.2,1) .8s forwards}
+@keyframes spTrack{0%{letter-spacing:.9em;text-indent:.9em}100%{letter-spacing:.2em;text-indent:.2em}}
+.sp-word span{display:block;opacity:0;filter:blur(14px);transform:translateY(.3em) scale(1.12);
+  animation:spLetter .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.9s + var(--i) * .12s)}
+@keyframes spLetter{0%{opacity:0;filter:blur(14px);transform:translateY(.3em) scale(1.12)}
+  60%{opacity:1}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+/* "WOOD" legerement bleute pour donner du caractere */
+.sp-word span.b{color:#9cc1ff}
+
+/* reflet lumineux qui traverse le mot */
+.sp-sweep{position:absolute;top:0;bottom:0;left:0;width:22%;pointer-events:none;transform:translateX(-120%) skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);mix-blend-mode:overlay;opacity:0;
+  animation:spSweep 1.2s ease-in-out 2.9s forwards}
+@keyframes spSweep{0%{opacity:0;transform:translateX(-120%) skewX(-18deg)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(560%) skewX(-18deg)}}
+
+/* sous-titre */
+.sp-sub{display:flex;align-items:center;gap:14px;opacity:0;transform:translateY(8px);
+  animation:spSub 1s ease-out 3.2s forwards}
+.sp-sub span{font:700 clamp(10px,3.2vh,16px)/1 CwMont,sans-serif;letter-spacing:.7em;text-indent:.7em;color:#c7cbd2}
+.sp-sub i{display:block;width:clamp(26px,9vw,70px);height:1px;background:linear-gradient(90deg,transparent,rgba(156,193,255,.8))}
+.sp-sub i:last-child{transform:scaleX(-1)}
+@keyframes spSub{to{opacity:1;transform:none}}
+
+.sp-skip{position:absolute;z-index:3;right:calc(4vw + env(safe-area-inset-right));bottom:calc(3vh + env(safe-area-inset-bottom));
+  font:500 clamp(9px,2.6vh,11px)/1 CwMont,sans-serif;color:rgba(255,255,255,.38);letter-spacing:.08em;opacity:0;
+  animation:spSkip .6s ease-out 1.2s forwards}
+@keyframes spSkip{to{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  .sp-glow,.sp-grain,.sp-sweep{animation:none}
+  .sp-word{animation-duration:.01s;letter-spacing:.2em;text-indent:.2em}
+  .sp-word span,.sp-line,.sp-sub{animation-duration:.4s;animation-delay:0s}
+}

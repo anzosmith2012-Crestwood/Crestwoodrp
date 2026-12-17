@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lieu d'apparition</title>
+<!--
+  Choix du lieu d'apparition (image a 4 vignettes, chaque vignette est cliquable).
+  Serveur -> page : SpawnApp.open(json)  (dialogue "@spawn" 9777)
+  Page -> serveur : SampSpawn.choose(n) -> /spawnpick n   (0 Maison, 1 Derniere connexion, 2 Famille, 3 Lieux de depart)
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#07030f;-webkit-user-select:none;user-select:none}
+.wrap{position:fixed;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .3s}
+body.on .wrap{opacity:1}
+.board{position:relative;height:min(100vh,100vw);width:min(100vh,100vw);background:url(spawn.jpg) center/100% 100% no-repeat}
+.t{position:absolute;border:0;background:transparent;border-radius:3.2%;cursor:pointer;transition:box-shadow .15s,background .15s}
+.t:active,.t.hit{background:rgba(190,120,255,.28);box-shadow:0 0 0 3px #d9a8ff,0 0 28px 6px rgba(170,90,255,.8)}
+/* zones en % de l'image (1254 x 1254) */
+.t0{left:1%;top:1.4%;width:48.4%;height:47%}
+.t1{left:50.6%;top:1.4%;width:48.4%;height:47%}
+.t2{left:1%;top:50.2%;width:48.4%;height:36.6%}
+.t3{left:50.6%;top:50.2%;width:48.4%;height:36.6%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="board">
+    <button class="t t0" data-n="0" aria-label="Maison"></button>
+    <button class="t t1" data-n="1" aria-label="Derniere connexion"></button>
+    <button class="t t2" data-n="2" aria-label="Famille"></button>
+    <button class="t t3" data-n="3" aria-label="Lieux de depart"></button>
+  </div>
+</div>
+<script>
+(function () {
+  var native = window.SampSpawn || {};
+  var busy = false;
+  function choose(n, el) {
+    if (busy) return;
+    busy = true;
+    if (el) el.classList.add('hit');
+    setTimeout(function () { try { native.choose(n); } catch (e) {} }, 160);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.t'), function (b) {
+    b.addEventListener('click', function () { choose(parseInt(b.getAttribute('data-n'), 10), b); });
+  });
+  window.SpawnApp = {
+    open: function () {
+      busy = false;
+      Array.prototype.forEach.call(document.querySelectorAll('.t'), function (b) { b.classList.remove('hit'); });
+      document.body.classList.add('on');
+    }
+  };
+  // bouton retour = Lieux de depart (aeroport)
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Backspace') choose(3, null); });
+  try { native.ready(); } catch (e) {}
+  if (!window.SampSpawn) { window.SpawnApp.open(); native.choose = function (n) { console.log('choose', n); }; }
+})();
+</script>
+</body>
+</html>

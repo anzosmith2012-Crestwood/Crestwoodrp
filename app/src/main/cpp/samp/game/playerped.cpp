@@ -3,7 +3,6 @@
 #include "../net/netgame.h"
 #include "../vendor/armhook/patch.h"
 #include <cmath>
-#include <dlfcn.h>
 // 0.3.7
 #include "Entity/CPedGTA.h"
 #include "Streaming.h"
@@ -119,6 +118,7 @@ CPlayerPed::CPlayerPed(int iNum, int iSkin, float fX, float fY, float fZ, float 
 
 CPlayerPed::~CPlayerPed()
 {
+    FlushAttach();   // [v15] objets portes : detruits avec le personnage
     auto modelId = m_pPed->m_nModelIndex;
     Log("Destroying PlayerPed(%d)", m_bytePlayerNumber);
 
@@ -785,21 +785,6 @@ void CPlayerPed::GetTransformedBonePosition(int iBoneID, CVector* vecOut)
     ((void (*)(CPedGTA*, CVector*, int, int))(g_libGTASA + 0x58A7B4))(m_pPed, vecOut, iBoneID, 0);
 }
 
-// [v30c] l'animation existe-t-elle dans ce bloc (deja charge) ? Fonctions du jeu (libGTASA) trouvees par leur nom.
-static bool CwAnimExists(const char* lib, const char* name)
-{
-    typedef void* (*GetBlockFn)(const char*);
-    typedef void* (*GetAnimFn)(const char*, const void*);
-    static GetBlockFn getBlock = nullptr;
-    static GetAnimFn getAnim = nullptr;
-    if (!getBlock && CHook::lib) getBlock = (GetBlockFn)dlsym(CHook::lib, "_ZN12CAnimManager17GetAnimationBlockEPKc");
-    if (!getAnim && CHook::lib) getAnim = (GetAnimFn)dlsym(CHook::lib, "_ZN12CAnimManager12GetAnimationEPKcPK10CAnimBlock");
-    if (!getBlock || !getAnim) return true;          // verification impossible : comportement d'origine
-    void* block = getBlock(lib);
-    if (!block) return false;
-    return getAnim(name, block) != nullptr;
-}
-
 void CPlayerPed::ApplyAnimation(const char* szAnimName, const char* szAnimLib, float fT, int opt1, int opt2, int opt3, int opt4, int iTime)
 {
     int iWaitAnimLoad = 0;
@@ -810,16 +795,10 @@ void CPlayerPed::ApplyAnimation(const char* szAnimName, const char* szAnimLib, f
     if(!strcasecmp(szAnimLib,"SEX")) return;
     if(!strcasecmp(szAnimLib,"SAMP")) return;
 
-    // [v30c] une animation absente d'un bloc charge est ignoree au lieu de planter le jeu
     if(!pGame->IsAnimationLoaded(szAnimLib))
     {
         pGame->RequestAnimation(szAnimLib);
         ScriptCommand(&apply_animation, m_dwGTAId, szAnimName, szAnimLib, fT, opt1, opt2, opt3, opt4, iTime);
-    }
-    else if (!CwAnimExists(szAnimLib, szAnimName))
-    {
-        Log("ApplyAnimation : %s:%s introuvable, ignoree", szAnimLib, szAnimName);
-        return;
     }
 
     ScriptCommand(&apply_animation, m_dwGTAId, szAnimName, szAnimLib, fT, opt1, opt2, opt3, opt4, iTime);
@@ -2078,6 +2057,37 @@ void CPlayerPed::ClearAllTasks()
     ScriptCommand(&clear_char_tasks, m_dwGTAId);
 }
 
+// [v16] Porter a deux mains (SPECIAL_ACTION_CARRY). En 64 bits ProcessAttachedObjects est desactive :
+// l'animation n'etait jamais lancee. Appele a chaque image pour le joueur local et les joueurs proches.
+void CPlayerPed::Cw_Carry(bool want)
+{
+    if (!m_pPed || !GamePool_Ped_GetAt(m_dwGTAId)) return;
+    if (!want && !m_iCarryState) return;
+
+    const bool onFoot = !IsInVehicle() && !IsEnteringVehicle() && !IsExitingVehicle();
+
+    if (!want)
+    {
+        m_iCarryState = 0;
+        if (onFoot && pGame->IsAnimationLoaded("CARRY"))
+            ApplyAnimation("crry_prtial", "CARRY", 4.00, false, false, false, false, 1);
+        return;
+    }
+
+    m_iCarryState = 1;
+    const uint32_t now = GetTickCount();
+    if (now - m_dwCwCarryTick < 300) return;
+    m_dwCwCarryTick = now;
+    if (!onFoot) return;
+    if (!pGame->IsAnimationLoaded("CARRY"))
+    {
+        pGame->RequestAnimation("CARRY");
+        return;
+    }
+    if (!IsAnimationPlaying("CRRY_PRTIAL"))
+        ApplyAnimation("CRRY_PRTIAL", "CARRY", 4.1, 0, 0, 0, 1, 1);
+}
+
 void CPlayerPed::ProcessSpecialAction(int iAction)
 {
     if (iAction == SPECIAL_ACTION_CARRY && !IsAnimationPlaying("CRRY_PRTIAL"))
@@ -2298,6 +2308,12 @@ void CPlayerPed::AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot)
     CVector vecPos = m_pPed->GetPosition();
     CVector vecRot{ 0.0f, 0.0f, 0.0f };
     attach.pObject = new CObject(pInfo->dwModelId, vecPos, vecRot, 200.0f, 1);
+    if (!attach.pObject->m_pEntity)    // modele impossible a creer : on abandonne sans planter
+    {
+        delete attach.pObject;
+        m_aAttachedObject.erase(iSlot);
+        return;
+    }
     attach.pObject->m_pEntity->m_bUsesCollision = false;
 }
 
@@ -2349,24 +2365,19 @@ void CPlayerPed::ProcessAttach()
     if (m_pPed->IsInVehicle() && m_pPed->pVehicle->IsRCVehicleModelID())
         needRender = false;
 
-    // [v51] OPTI : squelette et tete mis a jour seulement pour les peds dans le monde et proches
+    m_pPed->UpdateRpHAnim();
 
-    // (ou qui portent des objets) ; avant : tous les joueurs du serveur, a chaque image.
-
-    const bool cwAdded = m_pPed->IsAdded();
-
-    const bool cwNear = cwAdded && m_pPed->GetDistanceFromCamera() < 90.0f;
-
-    if (cwNear || (cwAdded && !m_aAttachedObject.empty())) m_pPed->UpdateRpHAnim();
-
-    if (cwNear) ProcessHeadMatrix();
+    if (m_pPed->IsAdded())
+    {
+        ProcessHeadMatrix();
+    }
 
     for (auto& iter : m_aAttachedObject)
     {
         auto& attach = iter.second;
         CObject* pObject = attach.pObject;
 
-        if (!pObject || !pObject->m_pEntity)
+        if (!pObject || !pObject->m_pEntity || GamePool_Object_GetAt(pObject->m_dwGTAId) != pObject->m_pEntity)
         {
             continue;
         }

@@ -93,6 +93,16 @@ bool CLocalPlayer::Process()
 {
 	//UpdateVoice();
 
+	// [v23] apres la recreation du personnage (habits), le nouveau ped repart fige : on vide ses taches et on redonne le controle voulu par le serveur
+	{
+		extern volatile bool g_bLocalControllable;
+		extern volatile int g_iLocalPedKick;
+		if (g_iLocalPedKick > 0 && m_pPlayerPed != nullptr && --g_iLocalPedKick == 0 && !m_pPlayerPed->IsInVehicle())
+		{
+			m_pPlayerPed->ClearAllTasks();
+			if (g_bLocalControllable) m_pPlayerPed->TogglePlayerControllable(true);
+		}
+	}
 	if (m_bIsActive && m_pPlayerPed != nullptr)
 	{
 		// local player is dead
@@ -431,9 +441,7 @@ void CLocalPlayer::ProcessClassSelection()
 { 
 	if (!m_bSpawnDialogShowed)
 	{
-		// [v45] Crestwood : la page de connexion fait apparaitre le joueur -> pas de boutons "<< Spawn >>"
-		// (ils se verraient a travers la scene de connexion transparente)
-		if (pUI) pUI->spawn()->setVisible(false);
+		if (pUI) pUI->spawn()->setVisible(true);
 		RequestClass(m_iSelectedClass);
 		m_bSpawnDialogShowed = true;
 	}

@@ -46,7 +46,8 @@
   border-radius: 13px !important;
   background: radial-gradient(circle at 24% 35%, rgba(72,111,148,.10), transparent 44%), linear-gradient(145deg, rgba(7,12,18,.91), rgba(3,7,12,.82)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.055), inset 0 0 18px rgba(42,108,154,.055), 0 5px 17px rgba(0,0,0,.30) !important;
-  backdrop-filter: blur(8px) !important;
+  /* [v30] pas de backdrop-filter ici : 4 pastilles toujours affichees = flou recalcule a chaque image
+     (cw-perf.css le coupe partout, mais ces 2 regles en !important le reactivaient). */
 }
 
 .hud-info-panel .info-pill.time { grid-column: 1; grid-row: 1; }

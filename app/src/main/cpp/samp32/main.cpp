@@ -256,8 +256,6 @@ static void FlushHudCommands()
 	}
 }
 
-float Crestwood_AdaptiveHudInterval();   // [v65] game/CwAdaptive.cpp (declare avant PushHudState)
-
 // Etat du joueur pour le HUD HTML (vie, gilet, vehicule, position + camera pour la minimap/GPS), 10 fois par seconde.
 static void PushHudState()
 {
@@ -265,7 +263,7 @@ static void PushHudState()
 	static auto lastHudUpdate = std::chrono::steady_clock::now();
 	const auto nowHud = std::chrono::steady_clock::now();
 	const float hudDelta = std::chrono::duration<float>(nowHud - lastHudUpdate).count();
-	if (hudDelta < Crestwood_AdaptiveHudInterval()) return;   // [v65] 0,10 s, 0,15 s si le jeu rame
+	if (hudDelta < 0.10f) return;
 	lastHudUpdate = nowHud;
 
 	CPlayerPed* localPed = pGame->FindPlayerPed();
@@ -390,10 +388,7 @@ void HudPad_SetStick(int x, int y, bool active);    // game/pad.cpp
 // [v15] game/CwSettings.cpp
 void Crestwood_ApplyGameSetting(int key, int value);
 void Crestwood_SetHiddenPlayers(const char* csv);
-void Crestwood_SetPlayerTags(const char* data);   // [v46]
 void Crestwood_ProcessHiddenPlayers();
-void Crestwood_AdaptiveTick();   // [v65] game/CwAdaptive.cpp : mesure le FPS, ajuste distance / effets
-float Crestwood_AdaptiveHudInterval();   // [v65] cadence d'envoi de l'etat au HUD
 
 extern "C" {
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
@@ -435,15 +430,7 @@ extern "C" {
 		Crestwood_SetHiddenPlayers(text);
 		if (text) pEnv->ReleaseStringUTFChars(data, text);
 	}
-	// [v46] identifiants du jour au-dessus des tetes : "1|3:4821,7:1290" (dialogue serveur "@tags" 9518)
-		JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setPlayerTags(JNIEnv *pEnv, jobject thiz, jstring data)
-		{
-			if (!data) { Crestwood_SetPlayerTags(nullptr); return; }
-			const char* text = pEnv->GetStringUTFChars(data, nullptr);
-			Crestwood_SetPlayerTags(text);
-			if (text) pEnv->ReleaseStringUTFChars(data, text);
-		}
-		JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
+	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
 	{
 		g_bHudVoiceTalk.store(talk == JNI_TRUE);
 	}
@@ -560,7 +547,6 @@ void MainLoop()
 	DoInitStuff();
 	Crestwood_ProcessHiddenPlayers();   // [v15] admins invisibles
 	if (bGameInited) SouthModelLoader::PreloadBodies();   // [v13] corps Homme/Femme de l'APK sur leurs emplacements dedies
-	if (bGameInited) Crestwood_AdaptiveTick();   // [v65] qualite adaptative
 
 	// [Crestwood] HUD HTML actif : chat SA-MP natif et barre de touches natives toujours masques
 	// (certaines actions du client les reaffichaient).
@@ -709,7 +695,7 @@ void FLog(const char* fmt, ...)
 
 	// Journal natif du client 32 bits : TOUJOURS dans le dossier propre a l'appli (ecriture sans permission,
 	// et pas melange avec les samp_log.txt d'autres clients SA-MP installes sur le telephone).
-	//   /storage/emulated/0/Android/data/com.crestwoodroleplay/files/crestwood_samp_log.txt
+	//   /storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt
 	// (a cote de crestwood_32_log.txt, le journal Java du chargement). Dernier recours : dossier des donnees.
 	(void)pszStorage;
 	static int tries = 0;
@@ -718,9 +704,9 @@ void FLog(const char* fmt, ...)
 		tries++;
 		static char path[256];
 		static const char* kPaths[] = {
-			"/storage/emulated/0/Android/data/com.crestwoodroleplay/files/crestwood_samp_log.txt",
-			"/sdcard/Android/data/com.crestwoodroleplay/files/crestwood_samp_log.txt",
-			"/data/data/com.crestwoodroleplay/files/crestwood_samp_log.txt",
+			"/storage/emulated/0/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt",
+			"/sdcard/Android/data/com.crestwood.rp/files/crestwood_samp_log.txt",
+			"/data/data/com.crestwood.rp/files/crestwood_samp_log.txt",
 		};
 		for (const char* f : kPaths)
 		{

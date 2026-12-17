@@ -11,7 +11,6 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.GridView;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -67,6 +66,48 @@ public class NativeClothesPanel extends FrameLayout {
             {"tatouages", "Tatouages", 70, 260},
             {"police", "Uniforme", 70, 260},
     };
+
+    // icones originales des categories (grille 24x24) ; 1er nombre : 0 = ligne brisee, 1 = cercle
+    private static final Map<String, float[][]> ICONS = new HashMap<>();
+    static {
+        ICONS.put("haut", new float[][]{{0f, 8f, 4f, 3f, 7f, 5f, 11f, 7f, 10f, 7f, 20f, 17f, 20f, 17f, 10f, 19f, 11f, 21f, 7f, 16f, 4f, 14f, 6f, 10f, 6f, 8f, 4f}});
+        ICONS.put("bas", new float[][]{{0f, 7f, 4f, 17f, 4f, 19f, 20f, 14f, 20f, 12f, 10f, 10f, 20f, 5f, 20f, 7f, 4f}});
+        ICONS.put("chaussures", new float[][]{{0f, 3f, 9f, 8f, 9f, 11f, 13f, 18f, 14f, 21f, 16f, 21f, 18f, 3f, 18f, 3f, 9f}, {0f, 3f, 16f, 21f, 16f}});
+        ICONS.put("sacs", new float[][]{{0f, 6f, 9f, 18f, 9f, 19f, 20f, 5f, 20f, 6f, 9f}, {0f, 9f, 9f, 9f, 6f, 10f, 4f, 14f, 4f, 15f, 6f, 15f, 9f}, {0f, 8f, 14f, 16f, 14f}});
+        ICONS.put("tete", new float[][]{{0f, 4f, 15f, 5f, 10f, 8f, 7f, 12f, 6f, 16f, 7f, 18f, 10f, 19f, 15f, 4f, 15f}, {0f, 19f, 15f, 22f, 17f, 13f, 17f, 4f, 15f}});
+        ICONS.put("bijoux", new float[][]{{1f, 12f, 15f, 5.5f}, {0f, 9f, 6f, 15f, 6f, 12f, 9.5f, 9f, 6f}});
+        ICONS.put("cheveux", new float[][]{{0f, 5f, 20f, 4f, 12f, 6f, 7f, 10f, 4f, 15f, 4f, 19f, 8f, 20f, 13f, 19f, 20f}, {0f, 8f, 18f, 8f, 11f, 12f, 10f, 16f, 8f, 16f, 18f}});
+        ICONS.put("visage", new float[][]{{1f, 12f, 12f, 8.5f}, {1f, 9f, 10f, 0.7f}, {1f, 15f, 10f, 0.7f}, {0f, 8.5f, 15f, 10.5f, 16.5f, 13.5f, 16.5f, 15.5f, 15f}});
+        ICONS.put("tatouages", new float[][]{{0f, 12f, 3f, 14.5f, 9f, 21f, 9.5f, 16f, 14f, 17.5f, 20.5f, 12f, 17f, 6.5f, 20.5f, 8f, 14f, 3f, 9.5f, 9.5f, 9f, 12f, 3f}});
+        ICONS.put("police", new float[][]{{0f, 12f, 3f, 20f, 6f, 19f, 14f, 16f, 18f, 12f, 21f, 8f, 18f, 5f, 14f, 4f, 6f, 12f, 3f}, {1f, 12f, 11f, 3f}});
+    }
+
+    private static final class TabIcon extends View {
+        private final float[][] ops;
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        TabIcon(Context c, float[][] ops, int color) {
+            super(c);
+            this.ops = ops;
+            paint.setColor(color);
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+            paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+        }
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            if (ops == null) return;
+            float side = Math.min(getWidth(), getHeight()) * 0.66f, k = side / 24f;
+            canvas.translate((getWidth() - side) / 2f, (getHeight() - side) / 2f);
+            canvas.scale(k, k);
+            paint.setStrokeWidth(1.7f);
+            for (float[] o : ops) {
+                if (o[0] == 1f) { canvas.drawCircle(o[1], o[2], o[3], paint); continue; }
+                android.graphics.Path path = new android.graphics.Path();
+                path.moveTo(o[1], o[2]);
+                for (int i = 3; i + 1 < o.length; i += 2) path.lineTo(o[i], o[i + 1]);
+                canvas.drawPath(path, paint);
+            }
+        }
+    }
 
     // corps : valeur envoyee au moteur (SkinBodies.h) + libelle
     // [v22f] seulement les 2 corps "Crestwood" (pack South / AVZ : 4 = homme skin 7, 3 = femme skin 12).
@@ -129,11 +170,15 @@ public class NativeClothesPanel extends FrameLayout {
     private boolean bodyMigrated;   // [v21] ancien corps (Homme II, Femme II...) -> Homme / Femme, une fois par ouverture
     private int zoom = 280;
 
+    // valeurs portees a l'ouverture (bouton "Revenir a ma tenue")
+    private final Map<String, Integer> initial = new HashMap<>();
+    private String gridKey = "";
+
     // ---- vues ----
-    private LinearLayout rail, panel, fieldsBox, bodyRow, selection;
+    private LinearLayout panel, left, tabRow, fieldsBox, bodyRow, selection;
     private ScrollView fieldsScroll;
     private GridView grid;
-    private TextView title, statusText, pieceName, pieceNumber, pieceCount, modeCollection, modeSettings, creationBanner, closeX, cancelBtn, saveBtn;
+    private TextView tabName, leftTitle, statusText, groupName, pieceName, pieceNumber, restoreBtn, modeCollection, modeSettings, creationBanner, cancelBtn, saveBtn;
     private final ItemAdapter adapter = new ItemAdapter();
     private final List<Object[]> gridItems = new ArrayList<>();   // {Group, index}
 
@@ -157,14 +202,17 @@ public class NativeClothesPanel extends FrameLayout {
         original = false;
         focusedKey = "";
         pending.clear();
+        initial.clear();
+        gridKey = "";
         creationBanner.setVisibility(creation ? VISIBLE : GONE);
-        closeX.setVisibility(creation ? GONE : VISIBLE);
         cancelBtn.setVisibility(creation ? GONE : VISIBLE);
         setVisibility(VISIBLE);
         setAlpha(0f);
         animate().alpha(1f).setDuration(180).start();
-        panel.setTranslationX(CwUi.dp(getContext(), 40));
+        panel.setTranslationX(dp(40));
         panel.animate().translationX(0).setDuration(220).start();
+        left.setTranslationX(-dp(40));
+        left.animate().translationX(0).setDuration(220).start();
         setState(json);
         focusCamera();
     }
@@ -186,7 +234,7 @@ public class NativeClothesPanel extends FrameLayout {
             JSONArray arr = o.optJSONArray("fields");
             if (arr == null) return;
             int nextModel = o.optInt("model", -1);
-            if (nextModel != model) pending.clear();
+            if (nextModel != model) { pending.clear(); initial.clear(); }
             model = nextModel;
             gender = o.optInt("gender", 0);
             canSwitchGender = o.optBoolean("canSwitchGender", false);
@@ -215,6 +263,7 @@ public class NativeClothesPanel extends FrameLayout {
                 if (p != null) {
                     if (p == x.val) pending.remove(x.key); else x.val = p;
                 }
+                if (!initial.containsKey(x.key)) initial.put(x.key, x.val);
                 fields.add(x);
             }
         } catch (Exception e) {
@@ -231,144 +280,25 @@ public class NativeClothesPanel extends FrameLayout {
 
     private void build() {
         Context c = getContext();
+        int screen = c.getResources().getDisplayMetrics().widthPixels;
 
-        // ---- rail des categories (gauche) ----
-        ScrollView railScroll = new ScrollView(c);
-        railScroll.setVerticalScrollBarEnabled(false);
-        railScroll.setOverScrollMode(OVER_SCROLL_NEVER);
-        rail = new LinearLayout(c);
-        rail.setOrientation(LinearLayout.VERTICAL);
-        railScroll.addView(rail, new ViewGroup.LayoutParams(-1, -2));
-        LayoutParams rlp = new LayoutParams(dp(88), -1, Gravity.START);
-        rlp.setMargins(dp(14), dp(82), 0, dp(14));
-        addView(railScroll, rlp);
+        // ---- panneau gauche : grille numerotee ----
+        left = new LinearLayout(c);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
+        left.setPadding(dp(10), dp(10), dp(10), dp(10));
+        left.setClickable(true);
+        LayoutParams llp = new LayoutParams(Math.min(dp(250), Math.round(screen * 0.31f)), -1, Gravity.START);
+        llp.setMargins(dp(10), dp(10), 0, dp(10));
+        addView(left, llp);
 
-        // ---- marque en haut a gauche ----
-        LinearLayout brand = new LinearLayout(c);
-        brand.setOrientation(LinearLayout.VERTICAL);
-        // [v21] l'image du logo (plus le texte coupe)
-        ImageView logo = new ImageView(c);
-        logo.setScaleType(ImageView.ScaleType.FIT_START);
-        logo.setAdjustViewBounds(true);
-        try (InputStream in = c.getAssets().open("login/assets/images/cw-logo.png")) {
-            android.graphics.BitmapFactory.Options bo = new android.graphics.BitmapFactory.Options();
-            bo.inSampleSize = 2;
-            logo.setImageBitmap(android.graphics.BitmapFactory.decodeStream(in, null, bo));
-        } catch (Exception e) { Log.w(TAG, "logo : " + e.getMessage()); }
-        TextView sub = CwUi.eyebrow(c, "Studio de style");
-        sub.setTextColor(CwUi.ACCENT);
-        brand.addView(logo, new LinearLayout.LayoutParams(dp(126), dp(42)));
-        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
-        sl.topMargin = dp(4);
-        brand.addView(sub, sl);
-        LayoutParams blp = new LayoutParams(-2, -2, Gravity.START | Gravity.TOP);
-        blp.setMargins(dp(16), dp(16), 0, 0);
-        addView(brand, blp);
+        leftTitle = CwUi.text(c, "VÊTEMENTS", 12f, CwUi.TEXT, CwUi.bold(c));
+        leftTitle.setSingleLine(true);
+        leftTitle.setEllipsize(TextUtils.TruncateAt.END);
+        left.addView(leftTitle);
 
-        // ---- camera (bas gauche) ----
-        addView(buildCamera(c), cameraParams());
-
-        // ---- panneau principal (droite) ----
-        panel = new LinearLayout(c);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
-        panel.setPadding(dp(16), dp(14), dp(16), dp(14));
-        panel.setClickable(true);   // capte le tactile de toute sa surface
-        int w = Math.min(dp(440), Math.round(c.getResources().getDisplayMetrics().widthPixels * 0.44f));
-        LayoutParams plp = new LayoutParams(w, -1, Gravity.END);
-        plp.setMargins(0, dp(12), dp(12), dp(12));
-        addView(panel, plp);
-
-        // en-tete
-        LinearLayout head = new LinearLayout(c);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout headText = new LinearLayout(c);
-        headText.setOrientation(LinearLayout.VERTICAL);
-        headText.addView(CwUi.eyebrow(c, "Ton style, tes règles"));
-        title = CwUi.text(c, "Hauts", 22f, CwUi.TEXT, CwUi.black(c));
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
-        tl.topMargin = dp(5);
-        headText.addView(title, tl);
-        head.addView(headText, new LinearLayout.LayoutParams(0, -2, 1f));
-        closeX = CwUi.ghostButton(c, "✕");
-        closeX.setTextSize(15f);
-        closeX.setOnClickListener(v -> cancel());
-        head.addView(closeX, new LinearLayout.LayoutParams(dp(38), dp(38)));
-        panel.addView(head);
-
-        creationBanner = CwUi.text(c, (CREATION_FACE_ONLY ? "CRÉATION DU PERSONNAGE — choisis ton visage et tes cheveux. Les vêtements s’achètent en magasin." : "CRÉATION DU PERSONNAGE — choisis ta tenue de départ, puis enregistre."), 10.5f, 0xFFFFFFFF, CwUi.bold(c));
-        creationBanner.setBackground(CwUi.box(c, CwUi.ACCENT, 0));
-        creationBanner.setPadding(dp(10), dp(7), dp(10), dp(7));
-        creationBanner.setVisibility(GONE);
-        panel.addView(creationBanner, marginTop(-1, -2, 10));
-
-        // corps
-        HorizontalScrollView bodyScroll = new HorizontalScrollView(c);
-        bodyScroll.setHorizontalScrollBarEnabled(false);
-        bodyScroll.setOverScrollMode(OVER_SCROLL_NEVER);
-        bodyRow = new LinearLayout(c);
-        bodyRow.setOrientation(LinearLayout.HORIZONTAL);
-        bodyScroll.addView(bodyRow);
-        panel.addView(bodyScroll, marginTop(-1, -2, 12));
-
-        // mode Collection / Reglages
-        LinearLayout modes = new LinearLayout(c);
-        modes.setOrientation(LinearLayout.HORIZONTAL);
-        modeCollection = CwUi.chip(c, "COLLECTION", true);
-        modeSettings = CwUi.chip(c, "RÉGLAGES", false);
-        modeCollection.setOnClickListener(v -> { original = false; render(); });
-        modeSettings.setOnClickListener(v -> { original = true; render(); });
-        modes.addView(modeCollection, new LinearLayout.LayoutParams(0, dp(34), 1f));
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(0, dp(34), 1f);
-        ml.leftMargin = dp(6);
-        modes.addView(modeSettings, ml);
-        panel.addView(modes, marginTop(-1, -2, 10));
-
-        statusText = CwUi.text(c, "Chargement de ta garde-robe…", 12f, CwUi.MUTED, CwUi.medium(c));
-        statusText.setPadding(0, dp(14), 0, dp(4));
-        panel.addView(statusText);
-
-        // piece selectionnee
-        selection = new LinearLayout(c);
-        selection.setOrientation(LinearLayout.HORIZONTAL);
-        selection.setGravity(Gravity.CENTER_VERTICAL);
-        selection.setBackground(CwUi.box(c, 0x14FFFFFF, CwUi.LINE));
-        selection.setPadding(dp(10), dp(8), dp(8), dp(8));
-        LinearLayout selText = new LinearLayout(c);
-        selText.setOrientation(LinearLayout.VERTICAL);
-        pieceNumber = CwUi.eyebrow(c, "Pièce · original");
-        pieceNumber.setTextColor(CwUi.ACCENT);
-        pieceName = CwUi.text(c, "Tenue actuelle", 14f, CwUi.TEXT, CwUi.bold(c));
-        pieceName.setSingleLine(true);
-        pieceName.setEllipsize(TextUtils.TruncateAt.END);
-        pieceCount = CwUi.text(c, "", 10f, CwUi.MUTED, CwUi.regular(c));
-        selText.addView(pieceNumber);
-        selText.addView(pieceName, marginTop(-1, -2, 4));
-        selText.addView(pieceCount, marginTop(-1, -2, 3));
-        selection.addView(selText, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView prev = CwUi.ghostButton(c, "‹");
-        TextView next = CwUi.ghostButton(c, "›");
-        TextView clear = CwUi.ghostButton(c, "RETIRER");
-        prev.setTextSize(20f);
-        next.setTextSize(20f);
-        clear.setTextSize(9.5f);
-        prev.setOnClickListener(v -> step(-1));
-        next.setOnClickListener(v -> step(1));
-        clear.setOnClickListener(v -> { Group g = currentGroup(); if (g != null) setOption(g.key, 0); });
-        selection.addView(clear, new LinearLayout.LayoutParams(dp(64), dp(36)));
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(38), dp(36));
-        bl.leftMargin = dp(6);
-        selection.addView(prev, bl);
-        LinearLayout.LayoutParams bl2 = new LinearLayout.LayoutParams(dp(38), dp(36));
-        bl2.leftMargin = dp(4);
-        selection.addView(next, bl2);
-        panel.addView(selection, marginTop(-1, -2, 10));
-
-        // grille de la collection
         grid = new GridView(c);
-        grid.setColumnWidth(dp(86));
-        grid.setNumColumns(GridView.AUTO_FIT);
+        grid.setNumColumns(3);
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         grid.setHorizontalSpacing(dp(6));
         grid.setVerticalSpacing(dp(6));
@@ -377,17 +307,15 @@ public class NativeClothesPanel extends FrameLayout {
         grid.setOverScrollMode(OVER_SCROLL_NEVER);
         grid.setAdapter(adapter);
         grid.setOnItemClickListener((p, v, pos, id) -> {
-            if (pos < 0 || pos >= gridItems.size()) return;
-            Group g = (Group) gridItems.get(pos)[0];
-            int idx = (Integer) gridItems.get(pos)[1];
+            Group g = currentGroup();
+            if (g == null || pos < 0 || pos >= g.items.size()) return;
             focusedKey = g.key;
-            setOption(g.key, idx + 1);
+            setOption(g.key, pos + 1);
         });
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, 0, 1f);
-        gl.topMargin = dp(10);
-        panel.addView(grid, gl);
+        gl.topMargin = dp(8);
+        left.addView(grid, gl);
 
-        // reglages fins
         fieldsScroll = new ScrollView(c);
         fieldsScroll.setVerticalScrollBarEnabled(false);
         fieldsScroll.setOverScrollMode(OVER_SCROLL_NEVER);
@@ -395,38 +323,134 @@ public class NativeClothesPanel extends FrameLayout {
         fieldsBox.setOrientation(LinearLayout.VERTICAL);
         fieldsScroll.addView(fieldsBox, new ViewGroup.LayoutParams(-1, -2));
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, 0, 1f);
-        fl.topMargin = dp(10);
-        panel.addView(fieldsScroll, fl);
+        fl.topMargin = dp(8);
+        left.addView(fieldsScroll, fl);
 
-        // pied
-        TextView hint = CwUi.text(c, "Les changements s'affichent en direct sur ton personnage.", 10f, CwUi.MUTED, CwUi.regular(c));
-        panel.addView(hint, marginTop(-1, -2, 10));
+        // ---- panneau droit ----
+        panel = new LinearLayout(c);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
+        panel.setPadding(dp(12), dp(10), dp(12), dp(10));
+        panel.setClickable(true);   // capte le tactile de toute sa surface
+        LayoutParams plp = new LayoutParams(Math.min(dp(270), Math.round(screen * 0.34f)), -1, Gravity.END);
+        plp.setMargins(0, dp(10), dp(10), dp(10));
+        addView(panel, plp);
+
+        ScrollView bodyScrollV = new ScrollView(c);
+        bodyScrollV.setVerticalScrollBarEnabled(false);
+        bodyScrollV.setOverScrollMode(OVER_SCROLL_NEVER);
+        LinearLayout content = new LinearLayout(c);
+        content.setOrientation(LinearLayout.VERTICAL);
+        bodyScrollV.addView(content, new ViewGroup.LayoutParams(-1, -2));
+        panel.addView(bodyScrollV, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        content.addView(CwUi.text(c, "MAGASIN DE VÊTEMENTS", 13f, CwUi.TEXT, CwUi.black(c)));
+        content.addView(CwUi.text(c, "Habille ton personnage Crestwood.", 9.5f, CwUi.MUTED, CwUi.regular(c)), marginTop(-1, -2, 2));
+
+        creationBanner = CwUi.text(c, "Choisis ta tenue de départ puis confirme.", 10f, 0xFFFFFFFF, CwUi.bold(c));
+        creationBanner.setBackground(CwUi.box(c, CwUi.ACCENT, 0));
+        creationBanner.setPadding(dp(8), dp(5), dp(8), dp(5));
+        creationBanner.setVisibility(GONE);
+        content.addView(creationBanner, marginTop(-1, -2, 6));
+
+        // categories
+        tabRow = new LinearLayout(c);
+        tabRow.setOrientation(LinearLayout.VERTICAL);
+        content.addView(tabRow, marginTop(-1, -2, 8));
+        tabName = CwUi.text(c, "", 11f, CwUi.ACCENT, CwUi.bold(c));
+        content.addView(tabName, marginTop(-1, -2, 2));
+
+        // homme / femme
+        bodyRow = new LinearLayout(c);
+        bodyRow.setOrientation(LinearLayout.HORIZONTAL);
+        content.addView(bodyRow, marginTop(-1, -2, 8));
+
+        // collection / reglages (couleurs, visage...)
+        LinearLayout modes = new LinearLayout(c);
+        modes.setOrientation(LinearLayout.HORIZONTAL);
+        modeCollection = CwUi.chip(c, "ARTICLES", true);
+        modeSettings = CwUi.chip(c, "RÉGLAGES", false);
+        modeCollection.setOnClickListener(v -> { original = false; render(); });
+        modeSettings.setOnClickListener(v -> { original = true; render(); });
+        modes.addView(modeCollection, new LinearLayout.LayoutParams(0, dp(30), 1f));
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(0, dp(30), 1f);
+        ml.leftMargin = dp(6);
+        modes.addView(modeSettings, ml);
+        content.addView(modes, marginTop(-1, -2, 6));
+
+        statusText = CwUi.text(c, "Chargement…", 11f, CwUi.MUTED, CwUi.medium(c));
+        content.addView(statusText, marginTop(-1, -2, 8));
+
+        // sous-categorie + article
+        selection = new LinearLayout(c);
+        selection.setOrientation(LinearLayout.VERTICAL);
+        selection.addView(CwUi.eyebrow(c, "Sous-catégorie"));
+        groupName = CwUi.text(c, "", 11.5f, CwUi.TEXT, CwUi.bold(c));
+        selection.addView(selector(c, groupName, v -> stepGroup(-1), v -> stepGroup(1)), marginTop(-1, -2, 4));
+        selection.addView(CwUi.eyebrow(c, "Article"), marginTop(-2, -2, 8));
+        pieceNumber = CwUi.text(c, "", 11.5f, CwUi.TEXT, CwUi.bold(c));
+        selection.addView(selector(c, pieceNumber, v -> step(-1), v -> step(1)), marginTop(-1, -2, 4));
+        pieceName = CwUi.text(c, "", 9.5f, CwUi.MUTED, CwUi.regular(c));
+        pieceName.setSingleLine(true);
+        pieceName.setEllipsize(TextUtils.TruncateAt.END);
+        selection.addView(pieceName, marginTop(-1, -2, 4));
+        content.addView(selection, marginTop(-1, -2, 8));
+
+        restoreBtn = CwUi.ghostButton(c, "REVENIR À MA TENUE");
+        restoreBtn.setTextSize(10f);
+        restoreBtn.setOnClickListener(v -> restore());
+        content.addView(restoreBtn, marginTop(-1, dp(34), 8));
+
+        // pied fixe : confirmer / quitter + rotation
         LinearLayout foot = new LinearLayout(c);
         foot.setOrientation(LinearLayout.HORIZONTAL);
-        cancelBtn = CwUi.ghostButton(c, "ANNULER");
-        cancelBtn.setOnClickListener(v -> cancel());
-        saveBtn = CwUi.primaryButton(c, "ENREGISTRER LA TENUE");
+        saveBtn = CwUi.primaryButton(c, "✓ CONFIRMER");
+        saveBtn.setTextSize(10.5f);
         saveBtn.setOnClickListener(v -> save());
-        foot.addView(cancelBtn, new LinearLayout.LayoutParams(0, dp(44), 1f));
-        LinearLayout.LayoutParams sv = new LinearLayout.LayoutParams(0, dp(44), 1.8f);
-        sv.leftMargin = dp(8);
-        foot.addView(saveBtn, sv);
-        panel.addView(foot, marginTop(-1, -2, 10));
+        cancelBtn = CwUi.ghostButton(c, "✕ QUITTER");
+        cancelBtn.setTextSize(10.5f);
+        cancelBtn.setOnClickListener(v -> cancel());
+        foot.addView(saveBtn, new LinearLayout.LayoutParams(0, dp(40), 1.35f));
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, dp(40), 1f);
+        cl.leftMargin = dp(6);
+        foot.addView(cancelBtn, cl);
+        panel.addView(foot, marginTop(-1, -2, 8));
+        panel.addView(buildCamera(c), marginTop(-1, -2, 6));
     }
 
-    private LayoutParams cameraParams() {
-        LayoutParams lp = new LayoutParams(dp(250), -2, Gravity.START | Gravity.BOTTOM);
-        lp.setMargins(dp(114), 0, 0, dp(16));
-        return lp;
+    private View selector(Context c, TextView value, OnClickListener prevClick, OnClickListener nextClick) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(CwUi.box(c, 0x14FFFFFF, CwUi.LINE));
+        TextView prev = CwUi.ghostButton(c, "‹");
+        TextView next = CwUi.ghostButton(c, "›");
+        prev.setTextSize(18f);
+        next.setTextSize(18f);
+        prev.setOnClickListener(prevClick);
+        next.setOnClickListener(nextClick);
+        value.setGravity(Gravity.CENTER);
+        value.setSingleLine(true);
+        value.setEllipsize(TextUtils.TruncateAt.END);
+        row.addView(prev, new LinearLayout.LayoutParams(dp(36), dp(34)));
+        row.addView(value, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.addView(next, new LinearLayout.LayoutParams(dp(36), dp(34)));
+        return row;
     }
 
     private View buildCamera(Context c) {
         LinearLayout cam = new LinearLayout(c);
         cam.setOrientation(LinearLayout.VERTICAL);
-        cam.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
-        cam.setPadding(dp(12), dp(10), dp(12), dp(10));
-        cam.setClickable(true);
-        cam.addView(CwUi.eyebrow(c, "Aperçu 360°"));
+        cam.addView(CwUi.eyebrow(c, "Rotation du personnage"));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView out = CwUi.ghostButton(c, "−");
+        TextView in = CwUi.ghostButton(c, "+");
+        out.setTextSize(16f);
+        in.setTextSize(16f);
+        out.setOnClickListener(v -> { zoom = Math.min(450, zoom + 25); camera("zoom", zoom); });
+        in.setOnClickListener(v -> { zoom = Math.max(100, zoom - 25); camera("zoom", zoom); });
         SeekBar rot = new SeekBar(c);
         rot.setMax(360);
         rot.setProgressTintList(android.content.res.ColorStateList.valueOf(CwUi.ACCENT));
@@ -437,25 +461,9 @@ public class NativeClothesPanel extends FrameLayout {
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });
-        cam.addView(rot, marginTop(-1, dp(30), 4));
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        TextView out = CwUi.ghostButton(c, "−");
-        TextView in = CwUi.ghostButton(c, "+");
-        TextView reset = CwUi.ghostButton(c, "RECENTRER");
-        out.setTextSize(17f);
-        in.setTextSize(17f);
-        reset.setTextSize(9.5f);
-        out.setOnClickListener(v -> { zoom = Math.min(450, zoom + 25); camera("zoom", zoom); });
-        in.setOnClickListener(v -> { zoom = Math.max(100, zoom - 25); camera("zoom", zoom); });
-        reset.setOnClickListener(v -> { rot.setProgress(0); camera("rotate", 0); focusCamera(); });
-        row.addView(out, new LinearLayout.LayoutParams(dp(40), dp(32)));
-        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(dp(40), dp(32));
-        il.leftMargin = dp(6);
-        row.addView(in, il);
-        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(0, dp(32), 1f);
-        rl.leftMargin = dp(6);
-        row.addView(reset, rl);
+        row.addView(out, new LinearLayout.LayoutParams(dp(32), dp(30)));
+        row.addView(rot, new LinearLayout.LayoutParams(0, dp(30), 1f));
+        row.addView(in, new LinearLayout.LayoutParams(dp(32), dp(30)));
         cam.addView(row, marginTop(-1, -2, 4));
         return cam;
     }
@@ -469,16 +477,7 @@ public class NativeClothesPanel extends FrameLayout {
     // =====================================================================
     // Logique (identique a l'ancien clothes.js)
     // =====================================================================
-    // [v30] creation du personnage : on part en sous-vetements, seulement le corps (visage, cheveux).
-    //       Les vetements s'achetent ensuite dans un magasin de vetements.
-    // [PORT Crestwood-claude-23] false = creation avec tous les onglets (tenue complete) ; a garder aligne avec CLOTH_CREATE_FULL du gamemode
-    private static final boolean CREATION_FACE_ONLY = false;
-    private static boolean creationTab(String tab) {
-        return !CREATION_FACE_ONLY || "visage".equals(tab) || "cheveux".equals(tab);
-    }
-
     private boolean hasTab(String tab) {
-        if (creation && !creationTab(tab)) return false;
         for (Field f : fields) if (tab.equals(f.tab)) return true;
         return false;
     }
@@ -536,6 +535,28 @@ public class NativeClothesPanel extends FrameLayout {
         setOption(g.key, v);
     }
 
+    private void stepGroup(int dir) {
+        List<Group> gs = groups();
+        Group g = currentGroup();
+        if (g == null || gs.size() < 2) return;
+        int i = (gs.indexOf(g) + dir + gs.size()) % gs.size();
+        focusedKey = gs.get(i).key;
+        render();
+    }
+
+    /** Remet la piece (ou les reglages de l'onglet) portee a l'ouverture du magasin. */
+    private void restore() {
+        List<String> keys = new ArrayList<>();
+        Group g = currentGroup();
+        if (!original && g != null) keys.add(g.key);
+        else for (Field f : fields) if (active.equals(f.tab)) keys.add(f.key);
+        for (String k : keys) {
+            Field f = field(k);
+            Integer v = initial.get(k);
+            if (f != null && v != null && v != f.val) setOption(k, v);
+        }
+    }
+
     private void camera(String action, int value) {
         if (!finished && cb != null) cb.onCamera(action, value);
     }
@@ -579,30 +600,35 @@ public class NativeClothesPanel extends FrameLayout {
 
     private void render() {
         Context c = getContext();
-        if (!fields.isEmpty() && !hasTab(active)) {
-            active = fields.get(0).tab;
-            for (Field f : fields) if (hasTab(f.tab)) { active = f.tab; break; }   // [v30]
-        }
+        if (!fields.isEmpty() && !hasTab(active)) active = fields.get(0).tab;
 
-        // rail
-        rail.removeAllViews();
+        // categories : icones sur des rangees de 5
+        tabRow.removeAllViews();
+        LinearLayout line = null;
+        int count = 0;
         for (Object[] t : TABS) {
             final String tab = (String) t[0];
             if (!hasTab(tab)) continue;
+            if (count % 5 == 0) {
+                line = new LinearLayout(c);
+                line.setOrientation(LinearLayout.HORIZONTAL);
+                line.setWeightSum(5f);
+                tabRow.addView(line, marginTop(-1, -2, count == 0 ? 0 : 5));
+            }
             boolean on = tab.equals(active);
-            TextView b = CwUi.text(c, ((String) t[1]).toUpperCase(), 10f, on ? 0xFF0B0B0D : CwUi.TEXT, CwUi.bold(c));
-            b.setGravity(Gravity.CENTER);
-            b.setLetterSpacing(0.08f);
-            b.setBackground(on ? CwUi.button(c, CwUi.TEXT, 0xFFD6D8DC, 0) : CwUi.button(c, CwUi.BG_PANEL, 0xE6202227, CwUi.LINE));
+            FrameLayout b = new FrameLayout(c);
+            b.setBackground(on ? CwUi.button(c, CwUi.ACCENT, 0xFF2F6BD6, 0) : CwUi.button(c, CwUi.BG_CARD, CwUi.BG_CARD_ON, CwUi.LINE));
+            b.addView(new TabIcon(c, ICONS.get(tab), on ? 0xFFFFFFFF : CwUi.TEXT), new LayoutParams(-1, -1));
+            b.setContentDescription((String) t[1]);
             b.setClickable(true);
             b.setOnClickListener(v -> { active = tab; focusedKey = ""; render(); focusCamera(); });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(46));
-            lp.bottomMargin = dp(6);
-            rail.addView(b, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(36), 1f);
+            if (count % 5 != 0) lp.leftMargin = dp(5);
+            line.addView(b, lp);
+            count++;
         }
-
-        Object[] info = tabInfo(active);
-        title.setText(info != null ? (String) info[1] : "Ta tenue");
+        Object[] current = tabInfo(active);
+        tabName.setText(current != null ? (String) current[1] : "");
 
         // corps
         bodyRow.removeAllViews();
@@ -621,7 +647,7 @@ public class NativeClothesPanel extends FrameLayout {
                 render();
                 ui.postDelayed(this::render, 1650);
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(32));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(30), 1f);
             if (i > 0) lp.leftMargin = dp(6);
             bodyRow.addView(chip, lp);
         }
@@ -629,30 +655,41 @@ public class NativeClothesPanel extends FrameLayout {
         // modes
         List<Group> gs = groups();
         boolean catalogue = !original && !gs.isEmpty();
-        styleChip(modeCollection, !original);
-        styleChip(modeSettings, original);
+        styleChip(modeCollection, catalogue);
+        styleChip(modeSettings, !catalogue);
 
         boolean empty = fields.isEmpty();
         statusText.setVisibility(empty || !supported ? VISIBLE : GONE);
-        statusText.setText(empty ? "Chargement de ta garde-robe…" : "Ce personnage n'est pas personnalisable. Choisis un autre corps ci-dessus.");
+        statusText.setText(empty ? "Chargement…" : "Personnage non personnalisable. Choisis Homme ou Femme.");
         saveBtn.setEnabled(supported && !empty);
+        cancelBtn.setVisibility(creation ? GONE : VISIBLE);
 
         selection.setVisibility(catalogue ? VISIBLE : GONE);
         grid.setVisibility(catalogue ? VISIBLE : GONE);
         fieldsScroll.setVisibility(catalogue ? GONE : VISIBLE);
 
+        Object[] info = tabInfo(active);
+        String tabTitle = info != null ? (String) info[1] : "Ta tenue";
+
         if (catalogue) {
             Group chosen = currentGroup();
-            Field cf = chosen != null ? field(chosen.key) : null;
+            Field cf = field(chosen.key);
+            int n = chosen.items.size();
             int sel = cf != null ? cf.val : 0;
-            Item piece = (chosen != null && sel >= 1 && sel <= chosen.items.size()) ? chosen.items.get(sel - 1) : null;
-            pieceName.setText(piece != null ? pretty(piece.name) : "Tenue actuelle");
-            pieceNumber.setText(piece != null ? String.format(java.util.Locale.FRANCE, "PIÈCE · N° %03d", sel) : "PIÈCE · ORIGINAL");
-            pieceCount.setText(chosen != null ? chosen.items.size() + " pièces · " + labelOfKey(chosen.key) : "");
+            Item piece = (sel >= 1 && sel <= n) ? chosen.items.get(sel - 1) : null;
+            leftTitle.setText(labelOfKey(chosen.key).toUpperCase(java.util.Locale.FRANCE) + " (" + n + ")");
+            groupName.setText(labelOfKey(chosen.key));
+            pieceNumber.setText((piece != null ? sel : 0) + " / " + n);
+            pieceName.setText(piece != null ? pretty(piece.name) : "Aucun article");
+            boolean changed = !gridKey.equals(chosen.model + ":" + chosen.key);
+            gridKey = chosen.model + ":" + chosen.key;
             gridItems.clear();
-            for (Group g : gs) for (int i = 0; i < g.items.size(); i++) gridItems.add(new Object[]{g, i});
+            for (int i = 0; i < n; i++) gridItems.add(new Object[]{chosen, i});
             adapter.notifyDataSetChanged();
+            if (changed) grid.setSelection(Math.max(0, sel - 1));
         } else {
+            gridKey = "";
+            leftTitle.setText(tabTitle.toUpperCase(java.util.Locale.FRANCE));
             renderFields(c);
         }
     }
@@ -672,29 +709,16 @@ public class NativeClothesPanel extends FrameLayout {
         fieldsBox.removeAllViews();
         for (final Field f : fields) {
             if (!active.equals(f.tab) || f.key.startsWith("south")) continue;
-            LinearLayout row = new LinearLayout(c);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(CwUi.box(c, 0x10FFFFFF, CwUi.LINE));
-            row.setPadding(dp(12), dp(6), dp(6), dp(6));
-            TextView label = CwUi.text(c, labelOf(f), 12f, CwUi.TEXT, CwUi.medium(c));
-            row.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
-            TextView minus = CwUi.ghostButton(c, "−");
-            TextView plus = CwUi.ghostButton(c, "+");
-            minus.setTextSize(16f);
-            plus.setTextSize(16f);
-            minus.setEnabled(f.val > f.min);
-            plus.setEnabled(f.val < f.max);
-            TextView value = CwUi.text(c, f.val + " / " + f.max, 11.5f, CwUi.ACCENT, CwUi.bold(c));
-            value.setGravity(Gravity.CENTER);
-            minus.setOnClickListener(v -> setOption(f.key, f.val - 1));
-            plus.setOnClickListener(v -> setOption(f.key, f.val + 1));
-            row.addView(minus, new LinearLayout.LayoutParams(dp(36), dp(34)));
-            row.addView(value, new LinearLayout.LayoutParams(dp(62), -2));
-            row.addView(plus, new LinearLayout.LayoutParams(dp(36), dp(34)));
+            LinearLayout box = new LinearLayout(c);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setBackground(CwUi.box(c, 0x10FFFFFF, CwUi.LINE));
+            box.setPadding(dp(8), dp(6), dp(8), dp(6));
+            box.addView(CwUi.text(c, labelOf(f), 10.5f, CwUi.TEXT, CwUi.medium(c)));
+            TextView value = CwUi.text(c, f.val + " / " + f.max, 11f, CwUi.ACCENT, CwUi.bold(c));
+            box.addView(selector(c, value, v -> setOption(f.key, f.val - 1), v -> setOption(f.key, f.val + 1)), marginTop(-1, -2, 4));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = dp(6);
-            fieldsBox.addView(row, lp);
+            fieldsBox.addView(box, lp);
         }
         if (fieldsBox.getChildCount() == 0) {
             TextView t = CwUi.text(c, "Aucun réglage pour cette catégorie.", 12f, CwUi.MUTED, CwUi.regular(c));
@@ -714,38 +738,38 @@ public class NativeClothesPanel extends FrameLayout {
         @Override
         public View getView(int pos, View convert, ViewGroup parent) {
             Context c = parent.getContext();
-            LinearLayout cell;
+            FrameLayout cell;
             ImageView img;
             TextView num;
-            if (convert instanceof LinearLayout) {
-                cell = (LinearLayout) convert;
+            if (convert instanceof FrameLayout) {
+                cell = (FrameLayout) convert;
                 img = (ImageView) cell.getChildAt(0);
                 num = (TextView) cell.getChildAt(1);
             } else {
-                cell = new LinearLayout(c);
-                cell.setOrientation(LinearLayout.VERTICAL);
-                cell.setPadding(dp(4), dp(4), dp(4), dp(5));
+                cell = new FrameLayout(c);
+                cell.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1, dp(76)));
                 img = new ImageView(c);
                 img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                cell.addView(img, new LinearLayout.LayoutParams(-1, dp(72)));
-                num = CwUi.text(c, "", 9f, CwUi.MUTED, CwUi.bold(c));
+                FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-1, -1);
+                ip.setMargins(dp(4), dp(4), dp(4), dp(15));
+                cell.addView(img, ip);
+                num = CwUi.text(c, "", 10f, CwUi.TEXT, CwUi.bold(c));
                 num.setGravity(Gravity.CENTER);
-                LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
-                nl.topMargin = dp(3);
-                cell.addView(num, nl);
+                FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+                np.bottomMargin = dp(2);
+                cell.addView(num, np);
             }
             Object[] e = gridItems.get(pos);
             Group g = (Group) e[0];
             int idx = (Integer) e[1];
-            Item it = g.items.get(idx);
             Field f = field(g.key);
             boolean selected = f != null && f.val == idx + 1;
-            cell.setBackground(CwUi.box(c, selected ? 0x2E3B82FF : 0x12FFFFFF, selected ? CwUi.ACCENT : CwUi.LINE));
-            num.setText(String.format(java.util.Locale.FRANCE, "N° %03d", idx + 1));
-            num.setTextColor(selected ? CwUi.ACCENT : CwUi.MUTED);
+            cell.setBackground(CwUi.box(c, selected ? 0x2E3B82FF : 0x14FFFFFF, selected ? CwUi.ACCENT : CwUi.LINE));
+            num.setText(String.valueOf(idx + 1));
+            num.setTextColor(selected ? CwUi.ACCENT : CwUi.TEXT);
             try {
                 Glide.with(c)
-                        .load("file:///android_asset/clothes/south/" + it.texture)
+                        .load("file:///android_asset/clothes/south/" + g.items.get(idx).texture)
                         .override(dp(96))
                         .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
                         .dontAnimate()
@@ -765,7 +789,7 @@ public class NativeClothesPanel extends FrameLayout {
         final Context app = getContext().getApplicationContext();
         new Thread(() -> {
             List<Group> out = new ArrayList<>();
-            try (InputStream in = com.crestwood.ui.CwAssets.open(app, "clothes/south/catalogue.json")) {
+            try (InputStream in = app.getAssets().open("clothes/south/catalogue.json")) {
                 ByteArrayOutputStream buf = new ByteArrayOutputStream();
                 byte[] b = new byte[16384];
                 int n;

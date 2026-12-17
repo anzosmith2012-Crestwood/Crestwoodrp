@@ -13,7 +13,6 @@
 #include "PlayerTap.h"
 #include "WorldMarkers.h"
 #include "CombatButtons.h"
-#include "EngineButton.h"
 #define TDBSAFE_LOG Log
 #include "Textures/TextureDatabaseSafe.h"
 #include "Scene.h"
@@ -274,7 +273,7 @@ void CEntity_Render_hook(CEntityGTA* thiz) {
     if (thiz && iBuildingToRemoveCount > 0) {
         const CVector& p = thiz->GetPosition();
         if (Crestwood_ShouldHideBuilding(thiz->m_nModelIndex, p.x, p.y, p.z) &&
-            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->FindObjectFromGtaPtrFast(thiz))) {
+            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(thiz))) {
             thiz->m_bUsesCollision = 0;
             thiz->m_bCollisionProcessed = 0;
             return;
@@ -294,7 +293,7 @@ void CObject_Render_hook(CObjectGta* thiz)
     CObjectGta *object = thiz;
     if(pNetGame && object != 0)
     {
-        CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtrFast(object);   // [v51] opti
+        CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtr(object);
         if(pObject && pObject->m_pEntity)
         {
             RwObject* rwObject = (RwObject*)pObject->m_pEntity->m_pRwObject;
@@ -469,7 +468,6 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
     // la touche leur est reservee (elle ne va ni au jeu ni a ImGui).
     if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
     if (CombatButtons::OnTouch(type, num, posX, posY)) return;
-    if (EngineButton::OnTouch(type, num, posX, posY)) return;   // [v35]
 
     if (PlayerTap::OnTouch(type, num, posX, posY)) return;   // menu 3D des joueurs
 
@@ -1854,34 +1852,27 @@ void FxEmitterBP_c__Render_hook(uintptr_t* a1, int a2, int a3, float a4, char a5
     FxEmitterBP_c__Render(a1, a2, a3, a4, a5);
 }
 
+// [v15] apres l'animation des personnages : on place les objets portes sur leurs os
 uint64_t(*CWorld_ProcessPedsAfterPreRender)();
+static void Cw_ProcessAttachOf(CPlayerPed* pPed)
+{
+    if (!pPed || !pPed->HasAttachedObjects()) return;   // personne ne porte rien : aucun changement
+    if (!pPed->m_pPed || !GamePool_Ped_GetAt(pPed->m_dwGTAId) || !IsValidGamePed(pPed->m_pPed)) return;
+    pPed->ProcessAttach();
+}
 uint64_t CWorld_ProcessPedsAfterPreRender_hook()
 {
     uint64_t res = CWorld_ProcessPedsAfterPreRender();
     if (pNetGame && pNetGame->GetPlayerPool())
     {
+        CPlayerPool* pPool = pNetGame->GetPlayerPool();
+        if (pPool->GetLocalPlayer()) Cw_ProcessAttachOf(pPool->GetLocalPlayer()->GetPlayerPed());
         for (int i = 0; i < MAX_PLAYERS; i++)
         {
-            CPlayerPed* pPed = nullptr;
-            if (pNetGame->GetPlayerPool()->GetLocalPlayerID() == i)
-            {
-                pPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
-            }
-            else
-            {
-                if (pNetGame->GetPlayerPool()->GetSlotState(i))
-                {
-                    pPed = pNetGame->GetPlayerPool()->GetAt(i)->GetPlayerPed();
-                }
-            }
-            if (!pPed) continue;
-            else
-            {
-                pPed->ProcessAttach();
-            }
+            if (i == pPool->GetLocalPlayerID() || !pPool->GetSlotState(i) || !pPool->GetAt(i)) continue;
+            Cw_ProcessAttachOf(pPool->GetAt(i)->GetPlayerPed());
         }
     }
-
     return res;
 }
 
@@ -2110,10 +2101,41 @@ void CWidgetButtonSprint_Update_hook(void* thiz)
 
 
 
+// [v23] protection : le thread de streaming (CdStreamThread) lisait dans un fichier au handle nul -> SIGSEGV en entrant dans un interieur.
+// On ignore la lecture au lieu de planter (un modele peut alors manquer).
+int (*OS_FileSetPosition_orig)(void *f, int pos);
+int OS_FileSetPosition_guard(void *f, int pos)
+{
+    if (!f) { static int s_n = 0; if (s_n++ < 3) Log("[stream] OS_FileSetPosition sur un fichier nul : ignore"); return 0; }
+    return OS_FileSetPosition_orig(f, pos);
+}
+
+size_t (*OS_FileRead_orig)(void *f, void *buf, size_t n);
+size_t OS_FileRead_guard(void *f, void *buf, size_t n)
+{
+    if (!f) { static int s_n = 0; if (s_n++ < 3) Log("[stream] OS_FileRead sur un fichier nul : ignore"); return 0; }
+    return OS_FileRead_orig(f, buf, n);
+}
+
 float (*CDraw__SetFOV)(float thiz, float a2);
 float CDraw__SetFOV_hook(float thiz, float a2)
 {
     float tmp = (float)((float)((float)(*(float *)&*(float *)(g_libGTASA + 0xC6DC70) - 1.3333) * 11.0) / 0.44444) + thiz;
+    // [v23] effet de vitesse : le champ de vision s'elargit en douceur quand on accelere en voiture (+ jusqu'a 12 deg a ~180 km/h)
+    {
+        static float s_fovExtra = 0.0f;
+        float target = 0.0f;
+        CPedGTA* pPedGta = GamePool_FindPlayerPed();
+        if (pPedGta && pPedGta->pVehicle)
+        {
+            CVehicleGTA* pVehGta = (CVehicleGTA*)pPedGta->pVehicle;
+            const float sp = sqrtf(pVehGta->m_vecMoveSpeed.x * pVehGta->m_vecMoveSpeed.x + pVehGta->m_vecMoveSpeed.y * pVehGta->m_vecMoveSpeed.y);   // 1.0 ~ 180 km/h
+            target = sp * 12.0f;
+            if (target > 12.0f) target = 12.0f;
+        }
+        s_fovExtra += (target - s_fovExtra) * 0.06f;
+        tmp += s_fovExtra;
+    }
     if(tmp > 100) tmp = 100.0;
     *(float *)(g_libGTASA + 0x88309C) = tmp;
     return thiz;
@@ -2464,6 +2486,12 @@ static void InstallPlayerInfoGuard()
 void InstallHooks()
 {
     CHook::InlineHook("_ZN4CPed6RenderEv", &CPed__Render_hook, &CPed__Render);
+    static bool s_attachHook = false;
+    if (!s_attachHook)   // une seule fois, sinon la fonction d'origine serait perdue
+    {
+        s_attachHook = true;
+        CHook::InstallPLT(g_libGTASA + 0x8466D0, &CWorld_ProcessPedsAfterPreRender_hook, &CWorld_ProcessPedsAfterPreRender);
+    }
     CHook::InlineHook("_Z13Render2dStuffv", &Render2dStuff_hook, &Render2dStuff);
     //CHook::InlineHook("_Z13RenderEffectsv", &RenderEffects_hook, &RenderEffects);
     CHook::InlineHook("_Z14AND_TouchEventiiii", &AND_TouchEvent_hook, &AND_TouchEvent);
@@ -2579,6 +2607,8 @@ void InstallHooks()
 
     CHook::InlineHook("_ZN5CDraw6SetFOVEfb", &CDraw__SetFOV_hook, &CDraw__SetFOV);
     CHook::InlineHook("_ZN10CStreaming5Init2Ev", &CStreaming__Init2_hook, &CStreaming__Init2);
+    CHook::InlineHook("_Z18OS_FileSetPositionPvi", &OS_FileSetPosition_guard, &OS_FileSetPosition_orig);
+    CHook::InlineHook("_Z11OS_FileReadPvS_i", &OS_FileRead_guard, &OS_FileRead_orig);
 
     //CHook::InlineHook("mpg123_param", &mpg123_param_hook, &mpg123_param);
 

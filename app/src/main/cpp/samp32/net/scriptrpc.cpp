@@ -1499,6 +1499,10 @@ void ScrSetPlayerCameraBehindPlayer(RPCParameters* rpcParams)
     CCamera::SetBehindPlayer();
 }
 // 0.3.7
+// [v23] etat voulu par le serveur + "coup de pouce" apres recreation du personnage (habits) : le nouveau ped repart fige
+volatile bool g_bLocalControllable = true;
+volatile int g_iLocalPedKick = 0;
+
 void ScrTogglePlayerControllable(RPCParameters* rpcParams)
 {
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
@@ -1508,6 +1512,7 @@ void ScrTogglePlayerControllable(RPCParameters* rpcParams)
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read(byteControllable);
 
+	g_bLocalControllable = (byteControllable != 0);
 	pGame->FindPlayerPed()->TogglePlayerControllable(byteControllable);
 }
 

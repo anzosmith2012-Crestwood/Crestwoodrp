@@ -209,6 +209,8 @@ public:
 
     void SetPlayerSpecialAction(int iAction);
     void ProcessSpecialAction(int iAction);
+    void Cw_Carry(bool want);       // [v16] porter a deux mains
+    uint32_t m_dwCwCarryTick = 0;
 
     bool IsAnimationPlaying(char* szAnimName);
 
@@ -222,6 +224,7 @@ public:
     bool IsHasAttach();
     void FlushAttach();
     void ProcessAttach();
+    bool HasAttachedObjects() const { return !m_aAttachedObject.empty(); }
 
     void ProcessHeadMatrix();
     bool IsValidAttach(int iSlot);

@@ -162,7 +162,7 @@ void InitGame(RPCParameters* rpcParams)
 
 	// [Crestwood] le micro passe par le bouton du HUD HTML (setVoiceTalk) : ancien bouton ImGui masque
 	if (pUI) {
-		pUI->voicebutton()->setVisible(true);   // [v12f] bouton micro natif SampVoice (celui du HUD HTML est retire)
+		pUI->voicebutton()->setVisible(false);   // [v23x] ancien bouton micro natif retire (images introuvables) : on utilise celui du HUD   // [v12f] bouton micro natif SampVoice (celui du HUD HTML est retire)
 	}
 
 	/*if (pVoice && pVoice->recorder()->active())

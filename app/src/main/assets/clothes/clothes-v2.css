@@ -1,0 +1,41 @@
+/* [v23] Magasin de vetements : deux panneaux (liste a gauche, reglages a droite), personnage au centre */
+:root{--accent:#2f6df6;--accent-soft:#2f6df633;--glass:#0e1318ee;--line:#ffffff1f}
+.brand,.live{display:none!important}
+#left{--w:clamp(220px,25vw,340px);position:fixed;left:max(14px,env(safe-area-inset-left));top:14px;bottom:14px;width:var(--w);display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--glass);box-shadow:0 10px 40px #0005}
+#left-title{margin:0;font-size:12px;font-weight:700;letter-spacing:1.4px;color:#e8edf2}
+#items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc((var(--w) - 52px)/3);gap:8px;overflow:auto;min-height:0;flex:1;align-content:start;padding:2px 4px 2px 0}
+#items .item{min-height:0;height:100%;width:100%;padding:6px;border-radius:9px;background:#1a2027;border:1px solid #ffffff14;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px}
+#items .item img{width:100%;height:calc(100% - 15px);object-fit:cover;border-radius:6px;opacity:1}
+#items .item span{display:none}
+#items .item small{position:static;font-size:10px;font-weight:600;color:#aab4be;line-height:1}
+#items .item.selected{border-color:var(--accent);background:var(--accent-soft)}
+#items .item.selected small{color:#fff}
+#panel{position:fixed;top:14px;bottom:14px;right:max(14px,env(safe-area-inset-right));width:clamp(250px,27vw,350px);padding:14px;gap:10px;border:1px solid var(--line);border-radius:14px;background:var(--glass);display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.heading h1{font-size:13px;font-weight:700;letter-spacing:1.2px;margin:0}
+.heading p{font-size:10px;letter-spacing:0;color:var(--muted);margin:3px 0 0}
+#close{width:28px;height:28px;font-size:18px;flex-shrink:0}
+#categories{position:static;width:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;overflow:visible}
+#categories .category{min-height:0;aspect-ratio:1/1;border-radius:10px;background:#1a2027;border:1px solid #ffffff14;color:#cfd6dd}
+#categories .category span{display:none}
+#categories .category svg{width:19px;height:19px}
+#categories .category.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.body-select{display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{height:30px;border-radius:8px;font-size:11px;font-weight:600;background:#1a2027;color:#cfd6dd}
+.seg button.active{background:#e9eef3;color:#101419;border-color:#e9eef3}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:0}
+.tabs button{height:30px;padding:0;border:1px solid var(--line);border-radius:8px;font-size:10px;font-weight:700;letter-spacing:.8px;background:#1a2027;color:#cfd6dd}
+.tabs button.active{background:#e9eef3;color:#101419;border-color:#e9eef3}
+#subwrap{display:flex;flex-direction:column;gap:6px}
+#subwrap .eyebrow{font-size:9px;letter-spacing:1.2px;color:var(--muted);justify-content:flex-start}
+#subcat{height:32px;border-radius:8px;background:#1a2027;border:1px solid var(--line);font-size:11px;padding:0 8px}
+#fields{flex:1;min-height:0;overflow:auto}
+#camera{position:static;width:auto;padding:0;border:0;background:none;margin-top:auto}
+#camera>.eyebrow{font-size:9px;letter-spacing:1.2px;color:var(--muted);margin-bottom:2px}
+#camera .zoom{margin-top:2px}
+#camera .zoom button{height:26px;color:#cfd6dd}
+footer{border:0;padding:0}
+footer>div{display:flex;gap:8px}
+footer button{height:38px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.6px;background:#1a2027}
+#save{flex:1.7;background:var(--accent);border-color:var(--accent);color:#fff}
+@media(max-height:480px){#panel{gap:6px;padding:10px}.heading p{display:none}.seg button,.tabs button{height:26px}#categories .category{aspect-ratio:auto;height:32px}footer button{height:32px}#left{padding:10px}}

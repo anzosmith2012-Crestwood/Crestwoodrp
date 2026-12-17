@@ -13,7 +13,6 @@
 #include "PlayerTap.h"
 #include "WorldMarkers.h"
 #include "CombatButtons.h"
-#include "EngineButton.h"
 #define TDBSAFE_LOG FLog
 #include "Textures/TextureDatabaseSafe.h"
 #include "Scene.h"
@@ -280,7 +279,7 @@ void CEntity_Render_hook(CEntityGTA* pEntity)
         const CVector& p = pEntity->GetPosition();
         if (Crestwood_ShouldHideBuilding(pEntity->GetModelId(), p.x, p.y, p.z) &&
             *(uintptr_t*)pEntity != g_libGTASA+(VER_x32 ? 0x667D18:0x8300A0) &&
-            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->FindObjectFromGtaPtrFast(pEntity)))
+            (!pNetGame || !pNetGame->GetObjectPool() || !pNetGame->GetObjectPool()->GetObjectFromGtaPtr(pEntity)))
         {
             pEntity->m_bUsesCollision = 0;
             pEntity->m_bCollisionProcessed = 0;
@@ -301,7 +300,7 @@ void CObject_Render_hook(CObjectGta* thiz)
 	CObjectGta *object = thiz;
 	if(pNetGame && object != 0)
 	{
-		CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtrFast(object);   // [v51] opti
+		CObject *pObject = pNetGame->GetObjectPool()->FindObjectFromGtaPtr(object);
 		if(pObject && pObject->m_pEntity)
 		{
 			RwObject* rwObject = (RwObject*)pObject->m_pEntity->m_pRwObject;
@@ -478,7 +477,6 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 	// la touche leur est reservee (elle ne va ni au jeu ni a ImGui).
 	if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
 	if (CombatButtons::OnTouch(type, num, posX, posY)) return;
-	if (EngineButton::OnTouch(type, num, posX, posY)) return;   // [v35]
 
 	if (PlayerTap::OnTouch(type, num, posX, posY)) return;   // menu 3D des joueurs
 
@@ -1875,9 +1873,40 @@ float (*CDraw__SetFOV)(float thiz, float a2);
 float CDraw__SetFOV_hook(float thiz, float a2)
 {
     float tmp = (float)((float)((float)(*(float *)&*(float *)(g_libGTASA + (VER_x32 ? 0x00A26A90 : 0xCC7F00)) - 1.3333) * 11.0) / 0.44444) + thiz;
+    // [v23] effet de vitesse : le champ de vision s'elargit en douceur quand on accelere en voiture (+ jusqu'a 12 deg a ~180 km/h)
+    {
+        static float s_fovExtra = 0.0f;
+        float target = 0.0f;
+        CPedGTA* pPedGta = GamePool_FindPlayerPed();
+        if (pPedGta && pPedGta->pVehicle)
+        {
+            CVehicleGTA* pVehGta = (CVehicleGTA*)pPedGta->pVehicle;
+            const float sp = sqrtf(pVehGta->m_vecMoveSpeed.x * pVehGta->m_vecMoveSpeed.x + pVehGta->m_vecMoveSpeed.y * pVehGta->m_vecMoveSpeed.y);   // 1.0 ~ 180 km/h
+            target = sp * 12.0f;
+            if (target > 12.0f) target = 12.0f;
+        }
+        s_fovExtra += (target - s_fovExtra) * 0.06f;
+        tmp += s_fovExtra;
+    }
     if(tmp > 100) tmp = 100.0;
     *(float *)(g_libGTASA + (VER_x32 ? 0x006B1CB8 : 0x88E6BC)) = tmp;
     return thiz;
+}
+
+// [v23] protection : le thread de streaming (CdStreamThread) lisait dans un fichier au handle nul -> SIGSEGV en entrant dans un interieur.
+// On ignore la lecture au lieu de planter (un modele peut alors manquer).
+int (*OS_FileSetPosition_orig)(void *f, int pos);
+int OS_FileSetPosition_guard(void *f, int pos)
+{
+    if (!f) { static int s_n = 0; if (s_n++ < 3) FLog("[stream] OS_FileSetPosition sur un fichier nul : ignore"); return 0; }
+    return OS_FileSetPosition_orig(f, pos);
+}
+
+size_t (*OS_FileRead_orig)(void *f, void *buf, size_t n);
+size_t OS_FileRead_guard(void *f, void *buf, size_t n)
+{
+    if (!f) { static int s_n = 0; if (s_n++ < 3) FLog("[stream] OS_FileRead sur un fichier nul : ignore"); return 0; }
+    return OS_FileRead_orig(f, buf, n);
 }
 
 void(*CStreaming__Init2)();
@@ -2045,7 +2074,6 @@ bool CwRealtimeShadowsAllowed()
     return allow != 0;
 }
 void GlTexFallback_Install();
-void ModLoader_Install();
 void InstallSpecialHooks()
 {
     InjectHooks();
@@ -2056,7 +2084,6 @@ void InstallSpecialHooks()
 
     CHook::Redirect("_ZN5CGame20InitialiseRenderWareEv", &CGame::InitialiseRenderWare);
     // Crash SortEntries (texdb .dat/.tmb absent pour le format du GPU) : chargement texdb robuste.
-    ModLoader_Install();       // [v32] dossier SAMP/modloader + modeles / animations de l'appli (comme en 64 bits)
     GlTexFallback_Install();   // [Crestwood] decodage logiciel PVRTC/DXT si le GPU ne les lit pas
     TextureDatabaseSafe::Install(false);
     CHook::InstallPLT(g_libGTASA + (VER_x32 ? 0x6785FC : 0x84EC20), &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
@@ -2184,6 +2211,8 @@ void InstallHooks()
     CHook::InlineHook("_ZN5CDraw6SetFOVEfb", &CDraw__SetFOV_hook, &CDraw__SetFOV);
 
     CHook::InlineHook("_ZN10CStreaming5Init2Ev", &CStreaming__Init2_hook, &CStreaming__Init2);
+    CHook::InlineHook("_Z18OS_FileSetPositionPvi", &OS_FileSetPosition_guard, &OS_FileSetPosition_orig);
+    CHook::InlineHook("_Z11OS_FileReadPvS_i", &OS_FileRead_guard, &OS_FileRead_orig);
 
 /*#if VER_x32
     CHook::InstallPLT( g_libGTASA + 0x66F3D4, &mpg123_param_hook, &mpg123_param);

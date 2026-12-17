@@ -1,3 +1,4 @@
+#include <cstring>
 #include <utility>
 #include "BrlTextureShader.h"
 
@@ -56,11 +57,6 @@ namespace {
 		std::string sourceTexture;
 		std::string replacementTexture;
 		uint16_t modelId{kAnyShaderModelId};
-		// [v51] OPTI : cle de comparaison et texture resolue gardees en memoire (avant : 4 chaines
-		// allouees par materiau et par regle, pour chaque joueur dessine, a chaque image)
-		mutable std::string srcKey;
-		mutable bool keyReady{false};
-		mutable RwTexture* tex{nullptr};
 	};
 
 	struct ApplyContext {
@@ -73,11 +69,25 @@ namespace {
 		std::string sourceTexture;
 	};
 
-	std::mutex g_shaderMutex;
-	std::unordered_map<ShaderKey, std::vector<ShaderRule>, ShaderKeyHash> g_rules;
-	std::unordered_map<std::string, RwTexture*> g_textureCache;
-	std::unordered_map<RpMaterial*, RwTexture*> g_originalMaterialTextures;
-	std::unordered_map<RpMaterial*, std::string> g_originalMaterialNames;
+	// [v38] tout l'etat est place sur le tas (et non dans la memoire statique du .so, collee au tableau des modeles du jeu) :
+	// le plantage vu dans le journal etait un pointeur corrompu dans la table des textures, qui se trouve juste apres ms_modelInfoPtrs.
+	__attribute__((used)) static volatile char g_bssPad[4096];
+	std::mutex& g_shaderMutex = *new std::mutex;
+	// [v22] g_textureCache etait lu au rendu (BeginPedRender) et modifie par ResolveTexture/SetRule
+	// depuis un autre thread sans verrou commun -> table de hachage corrompue (SIGSEGV).
+	std::recursive_mutex& g_texCacheMutex = *new std::recursive_mutex;
+	auto& g_rules = *new std::unordered_map<ShaderKey, std::vector<ShaderRule>, ShaderKeyHash>;
+	// [v40] cache des textures : simple liste (recherche lineaire) au lieu d'une table de hachage. Le plantage repete du journal
+	// (SIGSEGV dans la table de hachage, a chaque affichage du joueur avec ses vetements) venait d'un pointeur interne de cette table.
+	struct TexCache {
+		std::vector<std::pair<std::string, RwTexture*>> v;
+		RwTexture* get(const std::string& k) const { for (const auto& e : v) if (e.first == k) return e.second; return nullptr; }
+		void put(const std::string& k, RwTexture* t) { for (auto& e : v) if (e.first == k) { e.second = t; return; } v.emplace_back(k, t); }
+		void clear() { v.clear(); }
+	};
+	TexCache& g_textureCache = *new TexCache;
+	auto& g_originalMaterialTextures = *new std::unordered_map<RpMaterial*, RwTexture*>;
+	auto& g_originalMaterialNames = *new std::unordered_map<RpMaterial*, std::string>;
 
 	std::string NormalizeName(std::string value)
 	{
@@ -96,28 +106,6 @@ namespace {
 		return value;
 	}
 
-	// [v51] compare un nom (sans casse, '.' == '_') a une cle deja normalisee, sans allocation
-	bool KeyEq(const char* name, const std::string& key)
-	{
-		if (!name) return false;
-		size_t i = 0;
-		for (; name[i] && i < key.size(); ++i) {
-			char c = (char) std::tolower((unsigned char) name[i]);
-			if (c == '.') c = '_';
-			if (c != key[i]) return false;
-		}
-		return name[i] == 0 && i == key.size();
-	}
-
-	const std::string& RuleKey(const ShaderRule& rule)
-	{
-		if (!rule.keyReady) {
-			rule.srcKey = (rule.sourceTexture.empty() || rule.sourceTexture == "*") ? std::string() : MaterialKey(rule.sourceTexture);
-			rule.keyReady = true;
-		}
-		return rule.srcKey;
-	}
-
 	bool TextureMatches(RwTexture* texture, const std::string& sourceTexture)
 	{
 		if (sourceTexture.empty() || sourceTexture == "*") return true;
@@ -133,30 +121,18 @@ namespace {
 		const std::string normalizedSource = MaterialKey(sourceTexture);
 
 		if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) {
-			if (KeyEq(it->second.c_str(), normalizedSource)) return true;
+			if (MaterialKey(it->second) == normalizedSource) return true;
 		}
 
-		return material->texture && KeyEq(material->texture->name, normalizedSource);
-	}
+		if (TextureMatches(material->texture, sourceTexture)) return true;
 
-	// [v51] version rapide (cle pre-calculee de la regle)
-	bool RuleMatches(RpMaterial* material, const ShaderRule& rule)
-	{
-		if (!material) return false;
-		const std::string& key = RuleKey(rule);
-		if (key.empty()) return true;
-		if (!g_originalMaterialNames.empty()) {
-			if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) {
-				if (KeyEq(it->second.c_str(), key)) return true;
-			}
-		}
-		return material->texture && KeyEq(material->texture->name, key);
+		return false;
 	}
 
 
     // APK assets, decoded lazily on the game thread. No external cache installation.
-    std::unordered_map<std::string, size_t> g_southBytes;
-    size_t g_southTotal = 0;
+    auto& g_southBytes = *new std::unordered_map<std::string, size_t>;
+    size_t& g_southTotal = *new size_t(0);
     RwTexture* LoadSouthTexture(const std::string& name) {
         if (!pJavaWrapper || !RwImageCreate || !RwImageAllocatePixels || !RwImageFindRasterFormat ||
             !RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate) return nullptr;
@@ -179,21 +155,11 @@ namespace {
         if (w <= 0 || h <= 0 || w > 512 || h > 512 || len != 4 + w * h * 4) {
             env->DeleteLocalRef(bytes); return nullptr;
         }
-        // Reclaim old previews, retaining every texture referenced by a live player's rules.
-        if (g_southTotal + w * h * 4 > 64u * 1024u * 1024u) {
-            for (auto it = g_southBytes.begin(); it != g_southBytes.end();) {
-                bool used = false;
-                for (const auto& [key, rules] : g_rules)
-                    for (const auto& rule : rules) if (rule.replacementTexture == it->first) used = true;
-                if (used) { ++it; continue; }
-                auto cached = g_textureCache.find(it->first);
-                if (cached != g_textureCache.end()) {
-                    RwTextureDestroy(cached->second);
-                    g_textureCache.erase(cached);
-                }
-                g_southTotal -= it->second;
-                it = g_southBytes.erase(it);
-            }
+        // [v37] On ne libere plus jamais une texture en cours de jeu : une texture liberee pouvait rester pointee par un
+        // materiau de personnage (plantage dans la table des textures). A la place, plafond de memoire : au-dela,
+        // la nouvelle texture n'est simplement pas chargee (le vetement ne s'affiche pas) ; ClearAll() remet a zero.
+        if (g_southTotal + static_cast<size_t>(w) * h * 4 > 128u * 1024u * 1024u) {
+            env->DeleteLocalRef(bytes); return nullptr;
         }
         RwImage* image = RwImageCreate(w, h, 32);
         if (!image || !RwImageAllocatePixels(image)) {
@@ -205,8 +171,27 @@ namespace {
         env->DeleteLocalRef(bytes);
         int rw = 0, rh = 0, depth = 0, flags = 0;
         RwRaster* raster = nullptr;
-        if (RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rw, &rh, &depth, &flags))
+        if (RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rw, &rh, &depth, &flags)) {
+            // La texture doit avoir exactement la taille du raster : sinon lecture hors limites (crash).
+            if ((rw != w || rh != h) && rw > 0 && rh > 0 && rw <= 2048 && rh <= 2048) {
+                RwImage* fit = RwImageCreate(rw, rh, 32);
+                if (fit && RwImageAllocatePixels(fit)) {
+                    for (int y = 0; y < rh; ++y) {
+                        const unsigned char* src = image->cpPixels + (y * h / rh) * image->stride;
+                        unsigned char* dst = fit->cpPixels + y * fit->stride;
+                        for (int x = 0; x < rw; ++x)
+                            memcpy(dst + x * 4, src + (x * w / rw) * 4, 4);
+                    }
+                    RwImageDestroy(image);
+                    image = fit;
+                } else {
+                    if (fit) RwImageDestroy(fit);
+                    RwImageDestroy(image);
+                    return nullptr;
+                }
+            }
             raster = RwRasterCreate(rw, rh, depth, flags);
+        }
         if (raster && !RwRasterSetFromImage(raster, image)) { RwRasterDestroy(raster); raster = nullptr; }
         RwImageDestroy(image);
         if (!raster) return nullptr;
@@ -222,15 +207,14 @@ namespace {
 	RwTexture* ResolveTexture(const std::string& textureName)
 	{
 		if (textureName.empty()) return nullptr;
+		std::lock_guard<std::recursive_mutex> texLock(g_texCacheMutex);
 
 		const std::string normalized = NormalizeName(textureName);
-		if (auto it = g_textureCache.find(normalized); it != g_textureCache.end()) {
-			return it->second;
-		}
+		if (RwTexture* cachedTex = g_textureCache.get(normalized)) return cachedTex;
 
 		if (textureName.rfind("south/", 0) == 0) {
             RwTexture* loaded = LoadSouthTexture(textureName);
-            if (loaded) g_textureCache[normalized] = loaded;
+            if (loaded) g_textureCache.put(normalized, loaded);
             return loaded;
         }
 
@@ -245,7 +229,7 @@ namespace {
 		}
 
 		if (texture) {
-			g_textureCache[normalized] = texture;
+			g_textureCache.put(normalized, texture);
 		}
 		return texture;
 	}
@@ -265,7 +249,7 @@ namespace {
 
 		for (int i = 0; i < geometry->matList.numMaterials; ++i) {
 			RpMaterial* material = geometry->matList.materials[i];
-			if (!material || !RuleMatches(material, *rule)) continue;
+			if (!material || !MaterialMatches(material, context->modelId, i, rule->sourceTexture)) continue;
 
 			if (!g_originalMaterialTextures.contains(material)) {
 				g_originalMaterialTextures[material] = material->texture;
@@ -359,7 +343,6 @@ namespace {
 
 		if (it != rules.end()) {
 			it->replacementTexture = replacementTexture;
-		it->tex = nullptr;   // [v51]
 		}
 		else {
 			rules.push_back({sourceTexture, replacementTexture, modelId});
@@ -619,10 +602,10 @@ void BrlTextureShader::ClearAll()
 	}
 
 	std::lock_guard lock(g_shaderMutex);
+	std::lock_guard<std::recursive_mutex> texLockAll(g_texCacheMutex);
 	g_rules.clear();
     for (const auto& [name, bytes] : g_southBytes) {
-        const auto it = g_textureCache.find(name);
-        if (it != g_textureCache.end()) RwTextureDestroy(it->second);
+        if (RwTexture* cachedTex = g_textureCache.get(name)) RwTextureDestroy(cachedTex);
     }
     g_southBytes.clear(); g_southTotal = 0;
 	g_textureCache.clear();
@@ -744,8 +727,8 @@ namespace {
 		RpMaterial* material;
 		RwTexture* original;
 	};
-	std::vector<PedSwap> g_pedSwaps;
-	std::vector<size_t> g_pedSwapMarks;
+	auto& g_pedSwaps = *new std::vector<PedSwap>;
+	auto& g_pedSwapMarks = *new std::vector<size_t>;
 
 	struct PedRenderContext {
 		const std::vector<ShaderRule>* lists[2]{};
@@ -768,8 +751,8 @@ namespace {
 				if (!list || done) continue;
 				for (const ShaderRule& rule : *list) {
 					if (rule.modelId != kAnyShaderModelId && rule.modelId != ctx->modelId) continue;
-					if (!RuleMatches(material, rule)) continue;
-					RwTexture* replacement = rule.tex ? rule.tex : (rule.tex = ResolveTexture(rule.replacementTexture));
+					if (!MaterialMatches(material, ctx->modelId, i, rule.sourceTexture)) continue;
+					RwTexture* replacement = ResolveTexture(rule.replacementTexture);
 					if (replacement && replacement != material->texture) {
 						g_pedSwaps.push_back({material, material->texture});
 						material->texture = replacement;
@@ -783,43 +766,7 @@ namespace {
 	}
 
 	// Id SA-MP du ped dessine : 0xFFFF = joueur local, -1 = PNJ / inconnu.
-	int PlayerIdForPedSlow(void* gtaPed);
-
-	// [v51] OPTI : avant, chaque ped dessine parcourait les 1000 emplacements de joueurs (a chaque image).
-	// Cache ped -> id verifie en O(1) ; un ped qui n'est pas un joueur est re-verifie toutes les 400 ms.
 	int PlayerIdForPed(void* gtaPed)
-	{
-		if (!gtaPed) return -1;
-		static std::unordered_map<void*, int> s_ids;
-		static uint32_t s_built = 0;
-		const uint32_t now = GetTickCount();
-		auto valid = [&](int id) -> bool {
-			if (!pNetGame || !pNetGame->GetPlayerPool()) return false;
-			CPlayerPool* pool = pNetGame->GetPlayerPool();
-			if (id == kLocalPlayerShaderId) {
-				CLocalPlayer* local = pool->GetLocalPlayer();
-				CPlayerPed* ped = local ? local->GetPlayerPed() : nullptr;
-				return ped && (void*) ped->m_pPed == gtaPed;
-			}
-			if (id < 0 || id >= MAX_PLAYERS) return false;
-			CRemotePlayer* remote = pool->GetAt(static_cast<PLAYERID>(id));
-			CPlayerPed* ped = remote ? remote->GetPlayerPed() : nullptr;
-			return ped && (void*) ped->m_pPed == gtaPed;
-		};
-		// valeur >= 0 : id joueur (verifie a chaque appel) ; valeur < 0 : "pas un joueur" jusqu'a -valeur (ms)
-		auto it = s_ids.find(gtaPed);
-		if (it != s_ids.end()) {
-			if (it->second >= 0) { if (valid(it->second)) return it->second; }
-			else if ((int32_t)((uint32_t)(-(int64_t)it->second) - now) > 0) return -1;
-		}
-		if (s_ids.size() > 4096) s_ids.clear();
-		(void) s_built;
-		const int id = PlayerIdForPedSlow(gtaPed);
-		s_ids[gtaPed] = id >= 0 ? id : -(int)((now + 400u) & 0x7FFFFFFF);
-		return id;
-	}
-
-	int PlayerIdForPedSlow(void* gtaPed)
 	{
 		if (!gtaPed) return -1;
 		if (pNetGame && pNetGame->GetPlayerPool()) {

@@ -1,0 +1,56 @@
+/* Crestwood v29 - Electricien : intervention sur le lampadaire (page plein ecran) */
+@font-face{font-family:"CwMontBu";src:url("../common/fonts/montserrat_black.ttf") format("truetype");font-weight:900}
+@font-face{font-family:"CwMontBu";src:url("../common/fonts/montserrat_bold.ttf") format("truetype");font-weight:700}
+.bu{--y:#f5b027;--ok:#2ecc71;--bad:#e74c3c;--card:#1d232e;--line:#2c3545;position:fixed;inset:0;z-index:64;display:grid;grid-template-rows:auto 1fr;gap:1.2vh;padding:2vh 2.4vw;color:#f0f4f8;
+ font-family:CwMontBu,Montserrat,system-ui,sans-serif;background:linear-gradient(#0a1020,#05070d);opacity:0;transition:opacity .2s;overflow:hidden;user-select:none;-webkit-user-select:none}
+.bu.show{opacity:1}.bu[hidden]{display:none!important}.bu *{box-sizing:border-box}
+.bu button{font-family:inherit;color:inherit;cursor:pointer}
+.bu-top{display:flex;align-items:center;gap:12px}
+.bu-badge{background:var(--y);color:#111;font-weight:900;font-size:clamp(9px,2.6vh,11px);padding:3px 8px;border-radius:4px;letter-spacing:.5px}
+.bu-top h1{margin:0;font-size:clamp(13px,4vh,18px);font-weight:900}
+.bu-x{margin-left:auto;width:42px;height:42px;border-radius:8px;border:1px solid var(--line);background:#252c3a;font-size:18px}
+.bu-main{display:grid;grid-template-columns:.8fr 1.4fr;gap:1.6vw;min-height:0}
+.bu-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2vh 1.2vw;display:flex;flex-direction:column;min-height:0}
+/* ---- scene du lampadaire */
+.bu-scene{position:relative;overflow:hidden;background:linear-gradient(#101a30,#0a0f1c);align-items:center;justify-content:flex-start}
+.bu-pole{position:absolute;left:50%;top:0;bottom:0;width:7%;transform:translateX(-50%);background:linear-gradient(90deg,#2b323f,#586174,#262c38)}
+.bu-head{position:relative;margin-top:3%;width:84%;aspect-ratio:1.15;border-radius:14px;background:linear-gradient(#586174,#2b323f);border:2px solid #161a22;display:grid;place-items:center}
+.bu-glow{position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(circle,rgba(255,215,110,.6),transparent 62%);opacity:0;transition:opacity .5s;pointer-events:none}
+.bu-head.lit .bu-glow{opacity:1}
+.bu-sock{position:relative;width:46%;height:82%;background:none;border:2px dashed transparent;border-radius:10px;padding:0;display:grid;place-items:center}
+.bu-sock.hint{border-color:var(--y);animation:bup 1.2s infinite}@keyframes bup{50%{box-shadow:0 0 14px rgba(245,176,39,.55)}}
+.bu-sock svg,.bu-b svg{width:100%;height:100%;overflow:visible;display:block}
+.bu-cover{position:absolute;inset:3%;border-radius:12px;background:linear-gradient(135deg,rgba(210,220,235,.28),rgba(120,135,160,.4));border:2px solid rgba(220,230,245,.55);backdrop-filter:blur(1px);transition:transform .55s cubic-bezier(.5,0,.8,.4),opacity .45s;pointer-events:none}
+.bu-cover.off{transform:translateY(135%) rotate(8deg);opacity:0}
+.bu-screw{position:absolute;width:22%;aspect-ratio:1;border-radius:50%;border:2px solid #3d4452;background:radial-gradient(circle at 35% 30%,#e3e8f0,#7c8594);pointer-events:auto;padding:0;transition:transform .25s}
+.bu-screw::after{content:"";position:absolute;left:18%;right:18%;top:46%;height:8%;background:#3d4452;border-radius:2px;transform:rotate(var(--r,0deg))}
+.bu-screw.loose{transform:scale(.72) rotate(35deg);border-color:var(--y);--r:40deg}
+.bu-screw.pulse{box-shadow:0 0 0 3px rgba(245,176,39,.8)}
+.bu-s0{left:4%;top:4%}.bu-s1{right:4%;top:4%}.bu-s2{left:4%;bottom:4%}.bu-s3{right:4%;bottom:4%}
+.bu-tag{margin-top:1.2vh;font-size:clamp(10px,3vh,13px);font-weight:700;color:var(--y);background:rgba(245,176,39,.15);padding:2px 10px;border-radius:10px;z-index:1}
+/* ---- panneau de droite */
+.bu-right{gap:1.1vh;overflow:hidden}
+.bu-power{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(11px,3.2vh,14px);background:#11151c;border:1px solid var(--line);border-radius:8px;padding:.8vh 1vw}
+.bu-power b{font-weight:900}.bu-power b.on{color:#ff7668}.bu-power b.off{color:#58e694}
+.bu-brk{padding:.7vh 1.2vw;border-radius:6px;font-weight:900;font-size:clamp(10px,3vh,13px);border:1px solid}
+.bu-brk.on{background:rgba(231,76,60,.2);border-color:var(--bad);color:#ff8a7c}.bu-brk.off{background:rgba(46,204,113,.2);border-color:var(--ok);color:#58e694}
+.bu-steps{display:flex;gap:6px;flex-wrap:wrap}
+.bu-steps i{font-style:normal;font-size:clamp(9px,2.6vh,11px);font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.07);opacity:.6}
+.bu-steps i.on{background:var(--y);color:#111;opacity:1}.bu-steps i.ok{background:rgba(46,204,113,.25);opacity:1}
+.bu-msg{margin:0;font-size:clamp(11px,3.4vh,15px);font-weight:700;min-height:2.6em;line-height:1.25}
+.bu-work{flex:1;min-height:0;display:grid;align-items:center}
+.bu-tray{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw;height:100%;max-height:36vh}
+.bu-b{border-radius:10px;border:2px solid transparent;background:rgba(0,0,0,.3);padding:4px;display:grid;place-items:center}
+.bu-b:active{transform:scale(.95)}.bu-b.shake{animation:bush .4s}@keyframes bush{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.bu-b.gone{visibility:hidden}
+.bu-wires{display:flex;justify-content:space-between;align-items:center;background:#12161d;border:1px solid #262e3d;border-radius:8px;padding:1vh 1vw;gap:8px}
+.bu-col{display:flex;flex-direction:column;gap:1.2vh}
+.bu-term{display:flex;align-items:center;gap:8px;padding:.9vh 1vw;background:#1d2432;border:2px solid #343e52;border-radius:6px;font-size:clamp(10px,3vh,12px);font-weight:900;min-width:20vw;text-align:left}
+.bu-term.sel{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.35)}.bu-term.con{border-color:var(--ok);background:rgba(46,204,113,.14)}
+.bu-dot{width:12px;height:12px;border-radius:50%;flex:none}.bu-dot.phase{background:#e74c3c}.bu-dot.neutre{background:#3498db}.bu-dot.terre{background:#2ecc71}
+.bu-links{display:flex;flex-direction:column;gap:6px;font-size:clamp(9px,2.8vh,11px);color:#8b98a9;text-align:center}
+.bu-links span{padding:3px 6px;border-radius:4px;background:#1b212c}.bu-links span.ok{color:var(--ok);background:rgba(46,204,113,.12);font-weight:900}
+.bu-big{padding:1.4vh 2vw;border-radius:8px;border:0;background:var(--ok);color:#0b1a10;font-weight:900;font-size:clamp(12px,3.8vh,16px);justify-self:center}
+.bu-hint{font-size:clamp(10px,3vh,13px);opacity:.75;text-align:center}
+.bu.shock .bu-right,.bu.shock .bu-scene{animation:bus .4s}@keyframes bus{0%,100%{box-shadow:none}50%{box-shadow:inset 0 0 40px rgba(231,76,60,.9)}}
+@media (max-aspect-ratio:1/1){.bu-main{grid-template-columns:1fr}}

@@ -1517,6 +1517,10 @@ void ScrSetPlayerCameraBehindPlayer(RPCParameters* rpcParams)
     CCamera::SetBehindPlayer();
 }
 // 0.3.7
+// [v23] etat voulu par le serveur + "coup de pouce" apres recreation du personnage (habits) : le nouveau ped repart fige
+volatile bool g_bLocalControllable = true;
+volatile int g_iLocalPedKick = 0;
+
 void ScrTogglePlayerControllable(RPCParameters* rpcParams)
 {
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
@@ -1526,6 +1530,7 @@ void ScrTogglePlayerControllable(RPCParameters* rpcParams)
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read(byteControllable);
 
+	g_bLocalControllable = (byteControllable != 0);
 	pGame->FindPlayerPed()->TogglePlayerControllable(byteControllable);
 }
 
@@ -1706,14 +1711,76 @@ int GetInternalBoneIDFromSampID(int sampid)
     return 0;
 }
 
+// [v15] objets attaches au personnage (carton de pizza, colis, menottes, enceinte...) :
+// cette fonction etait VIDE en 64 bits -> rien n'apparaissait dans la main.
 void ScrSetPlayerAttachedObject(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 
+	PLAYERID id;
+	uint32_t slot;
+	bool create;
+	ATTACHED_OBJECT_INFO info;
+
+	if (!bsData.Read(id) || !bsData.Read(slot) || !bsData.Read(create)) return;
+	if (slot >= 10 || !pNetGame || !pNetGame->GetPlayerPool()) return;
+
+	CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
+	CPlayerPed* pPed = nullptr;
+	if (id == pPlayerPool->GetLocalPlayerID())
+	{
+		if (pPlayerPool->GetLocalPlayer()) pPed = pPlayerPool->GetLocalPlayer()->GetPlayerPed();
+	}
+	else if (id < MAX_PLAYERS && pPlayerPool->GetSlotState(id) && pPlayerPool->GetAt(id))
+	{
+		pPed = pPlayerPool->GetAt(id)->GetPlayerPed();
+	}
+	if (!pPed || !pPed->m_pPed) return;
+
+	if (!create)
+	{
+		pPed->DeattachObject(slot);
+		return;
+	}
+	if (!bsData.Read((char*)&info, sizeof(ATTACHED_OBJECT_INFO))) return;
+	pPed->AttachObject(&info, slot);
 }
 // 0.3.7
 void ScrApplyActorAnimation(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	CActorPool* pActorPool = pNetGame->GetActorPool();
+	if (!pActorPool) return;
+
+	char szAnimLib[256];
+	char szAnimName[256];
+	memset(szAnimLib, 0, sizeof(szAnimLib));
+	memset(szAnimName, 0, sizeof(szAnimName));
+
+	PLAYERID ActorID;
+	uint8_t byteLibLen = 0, byteNameLen = 0;
+	float fDelta;
+	bool bLoop, bLockX, bLockY, bFreeze;
+	int iTime;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ActorID);
+	bsData.Read(byteLibLen);
+	bsData.Read(szAnimLib, byteLibLen);
+	bsData.Read(byteNameLen);
+	bsData.Read(szAnimName, byteNameLen);
+	bsData.Read(fDelta);
+	bsData.Read(bLoop);
+	bsData.Read(bLockX);
+	bsData.Read(bLockY);
+	bsData.Read(bFreeze);
+	if (!bsData.Read(iTime)) return;
+
+	CActor* pActor = pActorPool->GetAt(ActorID);
+	if (pActor) pActor->ApplyAnimation(szAnimName, szAnimLib, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 // 0.3.7
 void ScrClearActorAnimation(RPCParameters* rpcParams)
@@ -1723,7 +1790,20 @@ void ScrClearActorAnimation(RPCParameters* rpcParams)
 // 0.3.7
 void ScrSetActorFacingAngle(RPCParameters* rpcParams)
 {
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
 
+	CActorPool* pActorPool = pNetGame->GetActorPool();
+	if (!pActorPool) return;
+
+	PLAYERID ActorID;
+	float fAngle;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	bsData.Read(ActorID);
+	if (!bsData.Read(fAngle)) return;
+
+	CActor* pActor = pActorPool->GetAt(ActorID);
+	if (pActor) pActor->ForceTargetRotation(fAngle);
 }
 // 0.3.7
 void ScrSetActorPos(RPCParameters* rpcParams)

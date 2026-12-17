@@ -1,0 +1,24 @@
+/* ---- v33 : comme la reference : changeur d'arme + micro visibles a droite, boutons d'action plus petits ---- */
+.hud-root{ --tc-s: clamp(32px, 8.8vh, 56px) !important; --tc-size: clamp(38px, 10.5vh, 66px) !important; }
+
+/* changeur d'arme : petite pastille a droite, sous l'argent */
+.hud-root .hud-info-panel .weapon-panel,
+.hud-root .weapon-panel{
+  display:grid !important; position:fixed !important;
+  right:max(14px, env(safe-area-inset-right)) !important; left:auto !important; top:34vh !important; bottom:auto !important;
+  width:auto !important; height:34px !important; margin:0 !important; transform:none !important;
+  grid-template-columns:20px 58px 20px !important; column-gap:6px !important; align-items:center !important;
+  z-index:7 !important; pointer-events:auto !important;
+}
+.hud-root .weapon-panel .weapon-card{ width:58px !important; height:32px !important; border-width:2px !important; border-radius:16px !important; background:rgba(5,9,16,.55) !important; }
+.hud-root .weapon-panel .weapon-icon{ width:44px !important; height:26px !important; }
+.hud-root .weapon-panel .weapon-arrow{ width:20px !important; height:20px !important; }
+
+/* micro : petit rond sous le changeur d'arme */
+.hud-root .voice-talk-button[data-hud-key="voice"]{
+  display:grid !important; position:fixed !important;
+  right:max(175px, env(safe-area-inset-right)) !important; left:auto !important; top:calc(34vh + 8px) !important; bottom:auto !important;
+  width:60px !important; height:60px !important; transform:none !important; z-index:7 !important;
+}
+.hud-root .voice-talk-button[data-hud-key="voice"] .voice-mic{ width:28px !important; height:28px !important; }
+.hud-root .voice-talk-button[data-hud-key="voice"] .voice-label{ display:none !important; }
