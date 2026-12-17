@@ -1,6 +1,8 @@
 #include "main.h"
 #include "imguiwrapper.h"
 #include "uisettings.h"
+#include <new>
+#include <algorithm>
 
 #include "game/game.h"
 #include "net/netgame.h"
@@ -28,15 +30,20 @@ ImGuiWrapper::ImGuiWrapper(const ImVec2& display_size, const std::string& font_p
 
 ImGuiWrapper::~ImGuiWrapper()
 {
-	shutdown();
+    shutdown();
 }
 
 bool ImGuiWrapper::initialize()
 {
     Log::traceLastFunc("ImGuiWrapper::initialize");
 
+    if (m_contextCreated)
+        shutdown();
+
     IMGUI_CHECKVERSION();
-    ImGui::CreateContext();
+    m_context = ImGui::CreateContext();
+    m_contextCreated = (m_context != nullptr);
+    if (!m_contextCreated) return false;
 
     ImGuiIO& io = ImGui::GetIO();
     io.DisplaySize = m_displaySize;
@@ -63,6 +70,7 @@ bool ImGuiWrapper::initialize()
     if (font == nullptr)
     {
         Log::addParameter("font", font);
+        shutdown();
         return false;
     }
 
@@ -76,9 +84,18 @@ bool ImGuiWrapper::initialize()
                                                    UISettings::fontSize() * 0.6f, &smallCfg, ranges);
     }
 
-    createFontTexture();
+    if (!createFontTexture()) {
+        Log::addParameter("ImGui font texture creation failed", 1);
+        shutdown();
+        return false;
+    }
 
-    m_renderer = new ImGuiRenderer(ImGui::GetBackgroundDrawList(), font);
+    m_renderer = new (std::nothrow) ImGuiRenderer(ImGui::GetBackgroundDrawList(), font);
+    if (m_renderer == nullptr) {
+        Log::addParameter("ImGui renderer allocation failed", 1);
+        shutdown();
+        return false;
+    }
 
     // voice
     /*for (const auto& deviceInitCallback : Render::deviceInitCallbacks) {
@@ -116,7 +133,6 @@ void ImGuiWrapper::render()
 	}*/
 
 	drawList();
-	ImGui::EndFrame();
 	ImGui::Render();
 	renderDrawData(ImGui::GetDrawData());
 }
@@ -132,7 +148,20 @@ void ImGuiWrapper::shutdown()
 		}
 	}*/
 
+    // Release every ImGui-owned/native allocation. shutdown() may be called from
+    // both UI::shutdown() and the base destructor, so it must remain idempotent.
 	destroyFontTexture();
+    delete m_renderer;
+    m_renderer = nullptr;
+    delete[] m_vertexBuffer;
+    m_vertexBuffer = nullptr;
+    m_vertexBufferSize = 0;
+    m_fontSmall = nullptr;
+    if (m_contextCreated) {
+        ImGui::DestroyContext(m_context);
+        m_context = nullptr;
+        m_contextCreated = false;
+    }
 }
 
 void ImGuiWrapper::setupRenderState(ImDrawData* draw_data)
@@ -152,29 +181,37 @@ void ImGuiWrapper::setupRenderState(ImDrawData* draw_data)
 
 }
 
-void ImGuiWrapper::checkVertexBuffer(ImDrawData* draw_data)
+bool ImGuiWrapper::checkVertexBuffer(ImDrawData* draw_data)
 {
-	if (m_vertexBuffer == nullptr || m_vertexBufferSize < draw_data->TotalVtxCount)
-	{
-		Log::traceLastFunc("ImGuiWrapper::checkVertexBuffer");
+    if (draw_data == nullptr || draw_data->TotalVtxCount < 0)
+        return false;
 
-		if (m_vertexBuffer)
-		{
-			delete m_vertexBuffer;
-			m_vertexBuffer = nullptr;
-		}
+    constexpr int kMaxUiVertices = 131072; // hard ceiling: about 3-4 MiB depending on ABI
+    constexpr int kGrowthReserve = 2048;
+    const int required = draw_data->TotalVtxCount;
+    if (required > kMaxUiVertices) {
+        Log::addParameter("ImGui vertex budget exceeded", required);
+        return false;
+    }
 
-		m_vertexBufferSize = draw_data->TotalVtxCount + 10000;
-		m_vertexBuffer = new RwIm2DVertex[m_vertexBufferSize];
-		if (!m_vertexBuffer)
-		{
-			Log::addParameter("Buffer allocation error. Size", m_vertexBufferSize);
-			return;
-		}
+    if (m_vertexBuffer != nullptr && m_vertexBufferSize >= required)
+        return true;
 
-		Log::addParameter("Vertex buffer reallocated. Size", m_vertexBufferSize);
-	}
+    Log::traceLastFunc("ImGuiWrapper::checkVertexBuffer");
+    const int newCapacity = std::min(kMaxUiVertices, std::max(10000, required + kGrowthReserve));
+    RwIm2DVertex* replacement = new (std::nothrow) RwIm2DVertex[newCapacity];
+    if (replacement == nullptr) {
+        Log::addParameter("ImGui vertex buffer allocation failed", newCapacity);
+        return false;
+    }
 
+    // Allocate first, then release the old buffer. Never leave a dangling buffer
+    // if allocation fails, and always pair new[] with delete[].
+    delete[] m_vertexBuffer;
+    m_vertexBuffer = replacement;
+    m_vertexBufferSize = newCapacity;
+    Log::addParameter("Vertex buffer reallocated. Size", m_vertexBufferSize);
+    return true;
 }
 
 #include "game/sprite2d.h"
@@ -183,7 +220,8 @@ void ImGuiWrapper::renderDrawData(ImDrawData* draw_data)
 	const RwReal nearScreenZ = CSprite2d::NearScreenZ;
 	const RwReal recipNearClip = CSprite2d::RecipNearClip;
 
-	checkVertexBuffer(draw_data);
+    if (draw_data == nullptr || draw_data->TotalVtxCount == 0 || !checkVertexBuffer(draw_data))
+        return;
 	setupRenderState(draw_data);
 
 	RwIm2DVertex* vtx_dst = m_vertexBuffer;
@@ -252,14 +290,17 @@ bool ImGuiWrapper::createFontTexture()
 	int width, height, bytes_per_pixel;
 	io.Fonts->GetTexDataAsRGBA32(&pxs, &width, &height, &bytes_per_pixel);
 
-	RwImage* font_img = RwImageCreate(width, height, bytes_per_pixel * 8);
-	RwImageAllocatePixels(font_img);
-
-	if (font_img == nullptr)
-	{
-		Log::addParameter("Font image pointer", font_img);
-		return false;
-	}
+    RwImage* font_img = RwImageCreate(width, height, bytes_per_pixel * 8);
+    if (font_img == nullptr) {
+        Log::addParameter("Font image allocation failed", width * height * bytes_per_pixel);
+        return false;
+    }
+    RwImageAllocatePixels(font_img);
+    if (font_img->cpPixels == nullptr) {
+        Log::addParameter("Font image pixel allocation failed", width * height * bytes_per_pixel);
+        RwImageDestroy(font_img);
+        return false;
+    }
 
 	RwUInt8* pixels = font_img->cpPixels;
 	for (int y = 0; y < font_img->height; y++)
@@ -270,17 +311,23 @@ bool ImGuiWrapper::createFontTexture()
 
 	RwInt32 w, h, d, flags;
 	RwImageFindRasterFormat(font_img, rwRASTERTYPETEXTURE, &w, &h, &d, &flags);
-	m_fontRaster = RwRasterCreate(w, h, d, flags);
-	if (m_fontRaster == nullptr)
-	{
-		Log::addParameter("font raster pointer", m_fontRaster);
-		return false;
-	}
+    m_fontRaster = RwRasterCreate(w, h, d, flags);
+    if (m_fontRaster == nullptr) {
+        Log::addParameter("Font raster allocation failed", 1);
+        RwImageDestroy(font_img);
+        return false;
+    }
 
-	m_fontRaster = RwRasterSetFromImage(m_fontRaster, font_img);
-	io.Fonts->TexID = (ImTextureID*)m_fontRaster;
-
-	RwImageDestroy(font_img);
+    RwRaster* uploadedRaster = RwRasterSetFromImage(m_fontRaster, font_img);
+    RwImageDestroy(font_img);
+    if (uploadedRaster == nullptr) {
+        Log::addParameter("Font raster upload failed", 1);
+        RwRasterDestroy(m_fontRaster);
+        m_fontRaster = nullptr;
+        return false;
+    }
+    m_fontRaster = uploadedRaster;
+    io.Fonts->TexID = (ImTextureID*)m_fontRaster;
 
 	Log::addParameter("Atlas width", width);
 	Log::addParameter("Atlas height", height);

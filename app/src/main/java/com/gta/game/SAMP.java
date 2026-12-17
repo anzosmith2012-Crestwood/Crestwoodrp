@@ -5087,7 +5087,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private int gameSettingDefault(String key) {
         switch (key) {
             case "fps_counter": return 0;
-            case "fps_limit": return 120;
+            case "fps_limit": return 60;
             case "draw_dist": return 100;
             case "post_fx": return 1;
             case "voice_btn": return 1;

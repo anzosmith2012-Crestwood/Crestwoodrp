@@ -56,7 +56,7 @@ private:
 	/*
 		������ �� �������� ������� � ������������ ������ ��� �������������
 	*/
-	void checkVertexBuffer(ImDrawData* draw_data);
+	bool checkVertexBuffer(ImDrawData* draw_data);
 	/*
 		������� �������� ������
 	*/
@@ -76,4 +76,6 @@ private:
 
 	RwIm2DVertex* m_vertexBuffer;
 	int m_vertexBufferSize;
+	bool m_contextCreated = false;
+	ImGuiContext* m_context = nullptr;
 };
