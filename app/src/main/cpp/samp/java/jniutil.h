@@ -65,6 +65,12 @@ public:
     jmethodID s_clothesOpen = nullptr;
     jmethodID s_clothesState = nullptr;
     jmethodID s_clothesClose = nullptr;
+
+    // Clavier Android (EditText du jeu) ouvert pour les widgets natifs (chat, EditBox, creation du personnage)
+    void ShowAndroidInput();
+    void HideAndroidInput();
+    jmethodID s_showAndroidInput = nullptr;
+    jmethodID s_hideAndroidInput = nullptr;
 };
 
 extern CJavaWrapper* g_pJavaWrapper;

@@ -102,6 +102,8 @@ public class DialogManager {
     private boolean mHtml;
     private volatile boolean mWebReady;
     private String mPendingJson;
+    /** false = dialogues SA-MP natifs (layout Android) ; true = ancienne page HTML assets/dialog/index.html dans une WebView. */
+    private static final boolean USE_WEB_DIALOG = false;
     private static final String DIALOG_PAGE = "file:///android_asset/dialog/index.html";
     // Encodage des textes tapes renvoyes au serveur (serveur francais : Latin-1 / Windows-1252)
     private static final String RESPONSE_CHARSET = "windows-1252";
@@ -163,6 +165,12 @@ public class DialogManager {
         Util.HideLayout(this.mMainLayout, false);
         Util.scaleViewAndChildren(this.activity, this.mMainLayout);
 
+        if (!USE_WEB_DIALOG) {
+            // Dialogues 100 % natifs : plus de WebView permanente (economie de RAM), comme sur le client 32 bits.
+            mHtml = false;
+            mWeb = null;
+            return;
+        }
         try {
             createWebDialog();
             mHtml = true;

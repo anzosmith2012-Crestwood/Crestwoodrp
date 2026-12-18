@@ -4,6 +4,7 @@
 #include "log.h"
 #include "settings.h"
 #include "java/jniutil.h"
+#include "../../vendor/encoding/encoding.h"
 
 extern CGame* pGame;
 extern UI* pUI;
@@ -121,16 +122,58 @@ void Keyboard::show(Widget* caller)
 {
     m_history->reset();
     m_input->clear();
-    this->setVisible(true);
-    pGame->EnableGameInput(false);
+    setLiveText("");
     m_caller = caller;
+    pGame->EnableGameInput(false);
+
+    // Clavier du telephone (Android) a la place du clavier Crestwood dessine en ImGui.
+    if (pJavaWrapper && pJavaWrapper->s_showAndroidInput)
+    {
+        pJavaWrapper->ShowAndroidInput();
+        return;
+    }
+    // repli (APK sans la methode Java) : ancien clavier ImGui
+    this->setVisible(true);
 }
 
 void Keyboard::hide()
 {
     this->setVisible(false);
+    if (pJavaWrapper && pJavaWrapper->s_hideAndroidInput) pJavaWrapper->HideAndroidInput();
     pGame->EnableGameInput(true);
     m_caller = nullptr;
+}
+
+void Keyboard::sendFromAndroid(const std::string& utf8)
+{
+    Widget* caller = m_caller;
+    if (caller)
+    {
+        // Le chat attend de l'UTF-8 (il convertit lui-meme) ; les autres widgets (EditBox...) du Windows-1252.
+        const bool isChat = pUI && pUI->chat() && caller == pUI->chat();
+        std::string out = isChat ? utf8 : Encoding::utf2cp(utf8);
+        // commande tapee dans le chat : marqueur (octet 1) lu par le serveur
+        if (isChat && !out.empty() && out[0] == '/') out += '\x01';
+        caller->keyboardEvent(out);
+    }
+    this->hide();
+}
+
+void Keyboard::cancelFromAndroid()
+{
+    this->hide();
+}
+
+std::string Keyboard::liveText()
+{
+    std::lock_guard<std::mutex> lock(m_liveMutex);
+    return m_liveText;
+}
+
+void Keyboard::setLiveText(const std::string& text)
+{
+    std::lock_guard<std::mutex> lock(m_liveMutex);
+    m_liveText = text;
 }
 
 void Keyboard::send()

@@ -608,8 +608,8 @@ namespace {
 	// cada letra do teclado Android via updateKeyboardInput).
 	std::string FieldLiveText()
 	{
-		if (pUI && pUI->keyboard() && pUI->keyboard()->input()) {
-			return pUI->keyboard()->input()->inputString();
+		if (pUI && pUI->keyboard()) {
+			return pUI->keyboard()->liveText();
 		}
 		return std::string();
 	}

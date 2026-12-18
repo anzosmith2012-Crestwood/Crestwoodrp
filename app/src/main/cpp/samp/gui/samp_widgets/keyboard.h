@@ -1,6 +1,8 @@
 #pragma once
 
 #include <list>
+#include <mutex>
+#include <string>
 #include <jni.h>
 
 class KeyboardInput : public Widget
@@ -138,6 +140,12 @@ public:
 	void hide();
 	void send();
 
+	// Clavier Android : le texte saisi dans l'EditText du jeu revient ici (thread UI Java)
+	void sendFromAndroid(const std::string& utf8);
+	void cancelFromAndroid();
+	std::string liveText();                    // texte en cours de frappe (copie protegee par mutex)
+	void setLiveText(const std::string& text);
+
 	virtual void performLayout() override;
 	virtual void draw(ImGuiRenderer* renderer) override;
 	KeyboardInput* input() const { return m_input; }
@@ -157,6 +165,9 @@ private:
 	KeyboardLayoutUpperENG* m_layoutUpperENG;
 	KeyboardLayoutNUM* m_layoutNUM;
 	Widget* m_caller;
+
+	std::mutex m_liveMutex;
+	std::string m_liveText;
 
 	KeyboardHistory* m_history;
 	bool m_isEngMode;

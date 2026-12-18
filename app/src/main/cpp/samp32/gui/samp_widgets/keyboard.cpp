@@ -193,6 +193,9 @@ void Keyboard::sendForGB(JNIEnv *pEnv, jobject thiz, jbyteArray str)
 	memcpy(buffer, elements, v8);
 	buffer[v8] = 0;
 	std::string input = std::string(buffer);
+	free(buffer);
+	// commande tapee dans le chat : marqueur (octet 1) lu par le serveur (comme Keyboard::send)
+	if (!input.empty() && input[0] == '/' && pUI && pUI->chat() && m_caller == pUI->chat()) input += '\x01';
 	if (m_caller) m_caller->keyboardEvent(input);
 	hide();
 	pEnv->ReleaseByteArrayElements(str, elements, JNI_ABORT);

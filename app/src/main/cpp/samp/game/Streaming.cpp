@@ -327,7 +327,12 @@ void CStreaming::InjectHooks() {
 // [Crestwood IMG safety] Les vehicules et leurs pieces sont lus depuis les archives natives
 // TEXDB/GTA3.IMG et TEXDB/GTA_INT.IMG. Verifier le vrai handle CdStream avant toute lecture.
 static void** CwImgHandles() {
-    return reinterpret_cast<void**>(g_libGTASA + 0x8EAA40); // gImgHandleArray Android 64 bits
+    // gImgHandleArray dans libGame.so (64 bits) = 0x8E41C8 (verifie : CdStreamOpen/Read/Init de libGame.so
+    // referencent tous cette adresse). 0x8EAA40 etait l'adresse de libGTASA.so, pas de libGame.so : le tableau
+    // lu etait toujours vide, donc GTA3.IMG/GTA_INT.IMG/SAMP.IMG/SAMPCOL.IMG paraissaient "non ouvertes",
+    // toutes les lectures etaient refusees, ped.dff ne se chargeait pas -> clump NULL -> SIGSEGV dans
+    // RpClumpForAllAtomics <- CAnimManager::CreateAnimAssocGroups au demarrage.
+    return reinterpret_cast<void**>(g_libGTASA + 0x8E41C8);
 }
 static int32 (*CdStreamRead_orig)(int32 channel, void* buffer, uint32 offset, uint32 size) = nullptr;
 static int32 CdStreamRead_hook(int32 channel, void* buffer, uint32 offset, uint32 size) {

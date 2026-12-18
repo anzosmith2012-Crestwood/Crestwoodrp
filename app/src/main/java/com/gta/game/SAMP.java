@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.Rect;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -19,7 +20,9 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.webkit.JavascriptInterface;
@@ -688,6 +691,10 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private native void initializeSAMP();
     private native void openChatInput();
     private native void sendChatInput(String input);
+    /** Clavier Android -> widget natif qui l'a demande (chat, champs ImGui, creation du personnage). */
+    private native void sendKeyboardInput(String input);
+    private native void cancelKeyboardInput();
+    private native void updateKeyboardInput(String input);
     /** [Crestwood] touches du HUD -> touches SA-MP (1 gauche 2 droite 3 accel 4 frein 5 frein a main 6 klaxon 7 sprint 8 saut 9 accroupi 10 monter/descendre, 0 = tout relacher) */
     private native void setVehicleControl(int control, boolean pressed);
     /** [Crestwood] joystick du HUD : x / y de -128 a 128, active = doigt pose sur le joystick */
@@ -795,9 +802,22 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private void initializeChatInput() {
         chatInput = new EditText(this);
         chatInput.setSingleLine(true);
-        chatInput.setHint("Digite sua mensagem...");
+        chatInput.setHint("\u00c9crire un message\u2026");
         chatInput.setTextColor(Color.WHITE);
         chatInput.setHintTextColor(Color.LTGRAY);
+        GradientDrawable chatBg = new GradientDrawable();
+        chatBg.setColor(0xF014161B);
+        chatBg.setCornerRadius(dp(14));
+        chatBg.setStroke(dp(1), 0x33FFFFFF);
+        chatInput.setBackground(chatBg);
+        chatInput.addTextChangedListener(new TextWatcher() {   // texte en cours de frappe -> widget natif (creation du personnage)
+            @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
+            @Override public void onTextChanged(CharSequence c, int a, int b, int d) { }
+            @Override public void afterTextChanged(Editable e) {
+                if (!androidInputActive) return;
+                try { updateKeyboardInput(e.toString()); } catch (Throwable ignored) { }
+            }
+        });
         chatInput.setTextSize(16);
         chatInput.setPadding(dp(14), 0, dp(14), 0);
         chatInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -818,6 +838,51 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         addContentView(chatInput, params);
     }
 
+    // ---- Clavier Android pour les widgets natifs (appele par le code natif : CJavaWrapper::ShowAndroidInput) ----
+    private boolean androidInputActive = false;   // le champ sert au clavier natif (et non au chat Java de secours)
+    private boolean androidInputKbSeen = false;   // le clavier systeme s'est affiche : sa fermeture = annulation
+
+    public void showAndroidInput() {
+        runOnUiThread(() -> {
+            if (chatInput == null) return;
+            androidInputActive = true;
+            androidInputKbSeen = false;
+            chatInput.setText("");
+            liftChatInput(0);
+            chatInput.setVisibility(View.VISIBLE);
+            chatInput.requestFocus();
+            chatInput.postDelayed(() -> {
+                if (!androidInputActive) return;
+                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(chatInput, InputMethodManager.SHOW_IMPLICIT);
+            }, 60);
+        });
+    }
+
+    public void hideAndroidInput() {
+        runOnUiThread(this::closeAndroidInput);
+    }
+
+    private void closeAndroidInput() {
+        androidInputActive = false;
+        androidInputKbSeen = false;
+        if (chatInput == null) return;
+        chatInput.setText("");
+        chatInput.setVisibility(View.GONE);
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(chatInput.getWindowToken(), 0);
+    }
+
+    /** Remonte le champ au-dessus du clavier (la fenetre est en adjustNothing : on suit la hauteur mesuree). */
+    private void liftChatInput(int keyboardHeightPx) {
+        if (chatInput == null) return;
+        android.view.ViewGroup.LayoutParams lp = chatInput.getLayoutParams();
+        if (lp instanceof FrameLayout.LayoutParams) {
+            ((FrameLayout.LayoutParams) lp).bottomMargin = keyboardHeightPx + dp(8);
+            chatInput.setLayoutParams(lp);
+        }
+    }
+
     private void showChatInput() {
         runOnUiThread(() -> {
             if (chatInput == null) return;
@@ -831,6 +896,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private void submitChatInput() {
         if (chatInput == null) return;
         String value = chatInput.getText().toString().trim();
+        if (androidInputActive) {   // saisie demandee par un widget natif : on lui renvoie le texte (le natif ajoute lui-meme le marqueur des commandes)
+            closeAndroidInput();
+            try { sendKeyboardInput(value); } catch (Throwable t) { Log.w(TAG, "sendKeyboardInput", t); }
+            return;
+        }
         chatInput.setText("");
         chatInput.setVisibility(View.GONE);
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -5579,6 +5649,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     @Override
     public void onHeightChanged(int orientation, int height) {
+        if (androidInputActive) {
+            if (height > 0) { androidInputKbSeen = true; runOnUiThread(() -> liftChatInput(height)); }
+            else if (androidInputKbSeen) {   // clavier ferme (retour) sans envoyer : on annule la saisie
+                runOnUiThread(() -> {
+                    if (!androidInputActive) return;
+                    closeAndroidInput();
+                    try { cancelKeyboardInput(); } catch (Throwable t) { Log.w(TAG, "cancelKeyboardInput", t); }
+                });
+            }
+        }
         final float d = Math.max(1f, getResources().getDisplayMetrics().density);
         final int css = Math.max(0, Math.round(height / d));
         if (css == lastKbCss) return;

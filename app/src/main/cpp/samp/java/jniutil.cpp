@@ -65,7 +65,29 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
 	 s_clothesClose = env->GetMethodID(clas, "clothesClose", "()V");
 	 if (env->ExceptionCheck()) env->ExceptionClear(); // methodes absentes (ancien APK) : le panneau ImGui reste le repli
 
+	 s_showAndroidInput = env->GetMethodID(clas, "showAndroidInput", "()V");
+	 s_hideAndroidInput = env->GetMethodID(clas, "hideAndroidInput", "()V");
+	 if (env->ExceptionCheck()) { env->ExceptionClear(); s_showAndroidInput = nullptr; s_hideAndroidInput = nullptr; } // ancien APK : repli sur le clavier ImGui
+
 	 env->DeleteLocalRef(clas);
+}
+
+void CJavaWrapper::ShowAndroidInput()
+{
+    if (!javaVM || !activity || !s_showAndroidInput) return;
+    JNIEnv* p = GetEnv();
+    if (!p) return;
+    p->CallVoidMethod(activity, s_showAndroidInput);
+    EXCEPTION_CHECK(p);
+}
+
+void CJavaWrapper::HideAndroidInput()
+{
+    if (!javaVM || !activity || !s_hideAndroidInput) return;
+    JNIEnv* p = GetEnv();
+    if (!p) return;
+    p->CallVoidMethod(activity, s_hideAndroidInput);
+    EXCEPTION_CHECK(p);
 }
 
 static void CallClothesString(CJavaWrapper* w, jmethodID mid, const std::string& json)

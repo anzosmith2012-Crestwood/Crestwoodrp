@@ -66,7 +66,7 @@ namespace
     }
 
     // "eau_kirene" -> "Eau", "gilet_tactique" -> "Gilet" (secours si l'icone n'existe pas)
-    void Label(const std::string& id, char* out, size_t n)
+    void HotbarLabel(const std::string& id, char* out, size_t n)
     {
         size_t i = 0;
         for (; i < id.size() && i + 1 < n && id[i] != '_'; ++i) out[i] = id[i];
@@ -230,7 +230,7 @@ void Hotbar::Render(ImGuiRenderer* renderer)
         }
         else
         {
-            char lab[16]; Label(sl.id, lab, sizeof lab);
+            char lab[16]; HotbarLabel(sl.id, lab, sizeof lab);
             const float lf = slot * 0.24f;
             const ImVec2 sz = font->CalcTextSizeA(lf, 10000.0f, 0.0f, lab);
             dl->AddText(font, lf, ImVec2(cx - sz.x * 0.5f, cy - sz.y * 0.5f), Col(255, 255, 255, 0.9f), lab);

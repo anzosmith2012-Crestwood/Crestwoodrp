@@ -438,6 +438,34 @@ extern "C" {
 			if (pUI && pUI->chat()) pUI->chat()->touchPopEvent();
 		}
 
+		// Clavier Android -> widget natif appelant (chat, EditBox, creation du personnage)
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_sendKeyboardInput(JNIEnv *pEnv, jobject thiz, jstring input)
+		{
+			if (!pUI || !pUI->keyboard()) return;
+			std::string s;
+			if (input) {
+				const char* text = pEnv->GetStringUTFChars(input, nullptr);
+				if (text) { s = text; pEnv->ReleaseStringUTFChars(input, text); }
+			}
+			pUI->keyboard()->sendFromAndroid(s);
+		}
+
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_cancelKeyboardInput(JNIEnv *pEnv, jobject thiz)
+		{
+			if (pUI && pUI->keyboard()) pUI->keyboard()->cancelFromAndroid();
+		}
+
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_updateKeyboardInput(JNIEnv *pEnv, jobject thiz, jstring input)
+		{
+			if (!pUI || !pUI->keyboard()) return;
+			std::string s;
+			if (input) {
+				const char* text = pEnv->GetStringUTFChars(input, nullptr);
+				if (text) { s = text; pEnv->ReleaseStringUTFChars(input, text); }
+			}
+			pUI->keyboard()->setLiveText(s);
+		}
+
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_sendChatInput(JNIEnv *pEnv, jobject thiz, jstring input)
 		{
 			if (!input || !pUI || !pUI->chat()) return;
