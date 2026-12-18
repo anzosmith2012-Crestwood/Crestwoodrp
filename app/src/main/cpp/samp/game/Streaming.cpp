@@ -291,6 +291,7 @@ void CStreaming::RemoveBuildingsNotInArea(eAreaCodes areaCode) {
     CHook::CallFunction<void>(g_libGTASA + 0x3B3C5C, areaCode);
 
 }
+static void InstallImgSafety();
 
 void CStreaming::InjectHooks() {
 
