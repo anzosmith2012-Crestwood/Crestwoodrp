@@ -238,23 +238,27 @@ static bool s_cwOrigSaved[NUM_WIDGETS];
 
 static const char* Crestwood_ButtonIcon(int id)
 {
+    // [v42] nouvelle planche de boutons Crestwood (assets/models/buttons/*.webp, 256x256, fond transparent)
     switch (id) {
-        case WIDGET_ENTER_CAR: return "models/buttons/car.png";
+        case WIDGET_ENTER_CAR: return "models/buttons/car.webp";
         case WIDGET_ATTACK: {
             CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
             const int w = ped ? (int)ped->GetCurrentWeapon() : 0;
-            return (w >= 22 && w <= 38) ? "models/buttons/bullet.png" : "models/buttons/fist.png";
+            return (w >= 22 && w <= 38) ? "models/buttons/bullet.webp" : "models/buttons/fist.webp";
         }
         case WIDGET_BUTTON_SPRINT:
-        case WIDGET_BUTTON_SWIM: return "models/buttons/shoe.png";
+        case WIDGET_BUTTON_SWIM: return "models/buttons/sprint.webp";
         case WIDGET_ENTER_TARGETING:
-        case WIDGET_EXIT_TARGETING: return "models/buttons/aim.png";
-        case WIDGET_BUTTON_CROUCH: return "models/buttons/crouch.png";
+        case WIDGET_EXIT_TARGETING: return "models/buttons/aim.webp";
+        case WIDGET_BUTTON_CROUCH: return "models/buttons/crouch.webp";
         case WIDGET_BUTTON_DIVE: return "models/buttons/jump.png";
-        case WIDGET_ACCELERATE: return "models/buttons/accel.png";
-        case WIDGET_BRAKE: return "models/buttons/brake.png";
-        case WIDGET_HORN: return "models/buttons/horn.png";
-        case WIDGET_HANDBRAKE: return "models/buttons/brakedisc.png";   // [v23x] disque de frein (comme la reference), meme si "Boutons Crestwood" est coupe
+        case WIDGET_ACCELERATE: return "models/buttons/accel.webp";
+        case WIDGET_BRAKE: return "models/buttons/brake.webp";
+        case WIDGET_HORN: return "models/buttons/horn.webp";
+        case WIDGET_HANDBRAKE: return "models/buttons/handbrake.webp";
+        case WIDGET_VEHICLE_STEER_LEFT: return "models/buttons/left.webp";
+        case WIDGET_VEHICLE_STEER_RIGHT: return "models/buttons/right.webp";
+        case WIDGET_CAM_TOGGLE: return "models/buttons/camera.webp";
         default: return nullptr;
     }
 }

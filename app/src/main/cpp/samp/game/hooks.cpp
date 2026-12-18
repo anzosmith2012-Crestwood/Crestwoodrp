@@ -13,6 +13,8 @@
 #include "PlayerTap.h"
 #include "WorldMarkers.h"
 #include "CombatButtons.h"
+#include "Hotbar.h"
+#include "Speedometer.h"
 #define TDBSAFE_LOG Log
 #include "Textures/TextureDatabaseSafe.h"
 #include "Scene.h"
@@ -468,6 +470,8 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
     // la touche leur est reservee (elle ne va ni au jeu ni a ImGui).
     if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
     if (CombatButtons::OnTouch(type, num, posX, posY)) return;
+    if (Speedometer::OnTouch(type, num, posX, posY)) return;
+    if (Hotbar::OnTouch(type, num, posX, posY)) return;
 
     if (PlayerTap::OnTouch(type, num, posX, posY)) return;   // menu 3D des joueurs
 

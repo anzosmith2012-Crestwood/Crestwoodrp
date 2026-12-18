@@ -38,7 +38,7 @@ public:
 
 		if (countdown > 0 && recording() == 1) countdown--;
 		if (countdown == 0 && recording() == 1) setRecording(0);
-		RwTexture* tex = Crestwood_LoadApkTexture(recording() ? "models/buttons/vocal_on.png" : "models/buttons/vocal.png");
+		RwTexture* tex = Crestwood_LoadApkTexture(recording() ? "models/buttons/vocal_on.webp" : "models/buttons/vocal.webp");
 		if (!tex) tex = recording() ? m_texture_micro_on : m_texture_micro_off;
 		if (tex && tex->raster) {
 			renderer->drawImage(absolutePosition(), absolutePosition() + size(), tex->raster);

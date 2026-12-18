@@ -317,6 +317,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             try {
                 JSONObject o = new JSONObject(hv.isEmpty() ? "{}" : hv);
                 if (o.has("fuel")) hudFuel = Math.max(0, Math.min(100, o.optInt("fuel", 100)));
+                setSpeedoData(o.has("fuel") ? hudFuel : -1, o.has("belt") ? (o.optInt("belt", 0) != 0 ? 1 : 0) : -1);
                 // [v19] faim / soif envoyees par le serveur (module VIE RP) : sinon updateHudState les remet a 100
                 if (o.has("hunger")) hudHunger = Math.max(0, Math.min(100, o.optInt("hunger", 100)));
                 if (o.has("thirst")) hudThirst = Math.max(0, Math.min(100, o.optInt("thirst", 100)));
@@ -456,7 +457,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         if (dialogId == 9840) {
             final String hot = extractJson(content);
             lastHotbarJson = hot;
-            hudJs("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hot) + ")");
+            setHotbarData(hot);   // [natif] hotbar ImGui
             return;
         }
         // Enceinte JBL : ids 9850 (ouvrir), 9851 (mise a jour), 9852 (fermer), titre "@jbl".
@@ -708,6 +709,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private native void onClothesDialog(int dialogId, String json);
     /** Reponse du serveur au tap sur un joueur : ouvre le menu d'interaction natif dans le monde 3D. */
     private native void onInteract3D(String data);
+    private native void setHotbarData(String json);
+    private native void setSpeedoData(int fuel, int belt);
     /** Commandes du panneau HTML des vetements : 0 option (key, value), 1 genre, 2 enregistrer, 3 annuler, 4 page indisponible. */
     private native void clothesCommand(int type, String key, int value);
 

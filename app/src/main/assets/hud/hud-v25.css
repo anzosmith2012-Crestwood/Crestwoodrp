@@ -7,3 +7,6 @@
 /* l'icone du menu tourne legerement quand la roue est ouverte */
 .hud-root .quick-actions .corner-action.menu-open svg.cw25-ico{transform:rotate(45deg);transition:transform .2s}
 .hud-root .quick-actions .corner-action svg.cw25-ico{transition:transform .2s}
+
+/* native-hud-off : speedo + verrou natifs (ImGui) remplacent ceux du HUD HTML */
+.hud-root .vehicle-speedometer,.hud-root .vehicle-lock-button{display:none!important}
