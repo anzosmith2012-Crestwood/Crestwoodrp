@@ -319,26 +319,8 @@ void CAnimManager::CreateAnimAssocGroups() {
         RpClump* clump = nullptr;
         if (def->modelIndex != MODEL_INVALID) {
             auto model = CModelInfo::GetModelInfo(def->modelIndex);
-            // Crestwood crash guard: some optional/custom model slots can exist in the
-            // association table before their RenderWare clump is available. The original
-            // code passed that null clump to RpAnimBlendClumpInit(), which dereferences it
-            // (SIGSEGV at 0x10 during CGame::Init2 / LoadAnimFiles).
-            if (!model || !model->vtable) {
-                FLog("[anim] skip association group %d: model %u unavailable", i, def->modelIndex);
-                continue;
-            }
             clump = CHook::CallFunction<RpClump*>(*(uintptr_t*)(model->vtable + (VER_x32 ? 0x2C : 0x2C*2)), model);
-            if (!clump) {
-                FLog("[anim] skip association group %d: model %u has no clump", i, def->modelIndex);
-                continue;
-            }
             RpAnimBlendClumpInit(clump);
-        }
-
-        if (!def->animDesc || !def->animNames || def->animsCount <= 0) {
-            if (clump) RpClumpDestroy(clump);
-            FLog("[anim] skip association group %d: invalid animation definition", i);
-            continue;
         }
 
         group->m_nGroupID = i;
