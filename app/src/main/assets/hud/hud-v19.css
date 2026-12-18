@@ -109,7 +109,6 @@ body.cw-minimap-off .cw18-chatpin{left:6px!important}
 .hud-root .voice-talk-button.active,
 .hud-root .voice-talk-button.locked{border-color:var(--cw19-blue)!important;background:rgba(59,130,255,.28)!important}
 .hud-root .wheel-slot.cw18-slot{border-radius:3px!important}
-.cw-hotbar button,.cw-hotbar .cw-hot-slot{border-radius:3px!important}
 
 /* ---------------- 4. notifications : boite d'aide GTA SA ---------------- */
 .hud-root .game-notification-stack,

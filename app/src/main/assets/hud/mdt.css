@@ -197,7 +197,7 @@ button.mdt-line:active{background:rgba(59,130,255,.15)}
 .mdt.logging .mdt-login-go{opacity:.5}
 
 /* le reste du HUD se cache derriere l'ordinateur */
-body:has(#cwMdt.show) .cw22-hb, body:has(#cwMdt.show) .interact-tap-button, body:has(#cwMdt.show) #cwAnimMini{visibility:hidden}
+body:has(#cwMdt.show) .interact-tap-button, body:has(#cwMdt.show) #cwAnimMini{visibility:hidden}
 /* clavier Crestwood ouvert : la fenetre remonte au-dessus */
 body.cw-kb-open .mdt{top:1vh;bottom:auto;height:52vh}
 body.cw-kb-open .mdt .mdt-side{width:clamp(130px,16vw,170px)}

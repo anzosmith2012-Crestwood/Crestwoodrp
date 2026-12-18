@@ -226,4 +226,4 @@ body.cw-minimap-off .hud-root .quick-actions{top:calc(44px + env(safe-area-inset
 .cw-kb.flash::before{opacity:1}
 body.cw-kb-open.cw-chat-typing .hud-root .cw-chat{max-height:24vh!important}
 /* quand le clavier est ouvert, les commandes de déplacement passent derrière */
-body.cw-kb-open .hud-root .tc-touch-zone,body.cw-kb-open .hud-root .voice-talk-button,body.cw-kb-open .hud-root .interact-tap-button,body.cw-kb-open .hud-root .animations-toggle-button,body.cw-kb-open .hud-root .cw-hotbar{visibility:hidden}
+body.cw-kb-open .hud-root .tc-touch-zone,body.cw-kb-open .hud-root .voice-talk-button,body.cw-kb-open .hud-root .interact-tap-button,body.cw-kb-open .hud-root .animations-toggle-button{visibility:hidden}

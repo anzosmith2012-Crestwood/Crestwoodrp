@@ -130,7 +130,7 @@ body.phone-camera-mode #cwPeek{display:none}
 .hud-root .floating-chat-composer input,.hud-root .floating-chat-composer .chat-send{border-radius:10px!important}
 .hud-root .cw-chat .cw-chat-line{border-radius:8px!important}
 .hud-root .quick-actions > button::after{border-radius:99px!important}
-.hud-root .wheel-slot.cw18-slot,.cw-hotbar button,.cw-hotbar .cw-hot-slot{border-radius:10px!important}
+.hud-root .wheel-slot.cw18-slot{border-radius:10px!important}
 .cw-kb-key{border-radius:7px!important}
 .cw-kb-pop{border-radius:8px!important}
 .hud-root .phone-toast{border-radius:18px!important;background:var(--cw21-ink)!important;border-color:var(--cw21-line)!important}

@@ -57,7 +57,7 @@
 .cw23-recipe span{flex:1;min-width:0}
 .cw23-recipe b{display:block;font-size:clamp(10px,3vh,12px)}
 .cw23-recipe small{font-size:9.5px;color:rgba(255,255,255,.7)}
-body:has(#cw23.show) .cw22-hb, body:has(#cw23.show) #cwAnimMini{visibility:hidden}
+body:has(#cw23.show) #cwAnimMini{visibility:hidden}
 /* clavier Crestwood ouvert : la page remonte au-dessus du clavier (rien n'est cache) */
 body.cw-kb-open .cw23{top:2vh;bottom:auto;height:auto;max-height:44vh}
 body.cw-kb-open .cw23 .cw23-tabs{display:none}
@@ -112,6 +112,6 @@ body.cw-kb-open .cw23 .cw23-tabs{display:none}
 .cw23.mac .cw23-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .cw23.mac .cw23-chat{flex:1;min-height:80px;padding:10px 12px;border-radius:10px;background:#16171b;border:1px solid rgba(255,255,255,.06)}
 .cw23.mac .cw23-chat p b{color:#7fa9ff}
-body:has(#cw23.mac.show) .cw22-hb, body:has(#cw23.mac.show) .interact-tap-button{visibility:hidden}
+body:has(#cw23.mac.show) .interact-tap-button{visibility:hidden}
 body.cw-kb-open .cw23.mac{top:1vh;bottom:auto;height:52vh;max-height:52vh}
 body.cw-kb-open .cw23.mac .cw23-tabs{display:flex}

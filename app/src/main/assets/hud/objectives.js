@@ -16,8 +16,10 @@
   const root = document.querySelector(".hud-root");
   if (!box || !title || !list) return;
 
-  let last = [];
+  let last = [];          // étapes reçues au dernier envoi
   let hideTimer = 0;
+  let swapTimer = 0;
+  let shownKey = "";      // étape actuellement affichée (index + texte)
 
   function parse(raw) {
     if (raw && typeof raw === "object") return raw;
@@ -28,8 +30,30 @@
     box.classList.remove("on");
     root?.classList.remove("obj-on");
     window.clearTimeout(hideTimer);
+    window.clearTimeout(swapTimer);
     hideTimer = window.setTimeout(() => { if (!box.classList.contains("on")) box.hidden = true; }, 260);
     last = [];
+    shownKey = "";
+  }
+
+  // Une seule quête à la fois : la première étape "en cours", sinon la première "à faire",
+  // sinon (tout est fini) la dernière.
+  function currentIndex(rows) {
+    let i = rows.findIndex((r) => r.st === 1);
+    if (i < 0) i = rows.findIndex((r) => r.st === 0);
+    return i < 0 ? rows.length - 1 : i;
+  }
+
+  function draw(text, done, animate) {
+    list.replaceChildren();
+    const li = document.createElement("li");
+    li.className = (done ? "done " : "") + (animate ? "in" : "");
+    const mark = document.createElement("i");
+    const span = document.createElement("span");
+    span.textContent = text;
+    li.appendChild(mark);
+    li.appendChild(span);
+    list.appendChild(li);
   }
 
   function set(raw) {
@@ -43,23 +67,31 @@
       const st = Array.isArray(row) ? Number(row[1]) : Number(row && row.s);
       return { text: String(text || "").slice(0, 60), st: st === 2 ? 2 : st === 1 ? 1 : 0 };
     });
-    list.replaceChildren();
-    rows.forEach((r, i) => {
-      const li = document.createElement("li");
-      li.className = r.st === 2 ? "done" : r.st === 1 ? "cur" : "";
-      // étape qui vient de changer (avancée, compteur) : petite animation
-      if (last[i] && (last[i].st !== r.st || last[i].text !== r.text)) li.classList.add("pop");
-      const span = document.createElement("span");
-      span.textContent = r.text;
-      li.appendChild(span);
-      li.appendChild(document.createElement("i"));
-      list.appendChild(li);
-    });
+    const idx = currentIndex(rows);
+    const cur = rows[idx];
+    const key = idx + "|" + cur.text;
+    const head = box.querySelector(".obj-head");
+    if (head) head.dataset.count = (idx + (cur.st === 2 ? 1 : 0)) + "/" + rows.length;
+
+    const prev = last;
+    const prevIdx = prev.length ? currentIndex(prev) : -1;
     last = rows;
     box.hidden = false;
     root?.classList.add("obj-on");
-    // laisse le navigateur appliquer "hidden = false" avant l'animation d'entrée
     window.requestAnimationFrame(() => box.classList.add("on"));
+
+    if (key === shownKey) return;                       // rien de neuf : on ne redessine pas
+    window.clearTimeout(swapTimer);
+    const advanced = shownKey && prev.length && prevIdx >= 0 && prevIdx !== idx && prev[prevIdx].st !== 2;
+    if (advanced) {
+      // la quête qui vient d'être finie s'affiche cochée un instant, puis la suivante arrive
+      draw(prev[prevIdx].text, true, false);
+      shownKey = key;
+      swapTimer = window.setTimeout(() => draw(cur.text, cur.st === 2, true), 1100);
+    } else {
+      draw(cur.text, cur.st === 2, !!shownKey);
+      shownKey = key;
+    }
   }
 
   window.ObjTracker = { set, hide };

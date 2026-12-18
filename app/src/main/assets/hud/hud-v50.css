@@ -1,0 +1,67 @@
+/* [v50] Chat + clavier + disposition (charge apres v49, tout en !important).
+   1) Quand on ecrit : la barre de saisie reste EN HAUT, a droite des boutons (elle ne passe plus dessous),
+      le fil du chat est juste sous la barre et s'arrete avant le clavier.
+   2) Carte + colonne de boutons : poussees un peu vers la gauche (--cw50-shift-x, a regler).
+   3) Bloc arme : remonte sous la carte d'argent.
+   4) Jauges (vie/armure/faim...) cachees pendant la saisie : elles transparaissaient derriere le clavier. */
+:root{
+  --cw50-shift-x:calc(env(safe-area-inset-left) * .5);     /* 0 = comme avant ; mets 100% de l'inset pour coller au bord */
+  --cw50-kbh:49vh;                                           /* remplace par la vraie hauteur (hud-v50.js) */
+  --cw50-kbw:min(98vw,900px);
+  --cw50-edge:calc(50% - var(--cw50-kbw) / 2);
+  --cw50-bar-h:calc(52 * var(--u));
+  --cw50-gap:calc(8 * var(--u));
+}
+
+/* ---------------- 2) carte + boutons a gauche ---------------- */
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root .minimap-frame{
+  left:calc(28 * var(--u) + env(safe-area-inset-left) - var(--cw50-shift-x))!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root .quick-actions{
+  left:calc(300 * var(--u) + env(safe-area-inset-left) - var(--cw50-shift-x))!important;
+}
+html body:not(.cw-chat-typing) main.hud-root.hud-root.hud-root.hud-root.hud-root .cw-chat{
+  left:calc(396 * var(--u) + env(safe-area-inset-left) - var(--cw50-shift-x))!important;
+}
+
+/* ---------------- 3) bloc arme remonte ---------------- */
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-panel{
+  margin-top:calc(-118 * var(--u))!important;
+}
+
+/* ---------------- 1) saisie : barre + chat EN HAUT, a droite des boutons ---------------- */
+html body.cw-chat-typing main.hud-root.hud-root.hud-root.hud-root.hud-root .floating-chat-composer{
+  position:fixed!important;
+  left:calc(396 * var(--u) + env(safe-area-inset-left) - var(--cw50-shift-x))!important;right:auto!important;
+  top:calc(28 * var(--u) + env(safe-area-inset-top))!important;bottom:auto!important;
+  width:calc(720 * var(--u))!important;height:var(--cw50-bar-h)!important;
+  margin:0!important;padding:calc(6 * var(--u))!important;gap:calc(8 * var(--u))!important;
+  box-sizing:border-box!important;transform:none!important;
+  grid-template-columns:1fr calc(150 * var(--u))!important;
+  border-radius:calc(16 * var(--u))!important;border:calc(1.5 * var(--u)) solid rgba(255,255,255,.16)!important;
+  background:rgba(22,23,26,.94)!important;box-shadow:none!important;z-index:41!important;
+}
+html body.cw-chat-typing main.hud-root.hud-root.hud-root.hud-root.hud-root .floating-chat-composer input{
+  border-radius:calc(11 * var(--u))!important;font:600 calc(24 * var(--u)) Montserrat,"Inter",system-ui,sans-serif!important;padding:0 calc(16 * var(--u))!important;
+}
+html body.cw-chat-typing main.hud-root.hud-root.hud-root.hud-root.hud-root .floating-chat-composer .chat-send{
+  border-radius:calc(11 * var(--u))!important;font:800 calc(22 * var(--u)) Montserrat,"Inter",system-ui,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important;
+}
+/* fil du chat : juste sous la barre, jamais derriere le clavier */
+html body.cw-chat-typing main.hud-root.hud-root.hud-root.hud-root.hud-root .cw-chat{
+  position:fixed!important;
+  left:calc(396 * var(--u) + env(safe-area-inset-left) - var(--cw50-shift-x))!important;right:auto!important;
+  width:calc(720 * var(--u))!important;
+  top:calc(28 * var(--u) + var(--cw50-bar-h) + var(--cw50-gap) + env(safe-area-inset-top))!important;bottom:auto!important;
+  max-height:calc(100vh - (28 * var(--u)) - var(--cw50-bar-h) - (2 * var(--cw50-gap)) - var(--cw50-kbh) - env(safe-area-inset-top))!important;
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:flex-start!important;
+  overflow-y:auto!important;pointer-events:auto!important;
+  -webkit-mask-image:none!important;mask-image:none!important;z-index:40!important;
+}
+html body.cw-chat-typing main.hud-root.hud-root.hud-root.hud-root.hud-root .cw-chat .cw-chat-line{
+  background:rgba(22,23,26,.82)!important;flex:0 0 auto!important;
+}
+/* la zone tactile invisible du chat ne doit pas gener pendant la saisie */
+html body.cw-chat-typing main.hud-root.hud-root.hud-root.hud-root.hud-root .cw18-chatpin{pointer-events:none!important}
+/* jauges : cachees pendant la saisie */
+body.cw-kb-open .hud-root .literal-status-bars{visibility:hidden!important}

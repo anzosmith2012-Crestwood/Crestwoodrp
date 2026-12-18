@@ -1,0 +1,100 @@
+/* Crestwood RP - quete en cours (une seule a la fois), style sobre.
+   Charge EN DERNIER (apres hud-v50.css) : remplace objectives.css, hud-noglow.css et hud-v30.css.
+   Pilote par objectives.js (serveur -> "@obj", dialogue 9650). */
+.hud-root .obj-tracker {
+  top: 38vh !important;
+  left: max(12px, env(safe-area-inset-left)) !important;
+  right: auto !important;
+  width: auto !important;
+  max-width: min(240px, 34vw) !important;
+  padding: 0 0 0 9px !important;
+  gap: 1px !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  text-transform: none !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  background: none !important;
+  border: 0 !important;
+  border-left: 2px solid rgba(255, 255, 255, .75) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: translateX(-8px);
+}
+.hud-root .obj-tracker.on { transform: none; }
+
+/* petite ligne : NOM DE LA MISSION  1/4   (le sous-titre du serveur n'est pas affiche) */
+.hud-root .obj-head {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 7px;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.hud-root .obj-head::before, .hud-root .obj-head::after { content: none !important; }
+.hud-root .obj-head strong {
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .65) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9) !important;
+}
+.hud-root .obj-head small { display: none !important; }
+.hud-root .obj-head[data-count]::after {
+  content: attr(data-count) !important;
+  font: 600 9.5px/1 Inter, system-ui, sans-serif;
+  color: rgba(255, 255, 255, .45);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+}
+
+/* la tache */
+.hud-root .obj-list {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  align-items: flex-start !important;
+}
+.hud-root .obj-list::after { display: none !important; }
+.hud-root .obj-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.25 !important;
+  color: #fff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .6) !important;
+  white-space: normal !important;
+}
+.hud-root .obj-list li span { max-width: none !important; overflow: visible; text-overflow: clip; }
+.hud-root .obj-list li i { display: none !important; }
+.hud-root .obj-list li.in { animation: objIn .35s ease both; }
+@keyframes objIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+
+/* quete finie : coche verte + texte attenue (visible ~1 s avant la suivante) */
+.hud-root .obj-list li.done { color: rgba(255, 255, 255, .6) !important; }
+.hud-root .obj-list li.done span { text-decoration: line-through; text-decoration-thickness: 1px; }
+.hud-root .obj-list li.done i {
+  display: block !important;
+  position: relative;
+  flex: 0 0 auto;
+  width: 8px !important;
+  height: 12px !important;
+  margin: 0 3px 0 0 !important;
+  transform: rotate(45deg) translateY(-2px) !important;
+  border: solid #6fe08f !important;
+  border-width: 0 2.5px 2.5px 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+@media (max-height: 380px) {
+  .hud-root .obj-tracker { top: 36vh !important; }
+  .hud-root .obj-list li { font-size: 13px !important; }
+}

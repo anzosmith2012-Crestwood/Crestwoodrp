@@ -2,7 +2,6 @@
    Crestwood RP v22 - charge APRES hud-v21.css
    1. Notifications facon "grand rond" : rond lumineux + icone (i / coche / croix / !), titre de la couleur
       du type, texte blanc en gros dessous, sans carte (le jeu reste visible).
-   2. Hotbar Crestwood : onglet "+N" a droite, 5 emplacements qui sortent vers la gauche.
    ========================================================================== */
 /* ---------- 1. notifications ---------- */
 .hud-root .game-notification-stack:not([style*="left"]){
@@ -29,28 +28,6 @@
 .cw-note-more{right:-2px!important;bottom:-2px!important}
 /* compatibilite : moteurs sans color-mix -> lueur neutre */
 @supports not (color:color-mix(in srgb,red 50%,blue)){ .cw-note-dot::before{box-shadow:0 0 16px rgba(255,255,255,.18)} }
-
-/* ---------- 2. hotbar Crestwood ---------- */
-.cw-hotbar.cw22-hb{left:auto!important;right:max(8px,env(safe-area-inset-right))!important;top:44%!important;bottom:auto!important;
-  transform:translateY(-50%)!important;display:flex;align-items:center;gap:6px;padding:0!important;background:none!important;border:0!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.cw22-hb-tab{display:flex;align-items:center;gap:clamp(14px,5vw,36px);height:clamp(34px,10vh,44px);padding:0 4px;border:0;background:none;color:#fff}
-.cw22-hb-tab b{font:800 clamp(17px,6vh,26px)/1 Montserrat,system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 10px rgba(0,0,0,.35)}
-.cw22-hb-tab svg{width:clamp(14px,4.4vh,20px);height:clamp(14px,4.4vh,20px);fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
-  transform:rotate(180deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));transition:transform .2s}
-.cw22-hb.open .cw22-hb-tab svg{transform:none}
-.cw22-hb-slots{display:flex;gap:6px;max-width:0;overflow:hidden;opacity:0;transition:max-width .24s cubic-bezier(.2,.8,.2,1),opacity .18s}
-.cw22-hb.open .cw22-hb-slots{max-width:80vw;opacity:1}
-.cw22-hb .cw-hot-slot{width:clamp(44px,12.5vh,58px)!important;border-radius:14px!important;
-  background:linear-gradient(180deg,rgba(26,30,38,.84),rgba(12,14,19,.88))!important;border:1px solid rgba(255,255,255,.12)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 14px rgba(0,0,0,.3)!important}
-.cw22-hb .cw-hot-slot.empty{background:rgba(255,255,255,.03)!important;border-style:dashed!important}
-.cw22-hb .cw-hot-slot.tap{transform:scale(.92);border-color:#3b82ff!important;background:rgba(59,130,255,.25)!important}
-.cw22-hb .cw-hot-key{position:absolute;top:3px;left:6px;font:700 9px/1 Montserrat,system-ui,sans-serif;color:#9cc1ff}
-.cw22-hb .cw-hot-qty{position:absolute;right:5px;bottom:3px;font:800 10px/1 Montserrat,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
-.cw22-hb .cw-hot-name{position:absolute;left:0;right:0;bottom:-15px;font:700 9px/1 Montserrat,system-ui,sans-serif;color:#fff;text-align:center;
-  text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cw22-hb-slots{padding-bottom:16px;margin-bottom:-16px}
 
 /* ---------- 3. bouton d'interaction du HUD (joueur, police, vehicule) = le meme marqueur bleu que dans le monde ---------- */
 .hud-root .interact-tap-button{height:auto!important;min-width:0!important;padding:0!important;gap:6px!important;border:0!important;background:none!important;
@@ -123,7 +100,6 @@
 .cw22-anim-stop{flex:1;height:clamp(28px,8vh,34px);border-radius:8px;border:1.6px solid #fff;color:#fff;background:rgba(226,72,76,.55);
   font:700 clamp(9.5px,2.8vh,11.5px)/1 Montserrat,system-ui,sans-serif}
 .cw22-anim footer small{font-size:9px;color:rgba(255,255,255,.7);white-space:nowrap}
-body:has(#cwAnimMini.show) .cw22-hb{visibility:hidden}
 
 /* ---------- 6. [v22f] roue du menu AU MILIEU de l'ecran (le cadran est centre, les sous-menus a droite) ---------- */
 .hud-root .radial-menu .radial-wheel.cw19-wheel{left:calc(50% - var(--cw19-dial) / 2)!important;top:50%!important;transform:translateY(-50%)!important}

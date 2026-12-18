@@ -23,7 +23,6 @@
     <script src="hud-kb.js" defer></script>
     <!-- [Crestwood] controles tactiles personnalises desactives : boutons natifs SA / SA-MP reactives -->
     <script src="hud-ring.js" defer></script>
-    <script src="hotbar.js" defer></script>
     <script src="anim-mini.js" defer></script>
     <script src="cw23.js" defer></script>
     <script src="mdt.js" defer></script>
@@ -44,7 +43,10 @@
     <link rel="stylesheet" href="hud-v33.css" />
     <link rel="stylesheet" href="hud-v48.css" />
     <link rel="stylesheet" href="hud-v49.css" />
+    <link rel="stylesheet" href="hud-v50.css" />
+    <link rel="stylesheet" href="hud-taches.css" />
     <script src="hud-v48.js" defer></script>
+    <script src="hud-v50.js" defer></script>
 </head>
   <body>
     <main class="hud-root" aria-label="HUD Crestwood">
@@ -56,8 +58,6 @@
         <span class="cw18-hold"></span>
       </button>
       <div class="cw18-tip" id="cw18Tip" hidden></div>
-      <!-- [v14] Barre d'objets rapides : visible des qu'un objet est place dans un emplacement rapide (hotbar.js) -->
-      <nav class="cw-hotbar" id="cwHotbar" aria-label="Objets rapides" hidden></nav>
       <!-- Jauges en fondu autour de la minimap (hud-ring.js) : data-status = meme mise a jour que les anciennes jauges -->
       <svg class="mm-ring" id="mmRing" aria-hidden="true">
         <defs>

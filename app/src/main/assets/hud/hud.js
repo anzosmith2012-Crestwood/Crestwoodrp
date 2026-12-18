@@ -621,7 +621,6 @@
     if (!document.body.classList.contains("cw-minimap-off")) add("minimap", document.querySelector(".minimap-frame"));
     add("chatpin", document.querySelector("#cwChatPin"));
     add("mmWeapon", document.querySelector("#mmWeapon"));
-    add("hotbar", document.querySelector("#cwHotbar"));
     if (state.chatOpen) { add("chat", chatComposer); add("chatlog", document.querySelector("#cwChat")); add("kb", document.querySelector("#cwKb")); }
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));
