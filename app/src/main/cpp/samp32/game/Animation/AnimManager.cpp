@@ -324,12 +324,12 @@ void CAnimManager::CreateAnimAssocGroups() {
             // code passed that null clump to RpAnimBlendClumpInit(), which dereferences it
             // (SIGSEGV at 0x10 during CGame::Init2 / LoadAnimFiles).
             if (!model || !model->vtable) {
-                Log("[anim] skip association group %d: model %u unavailable", i, def->modelIndex);
+                FLog("[anim] skip association group %d: model %u unavailable", i, def->modelIndex);
                 continue;
             }
             clump = CHook::CallFunction<RpClump*>(*(uintptr_t*)(model->vtable + (VER_x32 ? 0x2C : 0x2C*2)), model);
             if (!clump) {
-                Log("[anim] skip association group %d: model %u has no clump", i, def->modelIndex);
+                FLog("[anim] skip association group %d: model %u has no clump", i, def->modelIndex);
                 continue;
             }
             RpAnimBlendClumpInit(clump);
@@ -337,7 +337,7 @@ void CAnimManager::CreateAnimAssocGroups() {
 
         if (!def->animDesc || !def->animNames || def->animsCount <= 0) {
             if (clump) RpClumpDestroy(clump);
-            Log("[anim] skip association group %d: invalid animation definition", i);
+            FLog("[anim] skip association group %d: invalid animation definition", i);
             continue;
         }
 
