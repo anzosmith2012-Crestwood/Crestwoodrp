@@ -1,0 +1,239 @@
+/* [v49] Refonte de la disposition du HUD (charge en dernier, tout en !important).
+   - echelle : 1u = 1/842 de la hauteur de l'ecran (meme grille que le HUD natif ImGui 1867 x 842)
+   - minimap ronde decollee des bords, boutons alignes sur sa hauteur, jauges en bas au centre
+   - chat toujours affiche, un peu transparent ; on l'ouvre en touchant dessus (plus de bouton chat)
+   - micro actif = blanc (plus de bleu) ; menu rotatif refait en cadran rond
+   Une seule couleur d'accent (le bleu Crestwood), fonds pleins, pas de lueur, pas de degrade. */
+:root{
+  --u:calc(100vh / 842);
+  --p49:rgb(22,23,26);
+  --p49-press:rgb(48,50,56);
+  --l49:rgba(255,255,255,.1);
+  --muted49:rgb(150,158,170);
+  --cw19-mm:calc(248 * var(--u));
+}
+
+/* ------------------------------------------------------------ minimap */
+html body main.hud-root.hud-root.hud-root.hud-root .minimap-frame{
+  position:absolute!important;left:calc(28 * var(--u) + env(safe-area-inset-left))!important;top:calc(28 * var(--u) + env(safe-area-inset-top))!important;
+  width:calc(248 * var(--u))!important;height:calc(248 * var(--u))!important;margin:0!important;transform:none!important;
+  border-radius:50%!important;border:calc(1.5 * var(--u)) solid rgba(255,255,255,.16)!important;
+  box-shadow:0 0 0 calc(3 * var(--u)) var(--p49)!important;
+}
+/* les jauges ne sont plus autour de la carte : elles sont en bas de l'ecran */
+html body main.hud-root.hud-root.hud-root.hud-root .mm-ring,
+html body main.hud-root.hud-root.hud-root.hud-root .mm-ring-icons{display:none!important}
+
+/* ------------------------------------------------------------ colonne de boutons (3, a la hauteur de la carte) */
+html body main.hud-root.hud-root.hud-root.hud-root .quick-actions{
+  position:fixed!important;left:calc(300 * var(--u) + env(safe-area-inset-left))!important;top:calc(28 * var(--u) + env(safe-area-inset-top))!important;
+  gap:calc(10 * var(--u))!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .quick-actions > button:not([hidden]){
+  width:calc(76 * var(--u))!important;height:calc(76 * var(--u))!important;border-radius:calc(18 * var(--u))!important;
+  background:var(--p49)!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .quick-actions > button:not([hidden]):active{background:var(--p49-press)!important;transform:none!important}
+html body main.hud-root.hud-root.hud-root.hud-root .quick-actions > button:not([hidden]) svg{width:calc(38 * var(--u))!important;height:calc(38 * var(--u))!important}
+
+/* ------------------------------------------------------------ chat : toujours la, un peu transparent, on touche dessus pour ecrire */
+html body main.hud-root.hud-root.hud-root.hud-root .cw-chat{
+  left:calc(396 * var(--u) + env(safe-area-inset-left))!important;top:calc(28 * var(--u) + env(safe-area-inset-top))!important;
+  width:calc(560 * var(--u))!important;max-height:calc(228 * var(--u))!important;overflow:hidden!important;
+  gap:calc(6 * var(--u))!important;font:500 calc(24 * var(--u))/1.25 Montserrat,"Inter",system-ui,sans-serif!important;pointer-events:none!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .cw-chat .cw-chat-line{
+  background:rgba(22,23,26,.6)!important;border-radius:calc(14 * var(--u))!important;padding:calc(9 * var(--u)) calc(16 * var(--u))!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .cw-chat .cw-chat-line.old{opacity:1!important}                  /* plus de disparition */
+body.cw-chat-typing main.hud-root .cw-chat .cw-chat-line{background:rgba(22,23,26,.82)!important}
+/* l'ancien bouton chat devient la zone tactile invisible posee sur le chat */
+html body main.hud-root.hud-root.hud-root.hud-root .cw18-chatpin{
+  position:fixed!important;left:calc(388 * var(--u) + env(safe-area-inset-left))!important;top:calc(20 * var(--u) + env(safe-area-inset-top))!important;
+  width:calc(576 * var(--u))!important;height:calc(244 * var(--u))!important;border:0!important;border-radius:calc(14 * var(--u))!important;
+  background:transparent!important;box-shadow:none!important;opacity:1!important;z-index:31!important;-webkit-tap-highlight-color:transparent;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .cw18-chatpin svg,
+html body main.hud-root.hud-root.hud-root.hud-root .cw18-chatpin .cw18-hold{display:none!important}
+
+/* ------------------------------------------------------------ haut droite : une barre (ville | heure | coins), argent, arme */
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel{
+  position:fixed!important;right:calc(28 * var(--u) + env(safe-area-inset-right))!important;left:auto!important;top:calc(28 * var(--u) + env(safe-area-inset-top))!important;bottom:auto!important;
+  width:auto!important;height:auto!important;margin:0!important;padding:0!important;transform:none!important;scale:1!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:calc(12 * var(--u))!important;
+  background:none!important;border:0!important;box-shadow:none!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-grid{
+  display:grid!important;grid-template-columns:auto auto auto!important;justify-content:end!important;gap:0!important;
+  width:auto!important;height:auto!important;margin:0!important;padding:0!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:calc(10 * var(--u))!important;margin:0!important;
+  height:auto!important;min-width:0!important;width:auto!important;background:var(--p49)!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;filter:none!important;backdrop-filter:none!important;color:#fff!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill strong{
+  font:700 calc(26 * var(--u))/1 Montserrat,"Inter",system-ui,sans-serif!important;letter-spacing:0!important;color:#fff!important;text-shadow:none!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill .capital-pill-icon{
+  flex:0 0 auto!important;width:calc(28 * var(--u))!important;height:calc(28 * var(--u))!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-sizing:border-box!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill .capital-pill-icon svg{width:100%!important;height:100%!important;max-width:none!important;flex:0 0 auto!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill .cyan-stroke{stroke:currentColor!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill .cyan-fill{fill:currentColor!important}
+/* barre du haut */
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.location,
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.time,
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.coin{grid-row:1!important;height:calc(56 * var(--u))!important;padding:0 calc(18 * var(--u))!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.location{grid-column:1!important;border-radius:calc(18 * var(--u)) 0 0 calc(18 * var(--u))!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.time{grid-column:2!important;border-left:calc(1.5 * var(--u)) solid rgba(255,255,255,.14)!important;border-right:calc(1.5 * var(--u)) solid rgba(255,255,255,.14)!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.coin{grid-column:3!important;border-radius:0 calc(18 * var(--u)) calc(18 * var(--u)) 0!important}
+/* carte finances : argent (gros) puis identifiant */
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.money{
+  grid-column:1 / -1!important;grid-row:2!important;margin-top:calc(12 * var(--u))!important;
+  border-radius:calc(18 * var(--u)) calc(18 * var(--u)) 0 0!important;padding:calc(14 * var(--u)) calc(20 * var(--u)) calc(4 * var(--u))!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.money strong{font-size:calc(32 * var(--u))!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.account{
+  grid-column:1 / -1!important;grid-row:3!important;
+  border-radius:0 0 calc(18 * var(--u)) calc(18 * var(--u))!important;padding:calc(4 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u))!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.account strong{font-size:calc(20 * var(--u))!important;font-weight:500!important;color:var(--muted49)!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.account .capital-pill-icon{width:calc(22 * var(--u))!important;height:calc(22 * var(--u))!important;color:var(--muted49)!important}
+/* munitions : petite carte sous l'argent, seulement avec une arme a feu */
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.weapon-ammo{
+  grid-column:1 / -1!important;grid-row:4!important;justify-self:end!important;margin-top:calc(12 * var(--u))!important;
+  border-radius:calc(18 * var(--u))!important;padding:calc(10 * var(--u)) calc(18 * var(--u))!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill.weapon-ammo.no-ammo{display:none!important}
+/* etoiles de recherche */
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .wanted-row{order:2!important;gap:calc(6 * var(--u))!important;margin:0!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-grid{order:1!important}
+/* arme : [<] carte [>] */
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-panel{
+  order:3!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:calc(8 * var(--u))!important;
+  width:auto!important;height:calc(72 * var(--u))!important;margin:calc(-46 * var(--u)) 0 0 0!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-arrow{
+  position:relative!important;width:calc(44 * var(--u))!important;height:calc(72 * var(--u))!important;margin:0!important;padding:0!important;border:0!important;
+  border-radius:calc(18 * var(--u))!important;background:var(--p49)!important;box-shadow:none!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-arrow:active{background:var(--p49-press)!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-arrow::before{
+  content:""!important;position:absolute!important;left:50%!important;top:50%!important;width:calc(14 * var(--u))!important;height:calc(14 * var(--u))!important;
+  background:none!important;box-shadow:none!important;border:solid #fff!important;border-width:0 calc(3 * var(--u)) calc(3 * var(--u)) 0!important;border-radius:0!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-arrow.prev::before{transform:translate(-30%,-50%) rotate(135deg)!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-arrow.next::before{transform:translate(-70%,-50%) rotate(-45deg)!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-card{
+  width:calc(232 * var(--u))!important;height:calc(72 * var(--u))!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
+  border:0!important;border-radius:calc(18 * var(--u))!important;background:var(--p49)!important;box-shadow:none!important;display:grid!important;place-items:center!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .weapon-card img{width:calc(60 * var(--u))!important;height:calc(60 * var(--u))!important;object-fit:contain!important;filter:none!important}
+html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .ammo-row{display:none!important}
+
+/* ------------------------------------------------------------ micro : rond ; actif = blanc */
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"]{
+  position:fixed!important;right:calc(28 * var(--u) + env(safe-area-inset-right))!important;left:auto!important;top:calc(454 * var(--u))!important;bottom:auto!important;
+  width:calc(92 * var(--u))!important;height:calc(92 * var(--u))!important;background:var(--p49)!important;border:0!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"] .voice-mic{width:calc(46 * var(--u))!important;height:calc(46 * var(--u))!important}
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].talking,
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].active,
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].locked,
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"]:active{
+  background:#eef0f4!important;border:0!important;box-shadow:0 0 0 calc(7 * var(--u)) rgba(255,255,255,.2)!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].talking .voice-mic,
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].active .voice-mic,
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].locked .voice-mic,
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"]:active .voice-mic{stroke:var(--p49)!important;color:var(--p49)!important}
+
+/* ------------------------------------------------------------ bouton animations : bas gauche */
+html body main.hud-root.hud-root.hud-root.hud-root .animations-toggle-button{
+  position:fixed!important;left:calc(28 * var(--u) + env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:calc(28 * var(--u) + env(safe-area-inset-bottom))!important;
+  width:calc(64 * var(--u))!important;height:calc(64 * var(--u))!important;margin:0!important;transform:none!important;
+  border:0!important;border-radius:calc(18 * var(--u))!important;background:var(--p49)!important;box-shadow:none!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .animations-toggle-button img{width:calc(34 * var(--u))!important;height:calc(34 * var(--u))!important}
+
+/* ------------------------------------------------------------ jauges : bas de l'ecran, centrees */
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars{
+  position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(28 * var(--u) + env(safe-area-inset-bottom))!important;
+  translate:-50% 0!important;transform:none!important;scale:1!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;width:auto!important;height:calc(58 * var(--u))!important;
+  margin:0!important;padding:0 calc(14 * var(--u))!important;box-sizing:border-box!important;
+  background:var(--p49)!important;border:0!important;border-radius:calc(18 * var(--u))!important;box-shadow:none!important;opacity:1!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box{
+  --c49:#fff;position:relative!important;display:flex!important;align-items:center!important;gap:calc(8 * var(--u))!important;
+  width:calc(132 * var(--u))!important;height:100%!important;margin:0!important;padding:0 0 0 calc(14 * var(--u))!important;box-sizing:border-box!important;
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box::before{content:none!important;display:none!important}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box + .literal-life-box::before{display:block!important;
+  content:""!important;position:absolute!important;left:0!important;top:calc(16 * var(--u))!important;bottom:calc(16 * var(--u))!important;width:calc(1 * var(--u))!important;
+  height:auto!important;background:rgba(255,255,255,.11)!important;border:0!important;border-radius:0!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.health{--c49:#ff4054;order:1}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.armour{--c49:#dfe8ff;order:2}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger{--c49:#ffa526;order:3}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.thirst{--c49:#36a6ff;order:4}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.energy{--c49:#ffd84a;order:5}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-image-box{
+  position:static!important;width:calc(28 * var(--u))!important;height:calc(28 * var(--u))!important;margin:0!important;padding:0!important;
+  background:none!important;border:0!important;box-shadow:none!important;display:grid!important;place-items:center!important;flex:0 0 auto!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-image-box img{width:100%!important;height:100%!important;filter:brightness(0) invert(1)!important;opacity:1!important}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar{
+  position:relative!important;inset:auto!important;width:calc(44 * var(--u))!important;height:calc(8 * var(--u))!important;margin:0!important;padding:0!important;flex:0 0 auto!important;
+  background:rgba(255,255,255,.12)!important;border:0!important;border-radius:calc(4 * var(--u))!important;box-shadow:none!important;overflow:hidden!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar::before{
+  content:""!important;display:block!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:var(--status-fill,100%)!important;height:auto!important;
+  background:var(--c49)!important;border-radius:inherit!important;box-shadow:none!important;filter:none!important;transition:width .4s ease!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar::after{display:none!important}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box::after{
+  content:attr(data-value)!important;display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;min-width:calc(28 * var(--u))!important;
+  background:none!important;border:0!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important;
+  font:700 calc(18 * var(--u))/1 Montserrat,"Inter",system-ui,sans-serif!important;color:#fff!important;text-shadow:none!important;
+}
+/* bas : rouge + clignotement (opacite seulement) ; gilet vide : discret, sans alerte */
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box[data-level="low"],
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box[data-level="critical"]{--c49:#ff4054;animation:cw49-pulse .9s ease-in-out infinite!important}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box[data-level="low"]::after,
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box[data-level="critical"]::after{color:#ff4054!important}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.armour[data-level="empty"]{opacity:.4!important;animation:none!important}
+@keyframes cw49-pulse{50%{opacity:.45}}
+
+/* ------------------------------------------------------------ menu rotatif : cadran rond, secteur du haut en blanc */
+html body #cwRadial{background:rgba(0,0,0,.5)!important}
+html body #cwRadial .cwr-ring{
+  top:50%!important;--cwr-r:calc(198 * var(--u))!important;--cwr-out:calc(300 * var(--u));--cwr-hub:calc(98 * var(--u));
+}
+html body #cwRadial .cwr-ring::before{
+  left:calc(var(--cwr-out) * -1)!important;top:calc(var(--cwr-out) * -1)!important;width:calc(var(--cwr-out) * 2)!important;height:calc(var(--cwr-out) * 2)!important;
+  border:calc(1.5 * var(--u)) solid rgba(255,255,255,.14)!important;border-radius:50%!important;background:var(--p49)!important;
+  box-shadow:0 0 0 calc(8 * var(--u)) rgb(12,12,14)!important;
+}
+/* secteur de selection, fixe en haut : les icones tournent en dessous */
+html body #cwRadial .cwr-ring::after{
+  content:"";position:absolute;left:calc(var(--cwr-out) * -1);top:calc(var(--cwr-out) * -1);width:calc(var(--cwr-out) * 2);height:calc(var(--cwr-out) * 2);border-radius:50%;
+  background:conic-gradient(from -22.5deg,#eef0f4 0 45deg,transparent 45deg);
+  -webkit-mask:radial-gradient(circle,transparent calc(var(--cwr-hub) - 1px),#000 var(--cwr-hub));mask:radial-gradient(circle,transparent calc(var(--cwr-hub) - 1px),#000 var(--cwr-hub));
+  pointer-events:none;
+}
+html body #cwRadial .cwr-item{
+  width:calc(84 * var(--u))!important;height:calc(84 * var(--u))!important;margin:calc(-42 * var(--u)) 0 0 calc(-42 * var(--u))!important;
+  background:none!important;border-radius:50%!important;z-index:2;
+}
+html body #cwRadial .cwr-item svg{width:calc(54 * var(--u))!important;height:calc(54 * var(--u))!important;stroke:#fff!important;opacity:.82}
+html body #cwRadial .cwr-item.top svg{width:calc(62 * var(--u))!important;height:calc(62 * var(--u))!important;stroke:var(--p49)!important;opacity:1}
+html body #cwRadial .cwr-item:active,html body #cwRadial .cwr-item.top{background:none!important}
+html body #cwRadial .cwr-hub{
+  width:calc(196 * var(--u))!important;height:calc(196 * var(--u))!important;margin:calc(-98 * var(--u)) 0 0 calc(-98 * var(--u))!important;z-index:3;
+  background:rgb(14,15,17)!important;border:calc(1.5 * var(--u)) solid rgba(255,255,255,.16)!important;box-sizing:border-box!important;
+  font:700 calc(30 * var(--u))/1.15 Montserrat,"Inter",system-ui,sans-serif!important;
+}
+html body #cwRadial .cwr-hub small{font:500 calc(18 * var(--u))/1.2 Montserrat,"Inter",system-ui,sans-serif!important;color:var(--muted49)!important;margin-top:calc(8 * var(--u))!important}

@@ -379,7 +379,7 @@
       document.dispatchEvent(new CustomEvent("crestwood:weapon", { detail: { weaponid: state.weaponid, icon: weaponid } }));
     }
     if (weaponIcon) {
-      weaponIcon.src = `assets/weapons/GTASA_Weapon${weaponid}.png`;
+      weaponIcon.src = `assets/weapons-white/GTASA_Weapon${weaponid}.png`;   // [v49] icones blanches
       weaponIcon.alt = weaponNames[weaponid] || "Arme";
     }
 
@@ -2857,13 +2857,7 @@
       held = false;
       cw18Pin.classList.add("holding");
       window.clearTimeout(holdTimer);
-      holdTimer = window.setTimeout(() => {
-        held = true;
-        cw18Pin.classList.remove("holding");
-        if (navigator.vibrate) { try { navigator.vibrate(28); } catch (_) {} }
-        if (state.chatOpen) setChatComposer(false);
-        cw18SetChatFeed(!cwChatOn);
-      }, 520);
+      // [v49] le chat est toujours affiche : plus d'appui long pour le masquer ; un simple toucher ouvre la saisie
     };
     const endHold = () => { window.clearTimeout(holdTimer); cw18Pin.classList.remove("holding"); };
     cw18Pin.addEventListener("pointerdown", startHold);
