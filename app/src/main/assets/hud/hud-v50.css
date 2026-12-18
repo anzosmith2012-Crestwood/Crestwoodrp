@@ -65,3 +65,48 @@ html body.cw-chat-typing main.hud-root.hud-root.hud-root.hud-root.hud-root .cw-c
 html body.cw-chat-typing main.hud-root.hud-root.hud-root.hud-root.hud-root .cw18-chatpin{pointer-events:none!important}
 /* jauges : cachees pendant la saisie */
 body.cw-kb-open .hud-root .literal-status-bars{visibility:hidden!important}
+
+
+/* Crestwood HUD refresh: faim detachee, plus lisible et deplacee au-dessus de la barre */
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger {
+  position:absolute!important;
+  right:calc(14 * var(--u))!important;
+  top:calc(-38 * var(--u))!important;
+  width:calc(116 * var(--u))!important;
+  height:calc(32 * var(--u))!important;
+  min-width:0!important;
+  padding:0 calc(9 * var(--u))!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:calc(7 * var(--u))!important;
+  background:rgba(16,18,22,.92)!important;
+  border:1px solid rgba(255,174,55,.58)!important;
+  border-radius:calc(10 * var(--u))!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.28)!important;
+  order:0!important;
+  animation:none!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger .literal-image-box {
+  width:calc(19 * var(--u))!important;
+  height:calc(19 * var(--u))!important;
+  flex:0 0 calc(19 * var(--u))!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger .literal-image-box img {
+  filter:none!important;
+  opacity:1!important;
+  content:url("original-speedometer/assets/images/burger.svg");
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger .literal-life-bar {
+  width:calc(43 * var(--u))!important;
+  height:calc(6 * var(--u))!important;
+  flex:0 0 calc(43 * var(--u))!important;
+  background:rgba(255,255,255,.15)!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger .literal-life-bar::before {
+  background:#ffad32!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger::after {
+  min-width:calc(22 * var(--u))!important;
+  font-size:calc(12 * var(--u))!important;
+  color:#ffd18a!important;
+}
