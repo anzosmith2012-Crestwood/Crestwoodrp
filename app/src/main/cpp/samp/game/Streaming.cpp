@@ -318,52 +318,78 @@ void CStreaming::InjectHooks() {
     CHook::Write(g_libGTASA + 0x837B40, &CStreaming::ms_aInfoForModel);
 
     CHook::Redirect("_ZN10CStreaming13InitImageListEv", &CStreaming::InitImageList);
+    InstallImgSafety();
     CHook::Redirect("_ZN10CStreaming12MakeSpaceForEi", &CStreaming::MakeSpaceFor);
     //CHook::Redirect("_ZN10CStreaming22LoadAllRequestedModelsEb", &CStreaming::LoadAllRequestedModels);
 }
 
-int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
-    // find a free slot
-    std::int32_t fileIndex = 0;
-    for (; fileIndex < TOTAL_IMG_ARCHIVES; fileIndex++) {
-        if (!ms_files[fileIndex].m_szName[0])
-            break;
-    }
-
-    if (fileIndex >= TOTAL_IMG_ARCHIVES) {
-        assert("AddImageToList");
-    }
-
-    // free slot found, load the IMG file
-    strcpy(ms_files[fileIndex].m_szName, pFileName);
-    // [Crestwood] Avant d'ouvrir l'archive : on verifie qu'elle existe dans le dossier data (chemin tel quel, puis
-    // en minuscules : certains telephones recents ont un stockage sensible a la casse). Si seul le nom en
-    // minuscules existe, c'est lui qu'on ouvre. Resultat ecrit dans svlog.txt : une archive absente = ses objets
-    // (mappings) ne s'affichent pas.
-    const char* openName = pFileName;
-    char lowerName[64];
-    {
-        extern char* g_pszStorage;
-        char full[512], low[512];
-        snprintf(full, sizeof(full), "%s%s", g_pszStorage ? g_pszStorage : "", pFileName);
-        for (char* c = full; *c; ++c) if (*c == '\\') *c = '/';
-        snprintf(low, sizeof(low), "%s", full);
-        size_t root = g_pszStorage ? strlen(g_pszStorage) : 0;
-        for (char* c = low + root; *c; ++c) *c = (char)tolower((unsigned char)*c);
-        const char* state = "ABSENTE du dossier data";
-        FILE* f = fopen(full, "rb");
-        if (f) state = "presente";
-        else if ((f = fopen(low, "rb")) != nullptr) {
-            state = "presente en minuscules : ouverte sous ce nom";
-            snprintf(lowerName, sizeof(lowerName), "%s", pFileName);
-            for (char* c = lowerName; *c; ++c) *c = (char)tolower((unsigned char)*c);
-            openName = lowerName;
+// [Crestwood IMG safety] Les vehicules et leurs pieces sont lus depuis les archives natives
+// TEXDB/GTA3.IMG et TEXDB/GTA_INT.IMG. Verifier le vrai handle CdStream avant toute lecture.
+static void** CwImgHandles() {
+    return reinterpret_cast<void**>(g_libGTASA + 0x8EAA40); // gImgHandleArray Android 64 bits
+}
+static int32 (*CdStreamRead_orig)(int32 channel, void* buffer, uint32 offset, uint32 size) = nullptr;
+static int32 CdStreamRead_hook(int32 channel, void* buffer, uint32 offset, uint32 size) {
+    const uint32 idx = offset >> 24;
+    void** arr = CwImgHandles();
+    if (idx >= 32 || !arr[idx]) {
+        static uint32 logged = 0;
+        if (idx < 32 && !(logged & (1u << idx))) {
+            logged |= (1u << idx);
+            Log("[stream] lecture IMG refusee : slot %u non ouvert; modele non charge", idx);
         }
-        if (f) fclose(f);
-        Log("IMG %s : %s", pFileName, state);
+        return 0;
     }
-    ms_files[fileIndex].m_StreamHandle = CdStreamOpen(openName);
+    return CdStreamRead_orig(channel, buffer, offset, size);
+}
+static int32 CwOpenImg(const char* name, bool& ok) {
+    void** arr = CwImgHandles();
+    int freeSlot = -1;
+    for (int i = 0; i < 32; ++i) if (!arr[i]) { freeSlot = i; break; }
+    ok = false;
+    if (freeSlot < 0) return 0;
+    char variants[4][64];
+    snprintf(variants[0], sizeof(variants[0]), "%s", name);
+    snprintf(variants[1], sizeof(variants[1]), "%s", name);
+    for (char* c = variants[1]; *c; ++c) if (*c == '\\') *c = '/';
+    snprintf(variants[2], sizeof(variants[2]), "%s", name);
+    for (char* c = variants[2]; *c; ++c) *c = (char)tolower((unsigned char)*c);
+    snprintf(variants[3], sizeof(variants[3]), "%s", variants[2]);
+    for (char* c = variants[3]; *c; ++c) if (*c == '\\') *c = '/';
+    for (int v = 0; v < 4; ++v) {
+        if (v > 0 && !strcmp(variants[v], variants[v - 1])) continue;
+        CdStreamOpen(variants[v]);
+        if (arr[freeSlot]) {
+            ok = true;
+            if (v) Log("IMG %s ouverte avec chemin alternatif %s", name, variants[v]);
+            return freeSlot << 24;
+        }
+    }
+    return freeSlot << 24; // slot vide : les lectures seront bloquees proprement
+}
+static void InstallImgSafety() {
+    static bool installed = false;
+    if (installed) return;
+    installed = true;
+    CHook::InlineHook("_Z12CdStreamReadiPvjj", &CdStreamRead_hook, &CdStreamRead_orig);
+}
+
+int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
+    int32_t fileIndex = 0;
+    for (; fileIndex < TOTAL_IMG_ARCHIVES; ++fileIndex) {
+        if (!ms_files[fileIndex].m_szName[0]) break;
+    }
+    if (fileIndex >= TOTAL_IMG_ARCHIVES) {
+        Log("IMG %s : plus de place dans la liste des archives", pFileName);
+        return 0;
+    }
+    strcpy(ms_files[fileIndex].m_szName, pFileName);
+    bool opened = false;
+    ms_files[fileIndex].m_StreamHandle = CwOpenImg(pFileName, opened);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
+    Log("IMG %s : slot %d, handle %d -> %s", pFileName, fileIndex,
+        (int)ms_files[fileIndex].m_StreamHandle,
+        opened ? "OUVERTE" : "ECHEC OUVERTURE (modeles indisponibles)");
     return fileIndex;
 }
 

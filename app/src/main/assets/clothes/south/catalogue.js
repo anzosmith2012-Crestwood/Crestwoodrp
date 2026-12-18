@@ -984,6 +984,503 @@ window.SouthCatalogue = [
         "texture": "7/louisvuitton/tshirts/3_2.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_1",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_1.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_2",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_2.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_3",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_4",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_4.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_5",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_5.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_6",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_6.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_7",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_7.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_8",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_8.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_9",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_9.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_10",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_10.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_11",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_11.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_12",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_12.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_13",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_13.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_14",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_14.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_15",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_15.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_16",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_16.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_17",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_17.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_18",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_18.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_19",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_19.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_20",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_20.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_21",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_21.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_22",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_22.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_23",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_23.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_24",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_24.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_25",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_25.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_26",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_26.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_27",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_27.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_28",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_28.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_29",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_29.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_30",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_30.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_31",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_31.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_32",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_32.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_33",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_33.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_34",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_34.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_35",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_35.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_36",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_36.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_37",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_37.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_38",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_38.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_39",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_39.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_40",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_40.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_41",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_41.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_42",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_42.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_43",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_43.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_44",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_44.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_45",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_45.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_46",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_46.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_47",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_47.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_48",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_48.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_49",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_49.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_50",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_50.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_51",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_51.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_52",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_52.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_53",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_53.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_54",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_54.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_55",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_55.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_56",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_56.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_57",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_57.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_58",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_58.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_59",
+        "material": "fantasy_m_torso2",
+        "texture": "7/pack10/tshirt/camisas_2_59.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_1",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_1.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_2",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_2.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_3",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_3.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_4",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_4.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_5",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_5.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_6",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_6.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_7",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_7.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_8",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_8.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_9",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_9.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_10",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_10.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_11",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_11.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_12",
+        "material": "fantasy_m_torso3",
+        "texture": "7/pack10/tshirt/camisas_6_12.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
       }
     ]
   },
@@ -2350,6 +2847,251 @@ window.SouthCatalogue = [
         "texture": "7/pants/2/19.png",
         "apply": "body_legleft5,body_legright5",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "pack10_short_bermudas_1_1",
+        "material": "fantasy_m_short3",
+        "texture": "7/pack10/short/bermudas_1_1.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_1_2",
+        "material": "fantasy_m_short3",
+        "texture": "7/pack10/short/bermudas_1_2.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_1_3",
+        "material": "fantasy_m_short3",
+        "texture": "7/pack10/short/bermudas_1_3.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_1",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_1.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_2",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_2.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_3",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_3.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_4",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_4.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_5",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_5.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_6",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_6.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_7",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_7.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_8",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_8.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_9",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_9.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_10",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_10.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_11",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_11.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_12",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_12.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_13",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_13.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_short_bermudas_2_14",
+        "material": "fantasy_m_short1",
+        "texture": "7/pack10/short/bermudas_2_14.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_1",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_2",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_2.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_3",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_3.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_4",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_4.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_5",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_5.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_6",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_6.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_7",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_7.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_8",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_8.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_9",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_9.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_10",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_10.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_4_11",
+        "material": "fantasy_m_pants1",
+        "texture": "7/pack10/pants/bermudas_4_11.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_1",
+        "material": "fantasy_m_pants2",
+        "texture": "7/pack10/pants/bermudas_5_1.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_2",
+        "material": "fantasy_m_pants2",
+        "texture": "7/pack10/pants/bermudas_5_2.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_3",
+        "material": "fantasy_m_pants2",
+        "texture": "7/pack10/pants/bermudas_5_3.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_4",
+        "material": "fantasy_m_pants2",
+        "texture": "7/pack10/pants/bermudas_5_4.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_5",
+        "material": "fantasy_m_pants2",
+        "texture": "7/pack10/pants/bermudas_5_5.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_6",
+        "material": "fantasy_m_pants2",
+        "texture": "7/pack10/pants/bermudas_5_6.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_7",
+        "material": "fantasy_m_pants2",
+        "texture": "7/pack10/pants/bermudas_5_7.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       }
     ]
   },
@@ -3695,6 +4437,139 @@ window.SouthCatalogue = [
         "texture": "7/boot/1/11.jpeg",
         "apply": "",
         "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_1",
+        "material": "fantasy_m_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_1.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_2",
+        "material": "fantasy_m_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_2.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_3",
+        "material": "fantasy_m_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_3.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_4",
+        "material": "fantasy_m_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_4.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_5",
+        "material": "fantasy_m_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_5.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_6",
+        "material": "fantasy_m_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_6.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_7",
+        "material": "fantasy_m_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_7.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_1",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_1.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_2",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_2.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_3",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_3.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_4",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_4.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_5",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_5.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_6",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_6.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_7",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_7.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_8",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_8.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_9",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_9.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_10",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_10.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_11",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_11.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_12",
+        "material": "fantasy_m_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_12.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright,body_legleft5,body_legright5"
       }
     ]
   },
@@ -4479,6 +5354,132 @@ window.SouthCatalogue = [
         "name": "mask_23",
         "material": "fantasy_m_mask2",
         "texture": "7/mask/2/6.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_1",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_2",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_2.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_3",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_4",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_4.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_5",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_5.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_6",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_6.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_7",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_7.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_8",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_8.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_9",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_9.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_10",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_10.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_11",
+        "material": "fantasy_m_mask1",
+        "texture": "7/pack10/mask/mascaras_1_11.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_2",
+        "material": "fantasy_m_mask2",
+        "texture": "7/pack10/mask/mascaras_2_2.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_3",
+        "material": "fantasy_m_mask2",
+        "texture": "7/pack10/mask/mascaras_2_3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_4",
+        "material": "fantasy_m_mask2",
+        "texture": "7/pack10/mask/mascaras_2_4.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_5",
+        "material": "fantasy_m_mask2",
+        "texture": "7/pack10/mask/mascaras_2_5.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_6",
+        "material": "fantasy_m_mask2",
+        "texture": "7/pack10/mask/mascaras_2_6.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_7",
+        "material": "fantasy_m_mask2",
+        "texture": "7/pack10/mask/mascaras_2_7.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_8",
+        "material": "fantasy_m_mask2",
+        "texture": "7/pack10/mask/mascaras_2_8.png",
         "apply": "",
         "remove": ""
       }
@@ -5681,6 +6682,503 @@ window.SouthCatalogue = [
         "texture": "9/versace/tshirts/6_2.png",
         "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_1",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_1.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_2",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_2.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_3",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_4",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_4.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_5",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_5.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_6",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_6.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_7",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_7.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_8",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_8.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_9",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_9.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_10",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_10.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_11",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_11.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_12",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_12.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_13",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_13.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_14",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_14.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_15",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_15.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_16",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_16.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_17",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_17.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_18",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_18.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_19",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_19.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_20",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_20.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_21",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_21.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_22",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_22.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_23",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_23.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_24",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_24.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_25",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_25.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_26",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_26.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_27",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_27.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_28",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_28.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_29",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_29.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_30",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_30.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_31",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_31.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_32",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_32.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_33",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_33.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_34",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_34.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_35",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_35.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_36",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_36.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_37",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_37.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_38",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_38.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_39",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_39.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_40",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_40.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_41",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_41.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_42",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_42.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_43",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_43.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_44",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_44.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_45",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_45.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_46",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_46.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_47",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_47.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_48",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_48.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_49",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_49.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_50",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_50.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_51",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_51.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_52",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_52.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_53",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_53.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_54",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_54.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_55",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_55.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_56",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_56.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_57",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_57.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_58",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_58.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_2_59",
+        "material": "fantasy_f_torso4",
+        "texture": "7/pack10/tshirt/camisas_2_59.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_1",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_1.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_2",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_2.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_3",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_3.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_4",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_4.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_5",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_5.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_6",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_6.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_7",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_7.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_8",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_8.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_9",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_9.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_10",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_10.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_11",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_11.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
+      },
+      {
+        "name": "pack10_tshirt_camisas_6_12",
+        "material": "fantasy_f_torso5",
+        "texture": "7/pack10/tshirt/camisas_6_12.png",
+        "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright"
       }
     ]
   },
@@ -6506,6 +8004,55 @@ window.SouthCatalogue = [
         "name": "jeans_7",
         "material": "fantasy_f_pants1",
         "texture": "9/pants/2/7.png",
+        "apply": "",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_1",
+        "material": "fantasy_f_pants2",
+        "texture": "7/pack10/pants/bermudas_5_1.png",
+        "apply": "",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_2",
+        "material": "fantasy_f_pants2",
+        "texture": "7/pack10/pants/bermudas_5_2.png",
+        "apply": "",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_3",
+        "material": "fantasy_f_pants2",
+        "texture": "7/pack10/pants/bermudas_5_3.png",
+        "apply": "",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_4",
+        "material": "fantasy_f_pants2",
+        "texture": "7/pack10/pants/bermudas_5_4.png",
+        "apply": "",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_5",
+        "material": "fantasy_f_pants2",
+        "texture": "7/pack10/pants/bermudas_5_5.png",
+        "apply": "",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_6",
+        "material": "fantasy_f_pants2",
+        "texture": "7/pack10/pants/bermudas_5_6.png",
+        "apply": "",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"
+      },
+      {
+        "name": "pack10_pants_bermudas_5_7",
+        "material": "fantasy_f_pants2",
+        "texture": "7/pack10/pants/bermudas_5_7.png",
         "apply": "",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"
       }
@@ -7748,6 +9295,139 @@ window.SouthCatalogue = [
         "texture": "9/boot/7/2.png",
         "apply": "body_feets2",
         "remove": "body_feets,body_legleft5,body_legright5"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_1",
+        "material": "fantasy_f_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_1.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_2",
+        "material": "fantasy_f_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_2.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_3",
+        "material": "fantasy_f_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_3.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_4",
+        "material": "fantasy_f_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_4.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_5",
+        "material": "fantasy_f_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_5.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_6",
+        "material": "fantasy_f_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_6.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_slipper_calcados_1_7",
+        "material": "fantasy_f_slipper3",
+        "texture": "7/pack10/slipper/calcados_1_7.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_1",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_1.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_2",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_2.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_3",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_3.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_4",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_4.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_5",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_5.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_6",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_6.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_7",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_7.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_8",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_8.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_9",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_9.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_10",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_10.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_11",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_11.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
+      },
+      {
+        "name": "pack10_sneaker_calcados_4_12",
+        "material": "fantasy_f_boot1",
+        "texture": "7/pack10/sneaker/calcados_4_12.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_feets,body_feets2"
       }
     ]
   },
@@ -8504,6 +10184,132 @@ window.SouthCatalogue = [
         "name": "mask_23",
         "material": "fantasy_f_mask2",
         "texture": "7/mask/2/6.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_1",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_2",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_2.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_3",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_4",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_4.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_5",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_5.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_6",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_6.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_7",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_7.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_8",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_8.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_9",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_9.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_10",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_10.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_1_11",
+        "material": "fantasy_f_mask1",
+        "texture": "7/pack10/mask/mascaras_1_11.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_2",
+        "material": "fantasy_f_mask2",
+        "texture": "7/pack10/mask/mascaras_2_2.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_3",
+        "material": "fantasy_f_mask2",
+        "texture": "7/pack10/mask/mascaras_2_3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_4",
+        "material": "fantasy_f_mask2",
+        "texture": "7/pack10/mask/mascaras_2_4.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_5",
+        "material": "fantasy_f_mask2",
+        "texture": "7/pack10/mask/mascaras_2_5.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_6",
+        "material": "fantasy_f_mask2",
+        "texture": "7/pack10/mask/mascaras_2_6.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_7",
+        "material": "fantasy_f_mask2",
+        "texture": "7/pack10/mask/mascaras_2_7.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "pack10_mask_mascaras_2_8",
+        "material": "fantasy_f_mask2",
+        "texture": "7/pack10/mask/mascaras_2_8.png",
         "apply": "",
         "remove": ""
       }

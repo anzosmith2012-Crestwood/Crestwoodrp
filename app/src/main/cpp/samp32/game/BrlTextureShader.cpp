@@ -833,6 +833,11 @@ void BrlTextureShader::EndPedRender()
 RwTexture* Crestwood_LoadApkTexture(const char* path)
 {
 	if (!path || !*path) return nullptr;
+	// [parite 64 bits] meme verrou qu'en 64 bits : ces tables etaient lues/ecrites sans verrou depuis
+	// plusieurs threads (SIGSEGV dans la table de hachage) -> un seul acces a la fois
+	static std::recursive_mutex s_apkMutex;
+	std::lock_guard<std::recursive_mutex> apkLock(s_apkMutex);
+	std::lock_guard<std::recursive_mutex> texLock(g_texCacheMutex);   // meme verrou que LoadSouthTexture / g_southBytes
 	struct Retry { int tries = 0; int wait = 0; };
 	static std::unordered_map<std::string, RwTexture*> s_apkTextures;
 	static std::unordered_map<std::string, Retry> s_apkFails;

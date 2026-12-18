@@ -13,6 +13,8 @@
 #include <dirent.h>
 #include <dlfcn.h>
 #include <strings.h>
+#include <sys/stat.h>
+#include <algorithm>
 #include <unordered_map>
 #include <vector>
 
@@ -74,6 +76,7 @@ constexpr uint32 kRwIdClump         = 0x10; // rwCLUMP
 
 struct SLoadedModel {
     RpClump* sourceClump{nullptr};
+    void*    installedObject{nullptr};   // m_pRwObject du model-info juste apres notre installation
     bool     loaded{false};
 };
 
@@ -246,22 +249,39 @@ RwTexDictionary* EnsureModelDictionary(CBaseModelInfo* modelInfo) {
 
 // Cherche la hierarchie d'animation sur TOUS les atomics (le helper du moteur
 // ne regarde que le premier, qui peut ne pas etre l'atomic "skin").
-struct HierSearch { RpHAnimHierarchy* hier = nullptr; int atomics = 0; int skinned = 0; };
+struct HierSearch { RpHAnimHierarchy* hier = nullptr; int atomics = 0; int skinned = 0; int extras = 0; int materials = 0; };
 static RpAtomic* FindHierCB(RpAtomic* atomic, void* data) {
+    // [fix atomics] Le callback retourne TOUJOURS l'atomic : renvoyer NULL arreterait le parcours de
+    // RpClumpForAllAtomics et les atomics suivants (extras, LOD, pieces complexes) ne seraient jamais vus.
     auto* r = static_cast<HierSearch*>(data);
+    if (!atomic) return atomic;
     ++r->atomics;
-    if (RpSkinGeometryGetSkin(RpAtomicGetGeometry(atomic))) ++r->skinned;
+    RpGeometry* geo = RpAtomicGetGeometry(atomic);
+    if (geo) r->materials += geo->matList.numMaterials;
+    if (geo && RpSkinGeometryGetSkin(geo)) ++r->skinned; else ++r->extras;   // sans skin = extra / LOD / piece rigide
     if (!r->hier) r->hier = RpSkinAtomicGetHAnimHierarchy(atomic);
+    if (!r->hier) {
+        if (RwFrame* af = RpAtomicGetFrame(atomic)) r->hier = RpHAnimFrameGetHierarchy(af);
+    }
     return atomic;
 }
 // [v22] Un DFF fraichement lu n'a PAS encore de hierarchie rattachee aux atomics : le moteur la
 // rattache plus tard dans CPedModelInfo::SetClump (SetHierarchyForSkinAtomic). La hierarchie existe
 // en revanche deja sur les frames (plugin HAnim). On la cherche donc aussi dans l'arbre des frames.
-static RpHAnimHierarchy* FindFrameHierarchy(RwFrame* frame, int depth) {
-    if (!frame || depth > 64) return nullptr;
-    if (RpHAnimHierarchy* h = RpHAnimFrameGetHierarchy(frame)) return h;
-    for (RwFrame* c = frame->child; c; c = c->next) {
-        if (RpHAnimHierarchy* h = FindFrameHierarchy(c, depth + 1)) return h;
+static RpHAnimHierarchy* FindFrameHierarchy(RwFrame* root, int /*unused*/) {
+    // [fix atomics] AVANT : recursion limitee a 64 niveaux de frames -> un mega-DFF avec beaucoup de
+    // pieces (vetements, extras, LOD) pouvait couper la recherche. MAINTENANT : parcours iteratif de TOUT
+    // l'arbre (pile explicite), borne seulement par un garde-fou anti-boucle tres large.
+    if (!root) return nullptr;
+    std::vector<RwFrame*> stack;
+    stack.push_back(root);
+    int guard = 0;
+    while (!stack.empty() && guard++ < 65536) {
+        RwFrame* f = stack.back();
+        stack.pop_back();
+        if (!f) continue;
+        if (RpHAnimHierarchy* h = RpHAnimFrameGetHierarchy(f)) return h;
+        for (RwFrame* c = f->child; c; c = c->next) stack.push_back(c);
     }
     return nullptr;
 }
@@ -270,10 +290,13 @@ static RpHAnimHierarchy* FindAnimHierarchy(RpClump* clump, int* atomics, int* sk
     RpClumpForAllAtomics(clump, FindHierCB, &r);
     if (atomics) *atomics = r.atomics;
     if (skinned) *skinned = r.skinned;
-    if (!r.hier && r.skinned > 0) {
+    // Hierarchie rattachee a la frame racine du clump / a n'importe quelle frame de l'arbre.
+    if (!r.hier) {
         r.hier = FindFrameHierarchy(RpClumpGetFrame(clump), 0);
         Log("[clothes] hierarchie cherchee dans les frames : %s", r.hier ? "trouvee" : "absente");
     }
+    Log("[clothes] dff parcouru : %d atomic(s) (%d avec skin, %d extra/LOD sans skin), %d materiau(x)",
+        r.atomics, r.skinned, r.extras, r.materials);
     return r.hier;
 }
 
@@ -422,7 +445,16 @@ bool SouthModelLoader::GetSkinDir(int modelId, char* out, size_t outSize) {
 
 bool SouthModelLoader::IsLoaded(int modelId) {
     auto it = s_models.find(modelId);
-    return it != s_models.end() && it->second.loaded;
+    if (it == s_models.end() || !it->second.loaded) return false;
+    // [fix conflit corps] Le corps de l'APK n'est "charge" que si le model-info pointe ENCORE sur notre
+    // clone. Si un skin / un modloader / le streaming a remis un autre clump (ou l'a libere), le corps
+    // de l'APK n'est plus affiche : on le considere non charge pour le reinstaller.
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
+    if (!mi || !mi->m_pRwObject || mi->m_pRwObject != it->second.installedObject) {
+        it->second.loaded = false;
+        return false;
+    }
+    return true;
 }
 
 bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
@@ -433,6 +465,10 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     if (IsLoaded(modelId)) {
         err = "already loaded";
         return true;
+    }
+    if (s_models.count(modelId)) {
+        // Corps deja installe une fois puis remplace par autre chose : on repasse par le chemin complet.
+        Log("[clothes] corps %d remplace par un autre modele : reinstallation du corps de l'APK", modelId);
     }
 
     char dir[640];
@@ -448,6 +484,12 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     }
     std::vector<std::string> txdFiles;
     std::string dffFile;
+    // [fix chargement] AVANT : le "premier" .dff rencontre par readdir() etait pris, or l'ordre de readdir
+    // est arbitraire : un DFF d'extras / LOD / ancien pack pouvait passer devant le vrai corps et le
+    // chargement semblait "coupe" (pieces manquantes). MAINTENANT : on prefere <genre>.dff
+    // (male.dff / female.dff), sinon le PLUS GROS .dff du dossier ; les .txd sont merges dans un ordre stable.
+    const char* wantedDff = (modelId == 7 || modelId == 163) ? "male.dff" : "female.dff";
+    long bestSize = -1;
     while (dirent* entry = readdir(handle)) {
         const char* name = entry->d_name;
         if (name[0] == '.') {
@@ -455,11 +497,21 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
         }
         if (EndsWithIgnoreCase(name, ".txd")) {
             txdFiles.emplace_back(name);
-        } else if (EndsWithIgnoreCase(name, ".dff") && dffFile.empty()) {
-            dffFile = name;
+        } else if (EndsWithIgnoreCase(name, ".dff")) {
+            if (strcasecmp(name, wantedDff) == 0) {
+                dffFile = name;
+                bestSize = 0x7fffffffL;   // nom attendu : gagne toujours
+            } else if (bestSize < 0x7fffffffL) {
+                char full[900];
+                snprintf(full, sizeof(full), "%s%s", dir, name);
+                struct stat st{};
+                const long sz = (stat(full, &st) == 0) ? (long)st.st_size : 0;
+                if (sz > bestSize) { bestSize = sz; dffFile = name; }
+            }
         }
     }
     closedir(handle);
+    std::sort(txdFiles.begin(), txdFiles.end());
 
     if (dffFile.empty()) {
         err = std::string("no .dff in '") + dir + "'";
@@ -555,6 +607,7 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
         RpClumpDestroy(entry.sourceClump);
     }
     entry.sourceClump = source;
+    entry.installedObject = modelInfo->m_pRwObject;
     entry.loaded = true;
 
     char msg[256];

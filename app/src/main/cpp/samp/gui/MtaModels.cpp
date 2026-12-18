@@ -183,9 +183,18 @@ bool LoadCol(const std::string& path, CBaseModelInfo* mi, std::string& err) {
     return true;
 }
 
+// [fix atomics] AVANT : seul le PREMIER atomic du DFF etait garde, au hasard : sur un DFF a plusieurs
+// atomics (objet complexe, pieces LOD, extras) on pouvait garder une piece LOD ou un extra a la place du
+// modele principal. MAINTENANT : on parcourt TOUS les atomics (le callback renvoie toujours l'atomic, sans
+// jamais interrompre le parcours) et on garde le plus complet (le plus de materiaux). Les autres sont
+// comptes et journalises pour que la perte soit visible.
+struct AtomicPick { RpAtomic* best = nullptr; int bestMats = -1; int total = 0; };
 RpAtomic* FirstAtomicCB(RpAtomic* a, void* data) {
-    auto** out = static_cast<RpAtomic**>(data);
-    if (!*out) *out = a;
+    auto* pick = static_cast<AtomicPick*>(data);
+    if (!a) return a;
+    ++pick->total;
+    const int mats = (a->geometry) ? a->geometry->matList.numMaterials : 0;
+    if (a->geometry && mats > pick->bestMats) { pick->best = a; pick->bestMats = mats; }
     return a;
 }
 
@@ -324,9 +333,14 @@ bool Replace(MtaModel& m, std::string& err) {
     CTxdStore::PopCurrentTxd();
     if (!clump) { err = derr; return false; }
 
-    RpAtomic* atomic = nullptr;
-    RpClumpForAllAtomics(clump, FirstAtomicCB, &atomic);
+    AtomicPick pick;
+    RpClumpForAllAtomics(clump, FirstAtomicCB, &pick);
+    RpAtomic* atomic = pick.best;
     if (!atomic || !atomic->geometry) { RpClumpDestroy(clump); err = "dff sans atomic"; return false; }
+    if (pick.total > 1) {
+        CwNativeLog("[mta] %d : %d atomics dans le DFF, le plus complet est garde (%d materiaux) ; un objet du jeu ne porte qu'un atomic (extras / LOD ignores)",
+                    m.id, pick.total, pick.bestMats);
+    }
     CHook::CallFunction<RpClump*>("_Z19RpClumpRemoveAtomicP7RpClumpP8RpAtomic", clump, atomic);
     CHook::CallFunction<RpAtomic*>("_Z16RpAtomicSetFrameP8RpAtomicP7RwFrame", atomic, RwFrameCreate());
     CHook::CallFunction<void>("_ZN18CVisibilityPlugins23SetAtomicRenderCallbackEP8RpAtomicPFS1_S1_E", atomic, nullptr);

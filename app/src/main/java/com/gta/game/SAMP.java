@@ -4383,41 +4383,70 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     public synchronized String prepareClothesModel(String gender) {
         if (!"male".equals(gender) && !"female".equals(gender)) return null;
 
-        // Priorite au pack South partage : /storage/emulated/0/data/clothes/south/<gender>skin/.
-        // Le natif lit directement les DFF/TXD depuis ce dossier, sans recopier les skins dans le cache APK.
+        // [fix corps] Les corps homme/femme de l'APK sont TOUJOURS prioritaires : ils s'appliquent meme si un
+        // skin ou un pack du dossier data remplace deja le corps du jeu. AVANT : le dossier
+        // /storage/emulated/0/data/clothes/south/ passait en premier, donc un ancien corps ou un corps
+        // incomplet laisse dans data masquait celui de l'APK (corps invisible / pieces manquantes).
+        // Le dossier data ne sert plus que de repli si les fichiers de l'APK sont absents.
+        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v1/" + gender + "skin");
+        if (dir.isDirectory() || dir.mkdirs()) {
+            try {
+                // Cache invalide a chaque mise a jour de l'APK : un ancien corps copie ne peut plus survivre.
+                long stampValue = 0L;
+                try {
+                    stampValue = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+                } catch (Exception ignored) { }
+                java.io.File stamp = new java.io.File(dir, ".apkstamp");
+                boolean fresh = false;
+                if (stamp.isFile()) {
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(stamp))) {
+                        fresh = String.valueOf(stampValue).equals(r.readLine());
+                    } catch (java.io.IOException ignored) { }
+                }
+                for (String extension : new String[]{"dff", "txd"}) {
+                    String name = gender + "." + extension;
+                    java.io.File target = new java.io.File(dir, name);
+                    if (fresh && target.isFile() && target.length() > 0) continue;
+                    java.io.File temp = new java.io.File(dir, name + ".tmp");
+                    try (java.io.InputStream input = getAssets().open("clothes/south/" + gender + "skin/" + name);
+                         java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
+                        byte[] buffer = new byte[65536]; int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                        output.getFD().sync();
+                    }
+                    if (target.exists() && !target.delete()) throw new java.io.IOException("Cannot replace clothing model");
+                    if (!temp.renameTo(target)) throw new java.io.IOException("Cannot install clothing model");
+                }
+                try (java.io.FileWriter w = new java.io.FileWriter(stamp, false)) { w.write(String.valueOf(stampValue)); }
+                // Fichiers .dff / .txd parasites (anciens packs) : le natif ne doit voir QUE le corps de l'APK.
+                java.io.File[] extra = dir.listFiles();
+                if (extra != null) {
+                    for (java.io.File f : extra) {
+                        String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+                        if ((n.endsWith(".dff") || n.endsWith(".txd")) && !n.equals(gender + ".dff") && !n.equals(gender + ".txd")) {
+                            //noinspection ResultOfMethodCallIgnored
+                            f.delete();
+                        }
+                    }
+                }
+                Log.i(TAG, "[clothes] corps " + gender + " depuis l'APK: " + dir.getAbsolutePath());
+                return dir.getAbsolutePath();
+            } catch (java.io.IOException e) {
+                Log.e(TAG, "[clothes] Corps APK indisponible (" + gender + "), repli dossier data", e);
+            }
+        }
+
+        // Repli : pack partage /storage/emulated/0/data/clothes/south/<gender>skin/ (si l'APK n'a pas le corps).
         java.io.File sharedSouth = new java.io.File(
                 android.os.Environment.getExternalStorageDirectory(), "data/clothes/south/" + gender + "skin");
         java.io.File sharedDff = new java.io.File(sharedSouth, gender + ".dff");
         java.io.File sharedTxd = new java.io.File(sharedSouth, gender + ".txd");
         if (sharedSouth.isDirectory() && sharedDff.isFile() && sharedDff.length() > 0
                 && sharedTxd.isFile() && sharedTxd.length() > 0) {
-            Log.i(TAG, "[clothes] South model depuis DATA: " + sharedSouth.getAbsolutePath());
+            Log.w(TAG, "[clothes] South model repli DATA: " + sharedSouth.getAbsolutePath());
             return sharedSouth.getAbsolutePath();
         }
-
-        // Repli de compatibilite si le pack partage ne contient pas encore les deux fichiers.
-        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v1/" + gender + "skin");
-        if (!dir.isDirectory() && !dir.mkdirs()) return null;
-        try {
-            for (String extension : new String[]{"dff", "txd"}) {
-                String name = gender + "." + extension;
-                java.io.File target = new java.io.File(dir, name);
-                if (target.isFile() && target.length() > 0) continue;
-                java.io.File temp = new java.io.File(dir, name + ".tmp");
-                try (java.io.InputStream input = getAssets().open("clothes/south/" + gender + "skin/" + name);
-                     java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
-                    byte[] buffer = new byte[65536]; int count;
-                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-                    output.getFD().sync();
-                }
-                if (!temp.renameTo(target)) throw new java.io.IOException("Cannot install clothing model");
-            }
-            Log.w(TAG, "[clothes] South model DATA absent/incomplet, repli APK: " + dir.getAbsolutePath());
-            return dir.getAbsolutePath();
-        } catch (java.io.IOException e) {
-            Log.e(TAG, "[clothes] Falha ao preparar modelo", e);
-            return null;
-        }
+        return null;
     }
 
     public byte[] loadClothesTexture(String path) {
