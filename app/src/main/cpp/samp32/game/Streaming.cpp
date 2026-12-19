@@ -1156,7 +1156,7 @@ void Crestwood_StreamWatch()
     if (!pPlayer || !pPlayer->m_pPed) return;
 
     CVector pos;
-    pos = pPlayer->m_pPed->m_pMatrix->pos;
+    pos = pPlayer->m_pPed->GetPosition();
     if (!(pos.x > -4000.0f && pos.x < 4000.0f && pos.y > -4000.0f && pos.y < 4000.0f)) return;   // position invalide (NaN, hors carte)
 
     const uint32_t now = GetTickCount();
