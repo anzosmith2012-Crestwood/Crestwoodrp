@@ -15,6 +15,7 @@
 #include "CombatButtons.h"
 #include "Hotbar.h"
 #include "Speedometer.h"
+#include "HudInfo.h"
 #define TDBSAFE_LOG Log
 #include "Textures/TextureDatabaseSafe.h"
 #include "Scene.h"
@@ -472,6 +473,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
     if (CombatButtons::OnTouch(type, num, posX, posY)) return;
     if (Speedometer::OnTouch(type, num, posX, posY)) return;
     if (Hotbar::OnTouch(type, num, posX, posY)) return;
+    if (HudInfo::OnTouch(type, num, posX, posY)) return;
 
     if (PlayerTap::OnTouch(type, num, posX, posY)) return;   // menu 3D des joueurs
 

@@ -321,6 +321,15 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 JSONObject o = new JSONObject(hv.isEmpty() ? "{}" : hv);
                 if (o.has("fuel")) hudFuel = Math.max(0, Math.min(100, o.optInt("fuel", 100)));
                 setSpeedoData(o.has("fuel") ? hudFuel : -1, o.has("belt") ? (o.optInt("belt", 0) != 0 ? 1 : 0) : -1);
+                // [natif] panneau d'infos ImGui : ID du compte, CrestCoins, recherche, lieu
+                if (o.has("location") || o.has("zone")) {
+                    hudForcedLocation = o.optString(o.has("location") ? "location" : "zone", "").replace('_', ' ');
+                    hudLastLocSent = null;
+                }
+                int hAcc = o.has("account") ? o.optInt("account", -1) : o.optInt("accountId", -1);
+                int hCoin = o.has("coin") ? o.optInt("coin", -1) : o.optInt("diamonds", -1);
+                int hWanted = o.has("wanted") ? o.optInt("wanted", 0) : -1;
+                if (hAcc > 0 || hCoin >= 0 || hWanted >= 0) setHudInfoData(hAcc, hCoin, hWanted, null);
                 // [v19] faim / soif envoyees par le serveur (module VIE RP) : sinon updateHudState les remet a 100
                 if (o.has("hunger")) hudHunger = Math.max(0, Math.min(100, o.optInt("hunger", 100)));
                 if (o.has("thirst")) hudThirst = Math.max(0, Math.min(100, o.optInt("thirst", 100)));
@@ -718,6 +727,19 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private native void onInteract3D(String data);
     private native void setHotbarData(String json);
     private native void setSpeedoData(int fuel, int belt);
+    private native void setHudInfoData(int account, int coins, int wanted, String location);   // [natif] panneau d'infos ImGui (HudInfo.cpp)
+
+    // [natif] lieu du panneau d'infos : le serveur ("location") prime ; sinon la ville d'apres la position
+    private volatile String hudForcedLocation = null;
+    private String hudLastLocSent = null;
+    private void pushHudLocation(float x, float y) {
+        String loc = hudForcedLocation;
+        if (loc == null || loc.isEmpty()) loc = com.crestwood.ui.InfoPanelView.cityAt(x, y);
+        if (loc != null && !loc.equals(hudLastLocSent)) {
+            hudLastLocSent = loc;
+            try { setHudInfoData(-1, -1, -1, loc); } catch (Throwable ignored) { }
+        }
+    }
     /** Commandes du panneau HTML des vetements : 0 option (key, value), 1 genre, 2 enregistrer, 3 annuler, 4 page indisponible. */
     private native void clothesCommand(int type, String key, int value);
 
@@ -1013,6 +1035,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 if (url != null && !url.startsWith("about:") && !url.contains("/hud/index.html")) {
                     if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(PANEL_KEYBOARD_JS);
                     else view.evaluateJavascript(PANEL_KEYBOARD_JS, null);
+                }
+                // [natif] panneau d'infos haut-droite dessine par le jeu (64 bits) : on masque les pastilles HTML
+                if (url != null && url.contains("/hud/index.html")) {
+                    final String nativeInfoJs = "document.documentElement.classList.add('cw-native-info')";
+                    if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(nativeInfoJs);
+                    else view.evaluateJavascript(nativeInfoJs, null);
                 }
                 deliverPendingPanelJson(view, url);
             }
@@ -4908,6 +4936,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         lastPosX = posX;
         lastPosY = posY;
         hasLastPos = true;
+        pushHudLocation(posX, posY);
         // [v19b] valeurs arrondies : a l'arret le JSON est identique d'une image a l'autre, et
         // updateHudState(json) ne le renvoie plus a la WebView (au lieu de 10 evaluateJavascript/s pour rien)
         final StringBuilder sb = hudSb;

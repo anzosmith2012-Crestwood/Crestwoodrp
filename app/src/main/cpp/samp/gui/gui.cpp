@@ -8,6 +8,7 @@
 #include "../game/CombatButtons.h"
 #include "../game/Hotbar.h"
 #include "../game/Speedometer.h"
+#include "../game/HudInfo.h"
 #include "../playertags.h"
 #include "../net/playerbubblepool.h"
 #include "../CDebugInfo.h"
@@ -165,6 +166,7 @@ void UI::drawList()
     CombatButtons::Render(renderer());
     Speedometer::Render(renderer());
     Hotbar::Render(renderer());
+    HudInfo::Render(renderer());
 
     draw(renderer());
 

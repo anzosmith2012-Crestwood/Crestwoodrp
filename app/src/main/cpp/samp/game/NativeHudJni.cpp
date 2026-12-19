@@ -2,6 +2,7 @@
 #include <jni.h>
 #include "game/Hotbar.h"
 #include "game/Speedometer.h"
+#include "game/HudInfo.h"
 
 extern "C"
 {
@@ -18,5 +19,13 @@ extern "C"
     JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setSpeedoData(JNIEnv* pEnv, jobject thiz, jint fuel, jint belt)
     {
         Speedometer::SetServerData((int)fuel, (int)belt);
+    }
+
+    // Dialogue serveur "@hudv" (id 9516) : ID du compte, CrestCoins, niveau de recherche, lieu (-1 / null = inchange)
+    JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setHudInfoData(JNIEnv* pEnv, jobject thiz, jint account, jint coins, jint wanted, jstring location)
+    {
+        const char* loc = location ? pEnv->GetStringUTFChars(location, nullptr) : nullptr;
+        HudInfo::SetServerData((int)account, (int)coins, (int)wanted, loc);
+        if (loc) pEnv->ReleaseStringUTFChars(location, loc);
     }
 }
