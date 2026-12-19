@@ -25,7 +25,7 @@ namespace SkinRegistry
 
     static const Entry kEntries[] = {
         { 7, "male01", "Homme 3 (corps AVZ)", Gender::Male, Category::Base, true },
-        { 9, "bfori", "Femme (base création)", Gender::Female, Category::Base, true },
+        { 9, "bfori", "Femme (skin 9)", Gender::Female, Category::Civil, false },
         { 12, "bfyri", "Femme 2 (corps AVZ)", Gender::Female, Category::Base, true },
         { 10, "bfost", "Femme âgée", Gender::Female, Category::Civil, false },
         { 31, "dwfolc", "Habitante du désert", Gender::Female, Category::Civil, false },
@@ -51,8 +51,8 @@ namespace SkinRegistry
         { 150, "wfybu", "Femme d'affaires 3", Gender::Female, Category::Civil, false },
         { 151, "dwfylc1", "Jeune citadine 1", Gender::Female, Category::Civil, false },
         { 157, "cwfyhb", "Campagnarde", Gender::Female, Category::Civil, false },
-        { 163, "bmyboun", "Homme (base création)", Gender::Male, Category::Base, true },
-        { 169, "sofyri", "Femme élégante", Gender::Female, Category::Civil, false },
+        { 8, "male", "Homme (base création)", Gender::Male, Category::Base, true },
+        { 169, "female", "Femme (base création)", Gender::Female, Category::Base, true },
         { 190, "copgrl3", "Barbara", Gender::Female, Category::Civil, false },
         { 191, "gungrl3", "Helena", Gender::Female, Category::Civil, false },
         { 194, "crogrl3", "Millie", Gender::Female, Category::Civil, false },

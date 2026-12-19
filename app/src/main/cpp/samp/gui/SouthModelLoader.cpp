@@ -419,7 +419,7 @@ bool EndsWithIgnoreCase(const char* name, const char* ext) {
 } // namespace
 
 bool SouthModelLoader::GetSkinDir(int modelId, char* out, size_t outSize) {
-    const char* gender = (modelId == 7 || modelId == 163) ? "male" : (modelId == 9 || modelId == 12) ? "female" : nullptr;
+    const char* gender = (modelId == 7 || modelId == 163 || modelId == 8) ? "male" : (modelId == 9 || modelId == 12 || modelId == 169) ? "female" : nullptr;
     if (!gender || !out) {
         return false;
     }
@@ -458,7 +458,7 @@ bool SouthModelLoader::IsLoaded(int modelId) {
 }
 
 bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
-    if (!(modelId == 7 || modelId == 9 || modelId == 12 || modelId == 163)) {
+    if (!(modelId == 7 || modelId == 8 || modelId == 9 || modelId == 12 || modelId == 163 || modelId == 169)) {
         err = "unsupported model " + std::to_string(modelId);
         return false;
     }
@@ -488,7 +488,7 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     // est arbitraire : un DFF d'extras / LOD / ancien pack pouvait passer devant le vrai corps et le
     // chargement semblait "coupe" (pieces manquantes). MAINTENANT : on prefere <genre>.dff
     // (male.dff / female.dff), sinon le PLUS GROS .dff du dossier ; les .txd sont merges dans un ordre stable.
-    const char* wantedDff = (modelId == 7 || modelId == 163) ? "male.dff" : "female.dff";
+    const char* wantedDff = (modelId == 7 || modelId == 163 || modelId == 8) ? "male.dff" : "female.dff";
     long bestSize = -1;
     while (dirent* entry = readdir(handle)) {
         const char* name = entry->d_name;
@@ -518,6 +518,12 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
         return false;
     }
 
+    // [v52] Slots 8 / 169 : le slot doit avoir un modele ped declare (peds.ide / IMG). Sinon le jeu retombe sur CJ.
+    if (!CModelInfo::GetModelInfo(modelId)) {
+        err = "slot " + std::to_string(modelId) + " sans modele ped (a declarer dans peds.ide / IMG)";
+        Log("[clothes] %s", err.c_str());
+        return false;
+    }
     // The model must be streamed in before its model info / TXD slot is usable.
     if (!CStreaming::TryLoadModel(modelId)) {
         err = "CStreaming::TryLoadModel failed for " + std::to_string(modelId);

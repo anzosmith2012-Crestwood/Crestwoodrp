@@ -1367,7 +1367,7 @@ bool ClothesCustomization::IsSupportedLocalSkin()
 void ClothesCustomization::ApplyCurrent()
 {
     const uint16_t realModel = RealLocalModelId();
-    if (SkinBodies::IsCivilBody(realModel) && realModel != 289) {
+    if (SkinBodies::IsSouthBodySlot(realModel)) {   // [v52] 8 / 169 (+ 7 / 12) ; 163 / 9 natifs non touches
         std::string error;
         // Shared model is loaded once per body, on the game thread, for local and remote players.
         if (!SouthModelLoader::LoadForModel(realModel, error)) return;
