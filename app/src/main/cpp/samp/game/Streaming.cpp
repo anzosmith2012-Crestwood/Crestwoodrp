@@ -100,7 +100,7 @@ bool CStreaming::TryLoadModel(int modelId) {
 
     auto it = s_failedAt.find(modelId);
     if (it != s_failedAt.end()) {
-        if (GetTickCount() - it->second < 60000) return false;
+        if (GetTickCount() - it->second < ((modelId >= 400 && modelId <= 611) ? 4000u : 60000u)) return false;   // vehicules : nouvel essai apres 4 s
         s_failedAt.erase(it);
     }
 
@@ -126,7 +126,7 @@ bool CStreaming::TryLoadModel(int modelId) {
         count++;
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
-        if (count > 30) {
+        if (count > ((modelId >= 400 && modelId <= 611) ? 80u : 30u)) {   // vehicules : jusqu'a 8 s (streaming ssature par les objets)
             GuardEnd();
             s_failedAt[modelId] = GetTickCount();
             pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
@@ -962,7 +962,10 @@ static size_t Crestwood_StreamingBudget()
         const long pages = sysconf(_SC_PHYS_PAGES), psize = sysconf(_SC_PAGESIZE);
         size_t ram = (pages > 0 && psize > 0) ? (size_t)pages * (size_t)psize : (size_t)2048 * 1024 * 1024;
         size_t b = ram / 4;
-        if (b > (size_t)512 * 1024 * 1024) b = (size_t)512 * 1024 * 1024;
+        // [fix voitures absentes] plafond releve a 768 Mo sur les telephones >= 6 Go de RAM (512 Mo sinon) :
+        // avec beaucoup d'objets, le budget plein empechait de charger les modeles de vehicules.
+        const size_t cap = (ram >= (size_t)5500 * 1024 * 1024) ? (size_t)768 * 1024 * 1024 : (size_t)512 * 1024 * 1024;
+        if (b > cap) b = cap;
         if (b < (size_t)160 * 1024 * 1024) b = (size_t)160 * 1024 * 1024;
         s_budget = b;
     }

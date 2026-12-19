@@ -35,17 +35,33 @@ bool CVehiclePool::New(NEW_VEHICLE* new_veh)
         Delete(new_veh->VehicleID);
     }
 
-    CVehicle* pNewVehicle = pGame->NewVehicle(
-            new_veh->iVehicleType,
-            new_veh->vecPos.x,
-            new_veh->vecPos.y,
-            new_veh->vecPos.z,
-            new_veh->fRotation,
-            new_veh->byteAddSiren);
+    CVehicle* pNewVehicle = nullptr;
+    try {
+        pNewVehicle = pGame->NewVehicle(
+                new_veh->iVehicleType,
+                new_veh->vecPos.x,
+                new_veh->vecPos.y,
+                new_veh->vecPos.z,
+                new_veh->fRotation,
+                new_veh->byteAddSiren);
+    } catch (...) {
+        pNewVehicle = nullptr;   // modele pas encore charge : on reessaiera (voir RetryPending)
+    }
 
     m_pVehicles[new_veh->VehicleID] = pNewVehicle;
 
-    if (!m_pVehicles[new_veh->VehicleID]) return false;
+    if (!m_pVehicles[new_veh->VehicleID]) {
+        const int tries = m_retryTries ? m_retryTries : 1;
+        if (tries < 12) {
+            PendingVeh pv;
+            pv.info = *new_veh;
+            pv.nextTry = GetTickCount() + 1500;
+            pv.tries = tries;
+            m_pending[new_veh->VehicleID] = pv;
+        }
+        return false;
+    }
+    m_pending.erase(new_veh->VehicleID);
 
     if (new_veh->byteInteriorColor1 != 0xFF || new_veh->byteInreriorColor2 != 0xFF) {
         m_pVehicles[new_veh->VehicleID]->SetColor(new_veh->byteInteriorColor1, new_veh->byteInreriorColor2);
@@ -93,6 +109,7 @@ bool CVehiclePool::New(NEW_VEHICLE* new_veh)
 
 bool CVehiclePool::Delete(VEHICLEID VehicleID)
 {
+    m_pending.erase(VehicleID);   // le serveur a retire ce vehicule : on n'essaie plus de le creer
     if(!GetSlotState(VehicleID) || !m_pVehicles[VehicleID])
         return false;
 
@@ -168,8 +185,24 @@ continue;
 }
 */
 
+void CVehiclePool::RetryPending()
+{
+    if (m_pending.empty()) return;
+    const uint32_t now = GetTickCount();
+    for (auto it = m_pending.begin(); it != m_pending.end(); ++it) {
+        if (now < it->second.nextTry) continue;
+        PendingVeh pv = it->second;
+        m_pending.erase(it);
+        m_retryTries = pv.tries + 1;
+        New(&pv.info);   // un seul essai par appel (le chargement bloque quelques instants)
+        m_retryTries = 0;
+        return;
+    }
+}
+
 void CVehiclePool::Process()
 {
+    RetryPending();
     uint8_t byteSentUndrivenSync = 0;
     uint32_t dwThisTick = GetTickCount();
     CLocalPlayer* pLocalPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();

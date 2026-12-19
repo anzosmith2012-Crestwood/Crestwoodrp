@@ -2,6 +2,7 @@
 
 #define INVALID_VEHICLE_ID	0xFFFF
 #include "../game/util.h"
+#include <map>
 
 #pragma pack(push, 1)
 typedef struct _NEW_VEHICLE
@@ -58,6 +59,7 @@ public:
 	bool Delete(VEHICLEID VehicleID);
 
 	void Process();
+	void RetryPending();   // [fix voitures absentes] recree les vehicules dont le modele n'etait pas encore charge
 	void NotifyVehicleDeath(VEHICLEID VehicleID);
 
 	// 0.3.7
@@ -115,4 +117,9 @@ private:
 
 	PLAYERID		m_lastUndrivenId[MAX_VEHICLES]; // not used
 	uint32_t		m_dwLastUndrivenProcessTick[MAX_VEHICLES];
+
+	// vehicules en attente (modele non charge a la reception) : nouvel essai toutes les 1,5 s, 12 fois max
+	struct PendingVeh { NEW_VEHICLE info; uint32_t nextTry; int tries; };
+	std::map<VEHICLEID, PendingVeh> m_pending;
+	int m_retryTries = 0;
 };

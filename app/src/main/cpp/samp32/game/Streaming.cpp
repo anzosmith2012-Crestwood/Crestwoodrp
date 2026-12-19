@@ -35,7 +35,7 @@ bool CStreaming::TryLoadModel(int modelId) {
     {
         auto it = s_failedAt.find(modelId);
         if (it != s_failedAt.end()) {
-            if (GetTickCount() - it->second < 60000) return false;
+            if (GetTickCount() - it->second < ((modelId >= 400 && modelId <= 611) ? 4000u : 60000u)) return false;   // vehicules : nouvel essai apres 4 s
             s_failedAt.erase(it);
         }
     }
@@ -49,7 +49,9 @@ bool CStreaming::TryLoadModel(int modelId) {
     static ReqFn s_request = (ReqFn)dlsym(CHook::lib, "_ZN10CStreaming12RequestModelEii");
     static LoadFn s_loadAll = (LoadFn)dlsym(CHook::lib, "_ZN10CStreaming22LoadAllRequestedModelsEb");
 
-    for (int attempt = 0; attempt < 20; ++attempt) {
+    // [fix voitures absentes] un modele de vehicule est gros : 0,5 s ne suffisait pas quand le streaming est sature d'objets
+    const int maxAttempts = (modelId >= 400 && modelId <= 611) ? 320 : 20;   // 320 x 25 ms = 8 s pour un vehicule
+    for (int attempt = 0; attempt < maxAttempts; ++attempt) {
         ms_disableStreaming = false;   // le moteur coupe le streaming pendant la connexion
         if (s_request && s_loadAll) {
             s_request(modelId, STREAMING_GAME_REQUIRED | STREAMING_KEEP_IN_MEMORY);
@@ -1010,7 +1012,10 @@ static size_t Crestwood_StreamingBudget()
         const long pages = sysconf(_SC_PHYS_PAGES), psize = sysconf(_SC_PAGESIZE);
         size_t ram = (pages > 0 && psize > 0) ? (size_t)pages * (size_t)psize : (size_t)2048 * 1024 * 1024;
         size_t b = ram / 4;
-        if (b > (size_t)512 * 1024 * 1024) b = (size_t)512 * 1024 * 1024;
+        // [fix voitures absentes] plafond releve a 768 Mo sur les telephones >= 6 Go de RAM (512 Mo sinon) :
+        // avec beaucoup d'objets, le budget plein empechait de charger les modeles de vehicules.
+        const size_t cap = (ram >= (size_t)5500 * 1024 * 1024) ? (size_t)768 * 1024 * 1024 : (size_t)512 * 1024 * 1024;
+        if (b > cap) b = cap;
         if (b < (size_t)160 * 1024 * 1024) b = (size_t)160 * 1024 * 1024;
         s_budget = b;
     }

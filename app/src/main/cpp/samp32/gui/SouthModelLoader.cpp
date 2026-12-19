@@ -521,7 +521,7 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     // [v52] Slots 8 / 169 : le slot doit avoir un modele ped declare (peds.ide / IMG). Sinon le jeu retombe sur CJ.
     if (!CModelInfo::GetModelInfo(modelId)) {
         err = "slot " + std::to_string(modelId) + " sans modele ped (a declarer dans peds.ide / IMG)";
-        Log("[clothes] %s", err.c_str());
+        FLog("[clothes] %s", err.c_str());
         return false;
     }
     // The model must be streamed in before its model info / TXD slot is usable.
