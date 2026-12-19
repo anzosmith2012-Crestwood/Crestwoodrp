@@ -835,24 +835,10 @@ extern UI *pUI;
 void CGame::Process() {
     if(bIsGameExiting)return;
 
-    static uint32_t dwLastMemoryClearTick = 0;
-    uint32_t dwCurrentTick = GetTickCount();
-
-    if (dwCurrentTick - dwLastMemoryClearTick > 10000)
+    // [fix streaming carte] suivi de position adaptatif (voir Crestwood_StreamWatch dans Streaming.cpp)
     {
-        dwLastMemoryClearTick = dwCurrentTick;
-
-        if (pGame)
-        {
-            CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
-            if (pPlayerPed && pPlayerPed->m_pPed)
-            {
-                CVector player_pos;
-                pPlayerPed->getPosition(&player_pos);
-                pGame->RefreshStreamingAt(player_pos.x, player_pos.y);
-                pGame->LoadRequestedModels();
-            }
-        }
+        extern void Crestwood_StreamWatch();
+        Crestwood_StreamWatch();
     }
 
 

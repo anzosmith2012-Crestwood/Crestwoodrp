@@ -3,6 +3,7 @@
 //
 
 #include "Streaming.h"
+#include <cmath>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -1153,4 +1154,55 @@ void DumpStreamingState()
         }
     }
     s_busy = 0;
+}
+
+
+// [fix streaming carte] Avant : la carte n'etait rafraichie qu'a l'apparition (spawn) et, en 64 bits seulement,
+// toutes les 10 s : en roulant ou apres une teleportation on arrivait donc sur des zones sans carte chargee.
+// Maintenant on surveille la position du joueur :
+//   - saut > 150 m (teleportation, respawn, entree/sortie d'un lieu) : rechargement immediat autour du joueur ;
+//   - deplacement > 40 m (a pied, en voiture, en moto) : nouvelle demande de chargement, 1 fois par seconde max ;
+//   - sinon : rafraichissement de securite toutes les 10 s (comportement d'avant).
+// Le chargement bloquant (LoadRequestedModels) n'est utilise que pour les gros sauts et le filet de securite.
+extern CGame* pGame;
+void Crestwood_StreamWatch()
+{
+    static uint32_t s_lastRefresh = 0;
+    static float    s_lastX = 0.0f, s_lastY = 0.0f;
+    static bool     s_hasLast = false;
+
+    if (!pGame) return;
+    CPlayerPed* pPlayer = pGame->FindPlayerPed();
+    if (!pPlayer || !pPlayer->m_pPed) return;
+
+    CVector pos;
+    pPlayer->getPosition(&pos);
+    if (!(pos.x > -4000.0f && pos.x < 4000.0f && pos.y > -4000.0f && pos.y < 4000.0f)) return;   // position invalide (NaN, hors carte)
+
+    const uint32_t now = GetTickCount();
+    if (!s_hasLast) {
+        s_hasLast = true;
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        return;
+    }
+
+    const float dx = pos.x - s_lastX, dy = pos.y - s_lastY;
+    const float moved = sqrtf(dx * dx + dy * dy);
+
+    if (moved > 150.0f) {                                   // teleportation / respawn
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        pGame->LoadRequestedModels();
+        Log("[stream] saut de %.0f m : rechargement de la carte autour du joueur", moved);
+    }
+    else if (moved > 40.0f && (now - s_lastRefresh) > 1000) {   // le joueur avance
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+    }
+    else if ((now - s_lastRefresh) > 10000) {               // filet de securite
+        s_lastRefresh = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        pGame->LoadRequestedModels();
+    }
 }

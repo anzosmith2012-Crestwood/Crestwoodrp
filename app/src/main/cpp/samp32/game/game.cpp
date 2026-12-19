@@ -754,6 +754,11 @@ void CGame::Process() {
     if(bIsGameExiting)return;
 
     MainLoop();
+    // [fix streaming carte] suivi de position adaptatif (voir Crestwood_StreamWatch dans Streaming.cpp)
+    {
+        extern void Crestwood_StreamWatch();
+        Crestwood_StreamWatch();
+    }
     if (pNetGame)
     {
         if(pGame && pGame->FindPlayerPed() && pUI && pUI->buttonpanel() && pUI->buttonpanel()->m_bH)
