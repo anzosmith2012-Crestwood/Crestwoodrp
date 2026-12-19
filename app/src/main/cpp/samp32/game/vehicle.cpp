@@ -21,7 +21,7 @@ static RpAtomic* CwVehDiagCB(RpAtomic* atomic, void* data)
 	if (!atomic->geometry) d->noGeo++;
 	else d->materials += atomic->geometry->matList.numMaterials;
 	if (d->atomics <= 40)   // detail par atomic : indicateur de rendu (0x04 = visible), id de visibilite, materiaux
-		Log("[veh-diag]   atomic %d : flags=0x%x rendu=%d id=0x%x materiaux=%d", d->atomics,
+		FLog("[veh-diag]   atomic %d : flags=0x%x rendu=%d id=0x%x materiaux=%d", d->atomics,
 			(unsigned)rwObjectGetFlags(atomic), (rwObjectGetFlags(atomic) & rpATOMICRENDER) ? 1 : 0,
 			(unsigned)CVisibilityPlugins::GetAtomicId(atomic), atomic->geometry ? atomic->geometry->matList.numMaterials : -1);
 	return atomic;   // toujours renvoyer l'atomic : NULL arreterait le parcours
@@ -31,7 +31,7 @@ static void CwLogVehicleParts(CVehicleGTA* pVeh, int modelId)
 	if (!pVeh || !pVeh->m_pRwObject) return;
 	CwVehDiag d;
 	RpClumpForAllAtomics(reinterpret_cast<RpClump*>(pVeh->m_pRwObject), CwVehDiagCB, &d);
-	Log("[veh-diag] modele %d : %d atomic(s), %d materiau(x), %d sans geometrie", modelId, d.atomics, d.materials, d.noGeo);
+	FLog("[veh-diag] modele %d : %d atomic(s), %d materiau(x), %d sans geometrie", modelId, d.atomics, d.materials, d.noGeo);
 }
 
 CVehicle::CVehicle(int iType, float fX, float fY, float fZ, float fRotation, bool bPreloaded, bool bSiren)
