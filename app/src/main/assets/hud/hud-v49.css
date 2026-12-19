@@ -11,6 +11,7 @@
   --l49:rgba(255,255,255,.1);
   --muted49:rgb(150,158,170);
   --cw19-mm:calc(248 * var(--u));
+  --btn49:.85;   /* taille des boutons du HUD : 1 = taille d'origine, .85 = -15 %  (change juste ce chiffre) */
 }
 
 /* ------------------------------------------------------------ minimap */
@@ -30,11 +31,11 @@ html body main.hud-root.hud-root.hud-root.hud-root .quick-actions{
   gap:calc(10 * var(--u))!important;
 }
 html body main.hud-root.hud-root.hud-root.hud-root .quick-actions > button:not([hidden]){
-  width:calc(76 * var(--u))!important;height:calc(76 * var(--u))!important;border-radius:calc(18 * var(--u))!important;
+  width:calc(76 * var(--u) * var(--btn49))!important;height:calc(76 * var(--u) * var(--btn49))!important;border-radius:calc(18 * var(--u) * var(--btn49))!important;
   background:var(--p49)!important;
 }
 html body main.hud-root.hud-root.hud-root.hud-root .quick-actions > button:not([hidden]):active{background:var(--p49-press)!important;transform:none!important}
-html body main.hud-root.hud-root.hud-root.hud-root .quick-actions > button:not([hidden]) svg{width:calc(38 * var(--u))!important;height:calc(38 * var(--u))!important}
+html body main.hud-root.hud-root.hud-root.hud-root .quick-actions > button:not([hidden]) svg{width:calc(38 * var(--u) * var(--btn49))!important;height:calc(38 * var(--u) * var(--btn49))!important}
 
 /* ------------------------------------------------------------ chat : toujours la, un peu transparent, on touche dessus pour ecrire */
 html body main.hud-root.hud-root.hud-root.hud-root .cw-chat{
@@ -135,9 +136,9 @@ html body main.hud-root.hud-root.hud-root.hud-root .hud-info-panel .ammo-row{dis
 /* ------------------------------------------------------------ micro : rond ; actif = blanc */
 html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"]{
   position:fixed!important;right:calc(28 * var(--u) + env(safe-area-inset-right))!important;left:auto!important;top:calc(454 * var(--u))!important;bottom:auto!important;
-  width:calc(92 * var(--u))!important;height:calc(92 * var(--u))!important;background:var(--p49)!important;border:0!important;
+  width:calc(92 * var(--u) * var(--btn49))!important;height:calc(92 * var(--u) * var(--btn49))!important;background:var(--p49)!important;border:0!important;
 }
-html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"] .voice-mic{width:calc(46 * var(--u))!important;height:calc(46 * var(--u))!important}
+html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"] .voice-mic{width:calc(46 * var(--u) * var(--btn49))!important;height:calc(46 * var(--u) * var(--btn49))!important}
 html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].talking,
 html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].active,
 html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"].locked,
@@ -152,52 +153,57 @@ html body main.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-k
 /* ------------------------------------------------------------ bouton animations : bas gauche */
 html body main.hud-root.hud-root.hud-root.hud-root .animations-toggle-button{
   position:fixed!important;left:calc(28 * var(--u) + env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:calc(28 * var(--u) + env(safe-area-inset-bottom))!important;
-  width:calc(64 * var(--u))!important;height:calc(64 * var(--u))!important;margin:0!important;transform:none!important;
-  border:0!important;border-radius:calc(18 * var(--u))!important;background:var(--p49)!important;box-shadow:none!important;
+  width:calc(64 * var(--u) * var(--btn49))!important;height:calc(64 * var(--u) * var(--btn49))!important;margin:0!important;transform:none!important;
+  border:0!important;border-radius:calc(18 * var(--u) * var(--btn49))!important;background:var(--p49)!important;box-shadow:none!important;
 }
-html body main.hud-root.hud-root.hud-root.hud-root .animations-toggle-button img{width:calc(34 * var(--u))!important;height:calc(34 * var(--u))!important}
+html body main.hud-root.hud-root.hud-root.hud-root .animations-toggle-button img{width:calc(34 * var(--u) * var(--btn49))!important;height:calc(34 * var(--u) * var(--btn49))!important}
 
-/* ------------------------------------------------------------ jauges : bas de l'ecran, centrees */
+/* ------------------------------------------------------------ jauges : 5 anneaux separes, en bas a gauche (a droite du bouton animations)
+   Avant : une longue barre en bas au centre, qui passait SOUS le hotbar et le compteur natifs (ImGui, meme zone) ;
+   la faim etait en plus detachee au-dessus et recouvrait l'icone de soif.
+   Maintenant : 5 anneaux independants, plus rien n'est detache, et plus rien au centre du bas de l'ecran. */
+@property --status-fill{syntax:"<percentage>";inherits:true;initial-value:100%}   /* permet d'animer le remplissage */
+
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars{
-  position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(28 * var(--u) + env(safe-area-inset-bottom))!important;
-  translate:-50% 0!important;transform:none!important;scale:1!important;
-  display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;width:auto!important;height:calc(58 * var(--u))!important;
-  margin:0!important;padding:0 calc(14 * var(--u))!important;box-sizing:border-box!important;
-  background:var(--p49)!important;border:0!important;border-radius:calc(18 * var(--u))!important;box-shadow:none!important;opacity:1!important;
+  position:fixed!important;left:calc(104 * var(--u) + env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:calc(46 * var(--u) + env(safe-area-inset-bottom))!important;
+  translate:none!important;transform:none!important;scale:1!important;
+  display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:calc(14 * var(--u))!important;width:auto!important;height:auto!important;
+  margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;
 }
+/* l'anneau : fond conique (couleur jusqu'au %, puis piste grise) */
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box{
-  --c49:#fff;position:relative!important;display:flex!important;align-items:center!important;gap:calc(8 * var(--u))!important;
-  width:calc(132 * var(--u))!important;height:100%!important;margin:0!important;padding:0 0 0 calc(14 * var(--u))!important;box-sizing:border-box!important;
-  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important;
+  --c49:#fff;--d49:calc(50 * var(--u));
+  position:relative!important;display:grid!important;place-items:center!important;flex:0 0 auto!important;
+  width:var(--d49)!important;height:var(--d49)!important;min-width:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
+  border:0!important;border-radius:50%!important;overflow:visible!important;
+  background:conic-gradient(var(--c49) var(--status-fill,100%),rgba(255,255,255,.14) 0)!important;
+  box-shadow:0 0 0 calc(3 * var(--u)) var(--p49)!important;
+  transform:none!important;animation:none!important;opacity:1!important;transition:--status-fill .4s ease!important;
 }
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box::before{content:none!important;display:none!important}
-html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box + .literal-life-box::before{display:block!important;
-  content:""!important;position:absolute!important;left:0!important;top:calc(16 * var(--u))!important;bottom:calc(16 * var(--u))!important;width:calc(1 * var(--u))!important;
-  height:auto!important;background:rgba(255,255,255,.11)!important;border:0!important;border-radius:0!important;
-}
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.health{--c49:#ff4054;order:1}
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.armour{--c49:#dfe8ff;order:2}
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger{--c49:#ffa526;order:3}
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.thirst{--c49:#36a6ff;order:4}
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.energy{--c49:#ffd84a;order:5}
+/* disque sombre au centre (c'est l'ancien element "barre", recycle) */
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar{
+  position:absolute!important;inset:calc(5 * var(--u))!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;flex:none!important;
+  border:0!important;border-radius:50%!important;background:var(--p49)!important;box-shadow:none!important;overflow:visible!important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar::before,
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar::after{content:none!important;display:none!important}
+/* icone blanche au centre */
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-image-box{
-  position:static!important;width:calc(28 * var(--u))!important;height:calc(28 * var(--u))!important;margin:0!important;padding:0!important;
-  background:none!important;border:0!important;box-shadow:none!important;display:grid!important;place-items:center!important;flex:0 0 auto!important;
+  position:relative!important;z-index:2!important;width:calc(22 * var(--u))!important;height:calc(22 * var(--u))!important;margin:0!important;padding:0!important;
+  background:none!important;border:0!important;box-shadow:none!important;display:grid!important;place-items:center!important;flex:none!important;
 }
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-image-box img{width:100%!important;height:100%!important;filter:brightness(0) invert(1)!important;opacity:1!important}
-html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar{
-  position:relative!important;inset:auto!important;width:calc(44 * var(--u))!important;height:calc(8 * var(--u))!important;margin:0!important;padding:0!important;flex:0 0 auto!important;
-  background:rgba(255,255,255,.12)!important;border:0!important;border-radius:calc(4 * var(--u))!important;box-shadow:none!important;overflow:hidden!important;
-}
-html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar::before{
-  content:""!important;display:block!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:var(--status-fill,100%)!important;height:auto!important;
-  background:var(--c49)!important;border-radius:inherit!important;box-shadow:none!important;filter:none!important;transition:width .4s ease!important;
-}
-html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-bar::after{display:none!important}
+/* valeur : petit chiffre sous l'anneau */
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box::after{
-  content:attr(data-value)!important;display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;min-width:calc(28 * var(--u))!important;
-  background:none!important;border:0!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important;
-  font:700 calc(18 * var(--u))/1 Montserrat,"Inter",system-ui,sans-serif!important;color:#fff!important;text-shadow:none!important;
+  content:attr(data-value)!important;display:block!important;position:absolute!important;inset:auto!important;left:50%!important;top:calc(100% + 8 * var(--u))!important;
+  translate:-50% 0!important;width:auto!important;height:auto!important;min-width:0!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important;
+  font:700 calc(15 * var(--u))/1 Montserrat,"Inter",system-ui,sans-serif!important;color:#fff!important;text-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.85)!important;
 }
 /* bas : rouge + clignotement (opacite seulement) ; gilet vide : discret, sans alerte */
 html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box[data-level="low"],
