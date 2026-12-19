@@ -1156,7 +1156,7 @@ void Crestwood_StreamWatch()
     if (!pPlayer || !pPlayer->m_pPed) return;
 
     CVector pos;
-    pPlayer->getPosition(&pos);
+    pos = pPlayer->m_pPed->m_pMatrix->pos;
     if (!(pos.x > -4000.0f && pos.x < 4000.0f && pos.y > -4000.0f && pos.y < 4000.0f)) return;   // position invalide (NaN, hors carte)
 
     const uint32_t now = GetTickCount();
@@ -1174,7 +1174,6 @@ void Crestwood_StreamWatch()
         s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
         pGame->RefreshStreamingAt(pos.x, pos.y);
         pGame->LoadRequestedModels();
-        Log("[stream] saut de %.0f m : rechargement de la carte autour du joueur", moved);
     }
     else if (moved > 40.0f && (now - s_lastRefresh) > 1000) {   // le joueur avance
         s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
