@@ -69,7 +69,19 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
 	 s_hideAndroidInput = env->GetMethodID(clas, "hideAndroidInput", "()V");
 	 if (env->ExceptionCheck()) { env->ExceptionClear(); s_showAndroidInput = nullptr; s_hideAndroidInput = nullptr; } // ancien APK : repli sur le clavier ImGui
 
+	 s_nativeKbState = env->GetMethodID(clas, "nativeKeyboardState", "(Z)V");
+	 if (env->ExceptionCheck()) { env->ExceptionClear(); s_nativeKbState = nullptr; }
+
 	 env->DeleteLocalRef(clas);
+}
+
+void CJavaWrapper::NativeKeyboardState(bool open)
+{
+    if (!javaVM || !activity || !s_nativeKbState) return;
+    JNIEnv* p = GetEnv();
+    if (!p) return;
+    p->CallVoidMethod(activity, s_nativeKbState, (jboolean)open);
+    EXCEPTION_CHECK(p);
 }
 
 void CJavaWrapper::ShowAndroidInput()

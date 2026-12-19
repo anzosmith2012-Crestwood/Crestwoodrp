@@ -69,6 +69,8 @@ public:
     // Clavier Android (EditText du jeu) ouvert pour les widgets natifs (chat, EditBox, creation du personnage)
     void ShowAndroidInput();
     void HideAndroidInput();
+    void NativeKeyboardState(bool open);   // [Crestwood] clavier natif ouvert / ferme -> HUD HTML
+    jmethodID s_nativeKbState = nullptr;
     jmethodID s_showAndroidInput = nullptr;
     jmethodID s_hideAndroidInput = nullptr;
 };

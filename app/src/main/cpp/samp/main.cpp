@@ -433,6 +433,12 @@ extern "C" {
 			if (text) pEnv->ReleaseStringUTFChars(data, text);
 		}
 
+		// [Crestwood] le HUD referme le chat : on ferme le clavier natif
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_closeChatInput(JNIEnv *pEnv, jobject thiz)
+		{
+			if (pUI && pUI->keyboard() && pUI->keyboard()->visible()) pUI->keyboard()->hide();
+		}
+
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_openChatInput(JNIEnv *pEnv, jobject thiz)
 		{
 			if (pUI && pUI->chat()) pUI->chat()->touchPopEvent();

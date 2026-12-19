@@ -202,6 +202,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile String lastObjJson = null;
     private volatile String lastBlipsJson = null;
     private volatile String lastGpsJson = null;      // {"x":..,"y":..,"auto":0|1} ou null
+    /** [natif] HUD Android (minimap ; + compteur et infos en 32 bits), voir com.crestwood.ui.NativeHud */
+    private com.crestwood.ui.NativeHud nativeHud;
+    private static final boolean NATIVE_SPEEDO_INFO = true;   // 32 bits : compteur + infos natifs ; 64 bits : ImGui (Speedometer.cpp / HudInfo.cpp)
     private volatile float lastPosX = 0f, lastPosY = 0f;
     private volatile boolean hasLastPos = false;
     private volatile boolean authReady;
@@ -316,6 +319,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             final String hv = content == null ? "{}" : content.replace("\u0000", "").trim();
             try {
                 JSONObject o = new JSONObject(hv.isEmpty() ? "{}" : hv);
+                if (nativeHud != null) nativeHud.setInfo(o);
                 if (o.has("fuel")) hudFuel = Math.max(0, Math.min(100, o.optInt("fuel", 100)));
                 // [v19] faim / soif envoyees par le serveur (module VIE RP) : sinon updateHudState les remet a 100
                 if (o.has("hunger")) hudHunger = Math.max(0, Math.min(100, o.optInt("hunger", 100)));
@@ -704,6 +708,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile boolean hudStickUnavailable;
     // [32] ouvre la saisie du chat SA-MP natif
     private native void openChatNative();
+    // [Crestwood] ferme le clavier natif (le HUD referme le chat)
+    private native void closeChatNative();
     // [32] le HUD HTML remplace le HUD de GTA (radar, vie, argent) : le moteur ne le dessine plus
     private native void setHtmlHud(boolean enabled);
     private native void onInputEnd(byte[] str);
@@ -732,6 +738,24 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, "sendChatBytes indisponible : " + e.getMessage());
         }
+    }
+
+    private void closeChatInput() {
+        try {
+            closeChatNative();
+        } catch (UnsatisfiedLinkError ignored) { }
+    }
+
+    /** [Crestwood] appele par le natif quand le clavier de jeu s'ouvre / se ferme : le HUD HTML suit. */
+    private void nativeKeyboardState(final boolean open) {
+        final com.crestwood.ui.NativeHud nh = nativeHud;
+        if (nh != null) nh.setChatTyping(open);   // [natif] le fil du chat se colle au-dessus du champ de saisie
+        final String js = "window.CwHudChat&&CwHudChat.nativeState&&CwHudChat.nativeState(" + open + ")";
+        runOnUiThread(() -> {
+            try { if (hudPanel != null) hudPanel.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+            try { if (hudMain != null) hudMain.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+            try { if (hudWebView != null && hudWebView != hudPanel && hudWebView != hudMain) hudWebView.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+        });
     }
 
     private void openChatInput() {
@@ -851,6 +875,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             hudWebView = null; hudMain = null; hudPanel = null;
         }
+        try { if (nativeHud != null) { nativeHud.release(); nativeHud = null; } } catch (Throwable ignored) { }
         super.onDestroy();
     }
 
@@ -916,6 +941,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudPanel.loadUrl("about:blank");   // prechauffe le moteur de rendu du panneau
         }
         hudWebView = hudMain;
+        attachNativeHud();
         try {
             cwTopBanner = new CrestwoodTopBanner(this);
             hudParent.addView(cwTopBanner, hudPanel != null ? hudParent.indexOfChild(hudPanel) : hudParent.indexOfChild(hudMain) + 1, CrestwoodTopBanner.topCenterParams(hudParent, this));
@@ -930,6 +956,33 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     /** Parametres plein ecran pour les vues natives ajoutees dans hudParent (FrameLayout du content view). */
     private android.view.ViewGroup.LayoutParams fullScreenParams() {
         return new FrameLayout.LayoutParams(-1, -1);
+    }
+
+    /** [natif] ajoute (ou recale apres rebuildWebLayers) le HUD Android juste sous la couche WebView du HUD. */
+    private void attachNativeHud() {
+        try {
+            if (nativeHud != null) { nativeHud.setHudLayer(hudMain); return; }
+            if (hudParent == null || hudMain == null) return;
+            nativeHud = com.crestwood.ui.NativeHud.attach(this, hudParent, hudMain, NATIVE_SPEEDO_INFO);
+            if (nativeHud == null) return;
+            nativeHud.setMinimapListener(new com.crestwood.ui.MinimapView.Listener() {
+                @Override public void onMinimapTap() {
+                    runOnUiThread(() -> { try { openInteractionPage("map/index.html"); } catch (Throwable t) { Log.w(TAG, "carte", t); } });
+                }
+                @Override public void onGpsRoute(String data) {
+                    String d = data == null ? "" : data;
+                    if (d.length() > 60000) d = d.substring(0, 60000);
+                    if (!d.isEmpty() && !d.matches("[0-9.,;\\-]*")) return;
+                    try { setGpsWorld(d); } catch (UnsatisfiedLinkError e) { Log.w(TAG, "setGpsWorld indisponible"); }
+                }
+                @Override public void onGpsArrived() { lastGpsJson = null; }
+            });
+            // [natif] fil du chat : toucher une pastille ouvre la saisie (clavier Android)
+            nativeHud.setChatListener(() -> runOnUiThread(() -> { try { openChatInput(); } catch (Throwable t) { Log.w(TAG, "chat", t); } }));
+        } catch (Throwable t) {
+            Log.e(TAG, "[hud natif] " + t);
+            nativeHud = null;
+        }
     }
 
     /** Une couche WebView transparente, accelere materiellement, avec tous les ponts JS. */
@@ -987,6 +1040,12 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 if (url != null && !url.startsWith("about:") && !url.contains("/hud/index.html")) {
                     if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(PANEL_KEYBOARD_JS);
                     else view.evaluateJavascript(PANEL_KEYBOARD_JS, null);
+                }
+                // [natif] minimap (et compteur / infos en 32 bits) dessines par Android : on masque les parties HTML
+                if (url != null && url.contains("/hud/index.html") && nativeHud != null) {
+                    final String hideJs = com.crestwood.ui.NativeHud.hideHtmlJs(NATIVE_SPEEDO_INFO);
+                    if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(hideJs);
+                    else view.evaluateJavascript(hideJs, null);
                 }
                 deliverPendingPanelJson(view, url);
             }
@@ -1942,6 +2001,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private void replayMapState() {
         final String blips = lastBlipsJson;
         final String gps = lastGpsJson;
+        final com.crestwood.ui.NativeHud nh = nativeHud;
+        if (nh != null) {   // [natif] minimap Android : icones + point GPS
+            if (blips != null) nh.setBlips(blips);
+            if (gps != null) {
+                try { JSONObject g = new JSONObject(gps); nh.setWaypoint((float) g.optDouble("x"), (float) g.optDouble("y"), g.optInt("auto", 0) == 1); } catch (Exception ignored) { }
+            } else {
+                nh.clearWaypoint();
+            }
+        }
         StringBuilder js = new StringBuilder();
         if (blips != null) {
             js.append("window.MinimapBridge && MinimapBridge.setBlips(").append(blips).append(");");
@@ -4873,6 +4941,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         lastPosX = posX;
         lastPosY = posY;
         hasLastPos = true;
+        final com.crestwood.ui.NativeHud nh = nativeHud;
+        if (nh != null) nh.setPlayer(health, armour, hudHunger, hudThirst, energy, dead, exhausted, inVehicle, speed, vehHealth, posX, posY, camFx, camFy, heading);
         // [v19b] valeurs arrondies : a l'arret le JSON est identique d'une image a l'autre, et
         // updateHudState(json) ne le renvoie plus a la WebView (au lieu de 10 evaluateJavascript/s pour rien)
         final StringBuilder sb = hudSb;
@@ -4904,6 +4974,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile int hudMoney = Integer.MIN_VALUE;
     public void updateHudMoney(final int money) {
         hudMoney = money;
+        if (nativeHud != null) nativeHud.setMoney(money);
         hudJs("window.HudApp && HudApp.updateHudInfo && HudApp.updateHudInfo({money:" + money + "})");
     }
 
@@ -4946,6 +5017,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public void updateHudNeeds(final int hunger, final int thirst) {
         hudHunger = Math.max(0, Math.min(100, hunger));
         hudThirst = Math.max(0, Math.min(100, thirst));
+        if (nativeHud != null) nativeHud.setNeeds(hudHunger, hudThirst);
         String json = "{\"hunger\":" + hudHunger + ",\"thirst\":" + hudThirst + "}";
         updateHudState(json);
         runOnUiThread(() -> {
@@ -5000,6 +5072,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             if ("chat:open".equals(action)) {
                 runOnUiThread(() -> openChatInput());
+                return;
+            }
+            if ("chat:close".equals(action)) {
+                runOnUiThread(() -> closeChatInput());
                 return;
             }
             if ("config:open".equals(action)) {
@@ -5137,6 +5213,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         try {
             final String nick = nickBytes == null ? "" : new String(nickBytes, java.nio.charset.StandardCharsets.UTF_8);
             final String text = textBytes == null ? "" : new String(textBytes, java.nio.charset.StandardCharsets.UTF_8);
+            if (nativeHud != null) { nativeHud.addChat(nick, text, rgb); return; }   // [natif] fil de chat Android
             JSONObject o = new JSONObject();
             o.put("n", nick);
             o.put("t", text);
@@ -5392,6 +5469,18 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             return hasMicPermission();
         }
 
+        /** [natif] option \"minimap masquee\" de la roue : la minimap Android suit. */
+        @JavascriptInterface public void nativeMinimap(boolean on) {
+            final com.crestwood.ui.NativeHud nh = nativeHud;
+            if (nh != null) nh.setMinimapOn(on);
+        }
+
+        /** [natif] option \"chat affiche\" de la roue : le fil Android suit. */
+        @JavascriptInterface public void nativeChat(boolean on) {
+            final com.crestwood.ui.NativeHud nh = nativeHud;
+            if (nh != null) nh.setChatOn(on);
+        }
+
         @JavascriptInterface public void ready() {
             SharedPreferences launcher = getSharedPreferences("crestwood_launcher", MODE_PRIVATE);
             String nick = launcher.getString("saved_nickname", "");
@@ -5616,6 +5705,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     @Override
     public void onHeightChanged(int orientation, int height) {
+        if (nativeHud != null) nativeHud.setKeyboardHeight(height);
         final float d = Math.max(1f, getResources().getDisplayMetrics().density);
         final int css = Math.max(0, Math.round(height / d));
         if (css == lastKbCss) return;

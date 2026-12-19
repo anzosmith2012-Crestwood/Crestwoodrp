@@ -27,6 +27,7 @@ public:
     
     void ShowKeyboard();
     void HideKeyboard();
+    void NativeKeyboardState(bool open);   // [Crestwood] clavier natif ouvert / ferme -> HUD HTML
 
 	void exitGame();
 
@@ -77,4 +78,5 @@ public:
 	jmethodID s_clothesOpen = nullptr;
 	jmethodID s_clothesState = nullptr;
 	jmethodID s_clothesClose = nullptr;
+	jmethodID s_nativeKbState = nullptr;
 };

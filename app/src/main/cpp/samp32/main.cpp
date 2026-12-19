@@ -229,18 +229,23 @@ bool g_bHtmlHud = false;
 static std::mutex g_hudCmdMutex;
 static std::vector<std::string> g_hudCmdQueue;
 static bool g_hudOpenChat = false;
+static bool g_hudCloseChat = false;   // [Crestwood] le HUD demande la fermeture du clavier natif
 
 static void FlushHudCommands()
 {
 	std::vector<std::string> cmds;
 	bool openChat = false;
+	bool closeChat = false;
 	{
 		std::lock_guard<std::mutex> lock(g_hudCmdMutex);
 		cmds.swap(g_hudCmdQueue);
 		openChat = g_hudOpenChat;
 		g_hudOpenChat = false;
+		closeChat = g_hudCloseChat;
+		g_hudCloseChat = false;
 	}
 	if (openChat && pUI && pUI->keyboard() && pUI->chat()) pUI->keyboard()->show(pUI->chat());
+	if (closeChat && !openChat && pUI && pUI->keyboard() && pUI->keyboard()->visible()) pUI->keyboard()->hide();
 	if (!pNetGame) return;
 	for (const std::string& c : cmds) {
 		if (c.empty()) continue;
@@ -465,6 +470,11 @@ extern "C" {
 	{
 		std::lock_guard<std::mutex> lock(g_hudCmdMutex);
 		g_hudOpenChat = true;
+	}
+	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_closeChatNative(JNIEnv *pEnv, jobject thiz)
+	{
+		std::lock_guard<std::mutex> lock(g_hudCmdMutex);
+		g_hudCloseChat = true;
 	}
 	JNIEXPORT void JNICALL Java_com_gta_game32_SAMP_setHtmlHud(JNIEnv *pEnv, jobject thiz, jboolean enabled)
 	{

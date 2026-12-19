@@ -24,31 +24,44 @@ import org.json.JSONObject;
  * ecran (banque, telephone, boutique...) remplace le HUD, et revient avec lui.
  */
 public final class NativeHud {
-    /** script injecte dans la page HTML du HUD : cache les parties devenues natives */
-    public static final String HIDE_HTML_JS =
-            "(function(){var d=document.documentElement;if(d.classList.contains('cw-native-hud'))return;"
-            + "d.classList.add('cw-native-hud');window.CwNativeHud=1;"
-            + "var f=document.querySelector('.literal-speedometer-frame');if(f){try{f.src='about:blank';}catch(e){}f.remove();}"
-            // [v37] minimap native : la minimap HTML ne calcule plus rien (sinon deux GPS en meme temps)
-            + "window.Minimap={update:function(){}};"
-            + "window.MinimapBridge={setBlips:function(){},setWaypoint:function(){},clearWaypoint:function(){},setZoom:function(){},distanceLeft:function(){return -1;}};"
-            // option "minimap masquee" de la roue -> minimap native
-            + "var sync=function(){try{window.SampHud&&SampHud.nativeMinimap&&SampHud.nativeMinimap(!document.body.classList.contains('cw-minimap-off'));}catch(e){}};"
-            + "sync();new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});"
-            + "try{window.crestwoodSyncTouchBounds&&window.crestwoodSyncTouchBounds();}catch(e){}})();";
+    /**
+     * Script injecte dans la page HTML du HUD : cache les parties devenues natives.
+     * withSpeedoInfo = true  : compteur + panneau d'infos natifs aussi (32 bits, pas d'ImGui pour ca)
+     * withSpeedoInfo = false : seule la minimap est native (64 bits : compteur et infos = ImGui, voir Speedometer.cpp / HudInfo.cpp)
+     */
+    public static String hideHtmlJs(boolean withSpeedoInfo) {
+        return "(function(){var d=document.documentElement;if(d.classList.contains('cw-native-hud'))return;"
+                + "d.classList.add('cw-native-hud');window.CwNativeHud=1;"
+                + (withSpeedoInfo
+                    ? "d.classList.add('cw-native-speedo');d.classList.add('cw-native-info32');"
+                      + "var f=document.querySelector('.literal-speedometer-frame');if(f){try{f.src='about:blank';}catch(e){}f.remove();}"
+                    : "")
+                // minimap native : la minimap HTML ne calcule plus rien (sinon deux GPS en meme temps)
+                + "window.Minimap={update:function(){}};"
+                + "window.MinimapBridge={setBlips:function(){},setWaypoint:function(){},clearWaypoint:function(){},setZoom:function(){},distanceLeft:function(){return -1;}};"
+                // option \"minimap masquee\" de la roue -> minimap native
+                + "var sync=function(){try{window.SampHud&&SampHud.nativeMinimap&&SampHud.nativeMinimap(!document.body.classList.contains('cw-minimap-off'));}catch(e){}"
+                + "try{window.SampHud&&SampHud.nativeChat&&SampHud.nativeChat(!document.body.classList.contains('cw-chat-off'));}catch(e){}};"
+                + "sync();new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});"
+                + "try{window.crestwoodSyncTouchBounds&&window.crestwoodSyncTouchBounds();}catch(e){}})();";
+    }
 
     private final Activity act;
     private final View root;
     private final SpeedoView speedo;
     private final InfoPanelView info;
     private final MinimapView minimap;
-    private final View hudLayer;
+    private final ChatFeedView chat;
+    private volatile View hudLayer;
+    private final boolean withSpeedoInfo;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     // derniers etats (ecrits par le fil du jeu, lus sur le fil UI)
     private volatile float health = 100, armour, hunger = 100, thirst = 100, energy = 100, speed, vehHealth = 100, posX, posY;
     private volatile float camFx, camFy = 1, heading;
     private volatile boolean minimapOn = true;
+    private volatile boolean chatOn = true, chatTyping;
+    private volatile int kbHeight;
     private volatile int fuel = 100, money = Integer.MIN_VALUE, coins = Integer.MIN_VALUE, account, wanted;
     private volatile boolean inVehicle, dead, belt = true, gotState;
     private volatile String forcedLocation;
@@ -62,18 +75,26 @@ public final class NativeHud {
         @Override public void run() { syncVisibility(); ui.postDelayed(this, 200); }
     };
 
-    private NativeHud(Activity act, View root, View hudLayer) {
+    private NativeHud(Activity act, View root, View hudLayer, boolean withSpeedoInfo) {
         this.act = act;
         this.root = root;
         this.hudLayer = hudLayer;
+        this.withSpeedoInfo = withSpeedoInfo;
         this.speedo = root.findViewById(R.id.cwSpeedo);
         this.info = root.findViewById(R.id.cwInfoPanel);
         this.minimap = root.findViewById(R.id.cwMinimap);
+        this.chat = root.findViewById(R.id.cwChatFeed);
+        if (!withSpeedoInfo) {   // 64 bits : compteur et infos sont dessines par le jeu (ImGui)
+            if (speedo != null) speedo.setVisibility(View.GONE);
+            if (info != null) info.setVisibility(View.GONE);
+        }
+        applyChatLayout();
+        ui.postDelayed(this::applyChatLayout, 600);   // marges d'encoche : connues une fois la fenetre attachee
         ui.post(watch);
     }
 
     /** Ajoute le HUD natif dans parent, juste SOUS la couche WebView du HUD (hudLayer). */
-    public static NativeHud attach(Activity act, ViewGroup parent, View hudLayer) {
+    public static NativeHud attach(Activity act, ViewGroup parent, View hudLayer, boolean withSpeedoInfo) {
         if (act == null || parent == null) return null;
         try {
             View v = LayoutInflater.from(act).inflate(R.layout.cw_native_hud, parent, false);
@@ -91,11 +112,28 @@ public final class NativeHud {
             int at = hudLayer != null ? parent.indexOfChild(hudLayer) : -1;
             if (at < 0) at = parent.getChildCount();
             parent.addView(v, at, lp);
-            return new NativeHud(act, v, hudLayer);
+            return new NativeHud(act, v, hudLayer, withSpeedoInfo);
         } catch (Throwable t) {
             android.util.Log.e("CwNativeHud", "attach", t);
             return null;
         }
+    }
+
+    /** La couche WebView du HUD a ete recreee (rebuildWebLayers) : le HUD natif suit la nouvelle. */
+    public void setHudLayer(View layer) {
+        hudLayer = layer;
+        try {   // la nouvelle couche WebView doit rester AU-DESSUS du HUD natif
+            ViewGroup p = (ViewGroup) root.getParent();
+            if (p != null && layer != null && layer.getParent() == p) {
+                int li = p.indexOfChild(layer), ri = p.indexOfChild(root);
+                if (ri > li) {
+                    ViewGroup.LayoutParams lp = root.getLayoutParams();
+                    p.removeView(root);
+                    p.addView(root, li, lp);
+                }
+            }
+        } catch (Throwable ignored) { }
+        schedule();
     }
 
     // ---------------------------------------------------------------- entrees (n'importe quel fil)
@@ -147,6 +185,50 @@ public final class NativeHud {
     public void clearWaypoint() { ui.post(() -> { if (minimap != null) minimap.clearWaypoint(); }); }
     public void setMinimapOn(boolean on) { minimapOn = on; schedule(); }
 
+    // ---------------------------------------------------------------- chat natif (fil de pastilles)
+    public void addChat(final String nick, final String text, final int rgb) { ui.post(() -> { if (chat != null) chat.add(nick, text, rgb); }); }
+    public void clearChat() { ui.post(() -> { if (chat != null) chat.clear(); }); }
+    public void setChatListener(final ChatFeedView.Listener l) { ui.post(() -> { if (chat != null) chat.setListener(l); }); }
+    /** option \"chat affiche\" de la roue */
+    public void setChatOn(boolean on) { chatOn = on; ui.post(this::applyChatLayout); }
+    /** clavier du chat ouvert / ferme (SAMP.nativeKeyboardState) : le fil se colle au-dessus du champ de saisie */
+    public void setChatTyping(boolean typing) { chatTyping = typing; ui.post(this::applyChatLayout); }
+    public void setKeyboardHeight(int px) { kbHeight = px; if (chatTyping) ui.post(this::applyChatLayout); }
+
+    private void applyChatLayout() {
+        if (chat == null) return;
+        try {
+            float dp = act.getResources().getDisplayMetrics().density;
+            android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
+            float u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) chat.getLayoutParams();
+            int left = 0, top = 0;
+            android.view.WindowInsets wi = root.getRootWindowInsets();   // encoche : meme marge de securite que le HUD HTML
+            if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft(); top = wi.getDisplayCutout().getSafeInsetTop(); }
+            if (chatTyping) {
+                int bottom = kbHeight + Math.round(68 * dp);   // champ de saisie Android : 52 dp + marges
+                lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.START;
+                lp.leftMargin = left + Math.round(18 * dp);
+                lp.topMargin = 0;
+                lp.bottomMargin = bottom;
+                int avail = Math.max(0, dm.heightPixels - bottom - Math.round(24 * dp));
+                chat.setLayoutParams(lp);
+                chat.setTyping(true, avail);
+            } else {
+                lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+                lp.leftMargin = left + Math.round(396 * u);
+                lp.topMargin = top + Math.round(28 * u);
+                lp.bottomMargin = 0;
+                chat.setLayoutParams(lp);
+                chat.setTyping(false, 0);
+            }
+            int want = chatOn ? View.VISIBLE : View.GONE;
+            if (chat.getVisibility() != want) chat.setVisibility(want);
+        } catch (Throwable t) {
+            android.util.Log.e("CwNativeHud", "chat", t);
+        }
+    }
+
     private void schedule() {
         if (pending) return;
         pending = true;
@@ -155,7 +237,7 @@ public final class NativeHud {
 
     // ---------------------------------------------------------------- fil UI
     private void applyNow() {
-        if (speedo != null) {
+        if (speedo != null && withSpeedoInfo) {
             speedo.setStats(health, hunger, thirst, energy, armour);
             speedo.setDriving(speed, fuel, vehHealth);
             speedo.setBelt(belt);
@@ -164,7 +246,7 @@ public final class NativeHud {
             minimap.setStats(health, armour, thirst, hunger, energy);
             minimap.setPlayer(posX, posY, camFx, camFy, heading, inVehicle, speed);
         }
-        if (info != null) {
+        if (info != null && withSpeedoInfo) {
             if (money != Integer.MIN_VALUE) info.setMoney(money);
             if (coins != Integer.MIN_VALUE) info.setCoins(coins);
             info.setAccount(account);
@@ -186,7 +268,7 @@ public final class NativeHud {
             int mw = minimapOn ? View.VISIBLE : View.GONE;
             if (minimap.getVisibility() != mw) minimap.setVisibility(mw);
         }
-        if (speedo != null) {
+        if (speedo != null && withSpeedoInfo) {
             int want = show && inVehicle ? View.VISIBLE : View.GONE;
             if (speedo.getVisibility() != want) speedo.setVisibility(want);
         }

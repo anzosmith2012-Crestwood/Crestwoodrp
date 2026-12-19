@@ -402,8 +402,22 @@
     updateWeaponDisplay();
   }
 
+  // [Crestwood] clavier de jeu NATIF (ImGui, cpp/samp*/gui/samp_widgets/keyboard.cpp) : remplace hud-kb.js pour le chat.
+  // Tant qu'il est ouvert, la WebView ne doit PAS capter tout le tactile (il passe a la surface du jeu).
+  let nativeKbActive = false;
+  const nativeKbAvailable = () => Boolean(window.AndroidHUD && window.AndroidHUD.onHudAction);
+  function nativeAction(action) {
+    try { window.AndroidHUD.onHudAction(action, ""); return true; } catch (_) { return false; }
+  }
+  function closeNativeKb() {
+    if (!nativeKbActive) return;
+    nativeKbActive = false;
+    document.body.classList.remove("cw-native-kb", "cw-kb-open");
+    nativeAction("chat:close");
+  }
+
   function updateBridgeInteraction() {
-    bridge?.setInteractionState?.(state.chatOpen, state.menuOpen);
+    bridge?.setInteractionState?.(state.chatOpen && !nativeKbActive, state.menuOpen);
   }
 
   function setHudEditor(open) {
@@ -445,7 +459,7 @@
     cornerAction?.classList.remove("menu-open");
     cornerAction?.setAttribute("aria-label", "Ouvrir le menu rapide");
     if (hadIdentity) hideIdentity();
-    if (hadChat) hideKeyboard();
+    if (hadChat) { closeNativeKb(); hideKeyboard(); }
     if (hadChat || hadMenu) updateBridgeInteraction();
     syncTouchBounds();
   }
@@ -621,7 +635,11 @@
     if (!document.body.classList.contains("cw-minimap-off")) add("minimap", document.querySelector(".minimap-frame"));
     add("chatpin", document.querySelector("#cwChatPin"));
     add("mmWeapon", document.querySelector("#mmWeapon"));
-    if (state.chatOpen) { add("chat", chatComposer); add("chatlog", document.querySelector("#cwChat")); add("kb", document.querySelector("#cwKb")); }
+    if (state.chatOpen) {
+      if (!nativeKbActive) add("chat", chatComposer);
+      add("chatlog", document.querySelector("#cwChat"));
+      if (!nativeKbActive) add("kb", document.querySelector("#cwKb"));
+    }
     if (phoneCameraMode) {
       add("pcTop", document.querySelector("#pcTop"));
       add("pcBottom", document.querySelector("#pcBottom"));
@@ -683,8 +701,18 @@
     updateBridgeInteraction();
   }
 
-  function setChatComposer(open) {
+  function setChatComposer(open, fromNative) {
     state.chatOpen = Boolean(open);
+    // [Crestwood] clavier natif : on l'ouvre / ferme cote jeu ; fromNative = c'est le jeu qui nous previent
+    const wasNative = nativeKbActive;
+    if (state.chatOpen) {
+      if (fromNative || (!nativeKbActive && nativeKbAvailable() && nativeAction("chat:open"))) nativeKbActive = true;
+    } else if (nativeKbActive) {
+      nativeKbActive = false;
+      if (!fromNative) nativeAction("chat:close");
+    }
+    if (nativeKbActive) document.body.classList.add("cw-native-kb", "cw-kb-open");
+    else if (wasNative) document.body.classList.remove("cw-native-kb", "cw-kb-open");
     chatComposer?.classList.toggle("open", state.chatOpen);
     document.body.classList.toggle("cw-chat-typing", state.chatOpen);
     if (state.chatOpen && cwChat) cwChat.scrollTop = cwChat.scrollHeight;
@@ -696,14 +724,22 @@
     if (state.chatOpen) {
       setRadialMenu(false);
       // [v18] clavier de jeu Crestwood (hud-kb.js) ; le clavier Android ne sert que si on le demande (touche ⌨)
-      if (!(window.CwKb && window.CwKb.open())) showKeyboard();
+      if (!nativeKbActive && !(window.CwKb && window.CwKb.open())) showKeyboard();
     } else {
       window.CwKb?.close?.();
       hideKeyboard();
     }
     window.setTimeout(syncTouchBounds, 40);
   }
-  window.CwHudChat = { close: () => setChatComposer(false), open: () => setChatComposer(true) };
+  window.CwHudChat = {
+    close: () => setChatComposer(false),
+    open: () => setChatComposer(true),
+    // appele par le jeu (SAMP.nativeKeyboardState) quand le clavier natif s'ouvre / se ferme
+    nativeState: (open) => {
+      if (open) { if (!state.chatOpen) setChatComposer(true, true); }
+      else if (state.chatOpen && nativeKbActive) setChatComposer(false, true);
+    }
+  };
 
   function renderRadio() {
     if (!radioButton) return;

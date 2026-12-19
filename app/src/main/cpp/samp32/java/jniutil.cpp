@@ -47,6 +47,8 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
     if (env->ExceptionCheck()) { env->ExceptionClear(); s_clothesState = nullptr; }
     s_clothesClose = env->GetMethodID(clas, "clothesClose", "()V");
     if (env->ExceptionCheck()) { env->ExceptionClear(); s_clothesClose = nullptr; }
+    s_nativeKbState = env->GetMethodID(clas, "nativeKeyboardState", "(Z)V");
+    if (env->ExceptionCheck()) { env->ExceptionClear(); s_nativeKbState = nullptr; }
 
     env->DeleteLocalRef(clas);
 }
@@ -64,6 +66,15 @@ void CJavaWrapper::HideKeyboard()
     JNIEnv* p;
     javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
     p->CallVoidMethod(activity, s_hideInputLayout);
+    EXCEPTION_CHECK(p);
+}
+
+void CJavaWrapper::NativeKeyboardState(bool open)
+{
+    if (!s_nativeKbState) return;
+    JNIEnv* p;
+    javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
+    p->CallVoidMethod(activity, s_nativeKbState, (jboolean)open);
     EXCEPTION_CHECK(p);
 }
 

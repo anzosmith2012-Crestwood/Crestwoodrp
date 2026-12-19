@@ -79,3 +79,36 @@ html.cw-native-info body main.hud-root.hud-root.hud-root.hud-root.hud-root .hud-
 html.cw-native-info body main.hud-root.hud-root.hud-root.hud-root.hud-root .hud-info-panel .info-pill{
   display:none!important;
 }
+
+/* [Crestwood] clavier de jeu natif (ImGui) : le champ de saisie HTML et le clavier HTML ne sont plus affiches */
+body.cw-native-kb .floating-chat-composer,body.cw-native-kb #cwKb{display:none!important}
+
+
+/* ---------------- [natif] HUD natif Android (com.crestwood.ui.NativeHud) ----------------
+   cw-native-hud    : minimap + anneaux de jauges dessines par Android (32 et 64 bits)
+   cw-native-speedo : compteur + jauges du vehicule natifs (32 bits seulement ; en 64 bits = ImGui)
+   cw-native-info32 : pastilles lieu / heure / argent / ID / etoiles natives (32 bits) ; le bloc arme reste en HTML */
+html.cw-native-hud body main.hud-root .minimap-frame,
+html.cw-native-hud body main.hud-root #mmRing,
+html.cw-native-hud body main.hud-root .mm-ring,
+html.cw-native-hud body main.hud-root #mmRingIcons,
+html.cw-native-hud body main.hud-root .mm-ring-icons{
+  display:none!important;
+}
+html.cw-native-speedo body main.hud-root .vehicle-speedometer,
+html.cw-native-speedo body main.hud-root .literal-status-bars{
+  display:none!important;
+}
+html.cw-native-info32 body main.hud-root .hud-info-panel .info-grid,
+html.cw-native-info32 body main.hud-root .hud-info-panel .wanted-row,
+html.cw-native-info32 body main.hud-root .hud-info-panel .info-pill:not(.mm-weapon){
+  display:none!important;
+}
+
+/* [natif] chat : le fil et la zone tactile sont dessines par Android (com.crestwood.ui.ChatFeedView) */
+html.cw-native-hud body main.hud-root .cw-chat,
+html.cw-native-hud body main.hud-root #cwChat,
+html.cw-native-hud body main.hud-root .cw18-chatpin,
+html.cw-native-hud body main.hud-root #cwChatPin{
+  display:none!important;
+}
