@@ -18,6 +18,7 @@
 #include "vehicle.h"
 #include "object.h"
 #include "Textures/TextureDatabaseRuntime.h"
+#include "../gui/UtgBrlMap.h"   // [fix corps invisible] textures brl_* embarquees dans l'APK
 #include "RW/rwcore.h"
 #include "RW/rpworld.h"
 #include "../net/netgame.h"
@@ -230,6 +231,15 @@ namespace {
 
 		if (texture) {
 			g_textureCache.put(normalized, texture);
+		}
+		// [fix corps invisible] peau / tete / jambes / pieds (brl_m7_skin_*, brl_f9_skin_*, sourcils, barbes...) :
+		// absents de la texdb du jeu mais embarques dans l'APK (UtgBrlMap). Sans eux la regle etait ignoree et
+		// le corps restait sans texture donc invisible : seuls les vetements s'affichaient.
+		if (!texture && textureName.rfind("brl_", 0) == 0) {
+			if (const char* apkPath = UtgBrlMap::Find(textureName.c_str())) {
+				texture = LoadSouthTexture(apkPath);
+				if (texture) g_textureCache.put(normalized, texture);
+			}
 		}
 		return texture;
 	}
