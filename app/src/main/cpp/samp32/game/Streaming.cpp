@@ -19,6 +19,7 @@
 #include "game/Collision/ColStore.h"
 #include "IplStore.h"
 #include "Camera.h"
+#include "World.h"
 #include <algorithm>
 #include <functional>
 #include <vector>
@@ -1158,6 +1159,23 @@ void Crestwood_StreamWatch()
     CVector pos;
     pos = pPlayer->m_pPed->GetPosition();
     if (!(pos.x > -4000.0f && pos.x < 4000.0f && pos.y > -4000.0f && pos.y < 4000.0f)) return;   // position invalide (NaN, hors carte)
+
+    // [sol-diag] Diagnostic « chute dans le vide » : toutes les 2 s, compare la hauteur du joueur au sol que le moteur
+    // trouve sous lui (collision). Si le sol est introuvable (-100) ou tres en dessous, la collision de la carte manque.
+    {
+        static uint32_t s_lastDiag = 0;
+        static int      s_diagLines = 0;
+        const uint32_t t = GetTickCount();
+        if (s_diagLines < 80 && (t - s_lastDiag) > 2000) {
+            s_lastDiag = t;
+            const float gz = CWorld::FindGroundZForCoord(pos.x, pos.y);
+            if (gz < -90.0f || gz < pos.z - 6.0f || pos.z < -20.0f) {
+                s_diagLines++;
+                Log("[sol-diag] pos=(%.1f, %.1f, %.1f) sol trouve z=%.1f -> %s", pos.x, pos.y, pos.z, gz,
+                    (gz < -90.0f) ? "AUCUNE collision sous le joueur" : "sol bien en dessous du joueur");
+            }
+        }
+    }
 
     const uint32_t now = GetTickCount();
     if (!s_hasLast) {
