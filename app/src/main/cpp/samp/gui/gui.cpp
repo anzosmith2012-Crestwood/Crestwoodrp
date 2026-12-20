@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "../main.h"
 #include "../game/game.h"
 #include "../net/netgame.h"
@@ -80,8 +81,15 @@ bool UI::initialize()
 
     m_keyboard = new Keyboard();
     this->addChild(m_keyboard);
-    m_keyboard->setFixedSize(UISettings::keyboardSize());
-    m_keyboard->setPosition(UISettings::keyboardPos());
+    {
+        // [Crestwood] clavier cale dans l'ecran. Avant : base 640x480 etiree (ex. 1600x720 -> 1600x450 pose a y=330 = deborde de 60 px
+        // sous l'ecran, boutons coupes, touches trop grosses). Maintenant : 50 % de la hauteur, colle en bas, centre, largeur bornee.
+        const ImVec2 ds = this->size();
+        const float kbH = ds.y * 0.50f;
+        const float kbW = std::min(ds.x * 0.72f, kbH * 2.6f);
+        m_keyboard->setFixedSize(ImVec2(kbW, kbH));
+        m_keyboard->setPosition(ImVec2((ds.x - kbW) * 0.5f, ds.y - kbH));
+    }
     m_keyboard->setVisible(false);
 
     m_playerTabList = new PlayerTabList();

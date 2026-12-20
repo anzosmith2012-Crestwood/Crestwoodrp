@@ -229,13 +229,10 @@ public final class NativeHud {
             android.view.WindowInsets wi = root.getRootWindowInsets();   // encoche : meme marge de securite que le HUD HTML
             if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft() / 2; top = wi.getDisplayCutout().getSafeInsetTop(); }
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
-            if (chatTyping) {   // clavier du jeu ouvert : il couvre le bas de l'ecran, le fil remonte en haut a cote des boutons
-                lp.leftMargin = left + Math.round(396 * u);
-                lp.topMargin = top + Math.round(28 * u);
-            } else {            // au repos : a gauche, SOUS la minimap (x 28u, y 296u)
-                lp.leftMargin = left + Math.round(28 * u);
-                lp.topMargin = top + Math.round(296 * u);
-            }
+            // [Crestwood] meme place au repos et en saisie : en haut, A COTE de la minimap et des boutons (x 396u, y 28u).
+            // Avant : au repos sous la minimap (x 28u, y 296u), le fil tombait au milieu de l'ecran a gauche.
+            lp.leftMargin = left + Math.round(396 * u);
+            lp.topMargin = top + Math.round(28 * u);
             lp.bottomMargin = 0;
             chat.setLayoutParams(lp);
             chat.setTyping(chatTyping);

@@ -2313,6 +2313,31 @@ static void DoShadowThisFrame_hook(void* thiz, void* physical)
     }
     if (allow && DoShadowThisFrame_orig) DoShadowThisFrame_orig(thiz, physical);
 }
+// [Crestwood] Garde chargement de carte : un objet d'IPL dont le modele n'a aucun ModelInfo (absent des IDE charges, ou ID hors table)
+// faisait planter le jeu au demarrage (SIGSEGV 0x0 dans CEntity::GetBoundRect <- CEntity::Add <- CWorld::Add <- CFileLoader::LoadScene).
+// L'objet est ignore et son ID est ecrit dans le log pour retrouver la ligne IPL/IDE fautive.
+static bool Crestwood_EntityHasModelInfo(CEntityGTA* entity, const char* where)
+{
+    if (!entity) return false;
+    const uint32_t id = entity->m_nModelIndex;
+    if (id < (uint32_t)CModelInfo::NUM_MODEL_INFOS && CModelInfo::ms_modelInfoPtrs[id]) return true;
+    static int logged = 0;
+    if (logged < 100) { logged++; Log("[%s] objet ignore : modele %u sans ModelInfo (IPL/IDE incoherent ?)", where, id); }
+    return false;
+}
+static void (*CWorld__Add_orig)(CEntityGTA*) = nullptr;
+static void CWorld__Add_hook(CEntityGTA* entity)
+{
+    if (!Crestwood_EntityHasModelInfo(entity, "LoadScene")) return;
+    CWorld__Add_orig(entity);
+}
+static void (*CWorld__Remove_orig)(CEntityGTA*) = nullptr;
+static void CWorld__Remove_hook(CEntityGTA* entity)
+{
+    if (!Crestwood_EntityHasModelInfo(entity, "WorldRemove")) return;
+    CWorld__Remove_orig(entity);
+}
+
 void GlTexFallback_Install();
 void ModLoader_Install();
 void InstallSpecialHooks()
@@ -2322,6 +2347,8 @@ void InstallSpecialHooks()
    // InstallUrezHooks(); // desactive : redirigeait pvr->dxt, mais player/playerhi n'existent qu'en pvr
 
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
+    CHook::InlineHook(g_libGTASA + 0x4C7DB8, &CWorld__Add_hook, &CWorld__Add_orig);       // [Crestwood] garde ModelInfo nul (CWorld::Add)
+    CHook::InlineHook(g_libGTASA + 0x4C7B8C, &CWorld__Remove_hook, &CWorld__Remove_orig); // [Crestwood] garde ModelInfo nul (CWorld::Remove)
     // Crash SortEntries (texdb .dat/.tmb absent pour le format du GPU) : chargement texdb robuste.
     CHook::InlineHook("_ZN22CRealTimeShadowManager17DoShadowThisFrameEP9CPhysical", &DoShadowThisFrame_hook, &DoShadowThisFrame_orig);
     ModLoader_Install();       // [Crestwood] dossier SAMP/modloader

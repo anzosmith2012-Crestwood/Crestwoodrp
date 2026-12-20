@@ -721,9 +721,10 @@ void Keyboard::draw(ImGuiRenderer* r)
 	layoutRects();
 
 	const double now = ImGui::GetTime();
-	const float fs = UISettings::fontSize();
 	const ImVec2 ap = absolutePosition();
 	const ImVec2 sz = size();
+	// [Crestwood] police bornee par la taille du clavier (sinon 45 px sur des touches de ~50 px = texte trop zoome)
+	const float fs = std::min(UISettings::fontSize(), sz.y * 0.085f);
 	const float gap = std::max(2.0f, sz.y * 0.014f);
 
 	// ---- appuis longs (accent, effacement continu, phrase) ----
