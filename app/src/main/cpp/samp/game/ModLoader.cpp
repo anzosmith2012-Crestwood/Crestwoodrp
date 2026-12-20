@@ -7,12 +7,15 @@
 //  3. l'ajoute a la liste des archives du moteur ;
 //  4. relit le repertoire de chaque .img : pour chaque entree du meme nom, le modele du moteur est redirige
 //     vers cwmods.img (CStreamingInfo : numero d'archive, position, taille).
+// [v33] Chaque entree d'un .col (COL2/3/4) remplace la collision du modele du meme nom.
 // Les .txd ne sont pas pris en charge ici (les textures sont dans texdb, format different).
 #include "Streaming.h"
 #include "Models/ModelInfo.h"
+#include "Collision/ColModel.h"
 #include "StreamingInfo.h"
 #include "../vendor/armhook/patch.h"
 #include <dirent.h>
+#include <dlfcn.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <cstdio>
@@ -122,6 +125,97 @@ namespace {
         mi->m_nTxdIndex = (int16_t)tx;
     }
 
+
+    // ---- [v33] COL par modele --------------------------------------------------------------------------
+    // Avant : un .col du dossier n'etait pris en compte que si son NOM etait celui d'une entree d'une archive
+    // du jeu (= remplacement d'une zone entiere). Un .col de batiment (nom unique) etait ignore : le modele
+    // gardait son ANCIENNE collision (mur / porte invisible). Maintenant chaque entree du .col (nom du modele)
+    // remplace la collision du modele du meme nom, y compris apres le rechargement d'une zone de collision.
+    struct ColOverride {
+        std::string name;                  // nom du modele (minuscules), sans extension
+        int modelId = -1;
+        std::vector<uint8_t> blob;         // entree COL complete : en-tete de 32 octets + donnees
+        CColModel* installed = nullptr;
+        CCollisionData* installedData = nullptr;
+    };
+    std::vector<ColOverride> g_colOverrides;
+    std::unordered_map<int, size_t> g_colByModel;
+
+    void* ColSym(const char* s) { return CHook::lib ? dlsym(CHook::lib, s) : nullptr; }
+
+    // Lit toutes les entrees d'un fichier .col (COL2 / COL3 / COL4). COL1 ("COLL") n'est pas gere.
+    void ParseColFile(const std::vector<uint8_t>& d, const std::string& fileName, std::vector<ColOverride>& out) {
+        size_t p = 0;
+        while (p + 32 <= d.size()) {
+            if (memcmp(&d[p], "COL", 3) != 0) break;
+            const char ver = (char)d[p + 3];
+            uint32_t size; memcpy(&size, &d[p + 4], 4);
+            if (size < 24 || (size_t)size + 8 > d.size() - p) break;
+            if (ver == '2' || ver == '3' || ver == '4') {
+                char nm[23]; memcpy(nm, &d[p + 8], 22); nm[22] = 0;
+                ColOverride o;
+                o.name = Lower(nm);
+                o.blob.assign(d.begin() + p, d.begin() + p + 8 + size);
+                if (!o.name.empty()) out.push_back(std::move(o));
+            } else {
+                Log("[modloader] %s : entree COL de version '%c' non geree (exporte en COL3)", fileName.c_str(), ver);
+            }
+            p += 8 + (size_t)size;
+        }
+    }
+
+    // Cree un CColModel neuf depuis l'entree et l'installe sur le modele. Meme methode que MtaModels.cpp::LoadCol.
+    bool InstallCol(ColOverride& o) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(o.modelId);
+        if (!mi) return false;
+        const uint8_t* b = o.blob.data();
+        const char* sym = nullptr;
+        if (!memcmp(b, "COL3", 4)) sym = "_ZN11CFileLoader22LoadCollisionModelVer3EPhjR9CColModelPKc";
+        else if (!memcmp(b, "COL2", 4)) sym = "_ZN11CFileLoader22LoadCollisionModelVer2EPhjR9CColModelPKc";
+        else if (!memcmp(b, "COL4", 4)) sym = "_ZN11CFileLoader22LoadCollisionModelVer4EPhjR9CColModelPKc";
+#if VER_x32
+        const char* newSym = "_ZN9CColModelnwEj";
+#else
+        const char* newSym = "_ZN9CColModelnwEm";
+#endif
+        if (!sym || !ColSym(sym) || !ColSym(newSym) || !ColSym("_ZN9CColModelC1Ev") ||
+            !ColSym("_ZN14CBaseModelInfo11SetColModelEP9CColModelb")) {
+            static bool warned = false;
+            if (!warned) { warned = true; Log("[modloader] COL : fonctions du moteur absentes, collisions personnalisees desactivees"); }
+            return false;
+        }
+        uint32_t size; memcpy(&size, b + 4, 4);
+        void* mem = CHook::CallFunction<void*>(newSym, (size_t)sizeof(CColModel));
+        if (!mem) return false;
+        CHook::CallFunction<void>("_ZN9CColModelC1Ev", mem);
+        auto* col = static_cast<CColModel*>(mem);
+        auto* data = new uint8_t[size - 24];           // garde vivant : le chargeur peut y faire reference
+        memcpy(data, b + 32, size - 24);
+        CHook::CallFunction<void>(sym, data, (uint32_t)(size - 24), col, mi->m_modelName);
+        col->m_nColSlot = 0;                           // slot 0 : jamais decharge avec une zone
+        CHook::CallFunction<void>("_ZN14CBaseModelInfo11SetColModelEP9CColModelb", mi, col, true);
+        o.installed = col;
+        o.installedData = col->m_pColData;
+        return true;
+    }
+
+    // Reinstalle la collision si elle a ete remplacee (rechargement d'une zone .col) ou n'est pas encore posee.
+    void EnsureCol(ColOverride& o) {
+        if (o.modelId < 0) return;
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(o.modelId);
+        if (!mi) return;
+        if (o.installed && mi->m_pColModel == o.installed && mi->m_pColModel->m_pColData == o.installedData) return;
+        if (InstallCol(o)) Log("[modloader] collision de %s -> modele %d : appliquee", o.name.c_str(), o.modelId);
+    }
+    void EnsureAllCols() { for (auto& o : g_colOverrides) EnsureCol(o); }
+
+    bool (*LoadCollisionFile_orig)(uint8_t*, uint32_t, uint8_t) = nullptr;
+    bool LoadCollisionFile_hook(uint8_t* buf, uint32_t size, uint8_t slot) {
+        bool r = LoadCollisionFile_orig ? LoadCollisionFile_orig(buf, size, slot) : false;
+        if (!g_colOverrides.empty()) EnsureAllCols();   // la zone qui vient de charger a pu ecraser nos collisions
+        return r;
+    }
+
     FILE* OpenImg(const char* imgName) {
         std::string rel = imgName;
         for (auto& c : rel) if (c == '\\') c = '/';
@@ -198,6 +292,7 @@ namespace {
         // 4) repertoires des .img
         int replaced = 0;
         std::unordered_map<std::string, bool> used;
+        std::unordered_map<std::string, int> dffIdByName;   // [v33]
         for (int slot = 0; slot < (int)TOTAL_IMG_ARCHIVES; slot++) {
             if (slot == newSlot || !CStreaming::ms_files[slot].m_szName[0]) continue;
             FILE* f = OpenImg(CStreaming::ms_files[slot].m_szName);
@@ -214,6 +309,13 @@ namespace {
                 const uint8_t* e = &dir[i * 32];
                 uint32_t off; memcpy(&off, e, 4);
                 char nm[25]; memcpy(nm, e + 8, 24); nm[24] = 0;
+                {   // [v33] nom du DFF -> id du modele (pour rattacher les .col par modele)
+                    std::string ln = Lower(nm);
+                    if (ln.size() > 4 && ln.compare(ln.size() - 4, 4, ".dff") == 0) {
+                        auto pp = byPos.find(((uint64_t)slot << 32) | off);
+                        if (pp != byPos.end()) dffIdByName.emplace(ln.substr(0, ln.size() - 4), pp->second);
+                    }
+                }
                 auto it = placed.find(Lower(nm));
                 if (it == placed.end()) continue;
                 auto pos = byPos.find(((uint64_t)slot << 32) | off);
@@ -288,6 +390,47 @@ namespace {
         }
         Log("[modloader] %d noms lus dans les .ide, %d modele(s) ajoute(s)", (int)ideByName.size(), added);
         Log("[modloader] %d fichier(s) dans le dossier, %d modele(s) remplace(s)", (int)placed.size(), replaced);
+
+        // [v33] COL par modele : chaque entree d'un .col dont le nom n'est PAS une archive du jeu remplace la
+        // collision du modele du meme nom (nom du DFF dans les .img, sinon nom dans les .ide, sinon id de l'en-tete).
+        g_colOverrides.clear(); g_colByModel.clear();
+        for (auto& m : mods) {
+            if (m.name.size() < 5 || m.name.compare(m.name.size() - 4, 4, ".col") != 0) continue;
+            if (used.count(m.name)) { Log("[modloader] %s remplace une archive .col du jeu (zone entiere)", m.name.c_str()); continue; }
+            FILE* cf = fopen(m.path.c_str(), "rb");
+            if (!cf) continue;
+            std::vector<uint8_t> cd(m.size);
+            size_t cgot = fread(cd.data(), 1, cd.size(), cf);
+            fclose(cf);
+            if (cgot != cd.size()) continue;
+            std::vector<ColOverride> entries;
+            ParseColFile(cd, m.name, entries);
+            for (auto& o : entries) {
+                int id = -1;
+                auto a = dffIdByName.find(o.name);
+                if (a != dffIdByName.end()) id = a->second;
+                else { auto b = ideByName.find(o.name + ".dff"); if (b != ideByName.end()) id = b->second; }
+                if (id < 0) {
+                    uint16_t hid; memcpy(&hid, o.blob.data() + 30, 2);
+                    CBaseModelInfo* hm = (hid < (int)CModelInfo::NUM_MODEL_INFOS) ? CModelInfo::GetModelInfo(hid) : nullptr;
+                    if (hm && Lower(hm->m_modelName) == o.name) id = hid;
+                }
+                if (id < 0) { Log("[modloader] collision '%s' (%s) : aucun modele de ce nom, ignoree", o.name.c_str(), m.name.c_str()); continue; }
+                o.modelId = id;
+                auto ex = g_colByModel.find(id);
+                if (ex != g_colByModel.end()) { g_colOverrides[ex->second] = std::move(o); continue; }  // le dernier gagne
+                g_colByModel[id] = g_colOverrides.size();
+                g_colOverrides.push_back(std::move(o));
+            }
+        }
+        Log("[modloader] %d collision(s) par modele a appliquer", (int)g_colOverrides.size());
+        if (!g_colOverrides.empty()) {
+            EnsureAllCols();
+            if (ColSym("_ZN11CFileLoader17LoadCollisionFileEPhjh"))
+                CHook::InlineHook("_ZN11CFileLoader17LoadCollisionFileEPhjh", &LoadCollisionFile_hook, &LoadCollisionFile_orig);
+            else
+                Log("[modloader] LoadCollisionFile introuvable : les collisions sont reappliquees a chaque RequestModel");
+        }
     }
 
     void (*RequestModel_orig)(int, int) = nullptr;
@@ -297,6 +440,10 @@ namespace {
             Apply();
         }
         RequestModel_orig(modelId, flags);
+        if (!g_colByModel.empty()) {   // [v33] filet de securite si LoadCollisionFile n'a pas pu etre accroche
+            auto it = g_colByModel.find(modelId);
+            if (it != g_colByModel.end()) EnsureCol(g_colOverrides[it->second]);
+        }
     }
 }
 
