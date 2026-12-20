@@ -1,3 +1,4 @@
+#include <android/log.h>
 //
 // Created by x1y2z on 11.01.2023.
 //
@@ -1171,7 +1172,7 @@ void Crestwood_StreamWatch()
             const float gz = CWorld::FindGroundZForCoord(pos.x, pos.y);
             if (gz < -90.0f || gz < pos.z - 6.0f || pos.z < -20.0f) {
                 s_diagLines++;
-                Log("[sol-diag] pos=(%.1f, %.1f, %.1f) sol trouve z=%.1f -> %s", pos.x, pos.y, pos.z, gz,
+                __android_log_print(ANDROID_LOG_INFO, "AFRP", "[sol-diag] pos=(%.1f, %.1f, %.1f) sol trouve z=%.1f -> %s", pos.x, pos.y, pos.z, gz,
                     (gz < -90.0f) ? "AUCUNE collision sous le joueur" : "sol bien en dessous du joueur");
             }
         }
