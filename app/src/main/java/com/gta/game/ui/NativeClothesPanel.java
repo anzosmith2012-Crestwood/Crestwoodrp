@@ -171,7 +171,7 @@ public class NativeClothesPanel extends FrameLayout {
     private final Map<String, Integer> pending = new HashMap<>();
     private int model = -1, gender = 0;
     private boolean canSwitchGender, supported;
-    private boolean creation, finished, original;
+    private boolean creation, finished;
     private String active = "haut";
     private String focusedKey = "";
     private long genderLockUntil;
@@ -188,7 +188,8 @@ public class NativeClothesPanel extends FrameLayout {
     private GridView grid;
     private HorizontalScrollView topBar, slotsScroll;
     private LinearLayout topTabs, slotsRow;
-    private TextView removeBtn, removeAllBtn, tabName, leftTitle, statusText, groupName, pieceName, pieceNumber, restoreBtn, modeCollection, modeSettings, creationBanner, cancelBtn, saveBtn;
+    private final List<View> articleViews = new ArrayList<>();   // parties du panneau droit propres a un article du catalogue
+    private TextView removeBtn, removeAllBtn, tabName, leftTitle, statusText, groupName, pieceName, pieceNumber, restoreBtn, creationBanner, cancelBtn, saveBtn;
     private final ItemAdapter adapter = new ItemAdapter();
     private final List<Object[]> gridItems = new ArrayList<>();   // {Group, index}
 
@@ -209,7 +210,6 @@ public class NativeClothesPanel extends FrameLayout {
         finished = false;
         bodyMigrated = false;
         creation = creationMode;
-        original = false;
         focusedKey = "";
         pending.clear();
         initial.clear();
@@ -385,19 +385,6 @@ public class NativeClothesPanel extends FrameLayout {
         bodyRow.setOrientation(LinearLayout.HORIZONTAL);
         content.addView(bodyRow, marginTop(-1, -2, 8));
 
-        // collection / reglages (couleurs, visage...)
-        LinearLayout modes = new LinearLayout(c);
-        modes.setOrientation(LinearLayout.HORIZONTAL);
-        modeCollection = CwUi.chip(c, "ARTICLES", true);
-        modeSettings = CwUi.chip(c, "RÉGLAGES", false);
-        modeCollection.setOnClickListener(v -> { original = false; render(); });
-        modeSettings.setOnClickListener(v -> { original = true; render(); });
-        modes.addView(modeCollection, new LinearLayout.LayoutParams(0, dp(30), 1f));
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(0, dp(30), 1f);
-        ml.leftMargin = dp(6);
-        modes.addView(modeSettings, ml);
-        content.addView(modes, marginTop(-1, -2, 6));
-
         statusText = CwUi.text(c, "Chargement…", 11f, CwUi.MUTED, CwUi.medium(c));
         content.addView(statusText, marginTop(-1, -2, 8));
 
@@ -413,13 +400,18 @@ public class NativeClothesPanel extends FrameLayout {
         slotsScroll.setOverScrollMode(OVER_SCROLL_NEVER);
         slotsScroll.addView(slotsRow, new ViewGroup.LayoutParams(-2, -2));
         selection.addView(slotsScroll, marginTop(-1, -2, 4));
-        selection.addView(CwUi.eyebrow(c, "Article"), marginTop(-2, -2, 8));
+        TextView articleEyebrow = CwUi.eyebrow(c, "Article");
+        selection.addView(articleEyebrow, marginTop(-2, -2, 8));
+        articleViews.add(articleEyebrow);
         pieceNumber = CwUi.text(c, "", 11.5f, CwUi.TEXT, CwUi.bold(c));
-        selection.addView(selector(c, pieceNumber, v -> step(-1), v -> step(1)), marginTop(-1, -2, 4));
+        View pieceSelector = selector(c, pieceNumber, v -> step(-1), v -> step(1));
+        selection.addView(pieceSelector, marginTop(-1, -2, 4));
+        articleViews.add(pieceSelector);
         pieceName = CwUi.text(c, "", 9.5f, CwUi.MUTED, CwUi.regular(c));
         pieceName.setSingleLine(true);
         pieceName.setEllipsize(TextUtils.TruncateAt.END);
         selection.addView(pieceName, marginTop(-1, -2, 4));
+        articleViews.add(pieceName);
         // [retirer] enlever l'article porte (sous-categorie) ou tous ceux de la categorie
         LinearLayout removeRow = new LinearLayout(c);
         removeRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -434,6 +426,7 @@ public class NativeClothesPanel extends FrameLayout {
         rl.leftMargin = dp(6);
         removeRow.addView(removeAllBtn, rl);
         selection.addView(removeRow, marginTop(-1, -2, 8));
+        articleViews.add(removeRow);
         content.addView(selection, marginTop(-1, -2, 8));
 
         restoreBtn = CwUi.ghostButton(c, "REVENIR À MA TENUE");
@@ -542,10 +535,72 @@ public class NativeClothesPanel extends FrameLayout {
         return out;
     }
 
+    /**
+     * [fusion] Emplacement unique de la categorie : soit un groupe du catalogue (grille d'articles),
+     * soit un reglage (style + couleur : chapeau, lunettes, bas de base...). Les deux sont melanges
+     * dans la meme rangee d'emplacements : plus d'onglets ARTICLES / REGLAGES.
+     */
+    private static final class Slot {
+        String key;
+        Group group;                                  // non nul = article du catalogue
+        final List<Field> fields = new ArrayList<>();  // reglages (style, puis couleur)
+    }
+
+    // Reglages "de base" dont le libelle serait identique a celui d'un groupe du catalogue.
+    private static final Map<String, String> SLOT_LABELS = new HashMap<>();
+    static {
+        SLOT_LABELS.put("topStyle", "Haut de base");
+        SLOT_LABELS.put("bottomStyle", "Bas de base");
+        SLOT_LABELS.put("shoesStyle", "Chaussures de base");
+        SLOT_LABELS.put("earStyle", "Boucles de base");
+        SLOT_LABELS.put("clockStyle", "Montre de base");
+        SLOT_LABELS.put("maskStyle", "Masque de base");
+        SLOT_LABELS.put("backpackStyle", "Sac de base");
+    }
+
+    private Field fieldOf(List<Field> list, String key) {
+        for (Field f : list) if (f.key.equals(key)) return f;
+        return null;
+    }
+
+    private List<Slot> slots() {
+        List<Slot> out = new ArrayList<>();
+        for (Group g : groups()) {
+            Slot sl = new Slot();
+            sl.key = g.key;
+            sl.group = g;
+            out.add(sl);
+        }
+        List<Field> rest = new ArrayList<>();
+        for (Field f : fields) if (active.equals(f.tab) && !f.key.startsWith("south")) rest.add(f);
+        for (Field f : rest) {
+            if (f.key.endsWith("Color") && fieldOf(rest, f.key.substring(0, f.key.length() - 5) + "Style") != null) continue;
+            Slot sl = new Slot();
+            sl.key = f.key;
+            sl.fields.add(f);
+            if (f.key.endsWith("Style")) {
+                Field col = fieldOf(rest, f.key.substring(0, f.key.length() - 5) + "Color");
+                if (col != null) sl.fields.add(col);
+            }
+            out.add(sl);
+        }
+        return out;
+    }
+
+    private Slot currentSlot(List<Slot> list) {
+        for (Slot sl : list) if (sl.key.equals(focusedKey)) return sl;
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    private String slotLabel(Slot sl) {
+        if (sl.group != null) return labelOfKey(sl.key);
+        String l = SLOT_LABELS.get(sl.key);
+        return l != null ? l : labelOf(sl.fields.get(0));
+    }
+
     private Group currentGroup() {
-        List<Group> gs = groups();
-        for (Group g : gs) if (g.key.equals(focusedKey)) return g;
-        return gs.isEmpty() ? null : gs.get(0);
+        Slot sl = currentSlot(slots());
+        return sl == null ? null : sl.group;
     }
 
     private Object[] tabInfo(String tab) {
@@ -605,8 +660,9 @@ public class NativeClothesPanel extends FrameLayout {
     /** Remet la piece (ou les reglages de l'onglet) portee a l'ouverture du magasin. */
     private void restore() {
         List<String> keys = new ArrayList<>();
-        Group g = currentGroup();
-        if (!original && g != null) keys.add(g.key);
+        Slot sl = currentSlot(slots());
+        if (sl != null && sl.group != null) keys.add(sl.group.key);
+        else if (sl != null) { for (Field f : sl.fields) keys.add(f.key); }
         else for (Field f : fields) if (active.equals(f.tab)) keys.add(f.key);
         for (String k : keys) {
             Field f = field(k);
@@ -716,11 +772,12 @@ public class NativeClothesPanel extends FrameLayout {
             bodyRow.addView(chip, lp);
         }
 
-        // modes
+        // [fusion] un seul mode : articles du catalogue et reglages dans la meme rangee d'emplacements
+        List<Slot> ss = slots();
+        Slot chosenSlot = currentSlot(ss);
+        boolean hasSlots = chosenSlot != null;
+        boolean catalogue = hasSlots && chosenSlot.group != null;
         List<Group> gs = groups();
-        boolean catalogue = !original && !gs.isEmpty();
-        styleChip(modeCollection, catalogue);
-        styleChip(modeSettings, !catalogue);
 
         boolean empty = fields.isEmpty();
         statusText.setVisibility(empty || !supported ? VISIBLE : GONE);
@@ -728,7 +785,8 @@ public class NativeClothesPanel extends FrameLayout {
         saveBtn.setEnabled(supported && !empty);
         cancelBtn.setVisibility(creation ? GONE : VISIBLE);
 
-        selection.setVisibility(catalogue ? VISIBLE : GONE);
+        selection.setVisibility(hasSlots ? VISIBLE : GONE);
+        for (View av : articleViews) av.setVisibility(catalogue ? VISIBLE : GONE);
         grid.setVisibility(catalogue ? VISIBLE : GONE);
         fieldsScroll.setVisibility(catalogue ? GONE : VISIBLE);
 
@@ -736,7 +794,7 @@ public class NativeClothesPanel extends FrameLayout {
         String tabTitle = info != null ? (String) info[1] : "Ta tenue";
 
         if (catalogue) {
-            Group chosen = currentGroup();
+            Group chosen = chosenSlot.group;
             Field cf = field(chosen.key);
             int n = chosen.items.size();
             int sel = cf != null ? cf.val : 0;
@@ -754,7 +812,7 @@ public class NativeClothesPanel extends FrameLayout {
             removeAllBtn.setEnabled(wornAny);
             removeAllBtn.setAlpha(wornAny ? 1f : 0.4f);
             removeAllBtn.setVisibility(gs.size() > 1 ? VISIBLE : GONE);
-            renderSlots(c, gs, chosen);
+            renderSlots(c, ss, chosenSlot);
             boolean changed = !gridKey.equals(chosen.model + ":" + chosen.key);
             gridKey = chosen.model + ":" + chosen.key;
             gridItems.clear();
@@ -764,8 +822,9 @@ public class NativeClothesPanel extends FrameLayout {
             if (changed) grid.setSelection(Math.max(0, sel));
         } else {
             gridKey = "";
-            leftTitle.setText(tabTitle.toUpperCase(java.util.Locale.FRANCE));
-            renderFields(c);
+            leftTitle.setText((hasSlots ? slotLabel(chosenSlot) : tabTitle).toUpperCase(java.util.Locale.FRANCE));
+            if (hasSlots) renderSlots(c, ss, chosenSlot); else slotsRow.removeAllViews();
+            renderFields(c, chosenSlot);
         }
     }
 
@@ -775,9 +834,12 @@ public class NativeClothesPanel extends FrameLayout {
     }
 
     /** Emplacements de la categorie : une case par sous-categorie, miniature de l'article porte et croix pour le retirer. */
-    private void renderSlots(Context c, List<Group> gs, final Group chosen) {
+    private void renderSlots(Context c, List<Slot> list, final Slot chosenSlot) {
         slotsRow.removeAllViews();
-        for (final Group sg : gs) {
+        for (final Slot entry : list) {
+            if (entry.group == null) { addSettingSlot(c, entry, entry == chosenSlot); continue; }
+            final Group sg = entry.group;
+            final Group chosen = chosenSlot.group;
             Field sf = field(sg.key);
             int sv = sf != null ? sf.val : 0;
             boolean cur = sg == chosen;
@@ -829,21 +891,50 @@ public class NativeClothesPanel extends FrameLayout {
         }
     }
 
+    /** Case d'un reglage (style + couleur) dans la rangee d'emplacements : valeur courante au centre. */
+    private void addSettingSlot(Context c, final Slot sl, boolean cur) {
+        Field f = sl.fields.get(0);
+        boolean worn = f.val > f.min || (f.min > 0 && f.val > 0);
+        FrameLayout slot = new FrameLayout(c);
+        slot.setBackground(CwUi.box(c, cur ? ACC_SOFT : 0x14FFFFFF, cur ? ACC : CwUi.LINE));
+        slot.setClickable(true);
+        slot.setOnClickListener(v -> { focusedKey = sl.key; render(); });
+        TextView val = CwUi.text(c, f.val + "/" + f.max, 11f, cur ? ACC : CwUi.TEXT, CwUi.bold(c));
+        val.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams vp = new FrameLayout.LayoutParams(-1, -1);
+        vp.bottomMargin = dp(12);
+        slot.addView(val, vp);
+        TextView lab = CwUi.text(c, slotLabel(sl), 8.5f, cur ? ACC : CwUi.MUTED, CwUi.bold(c));
+        lab.setSingleLine(true);
+        lab.setEllipsize(TextUtils.TruncateAt.END);
+        lab.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams lp2 = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        lp2.setMargins(dp(3), 0, dp(3), dp(4));
+        slot.addView(lab, lp2);
+        if (worn && f.min == 0) {
+            TextView x = CwUi.text(c, "✕", 9f, CwUi.TEXT, CwUi.bold(c));
+            x.setGravity(Gravity.CENTER);
+            x.setBackground(CwUi.box(c, INK, CwUi.LINE));
+            x.setClickable(true);
+            x.setContentDescription("Retirer");
+            x.setOnClickListener(v -> { focusedKey = sl.key; setOption(sl.key, 0); });
+            FrameLayout.LayoutParams xp = new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.TOP | Gravity.END);
+            xp.setMargins(0, dp(2), dp(2), 0);
+            slot.addView(x, xp);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(60), dp(66));
+        if (slotsRow.getChildCount() > 0) lp.leftMargin = dp(5);
+        slotsRow.addView(slot, lp);
+    }
+
     private String labelOfKey(String key) {
         String l = LABELS.get(key);
         return l != null ? l : key;
     }
 
-    private void styleChip(TextView t, boolean on) {
-        Context c = getContext();
-        t.setTextColor(on ? 0xFF0B0B0D : CwUi.TEXT);
-        t.setBackground(on ? CwUi.button(c, CwUi.TEXT, 0xFFD6D8DC, 0) : CwUi.button(c, CwUi.BG_CARD, CwUi.BG_CARD_ON, CwUi.LINE));
-    }
-
-    private void renderFields(Context c) {
+    private void renderFields(Context c, Slot sl) {
         fieldsBox.removeAllViews();
-        for (final Field f : fields) {
-            if (!active.equals(f.tab) || f.key.startsWith("south")) continue;
+        if (sl != null) for (final Field f : sl.fields) {
             LinearLayout box = new LinearLayout(c);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setBackground(CwUi.box(c, 0x10FFFFFF, CwUi.LINE));
@@ -856,7 +947,7 @@ public class NativeClothesPanel extends FrameLayout {
             fieldsBox.addView(box, lp);
         }
         if (fieldsBox.getChildCount() == 0) {
-            TextView t = CwUi.text(c, "Aucun réglage pour cette catégorie.", 12f, CwUi.MUTED, CwUi.regular(c));
+            TextView t = CwUi.text(c, "Rien à personnaliser dans cette catégorie.", 12f, CwUi.MUTED, CwUi.regular(c));
             t.setPadding(0, dp(10), 0, 0);
             fieldsBox.addView(t);
         }

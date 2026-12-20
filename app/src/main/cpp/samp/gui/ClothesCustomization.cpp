@@ -872,12 +872,17 @@ namespace {
 				applied.erase(material);
 				continue;
 			}
-			auto it = applied.find(material);
-			if (it == applied.end() || it->second != texture) {
-				if (remote) BrlTextureShader::SetPlayerTexture(g_ctxPlayer, material, texture);
-				else BrlTextureShader::SetLocalPlayerTexture(material, texture);
-				applied[material] = texture;
-			}
+			// [fix pieces blanches] On ne se fie PLUS au cache "applied" pour sauter la pose d'une regle :
+			// BrlTextureShader::ResetLocalPlayer() / ClearPlayer() (changement de modele, re-creation du ped,
+			// ouverture de la selection de personnage...) effacent les regles du shader SANS vider ce cache.
+			// Avant : materiau inchange => regle jamais reposee => les calques de tatouage (epaules, bras, jambes,
+			// dos) retombaient sur leur texture d'origine = plaques BLANCHES sur le corps. SetRule() est
+			// idempotent (met a jour la regle existante), on la reaffirme donc a chaque ApplyCurrent().
+			// Le cache n'est mis a jour que si la regle a vraiment ete posee (sinon on reessaiera).
+			const bool ok = remote ? BrlTextureShader::SetPlayerTexture(g_ctxPlayer, material, texture)
+				: BrlTextureShader::SetLocalPlayerTexture(material, texture);
+			if (ok) applied[material] = texture;
+			else applied.erase(material);
 		}
 	}
 
@@ -1369,6 +1374,7 @@ void ClothesCustomization::Reset(int gender)
 
 void ClothesCustomization::ClearLocal()
 {
+	g_appliedTextures.clear();   // [fix pieces blanches] cache vide : les regles du shader viennent d'etre effacees
 	BrlTextureShader::ClearPlayer(0xFFFF);
 }
 
