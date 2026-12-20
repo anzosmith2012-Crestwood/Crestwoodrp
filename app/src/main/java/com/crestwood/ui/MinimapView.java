@@ -58,6 +58,7 @@ public class MinimapView extends View {
 
     private final float dp;
     private Listener listener;
+    private boolean ringsOn = false;
 
     // etat camera / joueur
     private float tx, ty, tfx = 0, tfy = 1, thx = 0, thy = 1, tspan = FOOT_SPAN;
@@ -127,6 +128,7 @@ public class MinimapView extends View {
     }
 
     public void setListener(Listener l) { listener = l; }
+    public void setRingsOn(boolean on) { if (ringsOn != on) { ringsOn = on; invalidate(); } }
 
     // ---------------------------------------------------------------- taille / place
     /** diametre de la carte = min(34 % de la hauteur, 16 % de la largeur), comme le HUD HTML */
@@ -368,7 +370,7 @@ public class MinimapView extends View {
         stroke.setColor(0x9EFFFFFF);
         cv.drawCircle(mx, my, R - 0.5f * dp, stroke);
 
-        drawRing(cv, mx, my, R);
+        if (ringsOn) drawRing(cv, mx, my, R);   // v49 : les jauges sont en bas de l'ecran (HUD HTML), pas autour de la carte
 
         if (moving) {
             long wait = Math.max(0, MIN_FRAME_MS - (SystemClock.uptimeMillis() - now));

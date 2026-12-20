@@ -105,6 +105,8 @@ public class SpeedoView extends View {
         stat[0] = clamp(health); stat[1] = clamp(hunger); stat[2] = clamp(thirst); stat[3] = clamp(energy); stat[4] = clamp(armour);
         postInvalidateOnAnimation();
     }
+    private boolean tilesOn = false;
+    public void setTilesOn(boolean on) { if (tilesOn != on) { tilesOn = on; invalidate(); } }
     public void setBelt(boolean on) { if (belt != on) { belt = on; invalidate(); } }
     public void setEngine(boolean on) { if (engineOn != on) { engineOn = on; invalidate(); } }
 
@@ -180,9 +182,11 @@ public class SpeedoView extends View {
         float tw = 115f * u, th = 100f * u, gap = 23f * u;
         float total = 5 * tw + 4 * gap;
         float x0 = cx - total / 2f, ty = cy + 32f * u;
-        for (int i = 0; i < 5; i++) {
-            float tx = x0 + i * (tw + gap);
-            tile(cv, tx, ty, tw, th, shownStat[i] / 100f, TILE_COLORS[i], tileIcons[i], u);
+        if (tilesOn) {   // v49 : les jauges restent en bas de l'ecran (HUD HTML), le compteur natif ne les redessine pas
+            for (int i = 0; i < 5; i++) {
+                float tx = x0 + i * (tw + gap);
+                tile(cv, tx, ty, tw, th, shownStat[i] / 100f, TILE_COLORS[i], tileIcons[i], u);
+            }
         }
 
         if (moving) postInvalidateOnAnimation(); else lastFrame = 0;

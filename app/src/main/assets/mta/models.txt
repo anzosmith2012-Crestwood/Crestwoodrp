@@ -31,3 +31,9 @@
 14814;0;EC-Igs;1924,-1775
 17563;300;gs-wattspark;
 17625;300;gs-wattspark;
+367;0;ANIM-camera
+1937;0;ANIM-maleta
+1933;0;ANIM-prancheta
+14864;0;ANIM-umbrella
+1510;0;ANIM-cjguitar
+1442;0;ANIM-prop_microphone

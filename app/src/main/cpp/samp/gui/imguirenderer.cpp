@@ -286,7 +286,3 @@ void ImGuiRenderer::popClipRect()
 {
 	m_drawList->PopClipRect();
 }
-void ImGuiRenderer::drawRectRounded(const ImVec2& a, const ImVec2& b, ImU32 col, float rounding)
-{
-    ImGui::GetBackgroundDrawList()->AddRectFilled(a, b, col, rounding);
-}

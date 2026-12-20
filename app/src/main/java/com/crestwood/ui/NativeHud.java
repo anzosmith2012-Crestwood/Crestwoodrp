@@ -52,6 +52,7 @@ public final class NativeHud {
     private final InfoPanelView info;
     private final MinimapView minimap;
     private final ChatFeedView chat;
+    private final QuickButtonsView quick;
     private volatile View hudLayer;
     private final boolean withSpeedoInfo;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -84,12 +85,14 @@ public final class NativeHud {
         this.info = root.findViewById(R.id.cwInfoPanel);
         this.minimap = root.findViewById(R.id.cwMinimap);
         this.chat = root.findViewById(R.id.cwChatFeed);
+        this.quick = root.findViewById(R.id.cwQuick);
         if (!withSpeedoInfo) {   // 64 bits : compteur et infos sont dessines par le jeu (ImGui)
             if (speedo != null) speedo.setVisibility(View.GONE);
             if (info != null) info.setVisibility(View.GONE);
         }
         applyChatLayout();
-        ui.postDelayed(this::applyChatLayout, 600);   // marges d'encoche : connues une fois la fenetre attachee
+        applyQuickLayout();
+        ui.postDelayed(() -> { applyChatLayout(); applyQuickLayout(); }, 600);   // marges d'encoche : connues une fois la fenetre attachee
         ui.post(watch);
     }
 
@@ -195,33 +198,47 @@ public final class NativeHud {
     public void setChatTyping(boolean typing) { chatTyping = typing; ui.post(this::applyChatLayout); }
     public void setKeyboardHeight(int px) { kbHeight = px; if (chatTyping) ui.post(this::applyChatLayout); }
 
+    // ---------------------------------------------------------------- boutons rapides natifs
+    public void setQuickListener(final QuickButtonsView.Listener l) { ui.post(() -> { if (quick != null) quick.setListener(l); }); }
+
+    private void applyQuickLayout() {
+        if (quick == null) return;
+        try {
+            android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
+            float u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
+            int left = 0, top = 0;
+            android.view.WindowInsets wi = root.getRootWindowInsets();
+            if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft() / 2; top = wi.getDisplayCutout().getSafeInsetTop(); }
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) quick.getLayoutParams();
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+            lp.leftMargin = left + Math.round(300 * u);   // hud-v49/v50 : left 300u
+            lp.topMargin = top + Math.round(28 * u);
+            quick.setLayoutParams(lp);
+        } catch (Throwable t) {
+            android.util.Log.e("CwNativeHud", "quick", t);
+        }
+    }
+
     private void applyChatLayout() {
         if (chat == null) return;
         try {
-            float dp = act.getResources().getDisplayMetrics().density;
             android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
             float u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) chat.getLayoutParams();
             int left = 0, top = 0;
             android.view.WindowInsets wi = root.getRootWindowInsets();   // encoche : meme marge de securite que le HUD HTML
-            if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft(); top = wi.getDisplayCutout().getSafeInsetTop(); }
-            if (chatTyping) {
-                int bottom = kbHeight + Math.round(68 * dp);   // champ de saisie Android : 52 dp + marges
-                lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.START;
-                lp.leftMargin = left + Math.round(18 * dp);
-                lp.topMargin = 0;
-                lp.bottomMargin = bottom;
-                int avail = Math.max(0, dm.heightPixels - bottom - Math.round(24 * dp));
-                chat.setLayoutParams(lp);
-                chat.setTyping(true, avail);
-            } else {
-                lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+            if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft() / 2; top = wi.getDisplayCutout().getSafeInsetTop(); }
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+            if (chatTyping) {   // clavier du jeu ouvert : il couvre le bas de l'ecran, le fil remonte en haut a cote des boutons
                 lp.leftMargin = left + Math.round(396 * u);
                 lp.topMargin = top + Math.round(28 * u);
-                lp.bottomMargin = 0;
-                chat.setLayoutParams(lp);
-                chat.setTyping(false, 0);
+            } else {            // au repos : a gauche, SOUS la minimap (x 28u, y 296u)
+                lp.leftMargin = left + Math.round(28 * u);
+                lp.topMargin = top + Math.round(296 * u);
             }
+            lp.bottomMargin = 0;
+            chat.setLayoutParams(lp);
+            chat.setTyping(chatTyping);
             int want = chatOn ? View.VISIBLE : View.GONE;
             if (chat.getVisibility() != want) chat.setVisibility(want);
         } catch (Throwable t) {

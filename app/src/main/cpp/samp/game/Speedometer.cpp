@@ -32,7 +32,9 @@ namespace
     constexpr float kBtnR     = 0.040f;
 
     enum Btn { B_EXIT, B_LOCK, B_LIGHTS, B_HORN, B_BELT, B_COUNT };
-    constexpr float kBtnOffX[B_COUNT] = { -0.300f, -0.195f, 0.190f, 0.285f, 0.380f };   // x hauteur, depuis le centre
+    // x hauteur, depuis le centre. Le bouton portiere (B_EXIT) est retire (le jeu a deja son bouton natif) :
+    // la ceinture prend sa place a gauche du compteur.
+    constexpr float kBtnOffX[B_COUNT] = { -0.300f, -0.195f, 0.190f, 0.285f, -0.300f };
 
     std::mutex s_mutex;
     std::atomic<int> s_fuel{100};
@@ -288,7 +290,7 @@ void Speedometer::Render(ImGuiRenderer* renderer)
     const bool belt = s_belt.load() != 0;
     for (int i = 0; i < B_COUNT; ++i)
     {
-        s_bShown[i] = (i == B_EXIT) || s_driver;
+        s_bShown[i] = (i == B_BELT) || (i != B_EXIT && s_driver);   // portiere retiree ; ceinture visible aussi pour les passagers
         s_bx[i] = s_cx + H * kBtnOffX[i];
         s_by[i] = H * kBtnY;
         s_press[i] += ((s_down == i ? 1.0f : 0.0f) - s_press[i]) * 0.35f;

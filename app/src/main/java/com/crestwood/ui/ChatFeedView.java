@@ -47,7 +47,6 @@ public class ChatFeedView extends View {
 
     private Listener listener;
     private boolean typing;
-    private int typingHeight;
     private float downX, downY;
     private boolean tracking;
 
@@ -72,15 +71,9 @@ public class ChatFeedView extends View {
 
     public void setListener(Listener l) { listener = l; }
 
-    /** Saisie ouverte : le fil se colle en bas (au-dessus du champ), fond plus sombre. availableHeightPx = place disponible. */
-    public void setTyping(boolean on, int availableHeightPx) {
-        int h = on ? Math.max((int) (120 * u), Math.min((int) (420 * u), availableHeightPx)) : 0;
-        if (typing != on || typingHeight != h) {
-            typing = on;
-            typingHeight = h;
-            requestLayout();
-            invalidate();
-        }
+    /** Saisie ouverte : meme place (en haut, comme le HUD v49), fond un peu plus sombre. */
+    public void setTyping(boolean on) {
+        if (typing != on) { typing = on; invalidate(); }
     }
 
     public void clear() { lines.clear(); invalidate(); }
@@ -134,7 +127,7 @@ public class ChatFeedView extends View {
     }
 
     @Override protected void onMeasure(int wSpec, int hSpec) {
-        setMeasuredDimension((int) Math.ceil(maxW), typing ? typingHeight : (int) Math.ceil(maxH));
+        setMeasuredDimension((int) Math.ceil(maxW), (int) Math.ceil(maxH));
     }
 
     private float total() {
@@ -146,7 +139,7 @@ public class ChatFeedView extends View {
 
     private float startY(float total) {
         float h = getHeight();
-        return typing ? h - total : Math.min(0f, h - total);
+        return Math.min(0f, h - total);
     }
 
     @Override protected void onDraw(Canvas canvas) {

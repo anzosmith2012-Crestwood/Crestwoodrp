@@ -17,6 +17,7 @@
 
 extern CGame* pGame;
 extern CNetGame* pNetGame;
+extern UI* pUI;
 RwTexture* Crestwood_LoadApkTexture(const char* path);   // game/BrlTextureShader.cpp
 
 namespace
@@ -154,6 +155,8 @@ void Hotbar::Render(ImGuiRenderer* renderer)
     std::lock_guard<std::mutex> lock(s_mutex);
     s_slotsVisible = false; s_gridVisible = false;
     if (!ok || !s_show || ds.x < 2.0f || ds.y < 2.0f) { s_downTarget = -1; return; }
+    // clavier du jeu ouvert : la barre (dessinee au premier plan) recouvrirait les touches
+    if (pUI && pUI->keyboard() && pUI->keyboard()->visible()) { s_downTarget = -1; return; }
 
     // en montant dans un vehicule, la barre se replie ; le bouton grille la rouvre
     if (inVeh && !s_wasVeh) s_open = false;
@@ -175,7 +178,8 @@ void Hotbar::Render(ImGuiRenderer* renderer)
     s_gridR = H * kGridRH;
     s_gridX = ds.x * 0.5f + H * kGridOffH;
     s_gridY = H * 0.915f;
-    s_gridVisible = true;
+    s_gridVisible = !inVeh;   // au volant : plus de bouton grille (la barre y est repliee)
+    if (!inVeh)
     {
         float& pa = s_pressAnim[kSlots];
         pa += ((s_downTarget == 100 ? 1.0f : 0.0f) - pa) * 0.35f;

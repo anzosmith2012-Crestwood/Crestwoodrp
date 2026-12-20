@@ -16,6 +16,12 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top|start" />
 
+    <com.crestwood.ui.QuickButtonsView
+        android:id="@+id/cwQuick"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start" />
+
     <com.crestwood.ui.ChatFeedView
         android:id="@+id/cwChatFeed"
         android:layout_width="wrap_content"

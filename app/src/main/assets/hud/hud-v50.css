@@ -95,8 +95,7 @@ html.cw-native-hud body main.hud-root #mmRingIcons,
 html.cw-native-hud body main.hud-root .mm-ring-icons{
   display:none!important;
 }
-html.cw-native-speedo body main.hud-root .vehicle-speedometer,
-html.cw-native-speedo body main.hud-root .literal-status-bars{
+html.cw-native-speedo body main.hud-root .vehicle-speedometer{
   display:none!important;
 }
 html.cw-native-info32 body main.hud-root .hud-info-panel .info-grid,
@@ -110,5 +109,10 @@ html.cw-native-hud body main.hud-root .cw-chat,
 html.cw-native-hud body main.hud-root #cwChat,
 html.cw-native-hud body main.hud-root .cw18-chatpin,
 html.cw-native-hud body main.hud-root #cwChatPin{
+  display:none!important;
+}
+
+/* [natif] boutons rapides : dessines par Android (QuickButtonsView) ; les boutons HTML restent dans le DOM, caches, et recoivent le clic */
+html.cw-native-hud body main.hud-root .quick-actions{
   display:none!important;
 }

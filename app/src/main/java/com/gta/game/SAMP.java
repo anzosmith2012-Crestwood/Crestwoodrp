@@ -1012,6 +1012,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 }
                 @Override public void onGpsArrived() { lastGpsJson = null; }
             });
+            // [natif] boutons rapides : on "clique" le bouton HTML cache correspondant, donc exactement le meme comportement qu'avant
+            nativeHud.setQuickListener(which -> {
+                final String sel = which == com.crestwood.ui.QuickButtonsView.SETTINGS ? "#cwQaSettings"
+                        : which == com.crestwood.ui.QuickButtonsView.INVENTORY ? "#cwQaInv" : ".quick-actions .corner-action";
+                hudJs("(function(){var b=document.querySelector('" + sel + "');if(b)b.click();})()");
+            });
             // [natif] fil du chat : toucher une pastille ouvre la saisie (clavier Android)
             nativeHud.setChatListener(() -> runOnUiThread(() -> { try { openChatInput(); } catch (Throwable t) { Log.w(TAG, "chat", t); } }));
         } catch (Throwable t) {
