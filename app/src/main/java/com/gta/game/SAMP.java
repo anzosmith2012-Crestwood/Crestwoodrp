@@ -212,13 +212,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile boolean bankReady;
     private final Handler bankHandler = new Handler(Looper.getMainLooper());
     private Runnable bankWatchdog;
-    // Panneau de vetements HTML (assets/clothes/index.html), pilote par le moteur natif (CharacterCreator)
+    // Magasin de vetements natif (NativeClothesPanel), pilote par le moteur (CharacterCreator)
     private boolean clothesPageOpen;
-    private boolean clothesHtmlFailed;   // [v23t] la page HTML des vetements n'a pas pu s'afficher : on passe au panneau natif
-    private volatile boolean clothesReady;
-    private volatile String pendingClothesJson;
-    private final Handler clothesHandler = new Handler(Looper.getMainLooper());
-    private Runnable clothesWatchdog;
     // [natif] studio de style sans WebView (com.gta.game.ui.NativeClothesPanel)
     private NativeClothesPanel nativeClothes;
     // [natif] signature CRESTWOOD en haut de l'ecran (au-dessus du HUD, sous les panneaux)
@@ -827,7 +822,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 v.setMirror(null);
                 v.loadUrl("about:blank");
                 v.removeJavascriptInterface("AndroidHUD");
-                v.removeJavascriptInterface("AndroidClothes");
                 v.destroy();
             }
             hudWebView = null; hudMain = null; hudPanel = null;
@@ -1155,7 +1149,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
         hudWebView.addJavascriptInterface(new SampHudBridge(hudWebView), "SampHud");
         hudWebView.addJavascriptInterface(new SampBankBridge(), "SampBank");
-        hudWebView.addJavascriptInterface(new SampClothesBridge(hudWebView), "AndroidClothes");
         hudWebView.setVisibility(View.VISIBLE);
         return hudWebView;
     }
@@ -1376,7 +1369,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 android.view.ViewParent par = old.getParent();
                 if (par instanceof android.view.ViewGroup) ((android.view.ViewGroup) par).removeView(old);
                 old.removeJavascriptInterface("AndroidHUD");
-                old.removeJavascriptInterface("AndroidClothes");
                 old.destroy();
                 Log.i(TAG, "[webview] couche panneau detruite");
             } catch (Throwable t) {
@@ -4519,7 +4511,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
     }
 
-    // ---- Vetements (page assets/clothes/index.html) ----
+    // ---- Vetements (panneau natif) ----
     // Appelees par le code natif (CJavaWrapper::ClothesPanelOpen / State / Close).
     /** Extract packaged models only into this application's private cache. */
     // [v14] modeles d'objets remplaces au demarrage (assets/models/<nom>/model.dff|txd|col), appele par le natif
@@ -4681,13 +4673,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     public void clothesState(final String json) {
         runOnUiThread(() -> {
             if (!clothesPageOpen) return;
-            if (nativeClothes != null) { nativeClothes.setState(json); return; }
-            if (hudWebView == null) return;
-            if (!clothesReady) {
-                pendingClothesJson = json;
-                return;
-            }
-            hudWebView.evaluateJavascript("window.ClothesApp && ClothesApp.onState(" + JSONObject.quote(json) + ")", null);
+            if (nativeClothes != null) nativeClothes.setState(json);
         });
     }
 
@@ -4720,84 +4706,33 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     private void openClothesPage(String json) {
         if (isFinishing()) return;
+        // Magasin de vetements 100 % natif (plus de page HTML / WebView).
         NativeClothesPanel panel = null;
-        // [v23/dev173] le panneau natif (refait par le developpeur, comme la reference) est utilise en premier ;
-        // la page web assets/clothes ne sert que de secours.
         try { panel = ensureNativeClothes(); } catch (Throwable t) { Log.e(TAG, "[clothes] panneau natif : " + t.getMessage()); }
-        if (panel != null) {
-            Log.i(TAG, "[clothes] ouverture du studio natif" + (clothesCreation ? " (creation)" : ""));
-            clothesPageOpen = true;
-            clothesReady = true;
-            configOpen = true;
-            pendingClothesJson = null;
-            cancelClothesWatchdog();
-            if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);   // HUD masque : on voit le personnage
-            if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
-            panel.bringToFront();
-            panel.open(json, clothesCreation);
+        if (panel == null) {
+            // Vue Android indisponible : le moteur C++ (ImGui) prend le relais.
+            Log.e(TAG, "[clothes] panneau natif indisponible -> panneau du moteur");
+            sendClothesCommand(4, "", 0);
             return;
         }
-        if (hudWebView == null) return;
-        Log.i(TAG, "[clothes] ouverture du panneau HTML");
+        Log.i(TAG, "[clothes] ouverture du studio natif" + (clothesCreation ? " (creation)" : ""));
         clothesPageOpen = true;
-        clothesReady = false;
         configOpen = true;
-        pendingClothesJson = json;
-        hudWebView.setWheelOpen(false);
-        hudWebView.setPhonePage(false);
-        // Pas de page plein ecran : seul le panneau capte le tactile (zones envoyees par la page),
-        // le reste de l'ecran laisse passer vers le jeu pour voir le personnage.
-        hudWebView.setFullscreenPage(false);
-        hudWebView.setInteractive(false);
-        hudWebView.setTouchBounds(null);
-        hudWebView.setVisibility(View.VISIBLE);
-        navigate("file:///android_asset/clothes/index.html");
-
-        // Garde-fou : si la page ne s'affiche pas en 5 s, on la ferme et le moteur retombe sur le panneau natif.
-        cancelClothesWatchdog();
-        clothesWatchdog = () -> {
-            if (clothesPageOpen && !clothesReady) {
-                Log.e(TAG, "[clothes] la page ne s'est pas affichee a temps -> panneau natif");
-                clothesHtmlFailed = true;
-                try {
-                    clothesCommand(4, "", 0);
-                } catch (UnsatisfiedLinkError e) {
-                    Log.e(TAG, "[clothes] natif indisponible : " + e.getMessage());
-                }
-                closeClothesPage();
-            }
-        };
-        clothesHandler.postDelayed(clothesWatchdog, 5000);
-    }
-
-    private void cancelClothesWatchdog() {
-        if (clothesWatchdog != null) {
-            clothesHandler.removeCallbacks(clothesWatchdog);
-            clothesWatchdog = null;
-        }
+        if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);   // HUD masque : on voit le personnage
+        if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
+        panel.bringToFront();
+        panel.open(json, clothesCreation);
     }
 
     private void closeClothesPage() {
         if (!clothesPageOpen) return;
-        cancelClothesWatchdog();
         clothesPageOpen = false;
-        clothesReady = false;
-        pendingClothesJson = null;
         configOpen = false;
-        if (nativeClothes != null && nativeClothes.isOpen()) {
-            nativeClothes.close();
-            clothesCreation = false;
-            if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
-            if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
-            hudWebView = hudMain;
-            return;
-        }
-        if (hudWebView == null) return;
-        hudWebView.setTouchBounds(null);
-        hudWebView.setFullscreenPage(false);
-        hudWebView.setPhonePage(false);
-        hudWebView.setVisibility(View.VISIBLE);
-        navigate("file:///android_asset/hud/index.html");
+        clothesCreation = false;
+        if (nativeClothes != null && nativeClothes.isOpen()) nativeClothes.close();
+        if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
+        if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
+        hudWebView = hudMain;
     }
 
     private void sendClothesCommand(int type, String key, int value) {
@@ -4805,56 +4740,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             clothesCommand(type, key == null ? "" : key, value);
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, "[clothes] natif indisponible : " + e.getMessage());
-        }
-    }
-
-    private final class SampClothesBridge {
-        private final HudWebView owner;   // couche WebView qui a cree ce pont
-        SampClothesBridge(HudWebView owner) { this.owner = owner; }
-        @JavascriptInterface public void camera(String action, int value) {
-            if (!clothesPageOpen) return;
-            if (!"rotate".equals(action) && !"focus".equals(action) && !"zoom".equals(action)) return;
-            sendClothesCommand(5, action, value);
-        }
-
-        // JS -> moteur : change une option ("topStyle", "topColor", ...)
-        @JavascriptInterface public void setOption(String key, int value) {
-            if (key == null || !key.matches("[A-Za-z]{1,24}")) return;
-            sendClothesCommand(0, key, value);
-        }
-
-        // JS -> moteur : 0 homme / 1 femme
-        @JavascriptInterface public void setGender(int gender) {
-            sendClothesCommand(1, "", (gender >= 0 && gender <= 4) ? gender : 0);   // 0 homme, 1 femme, 2 homme 2 (289), 3 femme 2 (12), 4 homme 3 (7)
-        }
-
-        @JavascriptInterface public void save() {
-            sendClothesCommand(2, "", 0);
-            runOnUiThread(() -> closeClothesPage());
-        }
-
-        @JavascriptInterface public void cancel() {
-            sendClothesCommand(3, "", 0);
-            runOnUiThread(() -> closeClothesPage());
-        }
-
-        // Zones tactiles du panneau ("viewport=W,H;panel=l,t,r,b") : le reste de l'ecran reste jouable.
-        @JavascriptInterface public void setTouchBounds(String raw) {
-            if (owner != null && clothesPageOpen) owner.setTouchBounds(raw);
-        }
-
-        // Appele par la page quand elle est prete : annule le garde-fou et envoie l'etat en attente.
-        @JavascriptInterface public void ready() {
-            clothesReady = true;
-            runOnUiThread(() -> {
-                cancelClothesWatchdog();
-                String json = pendingClothesJson;
-                pendingClothesJson = null;
-                if (json != null && hudWebView != null && clothesPageOpen) {
-                    hudWebView.evaluateJavascript("window.ClothesApp && ClothesApp.onState(" + JSONObject.quote(json) + ")", null);
-                }
-            });
-            Log.i(TAG, "[clothes] page affichee");
         }
     }
 
