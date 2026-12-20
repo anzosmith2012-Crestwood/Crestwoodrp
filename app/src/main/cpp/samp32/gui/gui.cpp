@@ -74,8 +74,13 @@ bool UI::initialize()
 
 	m_keyboard = new Keyboard();
 	this->addChild(m_keyboard);
-	m_keyboard->setFixedSize(UISettings::keyboardSize());
-	m_keyboard->setPosition(UISettings::keyboardPos());
+	{
+		// [fix clavier] pleine largeur de l'ecran, colle en bas (comme le client 64 bits).
+		const ImVec2 ds = this->size();
+		const float kbH = ds.y * 0.50f;
+		m_keyboard->setFixedSize(ImVec2(ds.x, kbH));
+		m_keyboard->setPosition(ImVec2(0.0f, ds.y - kbH));
+	}
 	m_keyboard->setVisible(false);
 
 	m_playerTabList = new PlayerTabList();

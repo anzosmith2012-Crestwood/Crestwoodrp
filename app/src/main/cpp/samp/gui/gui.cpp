@@ -85,10 +85,11 @@ bool UI::initialize()
         // [Crestwood] clavier cale dans l'ecran. Avant : base 640x480 etiree (ex. 1600x720 -> 1600x450 pose a y=330 = deborde de 60 px
         // sous l'ecran, boutons coupes, touches trop grosses). Maintenant : 50 % de la hauteur, colle en bas, centre, largeur bornee.
         const ImVec2 ds = this->size();
+        // [fix clavier] pleine largeur de l'ecran (avant : 72 % de la largeur max, centre).
         const float kbH = ds.y * 0.50f;
-        const float kbW = std::min(ds.x * 0.72f, kbH * 2.6f);
+        const float kbW = ds.x;
         m_keyboard->setFixedSize(ImVec2(kbW, kbH));
-        m_keyboard->setPosition(ImVec2((ds.x - kbW) * 0.5f, ds.y - kbH));
+        m_keyboard->setPosition(ImVec2(0.0f, ds.y - kbH));
     }
     m_keyboard->setVisible(false);
 

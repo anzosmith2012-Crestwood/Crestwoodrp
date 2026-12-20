@@ -767,6 +767,16 @@ namespace {
             for (auto m : kTopFam) wanted[m] = kClearTexture;
             for (auto m : kBotFam) wanted[m] = kClearTexture;
             for (auto m : kShoeFam) wanted[m] = kClearTexture;
+            // [fix epaules blanches] calques de tatouage du DFF (epaules, bras, torse, jambes) : sans texture
+            // imposee ils s'affichent en BLANC par-dessus la peau. On les rend transparents, sauf si un
+            // tatouage a ete choisi (la valeur deja presente dans `wanted` est conservee).
+            static const char* kTattooOverlays[] = {
+                "fantasy_tatto_shoulder_l", "fantasy_tatto_shoulder_r", "fantasy_tatto_arm_l", "fantasy_tatto_arm_r",
+                "fantasy_tatto_torso_back", "fantasy_tatto_torso_back1", "fantasy_tatto_torso_back2",
+                "fantasy_tatto_torso_front", "fantasy_tatto_torso_front1", "fantasy_tatto_torso_front2", "fantasy_tatto_torso_front3",
+                "fantasy_tatto_leg_l_1", "fantasy_tatto_leg_l_2", "fantasy_tatto_leg_l_3", "fantasy_tatto_leg_l_4", "fantasy_tatto_leg_l_5", "fantasy_tatto_leg_l_6",
+                "fantasy_tatto_leg_r_1", "fantasy_tatto_leg_r_2", "fantasy_tatto_leg_r_3", "fantasy_tatto_leg_r_4", "fantasy_tatto_leg_r_5", "fantasy_tatto_leg_r_6" };
+            for (auto m : kTattooOverlays) if (!wanted.contains(m)) wanted[m] = kClearTexture;
         }
         std::unordered_map<std::string, std::string> body;
         const bool female = SouthModel() == 9;
