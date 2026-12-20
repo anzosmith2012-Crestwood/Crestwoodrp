@@ -10,6 +10,7 @@
 #include "main.h"
 #include "gui/SouthModelLoader.h"
 #include "game/game.h"
+#include "game/CwAnim.h"
 #include "net/netgame.h"
 #include "gui/gui.h"
 #include "gui/CharacterCreator.h"
@@ -409,6 +410,25 @@ extern "C" {
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setVehicleControl(JNIEnv *pEnv, jobject thiz, jint control, jboolean pressed)
 		{
 			HudPad_SetControl((int)control, pressed == JNI_TRUE);
+		}
+		// [Crestwood] animations gerees par l'APK (voir game/CwAnim.h)
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setHudAnimDir(JNIEnv *pEnv, jobject thiz, jstring dir)
+		{
+			if (!dir) return;
+			const char* s = pEnv->GetStringUTFChars(dir, nullptr);
+			CwAnim_SetDir(s);
+			if (s) pEnv->ReleaseStringUTFChars(dir, s);
+		}
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_playHudAnim(JNIEnv *pEnv, jobject thiz, jstring key)
+		{
+			if (!key) return;
+			const char* s = pEnv->GetStringUTFChars(key, nullptr);
+			CwAnim_Request(s);
+			if (s) pEnv->ReleaseStringUTFChars(key, s);
+		}
+		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_stopHudAnim(JNIEnv *pEnv, jobject thiz)
+		{
+			CwAnim_Stop();
 		}
 		// [Crestwood] joystick analogique du HUD HTML (-128..128) -> marche / direction (voir game/pad.cpp)
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setHudStick(JNIEnv *pEnv, jobject thiz, jint x, jint y, jboolean active)

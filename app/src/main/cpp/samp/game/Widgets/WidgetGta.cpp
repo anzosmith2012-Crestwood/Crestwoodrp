@@ -439,6 +439,8 @@ int CTouchInterface__IsTouched_hook(int iWidgetId, CVector2D *pVecOut, int nFram
     if(iWidgetId == WIDGET_CAM_TOGGLE) {   // [v31] masque
         return 0;
     }
+    // [Crestwood] carte / radar / menu natifs : jamais touches (plus de menu GTA San Andreas)
+    if (pNetGame && (iWidgetId == WIDGET_MAP || iWidgetId == WIDGET_RADAR || iWidgetId == WIDGET_MENU)) return 0;
 
     if(pNetGame)
     {
@@ -453,7 +455,15 @@ int CTouchInterface__IsTouched_hook(int iWidgetId, CVector2D *pVecOut, int nFram
     return CTouchInterface__IsTouched(iWidgetId, pVecOut, nFrameCount);
 }
 
+// [Crestwood] Toucher la minimap / la carte ouvrait le menu natif de GTA San Andreas (carte, pause) : desactive.
+// Le widget natif de la carte ne repond plus jamais au toucher (le HUD HTML a sa propre minimap).
+bool CWidgetMap__IsTouched_hook(void* thiz, CVector2D* pVecOut)
+{
+    return false;
+}
+
 void CWidgetGta::InjectHooks() {
+    CHook::Redirect("_ZN10CWidgetMap9IsTouchedEP9CVector2D", &CWidgetMap__IsTouched_hook);   // [Crestwood] plus de menu GTA natif
     CHook::InlineHook("_ZN13CWidgetRegion4DrawEv", &CWidgetRegion__Draw_hook, &CWidgetRegion__Draw);
     CHook::InlineHook("_ZN7CWidget6UpdateEv", &CWidgetButton__Update_hook, &CWidgetButton__Update);
     CHook::InlineHook("_ZN13CWidgetButton4DrawEv", &CWidgetButton__Draw64_hook, &CWidgetButton__Draw64);   // [v15] icones

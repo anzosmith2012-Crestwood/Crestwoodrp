@@ -1,7 +1,7 @@
 /* =========================================================
    CRESTWOOD v22 - MINI PAGE DES ANIMATIONS (dans le HUD, a droite, sans WebView en plus)
-   Le petit bouton d'animations l'ouvre / la ferme. Toucher une tuile = /animq <cle> (Cw22.inc),
-   "Arreter" = /animq stop. Appui long sur une tuile = favori (garde sur le telephone).
+   Le petit bouton d'animations l'ouvre / la ferme. Toucher une tuile = AndroidHUD.playAnim(<cle>) (client C++ CwAnim),
+   "Arreter" = AndroidHUD.stopAnim(). Appui long sur une tuile = favori (garde sur le telephone).
    Catalogue = systeme crp_animationsv2 (MTA) : cles = commandes du config.lua.
    ========================================================= */
 (() => {
@@ -190,6 +190,9 @@
   const sync = () => { try { window.crestwoodSyncTouchBounds && window.crestwoodSyncTouchBounds(); } catch (_) {} };
   const bridge = () => window.SampHud || window.AndroidHUD || null;
   function send(cmd) { try { bridge()?.sendChatMessage?.(cmd); } catch (_) {} }
+  // [Crestwood] les animations sont jouees par l'APK (CwAnim, C++) : plus aucune commande envoyee au gamemode.
+  function playNative(key) { try { if (window.AndroidHUD && window.AndroidHUD.playAnim) { window.AndroidHUD.playAnim(String(key)); return true; } } catch (_) {} return false; }
+  function stopNative() { try { if (window.AndroidHUD && window.AndroidHUD.stopAnim) { window.AndroidHUD.stopAnim(); return true; } } catch (_) {} return false; }
 
   function renderCats() {
     cats.replaceChildren();
@@ -238,11 +241,11 @@
     cur = b.dataset.k;
     const a = ANIMS.find((x) => x[0] === cur);
     curLbl.textContent = "En cours : " + (a ? a[1] : cur);
-    send("/animq " + cur);
+    playNative(cur);
     renderGrid();
   });
   grid.addEventListener("pointercancel", () => clearTimeout(pressT));
-  root.querySelector(".cw22-anim-stop").addEventListener("click", () => { cur = ""; curLbl.textContent = "Touche une animation"; send("/animq stop"); renderGrid(); });
+  root.querySelector(".cw22-anim-stop").addEventListener("click", () => { cur = ""; curLbl.textContent = "Touche une animation"; stopNative(); renderGrid(); });
   root.querySelector(".cw22-anim-q").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); renderGrid(); });
   root.querySelector(".cw22-anim-x").addEventListener("click", () => toggle(false));
   root.addEventListener("pointerdown", (e) => e.stopPropagation());

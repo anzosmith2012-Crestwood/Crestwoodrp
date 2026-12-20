@@ -698,6 +698,44 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private native void setVehicleControl(int control, boolean pressed);
     /** [Crestwood] joystick du HUD : x / y de -128 a 128, active = doigt pose sur le joystick */
     private native void setHudStick(int x, int y, boolean active);
+
+    // [Crestwood] animations gerees par l'APK (assets/animifps -> files/animifps ; voir cpp/.../game/CwAnim.h)
+    private native void setHudAnimDir(String dir);
+    private native void playHudAnim(String key);
+    private native void stopHudAnim();
+    private volatile boolean hudAnimReady;
+    private volatile boolean hudAnimUnavailable;
+
+    /** Copie les .ifp de l'APK dans files/animifps (une seule fois) et donne le dossier au moteur. */
+    private synchronized void ensureHudAnimFiles() {
+        if (hudAnimReady) return;
+        try {
+            java.io.File dir = new java.io.File(getFilesDir(), "animifps");
+            if (!dir.exists()) dir.mkdirs();
+            String[] names = getAssets().list("animifps");
+            if (names != null) {
+                for (String n : names) {
+                    if (!n.toLowerCase(java.util.Locale.ROOT).endsWith(".ifp")) continue;
+                    java.io.File out = new java.io.File(dir, n);
+                    if (out.exists() && out.length() > 0) continue;
+                    try (java.io.InputStream in = getAssets().open("animifps/" + n);
+                         java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                        byte[] buf = new byte[65536];
+                        int r;
+                        while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
+                    }
+                }
+            }
+            setHudAnimDir(dir.getAbsolutePath());
+            hudAnimReady = true;
+        } catch (UnsatisfiedLinkError e) {
+            hudAnimUnavailable = true;
+            Log.e(TAG, "setHudAnimDir indisponible : " + e.getMessage());
+        } catch (Throwable t) {
+            Log.e(TAG, "ensureHudAnimFiles", t);
+        }
+    }
+
     /** [Crestwood] marqueurs 3D flottants : "type,x,y,z,libelle;..." (game/WorldMarkers.cpp) */
     private native void setWorldMarkers(String data);
     private native void setGpsWorld(String data);   // [v20] GPS 3D dans le monde
@@ -4945,6 +4983,33 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private final class HudAndroidBridge {
         private final HudWebView owner;
         HudAndroidBridge(HudWebView owner) { this.owner = owner; }
+        /** [Crestwood] animation jouee par le client (le gamemode n'intervient plus). Cles = commandes de crp_animationsv2. */
+        @JavascriptInterface
+        public void playAnim(final String key) {
+            if (hudAnimUnavailable || key == null || key.length() == 0 || key.length() > 24) return;
+            try {
+                ensureHudAnimFiles();
+                if (hudAnimReady) playHudAnim(key);
+            } catch (UnsatisfiedLinkError e) {
+                hudAnimUnavailable = true;
+                Log.e(TAG, "playHudAnim indisponible : " + e.getMessage());
+            } catch (Throwable t) {
+                Log.e(TAG, "playAnim", t);
+            }
+        }
+
+        @JavascriptInterface
+        public void stopAnim() {
+            if (hudAnimUnavailable) return;
+            try {
+                stopHudAnim();
+            } catch (UnsatisfiedLinkError e) {
+                hudAnimUnavailable = true;
+            } catch (Throwable t) {
+                Log.e(TAG, "stopAnim", t);
+            }
+        }
+
         /** [Crestwood] joystick du HUD (appel direct, sans JSON : jusqu'a 60 fois / seconde). */
         @JavascriptInterface
         public void padStick(int x, int y, boolean active) {
