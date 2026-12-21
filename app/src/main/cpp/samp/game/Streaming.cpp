@@ -1173,6 +1173,30 @@ void DumpStreamingState()
 // Le chargement bloquant (LoadRequestedModels) n'est utilise que pour les gros sauts et le filet de securite.
 #define STREAM_LOG(...) Log(__VA_ARGS__)
 extern CGame* pGame;
+// [diag chute 3] Dit quelles zones de collision couvrent un point et si elles sont chargees.
+static void CwDiagCol(const char* tag, CVector at)
+{
+    auto* pool = *reinterpret_cast<CColPool**>(g_libGTASA + 0x9681e0);   // CColStore::ms_pColPool
+    if (!pool) { Log("[diag-col] %s : pas de table de collisions", tag); return; }
+    const int size = pool->GetSize();
+    if (size <= 0 || size > 2000) { Log("[diag-col] %s : taille de table inattendue (%d)", tag, size); return; }
+    int active = 0, covering = 0;
+    for (int i = 0; i < size; ++i) {
+        ColDef* d = pool->GetAt(i);
+        if (!d) continue;
+        if (d->m_bActive) active++;
+        const CRect& a = d->m_Area;
+        if (at.x >= a.left && at.x <= a.right && at.y >= a.bottom && at.y <= a.top) {
+            covering++;
+            Log("[diag-col] %s : zone %d couvre (%.0f,%.0f) actif=%d requis=%d refs=%d interieur=%d modeles=%d..%d",
+                tag, i, at.x, at.y, d->m_bActive, d->m_bCollisionIsRequired, d->m_nRefCount, d->m_bInterior,
+                d->m_nModelIdStart, d->m_nModelIdEnd);
+        }
+    }
+    const bool loaded = CHook::CallFunction<bool>(g_libGTASA + 0x3C2AC0, &at, 0);   // CColStore::HasCollisionLoaded
+    Log("[diag-col] %s : %d zones, %d actives, %d couvrent le point, collision chargee=%d", tag, size, active, covering, loaded ? 1 : 0);
+}
+
 // [fix vehicules charges] Le moteur ne prevoit que 20 places pour les pieces transparentes a dessiner
 // (m_alphaList et m_alphaBoatAtomicList) et 200 pour les entites transparentes. Avec des vehicules a
 // beaucoup de pieces, c'est trop peu. On ajoute des places libres aux listes, une seule fois.
@@ -1282,12 +1306,16 @@ void Crestwood_StreamWatch()
                 && s_rescues < 5 && (now - s_lastRescue) > 1500 && !pPlayer->IsAPassenger()) {
             s_lastRescue = now;
             s_rescues++;
+            CwDiagCol("avant", s_anchor);
+            if (s_rescues >= 2) CHook::CallFunction<void>(g_libGTASA + 0x3B31D4, &s_anchor);   // CStreaming::LoadScene : chargement complet
+            else                CHook::CallFunction<void>(g_libGTASA + 0x3B3954, &s_anchor);   // LoadSceneCollision
             CColStore::AddCollisionNeededAtPosn(&s_anchor);
             CColStore::LoadCollision(s_anchor, false);
             CColStore::EnsureCollisionIsInMemory(&s_anchor);
             CIplStore::LoadIpls(s_anchor, false);
             CIplStore::EnsureIplsAreInMemory(&s_anchor);
             pGame->LoadRequestedModels();
+            CwDiagCol("apres", s_anchor);
             CPhysical* body = pPlayer->IsInVehicle() ? (CPhysical*)pPlayer->GetGtaVehicle() : (CPhysical*)pPlayer->m_pPed;
             if (body) {
                 body->ResetMoveSpeed();
@@ -1301,6 +1329,9 @@ void Crestwood_StreamWatch()
     if (moved > 150.0f) {                                   // teleportation / respawn
         s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
         pGame->RefreshStreamingAt(pos.x, pos.y);
+        // [fix chute 3] Sur 64 bits rien ne chargeait la collision a l'arrivee : le joueur tombait avant que le
+        // moteur la charge. LoadSceneCollision (fonction du moteur) la charge tout de suite, comme au respawn.
+        CHook::CallFunction<void>(g_libGTASA + 0x3B3954, &pos);   // CStreaming::LoadSceneCollision(CVector const&)
         pGame->LoadRequestedModels();
         STREAM_LOG("[stream] saut de %.0f m : rechargement de la carte autour du joueur", moved);
     }
