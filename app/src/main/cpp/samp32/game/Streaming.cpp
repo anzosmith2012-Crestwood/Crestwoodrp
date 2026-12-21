@@ -1224,4 +1224,43 @@ void Crestwood_StreamWatch()
         s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
         pGame->RefreshStreamingAt(pos.x, pos.y);
     }
+    // [fix chute en roulant] Anticipation. Le sol n'etait verifie que SOUS le joueur : a grande vitesse la collision de la
+    // zone situee devant le vehicule n'est pas encore en memoire quand on y arrive, et on s'enfonce dans le sol.
+    // On estime la vitesse (m/s) et on verifie / charge le sol environ 3 s devant (150 m max).
+    {
+        static uint32_t s_vT = 0, s_lastAhead = 0;
+        static float    s_vX = 0.0f, s_vY = 0.0f;         // derniere position echantillonnee
+        static float    s_velX = 0.0f, s_velY = 0.0f;     // vitesse lissee
+        static int      s_aheadLogs = 0;
+        if (s_vT == 0) { s_vT = now; s_vX = pos.x; s_vY = pos.y; }
+        else if ((now - s_vT) >= 250) {
+            const float dt  = (now - s_vT) * 0.001f;
+            const float ddx = pos.x - s_vX, ddy = pos.y - s_vY;
+            if (ddx * ddx + ddy * ddy > 150.0f * 150.0f) { s_velX = 0.0f; s_velY = 0.0f; }   // teleportation
+            else { s_velX = s_velX * 0.5f + (ddx / dt) * 0.5f; s_velY = s_velY * 0.5f + (ddy / dt) * 0.5f; }
+            s_vT = now; s_vX = pos.x; s_vY = pos.y;
+        }
+        const float speed = sqrtf(s_velX * s_velX + s_velY * s_velY);
+        if (speed > 8.0f && (now - s_lastAhead) > 500) {
+            s_lastAhead = now;
+            float ahead = speed * 3.0f; if (ahead > 150.0f) ahead = 150.0f;
+            const float k  = ahead / speed;
+            const float ax = pos.x + s_velX * k, ay = pos.y + s_velY * k;
+            if (ax > -2900.0f && ax < 2900.0f && ay > -2900.0f && ay < 2900.0f) {
+                const float gzA = CWorld::FindGroundZForCoord(ax, ay);
+                const float gzM = CWorld::FindGroundZForCoord((pos.x + ax) * 0.5f, (pos.y + ay) * 0.5f);
+                if (gzA < -90.0f || gzM < -90.0f) {                       // sol absent devant : chargement bloquant
+                    if ((now - s_lastBlockLoad) > 1000) {
+                        s_lastBlockLoad = now;
+                        pGame->RefreshStreamingAt(ax, ay);
+                        pGame->LoadRequestedModels();
+                        if (s_aheadLogs < 40) { s_aheadLogs++; STREAM_LOG("[stream] sol absent devant (%.0f, %.0f) a %.0f m/s : chargement anticipe", ax, ay, speed); }
+                    }
+                } else if (speed > 15.0f) {
+                    pGame->RefreshStreamingAt(ax, ay);                      // demande non bloquante de la zone devant
+                }
+            }
+        }
+    }
+
 }

@@ -1,44 +1,45 @@
 /* =========================================================
-   CRESTWOOD v22 - MINI PAGE DES ANIMATIONS (dans le HUD, a droite, sans WebView en plus)
-   Le petit bouton d'animations l'ouvre / la ferme. Toucher une tuile = AndroidHUD.playAnim(<cle>) (client C++ CwAnim),
-   "Arreter" = AndroidHUD.stopAnim(). Appui long sur une tuile = favori (garde sur le telephone).
-   Catalogue = systeme crp_animationsv2 (MTA) : cles = commandes du config.lua.
+   CRESTWOOD - PANNEAU DES ANIMATIONS (v2, en français)
+   Le bouton d'animations ouvre / ferme le panneau. Toucher une tuile = AndroidHUD.playAnim(<cle>) (client C++ CwAnim),
+   "Arrêter" = AndroidHUD.stopAnim(). Étoile ou appui long = favori. Les 12 dernières animations jouées sont gardées.
+   Catalogue = crp_animationsv2 : les clés sont les commandes du config.lua (ne pas les renommer).
    ========================================================= */
 (() => {
   "use strict";
+  // [cle, nom affiché, catégorie]
   const ANIMS = [
-    ["ws1", "Style de marche par défaut", "ws"],
-    ["ws2", "Style de marche par défaut 2", "ws"],
-    ["ws3", "Est. andar Bebado", "ws"],
-    ["ws4", "Est. andar Gordo", "ws"],
-    ["ws5", "Est. andar Gordo 2", "ws"],
-    ["ws6", "Est. andar Gang", "ws"],
-    ["ws7", "Est. andar Idoso", "ws"],
-    ["ws8", "Est. andar Idoso 2", "ws"],
-    ["ws9", "Est. andar SWAT", "ws"],
-    ["ws10", "Est. andar Feminino", "ws"],
-    ["ws11", "Est. andar Feminino 2", "ws"],
-    ["ws12", "Est. andar Feminino 3", "ws"],
-    ["ws13", "Est. andar Feminino 4", "ws"],
-    ["garrafa", "Garrafa", "ob"],
+    ["ws1", "Marche par défaut", "ws"],
+    ["ws2", "Marche par défaut 2", "ws"],
+    ["ws3", "Marche ivre", "ws"],
+    ["ws4", "Marche corpulente", "ws"],
+    ["ws5", "Marche corpulente 2", "ws"],
+    ["ws6", "Marche de gangster", "ws"],
+    ["ws7", "Marche de vieux", "ws"],
+    ["ws8", "Marche de vieux 2", "ws"],
+    ["ws9", "Marche SWAT", "ws"],
+    ["ws10", "Marche féminine", "ws"],
+    ["ws11", "Marche féminine 2", "ws"],
+    ["ws12", "Marche féminine 3", "ws"],
+    ["ws13", "Marche féminine 4", "ws"],
+    ["garrafa", "Bouteille", "ob"],
     ["buque", "Bouquet", "ob"],
     ["camera", "Appareil photo", "ob"],
-    ["prancheta", "Prancheta", "ob"],
-    ["maleta", "Maleta", "ob"],
-    ["anotar", "Anotar", "ob"],
-    ["microfone", "Microfone", "ob"],
-    ["gtav1", "GTA V 1", "da"],
-    ["gtav2", "GTA V 2", "da"],
-    ["gtav3", "GTA V 3", "da"],
-    ["gtav4", "GTA V 4", "da"],
-    ["gtav5", "GTA V 5", "da"],
-    ["gtav6", "GTA V 6", "da"],
-    ["gtav7", "GTA V 7", "da"],
-    ["gtav8", "GTA V 8", "da"],
-    ["gtav9", "GTA V 9", "da"],
-    ["gtav10", "GTA V 10", "da"],
-    ["strip1", "Strip 1", "da"],
-    ["strip2", "Strip 2", "da"],
+    ["prancheta", "Planchette", "ob"],
+    ["maleta", "Mallette", "ob"],
+    ["anotar", "Prendre des notes", "ob"],
+    ["microfone", "Micro", "ob"],
+    ["gtav1", "Danse GTA V 1", "da"],
+    ["gtav2", "Danse GTA V 2", "da"],
+    ["gtav3", "Danse GTA V 3", "da"],
+    ["gtav4", "Danse GTA V 4", "da"],
+    ["gtav5", "Danse GTA V 5", "da"],
+    ["gtav6", "Danse GTA V 6", "da"],
+    ["gtav7", "Danse GTA V 7", "da"],
+    ["gtav8", "Danse GTA V 8", "da"],
+    ["gtav9", "Danse GTA V 9", "da"],
+    ["gtav10", "Danse GTA V 10", "da"],
+    ["strip1", "Strip-tease 1", "da"],
+    ["strip2", "Strip-tease 2", "da"],
     ["dance1", "Danse 1", "da"],
     ["dance2", "Danse 2", "da"],
     ["dance3", "Danse 3", "da"],
@@ -74,186 +75,252 @@
     ["dance33", "Danse 33", "da"],
     ["dance34", "Danse 34", "da"],
     ["dance342", "Danse 35", "da"],
-    ["pose1", "Pose 1", "li"],
-    ["pose2", "Pose 2", "li"],
-    ["pose3", "Pose 3", "li"],
-    ["pose4", "Pose 4", "li"],
-    ["pose5", "Pose 5", "li"],
-    ["pose6", "Pose 6", "li"],
-    ["pose7", "Pose 7", "li"],
-    ["pose8", "Pose 8", "li"],
-    ["pose9", "Pose 9", "li"],
-    ["pose10", "Pose 10", "li"],
-    ["pose11", "Pose 11", "li"],
-    ["pose12", "Pose 12", "li"],
-    ["pose13", "Pose 13", "li"],
-    ["pose14", "Pose 14", "li"],
-    ["pose15", "Pose 15", "li"],
-    ["cm1", "Casal Masc", "li"],
-    ["cf1", "Casal Fem", "li"],
-    ["triste", "Triste", "li"],
-    ["render", "Rendido", "li"],
-    ["render2", "Rendido 2", "li"],
-    ["render3", "Rendido 3", "li"],
-    ["pensar", "Pensando", "li"],
-    ["fumar", "Fumando", "li"],
-    ["fumar2", "Fumando 2", "li"],
-    ["fumar3", "Fumando 3", "li"],
-    ["fumar4", "Fumando 4", "li"],
-    ["esperar", "Esperando", "li"],
-    ["esperar2", "Esperando 2", "li"],
-    ["esperar3", "Esperando 3", "li"],
-    ["comemorar", "Comemorando", "li"],
-    ["comemorar2", "Comemorando 2", "li"],
-    ["cansado", "Cansado", "li"],
-    ["rir", "Rindo", "li"],
-    ["rap1", "Rap 1", "li"],
-    ["rap2", "Rap 2", "li"],
-    ["rap3", "Rap 3", "li"],
-    ["sejogar", "Se jogar", "li"],
-    ["qualfoi", "Qual foi?", "li"],
-    ["deitar", "Deitar", "li"],
-    ["deitar2", "Allongé sur le ventre", "li"],
-    ["ajoelhar", "Ajoelhar", "li"],
-    ["massagem", "Massagear", "li"],
-    ["podevim", "Viens ici", "li"],
-    ["podevim2", "Pro lado", "li"],
-    ["pare", "Pare", "li"],
-    ["mw", "Moonwalk", "de"],
-    ["mortal", "Mortal", "de"],
-    ["mortal2", "Mortal 2", "de"],
-    ["mortal3", "Mortal 3", "de"],
-    ["mortal4", "Mortal 4", "de"],
-    ["mortal5", "Mortal 5", "de"],
-    ["mortal6", "Mortal 6", "de"],
-    ["fazapose", "Fazer pose", "de"],
-    ["continencia", "Salut militaire", "de"],
-    ["conversar", "Conversando", "de"],
-    ["conversar2", "Conversando 2", "de"],
-    ["conversar3", "Conversando 3", "de"],
-    ["empurrar", "Poussée", "de"],
-    ["flexao", "Pompes", "de"],
-    ["abdominal", "Abdominal", "de"],
-    ["mostrar", "Mostrando", "de"],
-    ["dedo", "Doigt d'honneur", "de"],
-    ["lamentar", "Lamentando", "de"],
-    ["alegrar", "Alegrando", "de"],
-    ["alegrar2", "Alegrando 2", "de"],
-    ["alegrar3", "Alegrando 3", "de"],
-    ["corrida", "Iniciando Corrida", "de"],
-    ["relaxar", "Relaxando", "de"],
-    ["relaxar2", "Relaxando 2", "de"],
-    ["chorar", "Chorando", "de"],
-    ["aguardar", "Aguardando", "de"],
-    ["apontar", "Apontando", "de"],
-    ["sentar", "Sentar", "de"],
-    ["sentar2", "Sentar 2", "de"],
-    ["sentar3", "Sentar 3", "de"],
-    ["sentar4", "Sentar 4", "de"],
-    ["sentar5", "Sentar 5", "de"],
-    ["sentar6", "Sentar 6", "de"],
-    ["sentar7", "Sentar 7", "de"],
-    ["sentar8", "Sentar 8", "de"],
-    ["sentar9", "Sentar 9", "de"],
-    ["sentar10", "Sentar 10", "de"],
-    ["sentar11", "Sentar 11", "de"],
-    ["sentar12", "Sentar 12", "de"],
-    ["sentar13", "Sentar 13", "de"],
-    ["sentar14", "Sentar 14", "de"],
-    ["sentar15", "Sentar 15", "de"],
-    ["sentar16", "Sentar 16", "de"],
-    ["sentar17", "Sentar 17", "de"],
-    ["punheta", "Punheta", "de"],
-    ["mijar", "Mijando", "de"],
-    ["vomitar", "Vomitar", "de"]
+    ["mw", "Moonwalk", "da"],
+    ["pose1", "Pose 1", "po"],
+    ["pose2", "Pose 2", "po"],
+    ["pose3", "Pose 3", "po"],
+    ["pose4", "Pose 4", "po"],
+    ["pose5", "Pose 5", "po"],
+    ["pose6", "Pose 6", "po"],
+    ["pose7", "Pose 7", "po"],
+    ["pose8", "Pose 8", "po"],
+    ["pose9", "Pose 9", "po"],
+    ["pose10", "Pose 10", "po"],
+    ["pose11", "Pose 11", "po"],
+    ["pose12", "Pose 12", "po"],
+    ["pose13", "Pose 13", "po"],
+    ["pose14", "Pose 14", "po"],
+    ["pose15", "Pose 15", "po"],
+    ["cm1", "Couple (homme)", "po"],
+    ["cf1", "Couple (femme)", "po"],
+    ["fazapose", "Prendre la pose", "po"],
+    ["deitar", "Allongé sur le dos", "as"],
+    ["deitar2", "Allongé sur le ventre", "as"],
+    ["ajoelhar", "S'agenouiller", "as"],
+    ["relaxar", "Se détendre", "as"],
+    ["relaxar2", "Se détendre 2", "as"],
+    ["sentar", "Assis", "as"],
+    ["sentar2", "Assis 2", "as"],
+    ["sentar3", "Assis 3", "as"],
+    ["sentar4", "Assis 4", "as"],
+    ["sentar5", "Assis 5", "as"],
+    ["sentar6", "Assis 6", "as"],
+    ["sentar7", "Assis 7", "as"],
+    ["sentar8", "Assis 8", "as"],
+    ["sentar9", "Assis 9", "as"],
+    ["sentar10", "Assis 10", "as"],
+    ["sentar11", "Assis 11", "as"],
+    ["sentar12", "Assis 12", "as"],
+    ["sentar13", "Assis 13", "as"],
+    ["sentar14", "Assis 14", "as"],
+    ["sentar15", "Assis 15", "as"],
+    ["sentar16", "Assis 16", "as"],
+    ["sentar17", "Assis 17", "as"],
+    ["render", "Se rendre", "ge"],
+    ["render2", "Se rendre 2", "ge"],
+    ["render3", "Se rendre 3", "ge"],
+    ["esperar", "Attendre", "ge"],
+    ["esperar2", "Attendre 2", "ge"],
+    ["esperar3", "Attendre 3", "ge"],
+    ["qualfoi", "Un problème ?", "ge"],
+    ["podevim", "Viens ici", "ge"],
+    ["podevim2", "Va sur le côté", "ge"],
+    ["pare", "Stop", "ge"],
+    ["continencia", "Salut militaire", "ge"],
+    ["conversar", "Discuter", "ge"],
+    ["conversar2", "Discuter 2", "ge"],
+    ["conversar3", "Discuter 3", "ge"],
+    ["empurrar", "Pousser", "ge"],
+    ["mostrar", "Montrer", "ge"],
+    ["dedo", "Doigt d'honneur", "ge"],
+    ["aguardar", "Patienter", "ge"],
+    ["apontar", "Menacer", "ge"],
+    ["triste", "Triste", "em"],
+    ["pensar", "Réfléchir", "em"],
+    ["comemorar", "Célébrer", "em"],
+    ["comemorar2", "Célébrer 2", "em"],
+    ["cansado", "Fatigué", "em"],
+    ["rir", "Rire", "em"],
+    ["lamentar", "Se lamenter", "em"],
+    ["alegrar", "Joie", "em"],
+    ["alegrar2", "Joie 2", "em"],
+    ["alegrar3", "Joie 3", "em"],
+    ["chorar", "Pleurer", "em"],
+    ["sejogar", "Se jeter au sol", "sp"],
+    ["massagem", "Massage cardiaque", "sp"],
+    ["mortal", "Acrobatie", "sp"],
+    ["mortal2", "Acrobatie 2", "sp"],
+    ["mortal3", "Acrobatie 3", "sp"],
+    ["mortal4", "Acrobatie 4", "sp"],
+    ["mortal5", "Acrobatie 5", "sp"],
+    ["mortal6", "Acrobatie 6", "sp"],
+    ["flexao", "Pompes", "sp"],
+    ["abdominal", "Abdominaux", "sp"],
+    ["corrida", "Départ de course", "sp"],
+    ["fumar", "Fumer", "di"],
+    ["fumar2", "Fumer 2", "di"],
+    ["fumar3", "Fumer 3", "di"],
+    ["fumar4", "Fumer 4", "di"],
+    ["rap1", "Rap 1", "di"],
+    ["rap2", "Rap 2", "di"],
+    ["rap3", "Rap 3", "di"],
+    ["punheta", "Masturbation", "di"],
+    ["mijar", "Uriner", "di"],
+    ["vomitar", "Vomir", "di"]
   ];
-  const CATS = [["fav", "★"], ["ws", "Marche"], ["ob", "Objets"], ["da", "Danses"], ["li", "Cool"], ["de", "Sélection"]];
-  const FKEY = "cwAnimFav";
-  let fav = [], q = "";
-  try { fav = JSON.parse(localStorage.getItem(FKEY) || "[]"); if (!Array.isArray(fav)) fav = []; } catch (_) { fav = []; }
-  let cat = fav.length ? "fav" : "all", cur = "", lock = 0;
+  const CATS = [
+    ["fav", "★ Favoris"], ["rec", "Récents"], ["all", "Tout"], ["ws", "Marche"], ["ob", "Objets"], ["da", "Danses"],
+    ["po", "Poses"], ["as", "Assis / Allongé"], ["ge", "Gestes"], ["em", "Émotions"], ["sp", "Sport"], ["di", "Divers"]
+  ];
+  // Pas encore gérées par le client : on prévient au lieu de ne rien faire.
+  const unsupported = (k) => /^ws\d+$/.test(k);
+
+  const FKEY = "cwAnimFav", RKEY = "cwAnimRecent", CKEY = "cwAnimCat";
+  const load = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  let fav = load(FKEY), rec = load(RKEY), q = "", cur = "", lock = 0;
+  let cat = "all";
+  try { cat = localStorage.getItem(CKEY) || ""; } catch (_) {}
+  if (!CATS.some((c) => c[0] === cat)) cat = fav.length ? "fav" : "all";
+  const byKey = new Map(ANIMS.map((a) => [a[0], a]));
 
   const root = document.createElement("aside");
-  root.className = "cw22-anim";
-  root.id = "cwAnimMini";
+  root.className = "cwap";
+  root.id = "cwAnimMini";          // utilisé par hud.js (zone tactile "animpanel")
   root.hidden = true;
   root.setAttribute("aria-label", "Animations");
   root.innerHTML = `
-    <header><b>Animations</b><small id="cwAnimCur">Touche une animation</small>
-      <button type="button" class="cw22-anim-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-    <input class="cw22-anim-q" type="search" placeholder="Rechercher des animations..." autocomplete="off">
-    <nav class="cw22-anim-cats"></nav>
-    <div class="cw22-anim-grid"></div>
-    <footer><button type="button" class="cw22-anim-stop">Arrêter l'animation</button><small>Appui long = favori ★</small></footer>`;
+    <header class="cwap-head">
+      <div class="cwap-title"><b>Animations</b><small class="cwap-status">Touche une animation pour la jouer</small></div>
+      <button type="button" class="cwap-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <label class="cwap-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input type="search" placeholder="Rechercher (danse, fumer, assis…)" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <nav class="cwap-cats" aria-label="Catégories"></nav>
+    <div class="cwap-grid" role="list"></div>
+    <footer class="cwap-foot"><button type="button" class="cwap-stop">Arrêter l'animation</button></footer>`;
   document.body.appendChild(root);
-  const cats = root.querySelector(".cw22-anim-cats"), grid = root.querySelector(".cw22-anim-grid"), curLbl = root.querySelector("#cwAnimCur");
+  const cats = root.querySelector(".cwap-cats"), grid = root.querySelector(".cwap-grid"), status = root.querySelector(".cwap-status");
+  const input = root.querySelector(".cwap-search input");
   const sync = () => { try { window.crestwoodSyncTouchBounds && window.crestwoodSyncTouchBounds(); } catch (_) {} };
-  const bridge = () => window.SampHud || window.AndroidHUD || null;
-  function send(cmd) { try { bridge()?.sendChatMessage?.(cmd); } catch (_) {} }
-  // [Crestwood] les animations sont jouees par l'APK (CwAnim, C++) : plus aucune commande envoyee au gamemode.
-  function playNative(key) { try { if (window.AndroidHUD && window.AndroidHUD.playAnim) { window.AndroidHUD.playAnim(String(key)); return true; } } catch (_) {} return false; }
-  function stopNative() { try { if (window.AndroidHUD && window.AndroidHUD.stopAnim) { window.AndroidHUD.stopAnim(); return true; } } catch (_) {} return false; }
 
+  // [Crestwood] les animations sont jouées par l'APK (CwAnim, C++) : aucune commande n'est envoyée au gamemode.
+  const hasNative = () => !!(window.AndroidHUD && window.AndroidHUD.playAnim);
+  function playNative(key) { try { if (hasNative()) { window.AndroidHUD.playAnim(String(key)); return true; } } catch (_) {} return false; }
+  function stopNative() { try { if (window.AndroidHUD && window.AndroidHUD.stopAnim) { window.AndroidHUD.stopAnim(); return true; } } catch (_) {} return false; }
+  const say = (t) => { status.textContent = t; };
+  const idle = () => say("Touche une animation pour la jouer");
+
+  function count(c) {
+    if (c === "fav") return fav.filter((k) => byKey.has(k)).length;
+    if (c === "rec") return rec.filter((k) => byKey.has(k)).length;
+    if (c === "all") return ANIMS.length;
+    return ANIMS.filter((a) => a[2] === c).length;
+  }
   function renderCats() {
     cats.replaceChildren();
     CATS.forEach(([k, label]) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = (k === cat ? "on" : "") + (k === "fav" ? " star" : "");
-      b.textContent = label;
-      b.addEventListener("click", () => { cat = k; renderCats(); renderGrid(); });
+      b.className = "cwap-cat" + (k === cat && !q ? " on" : "");
+      b.dataset.c = k;
+      b.innerHTML = `<span></span><i>${count(k)}</i>`;
+      b.firstChild.textContent = label;
       cats.appendChild(b);
     });
+    const on = cats.querySelector(".on");
+    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (_) {} }
+  }
+  function listFor() {
+    if (q) { const n = norm(q); return ANIMS.filter((a) => norm(a[1]).includes(n) || a[0].includes(n)); }
+    if (cat === "fav") return fav.map((k) => byKey.get(k)).filter(Boolean);
+    if (cat === "rec") return rec.map((k) => byKey.get(k)).filter(Boolean);
+    if (cat === "all") return ANIMS;
+    return ANIMS.filter((a) => a[2] === cat);
+  }
+  function emptyText() {
+    if (q) return "Aucune animation ne correspond à « " + q + " ».";
+    if (cat === "fav") return "Aucun favori. Touche l'étoile d'une animation pour l'ajouter.";
+    if (cat === "rec") return "Rien de joué pour l'instant.";
+    return "Aucune animation.";
   }
   function renderGrid() {
     grid.replaceChildren();
-    const list = ANIMS.filter((a) => (!q || a[1].toLowerCase().includes(q)) && (q || cat === "all" || (cat === "fav" ? fav.includes(a[0]) : a[2] === cat)));
-    if (!list.length) { const p = document.createElement("p"); p.className = "cw22-anim-empty"; p.textContent = "Aucun favori : appui long sur une animation pour l'ajouter."; grid.appendChild(p); return; }
+    const list = listFor();
+    if (!list.length) { const p = document.createElement("p"); p.className = "cwap-empty"; p.textContent = emptyText(); grid.appendChild(p); return; }
+    const frag = document.createDocumentFragment();
     list.forEach((a) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "cw22-anim-tile" + (a[0] === cur ? " on" : "") + (fav.includes(a[0]) ? " fav" : "");
-      b.dataset.k = a[0];
-      b.textContent = a[1];   // [v22b] par noms, sans emojis
-      grid.appendChild(b);
+      const item = document.createElement("div");
+      item.className = "cwap-tile" + (a[0] === cur ? " on" : "") + (unsupported(a[0]) ? " soon" : "");
+      item.setAttribute("role", "listitem");
+      item.dataset.k = a[0];
+      const play = document.createElement("button");
+      play.type = "button"; play.className = "cwap-play"; play.dataset.act = "play"; play.textContent = a[1];
+      const star = document.createElement("button");
+      star.type = "button"; star.className = "cwap-star" + (fav.includes(a[0]) ? " on" : ""); star.dataset.act = "fav";
+      star.setAttribute("aria-label", "Favori"); star.setAttribute("aria-pressed", fav.includes(a[0]) ? "true" : "false");
+      star.textContent = "★";
+      item.append(play, star);
+      frag.appendChild(item);
     });
+    grid.appendChild(frag);
   }
-  // toucher = jouer ; appui long = favori
-  let pressT = 0, longDone = false;
+  const refresh = () => { renderCats(); renderGrid(); };
+
+  function toggleFav(k) {
+    const i = fav.indexOf(k);
+    if (i >= 0) fav.splice(i, 1); else fav.unshift(k);
+    fav = fav.slice(0, 24); save(FKEY, fav);
+    try { navigator.vibrate && navigator.vibrate(16); } catch (_) {}
+    refresh();
+  }
+  function play(k) {
+    const a = byKey.get(k); if (!a) return;
+    const t = Date.now(); if (t < lock) return; lock = t + 450;
+    if (unsupported(k)) { say(a[1] + " : bientôt disponible"); return; }
+    if (!playNative(k)) { say("Animations indisponibles pour le moment"); return; }
+    cur = k;
+    rec = [k].concat(rec.filter((x) => x !== k)).slice(0, 12); save(RKEY, rec);
+    say("En cours : " + a[1]);
+    refresh();
+  }
+
+  // Toucher = jouer (sauf si le doigt a fait défiler la liste) ; étoile ou appui long = favori.
+  let down = null, pressT = 0, longDone = false;
   grid.addEventListener("pointerdown", (e) => {
-    const b = e.target.closest(".cw22-anim-tile"); if (!b) return;
+    const tile = e.target.closest(".cwap-tile"); if (!tile) return;
     e.stopPropagation();
-    longDone = false;
-    clearTimeout(pressT);
-    pressT = setTimeout(() => {
-      longDone = true;
-      const k = b.dataset.k, i = fav.indexOf(k);
-      if (i >= 0) fav.splice(i, 1); else fav.unshift(k);
-      try { localStorage.setItem(FKEY, JSON.stringify(fav.slice(0, 18))); } catch (_) {}
-      try { navigator.vibrate && navigator.vibrate(18); } catch (_) {}
-      renderGrid();
-    }, 480);
+    down = { x: e.clientX, y: e.clientY, k: tile.dataset.k, act: e.target.closest("[data-act]")?.dataset.act || "play" };
+    longDone = false; clearTimeout(pressT);
+    if (down.act === "play") pressT = setTimeout(() => { longDone = true; toggleFav(down.k); }, 520);
   });
-  grid.addEventListener("pointerup", (e) => {
-    clearTimeout(pressT);
-    const b = e.target.closest(".cw22-anim-tile"); if (!b || longDone) return;
-    const now = Date.now(); if (now < lock) return; lock = now + 500;
-    cur = b.dataset.k;
-    const a = ANIMS.find((x) => x[0] === cur);
-    curLbl.textContent = "En cours : " + (a ? a[1] : cur);
-    playNative(cur);
-    renderGrid();
+  grid.addEventListener("pointermove", (e) => {
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { clearTimeout(pressT); down = null; }
   });
-  grid.addEventListener("pointercancel", () => clearTimeout(pressT));
-  root.querySelector(".cw22-anim-stop").addEventListener("click", () => { cur = ""; curLbl.textContent = "Touche une animation"; stopNative(); renderGrid(); });
-  root.querySelector(".cw22-anim-q").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); renderGrid(); });
-  root.querySelector(".cw22-anim-x").addEventListener("click", () => toggle(false));
+  grid.addEventListener("pointerup", () => {
+    clearTimeout(pressT);
+    const d = down; down = null;
+    if (!d || longDone) return;
+    if (d.act === "fav") toggleFav(d.k); else play(d.k);
+  });
+  grid.addEventListener("pointercancel", () => { clearTimeout(pressT); down = null; });
+
+  cats.addEventListener("click", (e) => {
+    const b = e.target.closest(".cwap-cat"); if (!b) return;
+    cat = b.dataset.c; q = ""; input.value = ""; try { localStorage.setItem(CKEY, cat); } catch (_) {}
+    refresh(); grid.scrollTop = 0;
+  });
+  input.addEventListener("input", () => { q = input.value.trim(); refresh(); grid.scrollTop = 0; });
+  root.querySelector(".cwap-stop").addEventListener("click", () => { cur = ""; idle(); stopNative(); renderGrid(); });
+  root.querySelector(".cwap-x").addEventListener("click", () => toggle(false));
   root.addEventListener("pointerdown", (e) => e.stopPropagation());
 
   function toggle(force) {
     const on = typeof force === "boolean" ? force : root.hidden;
-    if (on) { renderCats(); renderGrid(); root.hidden = false; requestAnimationFrame(() => root.classList.add("show")); }
-    else { root.classList.remove("show"); setTimeout(() => { root.hidden = true; sync(); }, 200); }
+    if (on) { refresh(); root.hidden = false; requestAnimationFrame(() => root.classList.add("show")); }
+    else { input.blur(); root.classList.remove("show"); setTimeout(() => { root.hidden = true; sync(); }, 200); }
     document.querySelector(".animations-toggle-button")?.classList.toggle("on", on);
     setTimeout(sync, 30);
     return on;

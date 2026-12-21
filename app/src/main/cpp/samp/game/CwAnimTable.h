@@ -48,7 +48,7 @@ static const CwAnimDef g_CwAnims[] = {
     {"dance32","random","dance5",1,1,0},
     {"dance33","random","dance6",1,1,0},
     {"dance34","random","dance7",1,1,0},
-    {"dance34","random","dance8",1,1,0},
+    {"dance342","random","dance8",1,1,0},
     {"pose1","dancev","POSE_01",1,1,0},
     {"pose2","dancev","POSE_02",1,1,0},
     {"pose3","dancev","POSE_03",1,1,0},
@@ -87,7 +87,7 @@ static const CwAnimDef g_CwAnims[] = {
     {"ajoelhar","ajoelhar","ParkSit_M_loop",1,1,0},
     {"massagem","medic","cpr",0,0,1},
     {"podevim","POLICE","CopTraf_Come",0,1,0},
-    {"podevim","POLICE","CopTraf_Left",0,1,0},
+    {"podevim2","POLICE","CopTraf_Left",0,1,0},
     {"pare","POLICE","CopTraf_Stop",0,1,0},
     {"mw","moonwalk","dance_loop",1,1,1},
     {"mortal","dancev","aerial",1,1,1},
@@ -136,5 +136,10 @@ static const CwAnimDef g_CwAnims[] = {
     {"punheta","PAULNMAC","wank_out",0,1,0},
     {"mijar","PAULNMAC","Piss_out",0,1,0},
     {"vomitar","FOOD","EAT_Vomit_P",0,1,0},
+    {"triste","GRAVEYARD","mrnM_loop",0,0,0},
+    {"render","PED","handsup",0,0,0},
+    {"render2","PED","handsup",0,0,0},
+    {"render3","PED","handsup",0,0,0},
+    {"pensar","COP_AMBIENT","Coplook_think",0,0,0},
 };
 static const int g_CwAnimCount = sizeof(g_CwAnims)/sizeof(g_CwAnims[0]);

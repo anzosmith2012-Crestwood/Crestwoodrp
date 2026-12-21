@@ -82,7 +82,7 @@
   /* ------------------------------------------------------------ horloge d'ecran de verrouillage */
   var l18 = document.createElement("div");
   l18.className = "lock18";
-  l18.innerHTML = '<div class="d"></div><div class="t"><span></span><span></span></div>';
+  l18.innerHTML = '<img class="lockLogo" src="crestwood-logo.png" alt="Crestwood Roleplay"><div class="d"></div><div class="t"><span></span><span></span></div>';
   lockEl.appendChild(l18);
   function clock() {
     var d = new Date();
@@ -91,7 +91,7 @@
     if (sp[0].textContent !== h) sp[0].textContent = h;
     if (sp[1].textContent !== m) sp[1].textContent = m;
     var dt = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); dt = dt.charAt(0).toUpperCase() + dt.slice(1);
-    var de = l18.firstChild;
+    var de = l18.querySelector(".d");
     if (de.textContent !== dt) de.textContent = dt;
   }
   clock();
@@ -246,7 +246,7 @@
   var authed = false, pendingApp = null;
   var layer = document.createElement("div");
   layer.id = "pinLayer";
-  layer.innerHTML = '<div class="pinLock"></div><div id="pinInner"></div><div class="pinCancel">Annuler</div>';
+  layer.innerHTML = '<img class="pinLogo" src="crestwood-logo.png" alt="Crestwood Roleplay"><div class="pinLock"></div><div id="pinInner"></div><div class="pinCancel">Annuler</div>';
   lockEl.appendChild(layer);
   var lp = makePad($("pinInner"));
   var origUnlock = window.unlock;
@@ -263,16 +263,17 @@
     else { lockEl.classList.remove("active"); homeEl.classList.add("active"); }
     setupHomeEnter();
   }
-  function hideLayer() { layer.classList.remove("show", "okk"); lp.stop(); var i = layer.querySelector("input"); if (i) i.blur(); }
+  function hideLayer() { layer.classList.remove("show", "okk"); lockEl.classList.remove("pinning"); lp.stop(); var i = layer.querySelector("input"); if (i) i.blur(); }
   function showPin(pending) {
     var cfg = lockCfg();
     if (!cfg) { doUnlock(); return; }
     pendingApp = pending || null;
     lp.render(cfg.t === "pwd" ? "pwd" : "pin", cfg.n,
-      cfg.t === "pwd" ? "Saisis ton mot de passe" : "Saisis ton code PIN", "Xiaomi 18 Pro Max");
+      cfg.t === "pwd" ? "Saisis ton mot de passe" : "Saisis ton code PIN", "Crestwood Mobile");
     layer.querySelector(".pinLock").innerHTML = IC.lock;
     layer.classList.remove("okk");
     void layer.offsetWidth;
+    lockEl.classList.add("pinning");   // masque l'horloge et les notifications derriere le pave de code
     layer.classList.add("show");
     lp.watch();
     if (cfg.t === "pwd") lp.focus();

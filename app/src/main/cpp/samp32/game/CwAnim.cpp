@@ -116,16 +116,64 @@ bool EnsureIfp(const std::string& file, std::string& block)
     return true;
 }
 
+// ---------------------------------------------------------------------------
+// Animations avec objet (camera, bouquet, bouteille, mallette, planchette, micro...).
+// Memes donnees que server/GmLurion/include/animsys.inc : animation CARRY/crry_prtial figee + objet attache au slot 9.
+// L'objet est local au joueur (non synchronise aux autres joueurs, comme les .ifp perso).
+// ---------------------------------------------------------------------------
+struct CwPropDef { const char* key; uint32_t model; uint32_t bone; float px, py, pz, rx, ry, rz, sc; };
+static const CwPropDef g_CwProps[] = {
+    {"garrafa",   1544, 6,  0.07f,  0.03f,  0.05f,    0.0f, -180.0f,   0.0f, 0.9f},
+    {"buque",      325, 6,  0.03f,  0.07f, -0.06f, -180.0f,    3.6f, -18.0f, 0.9f},
+    {"camera",     367, 5, -0.04f,  0.08f, -0.31f,  -10.8f,   54.0f,   0.0f, 1.0f},
+    {"prancheta", 1933, 6,  0.08f,  0.05f,  0.02f,   82.8f, -180.0f,   0.0f, 1.0f},
+    {"maleta",    1937, 6,  0.23f, -0.02f,  0.03f,   25.2f, -108.0f,   0.0f, 0.7f},
+    {"anotar",    1933, 6,  0.13f,  0.03f, -0.02f,   61.2f,  126.0f,  75.6f, 0.7f},
+    {"microfone", 1442, 6,  0.07f,  0.03f, -0.05f, -169.2f,    7.2f,  21.6f, 1.0f},
+};
+static const int g_CwPropCount = sizeof(g_CwProps) / sizeof(g_CwProps[0]);
+static const int CW_PROP_SLOT = 9;
+
+// Bloc d'animation du jeu (pas un .ifp perso) : il doit etre en memoire avant apply_animation.
+void EnsureGameBlock(const char* lib)
+{
+    if (!pGame || !lib || !lib[0]) return;
+    if (pGame->IsAnimationLoaded(lib)) return;
+    pGame->RequestAnimation(lib);
+    pGame->LoadRequestedModels();
+}
+
 void DoPlay(const std::string& key)
 {
-    const CwAnimDef* def = nullptr;
-    for (int i = 0; i < g_CwAnimCount; i++) if (!strcasecmp(g_CwAnims[i].key, key.c_str())) { def = &g_CwAnims[i]; break; }
-    if (!def) { CWA_LOG("animation inconnue du client : %s (marche / objets : non geres)", key.c_str()); return; }
-
     if (!pGame) return;
     CPlayerPed* ped = pGame->FindPlayerPed();
     if (!ped || !ped->m_pPed) return;
+
+    const CwAnimDef* def = nullptr;
+    for (int i = 0; i < g_CwAnimCount; i++) if (!strcasecmp(g_CwAnims[i].key, key.c_str())) { def = &g_CwAnims[i]; break; }
+    const CwPropDef* prop = nullptr;
+    if (!def) for (int i = 0; i < g_CwPropCount; i++) if (!strcasecmp(g_CwProps[i].key, key.c_str())) { prop = &g_CwProps[i]; break; }
+    if (!def && !prop) { CWA_LOG("animation inconnue du client : %s (styles de marche : non geres)", key.c_str()); return; }
     if (ped->IsInVehicle()) return;
+
+    ped->DeattachObject(CW_PROP_SLOT);          // une nouvelle animation retire l'objet precedent
+
+    if (prop)
+    {
+        EnsureGameBlock("CARRY");
+        ped->ClearAllTasks();
+        ScriptCommand(&apply_animation, ped->m_dwGTAId, "crry_prtial", "CARRY", 4.1f, 0, 0, 0, 1, 0);
+        ATTACHED_OBJECT_INFO info{};
+        info.dwModelId = prop->model;
+        info.dwBoneId_MP = prop->bone;
+        info.vecOffset   = CVector{prop->px, prop->py, prop->pz};
+        info.vecRotation = CVector{prop->rx, prop->ry, prop->rz};
+        info.vecScale    = CVector{prop->sc, prop->sc, prop->sc};
+        info.dwColor[0] = 0; info.dwColor[1] = 0;
+        ped->AttachObject(&info, CW_PROP_SLOT);
+        CWA_LOG("joue %s -> objet %u (os %u)", key.c_str(), prop->model, prop->bone);
+        return;
+    }
 
     std::string lib = def->lib;
     if (def->ifp)
@@ -134,6 +182,7 @@ void DoPlay(const std::string& key)
         if (!EnsureIfp(def->lib, block)) return;
         lib = block;
     }
+    else EnsureGameBlock(def->lib);
     // ScriptCommand direct : CPlayerPed::ApplyAnimation demanderait le bloc au streaming (pas d'IMG pour un .ifp perso)
     ped->ClearAllTasks();
     ScriptCommand(&apply_animation, ped->m_dwGTAId, def->anim, lib.c_str(), 4.1f, (int)def->loop, (int)def->upd, (int)def->upd, def->loop ? 0 : 1, 0);
@@ -160,6 +209,8 @@ void CwAnim_Stop()
     CGame::PostToMainThread([]() {
         if (!pGame) return;
         CPlayerPed* ped = pGame->FindPlayerPed();
-        if (ped && ped->m_pPed && !ped->IsInVehicle()) ped->ClearAllTasks();
+        if (!ped || !ped->m_pPed) return;
+        ped->DeattachObject(CW_PROP_SLOT);      // retire l'objet (camera, bouquet...)
+        if (!ped->IsInVehicle()) ped->ClearAllTasks();
     });
 }

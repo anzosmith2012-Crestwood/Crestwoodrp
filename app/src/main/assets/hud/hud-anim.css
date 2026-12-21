@@ -1,0 +1,59 @@
+/* CRESTWOOD - panneau des animations (v2). Remplace .cw22-anim (hud-v22.css). Paysage, à droite de l'écran. */
+.cwap{position:fixed;z-index:58;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));
+  width:clamp(236px,34vw,340px);display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;color:#fff;
+  font-family:Montserrat,system-ui,sans-serif;background:rgba(10,12,16,.66);border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 6px 24px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  opacity:0;transform:translateX(24px);transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.cwap.show{opacity:1;transform:none}
+.cwap[hidden]{display:none!important}
+.cwap button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none}
+
+.cwap-head{display:flex;align-items:center;gap:8px}
+.cwap-title{flex:1;min-width:0}
+.cwap-title b{display:block;font-weight:800;font-size:15px;letter-spacing:.2px}
+.cwap-status{display:block;margin-top:1px;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwap-x{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:0}
+.cwap-x svg{width:13px;height:13px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round}
+.cwap-x:active{background:rgba(255,255,255,.24)}
+
+.cwap-search{flex:none;display:flex;align-items:center;gap:7px;height:34px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
+.cwap-search:focus-within{border-color:rgba(255,255,255,.6)}
+.cwap-search svg{flex:none;width:15px;height:15px;stroke:rgba(255,255,255,.75);stroke-width:2;fill:none;stroke-linecap:round}
+.cwap-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:#fff;font:600 12px/1 Montserrat,system-ui,sans-serif}
+.cwap-search input::placeholder{color:rgba(255,255,255,.5)}
+.cwap-search input::-webkit-search-cancel-button{display:none}
+
+.cwap-cats{flex:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cwap-cats::-webkit-scrollbar{display:none}
+.cwap-cat{flex:none;display:flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:14px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.06);font-weight:700;font-size:11px;white-space:nowrap}
+.cwap-cat i{font-style:normal;font-weight:700;font-size:9.5px;opacity:.6}
+.cwap-cat.on{background:#fff;color:#111;border-color:#fff}
+.cwap-cat.on i{opacity:.55}
+
+.cwap-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.cwap-grid::-webkit-scrollbar{display:none}
+.cwap-tile{position:relative;display:flex;min-width:0;height:38px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);overflow:hidden}
+.cwap-tile:active{background:rgba(255,255,255,.2)}
+.cwap-tile.on{background:#fff;border-color:#fff;color:#111}
+.cwap-tile.soon{opacity:.5}
+.cwap-play{flex:1;min-width:0;padding:0 4px 0 9px;border:0;background:none;text-align:left;font-weight:700;font-size:11.5px;line-height:1.15;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-content:center;color:inherit}
+.cwap-play{display:flex;align-items:center}
+.cwap-star{flex:none;width:28px;border:0;background:none;font-size:14px;color:rgba(255,255,255,.28);display:grid;place-items:center}
+.cwap-star.on{color:#ffd24a}
+.cwap-tile.on .cwap-star{color:rgba(0,0,0,.28)}
+.cwap-tile.on .cwap-star.on{color:#e0a100}
+.cwap-empty{grid-column:1/-1;padding:18px 8px;text-align:center;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.7)}
+
+.cwap-foot{flex:none}
+.cwap-stop{width:100%;height:36px;border-radius:10px;border:0;background:rgba(226,72,76,.8);font-weight:800;font-size:12px}
+.cwap-stop:active{background:rgba(226,72,76,1)}
+
+@media (max-height:340px){
+  .cwap{gap:6px;padding:8px}
+  .cwap-tile{height:34px}
+  .cwap-search{height:30px}
+  .cwap-cat{height:25px}
+  .cwap-stop{height:32px}
+}

@@ -69,37 +69,7 @@
   box-shadow:0 1px 4px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.12)!important}
 .hud-root .animations-toggle-button img{width:58%!important;height:58%!important;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .hud-root .animations-toggle-button.on{background:rgba(255,255,255,.22)!important}
-.cw22-anim{position:fixed;z-index:58;right:max(10px,env(safe-area-inset-right));top:13vh;bottom:6vh;width:clamp(220px,30vw,320px);display:flex;flex-direction:column;gap:8px;
-  padding:12px;border-radius:12px;color:#fff;font-family:Montserrat,system-ui,sans-serif;background:rgba(0,0,0,.42);border:1.6px solid rgba(255,255,255,.85);
-  box-shadow:0 2px 10px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  opacity:0;transform:translateX(24px);transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
-.cw22-anim.show{opacity:1;transform:none}
-.cw22-anim[hidden]{display:none!important}
-.cw22-anim header{position:relative;padding-right:34px}
-.cw22-anim header b{display:block;font-weight:800;font-size:clamp(13px,4vh,16px);text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.cw22-anim header small{display:block;font-size:clamp(9px,2.6vh,11px);color:rgba(255,255,255,.75);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cw22-anim-x{position:absolute;right:0;top:0;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:none;border:1.4px solid rgba(255,255,255,.85)}
-.cw22-anim-x svg{width:12px;height:12px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round}
-.cw22-anim-cats{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.25)}
-.cw22-anim-cats::-webkit-scrollbar{display:none}
-.cw22-anim-cats button{flex:none;height:clamp(24px,7vh,28px);padding:0 9px;border:0;border-bottom:2px solid transparent;background:none;
-  font:700 clamp(9px,2.7vh,11px)/1 Montserrat,system-ui,sans-serif;color:rgba(255,255,255,.6)}
-.cw22-anim-cats button.on{color:#fff;border-bottom-color:#fff}
-.cw22-anim-cats button.star{color:rgba(255,255,255,.8)}
-.cw22-anim-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.cw22-anim-grid::-webkit-scrollbar{display:none}
-.cw22-anim-tile{position:relative;height:clamp(30px,9vh,36px);padding:0 8px;border-radius:8px;background:rgba(255,255,255,.04);border:1.2px solid rgba(255,255,255,.4);
-  color:#fff;font:700 clamp(9.5px,2.8vh,11.5px)/1 Montserrat,system-ui,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  text-shadow:0 1px 2px rgba(0,0,0,.6);transition:transform .1s,background .12s}
-.cw22-anim-tile:active{transform:scale(.96);background:rgba(255,255,255,.18)}
-.cw22-anim-tile.on{background:rgba(255,255,255,.2);border-color:#fff}
-.cw22-anim-tile.fav{padding-right:18px}
-.cw22-anim-tile.fav::after{content:"★";position:absolute;top:50%;right:6px;transform:translateY(-50%);font-size:10px;color:#fff}
-.cw22-anim-empty{grid-column:1/-1;padding:14px 6px;text-align:center;font-size:11px;color:rgba(255,255,255,.7)}
-.cw22-anim footer{display:flex;align-items:center;gap:8px}
-.cw22-anim-stop{flex:1;height:clamp(28px,8vh,34px);border-radius:8px;border:1.6px solid #fff;color:#fff;background:rgba(226,72,76,.55);
-  font:700 clamp(9.5px,2.8vh,11.5px)/1 Montserrat,system-ui,sans-serif}
-.cw22-anim footer small{font-size:9px;color:rgba(255,255,255,.7);white-space:nowrap}
+/* [v2] le panneau des animations est maintenant style dans hud-anim.css (classes .cwap) */
 
 /* ---------- 6. [v22f] roue du menu AU MILIEU de l'ecran (le cadran est centre, les sous-menus a droite) ---------- */
 .hud-root .radial-menu .radial-wheel.cw19-wheel{left:calc(50% - var(--cw19-dial) / 2)!important;top:50%!important;transform:translateY(-50%)!important}
