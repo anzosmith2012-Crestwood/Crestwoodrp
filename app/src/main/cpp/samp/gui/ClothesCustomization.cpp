@@ -752,6 +752,23 @@ namespace {
             for (int i = 0; i < group.count; ++i)
                 if (!wanted.contains(group.items[i].material)) wanted[group.items[i].material] = kClearTexture;
         }
+        // [fix corps blanc] Tout calque sans texture imposee s'affiche en BLANC : tatouages et accessoires
+        // non choisis sont transparents. try_emplace conserve ce que le joueur a choisi.
+        {
+            static const char* kOverlays[] = { "fantasy_tatto_shoulder_l", "fantasy_tatto_shoulder_r",
+                "fantasy_tatto_arm_l", "fantasy_tatto_arm_r",
+                "fantasy_tatto_leg_l_1", "fantasy_tatto_leg_l_2", "fantasy_tatto_leg_l_3",
+                "fantasy_tatto_leg_l_4", "fantasy_tatto_leg_l_5", "fantasy_tatto_leg_l_6",
+                "fantasy_tatto_leg_r_1", "fantasy_tatto_leg_r_2", "fantasy_tatto_leg_r_3",
+                "fantasy_tatto_leg_r_4", "fantasy_tatto_leg_r_5", "fantasy_tatto_leg_r_6",
+                "fantasy_tatto_torso_back", "fantasy_tatto_torso_back1", "fantasy_tatto_torso_back2",
+                "fantasy_tatto_torso_front", "fantasy_tatto_torso_front1", "fantasy_tatto_torso_front2",
+                "fantasy_tatto_torso_front3" };
+            for (auto m : kOverlays) wanted.try_emplace(m, kClearTexture);
+            if (SouthModel() == 7)
+                for (auto m : { "fantasy_m_necklace1", "fantasy_m_hat1", "fantasy_m_glasse1", "fantasy_m_glasse2" })
+                    wanted.try_emplace(m, kClearTexture);
+        }
         // [v28b] le corps de base n'est JAMAIS habille : la tenue d'origine du modele (sweat, jean,
         // chaussures...) est toujours cachee ; seuls les vetements choisis dans le studio s'affichent.
         // Sans rien de choisi : sous-vetements (fantasy_*_underwear reste visible).

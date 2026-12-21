@@ -1,0 +1,139 @@
+CRESTWOOD RP — LICENCE PROPRIÉTAIRE — USAGE EXCLUSIF
+========================================================
+
+Copyright (c) 2026 Nightcode Studio. Tous droits réservés.
+
+Titulaires des droits :
+  - Nightcode Studio
+  - Anzo Smith (N'guessan Yao Emmanuel Aimé)
+
+Contact : enguessan379@gmail.com
+  Téléphone : +225 07 02 95 78 51 / +225 05 56 67 68 60
+
+Cette licence N'EST PAS une licence MIT ni une licence libre ou open source.
+Seul Anzo Smith peut utiliser et compiler le Logiciel. Le fait d'avoir accès
+au code source ne donne aucun droit.
+
+
+1. DÉFINITIONS
+
+  « Logiciel » : le code source, les interfaces (HTML, CSS, JavaScript), les
+  scripts, les ressources et la documentation originaux de Crestwood RP créés
+  par les Titulaires, à l'exclusion des Composants Tiers.
+
+  « Composants Tiers » : tout élément appartenant à d'autres auteurs (par
+  exemple Opus, SA-MP, BASS, Dear ImGui, ou les bibliothèques Android). Ils
+  sont listés dans THIRD_PARTY_NOTICES.txt.
+
+  « Vous » : toute personne physique ou morale qui accède au Logiciel.
+
+
+2. COMPOSANTS TIERS
+
+  Cette licence ne s'applique pas aux Composants Tiers. Chacun reste soumis à
+  sa propre licence, que Vous devez respecter. Les Titulaires ne concèdent
+  aucun droit sur des éléments dont ils ne sont pas propriétaires.
+
+
+3. USAGE EXCLUSIF
+
+  Seul Anzo Smith (N'guessan Yao Emmanuel Aimé) est autorisé à utiliser,
+  compiler, exécuter, modifier et distribuer le Logiciel.
+
+  Aucun droit n'est accordé à une autre personne, physique ou morale.
+
+
+4. INTERDICTIONS
+
+  Il est strictement interdit à toute personne autre qu'Anzo Smith de :
+  a) utiliser ou exécuter le Logiciel, y compris à des fins personnelles,
+     d'évaluation ou d'apprentissage ;
+  b) compiler le Logiciel, en tout ou partie ;
+  c) copier, modifier ou créer des œuvres dérivées ;
+  d) publier, redistribuer ou partager le Logiciel, sous forme de source ou de
+     binaire (APK), modifié ou non ;
+  e) vendre le Logiciel ou l'utiliser dans un but commercial ;
+  f) faire fonctionner un serveur ou un service avec le Logiciel ;
+  g) supprimer ou altérer les mentions de copyright, d'auteur ou de licence ;
+  h) présenter le Logiciel comme sa propre création.
+
+
+5. INGÉNIERIE INVERSE
+
+  Il est interdit de décompiler, désassembler ou d'extraire le code des
+  binaires du Logiciel (APK, bibliothèques natives), sauf dans la mesure où la
+  loi applicable l'autorise de manière impérative et non contournable par
+  contrat.
+
+
+6. MENTIONS OBLIGATOIRES
+
+  Toute copie du Logiciel doit conserver l'avis de copyright, le texte de cette
+  licence et le fichier THIRD_PARTY_NOTICES.txt.
+
+
+7. CONTRIBUTIONS
+
+  Toute contribution que Vous soumettez aux Titulaires (code, correctif,
+  ressource) leur est concédée sous licence mondiale, perpétuelle,
+  irrévocable et gratuite, avec le droit de l'utiliser, la modifier et la
+  distribuer, y compris sous une autre licence. Vous déclarez avoir le droit
+  de la soumettre.
+
+
+8. MARQUES ET JEUX TIERS
+
+  Grand Theft Auto, San Andreas (Rockstar Games / Take-Two Interactive) et
+  SA-MP sont des marques de leurs propriétaires respectifs. Ce projet n'est
+  ni affilié ni approuvé par eux. Le Logiciel ne contient pas les fichiers du
+  jeu : Vous devez disposer d'une copie légitime de GTA San Andreas.
+
+
+9. VIOLATION
+
+  Toute personne qui détient le Logiciel sans y être autorisée doit cesser
+  immédiatement de l'utiliser et supprimer toutes ses copies. Les Titulaires se
+  réservent le droit d'engager toute action légale.
+
+
+10. ABSENCE DE GARANTIE ET LIMITATION DE RESPONSABILITÉ
+
+  LE LOGICIEL EST FOURNI « TEL QUEL », SANS GARANTIE D'AUCUNE SORTE, EXPRESSE
+  OU IMPLICITE, Y COMPRIS DE QUALITÉ MARCHANDE, D'ADAPTATION À UN USAGE
+  PARTICULIER OU D'ABSENCE DE CONTREFAÇON. LES TITULAIRES NE SAURAIENT ÊTRE
+  TENUS RESPONSABLES DES DOMMAGES RÉSULTANT DE L'UTILISATION DU LOGICIEL, DANS
+  LA LIMITE PERMISE PAR LA LOI.
+
+
+11. DROIT APPLICABLE
+
+  Cette licence est régie par [droit applicable à confirmer, par exemple le
+  droit ivoirien]. Tout litige relève des tribunaux de [ville à confirmer].
+  Si une clause est invalide, les autres restent applicables.
+
+
+12. CONTACT
+
+  Toute question se fait via les coordonnées indiquées en en-tête. Une demande
+  ne vaut pas autorisation.
+
+
+13. ANCIENS PROPRIÉTAIRES ET ANCIENS FONDATEURS
+
+  Les anciens propriétaires et anciens fondateurs de Crestwood RP ne font plus
+  partie des Titulaires. La présente licence ne leur accorde aucun droit : ils
+  ne sont pas autorisés à utiliser, copier, modifier, distribuer, vendre ou
+  héberger ce code source, ni à s'en servir pour un serveur ou un service.
+  Toute utilisation non autorisée pourra faire l'objet de poursuites en justice.
+
+  Le présent article s'applique sans préjudice des droits que la loi ou une
+  licence antérieure accorderait à une personne, notamment sur ses propres
+  contributions.
+
+
+14. INTÉGRITÉ DE LA LICENCE
+
+  Nul ne peut modifier, remplacer ou retirer cette licence sans l'accord écrit
+  des Titulaires. Supprimer ou modifier ce fichier, dans le code source, dans
+  l'APK ou dans le dossier du jeu, ne supprime ni ne modifie ses conditions et
+  n'accorde aucun droit supplémentaire.

@@ -52,7 +52,7 @@ bool CVehiclePool::New(NEW_VEHICLE* new_veh)
 
     if (!m_pVehicles[new_veh->VehicleID]) {
         const int tries = m_retryTries ? m_retryTries : 1;
-        if (tries < 12) {
+        if (tries < 40) {
             PendingVeh pv;
             pv.info = *new_veh;
             pv.nextTry = GetTickCount() + 1500;

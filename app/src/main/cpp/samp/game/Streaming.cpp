@@ -4,6 +4,7 @@
 
 #include "Streaming.h"
 #include <cmath>
+#include <dlfcn.h>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -15,6 +16,8 @@
 #include "game.h"
 #include "net/netgame.h"
 #include "game/Collision/ColStore.h"
+#include "Entity/CPhysical.h"
+#include "Entity/CVehicleGTA.h"
 #include "IplStore.h"
 #include "Camera.h"
 #include "Renderer.h"
@@ -102,7 +105,7 @@ bool CStreaming::TryLoadModel(int modelId) {
 
     auto it = s_failedAt.find(modelId);
     if (it != s_failedAt.end()) {
-        if (GetTickCount() - it->second < ((modelId >= 400 && modelId <= 611) ? 4000u : 60000u)) return false;   // vehicules : nouvel essai apres 4 s
+        if (GetTickCount() - it->second < ((modelId >= 400 && modelId <= 611) ? 1400u : 60000u)) return false;   // vehicules : nouvel essai apres 4 s
         s_failedAt.erase(it);
     }
 
@@ -126,9 +129,12 @@ bool CStreaming::TryLoadModel(int modelId) {
     uint32 count = 0;
     while (!pGame->IsModelLoaded(modelId)) {
         count++;
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        // [fix vehicules] dormir seul ne charge rien (le streaming tourne sur ce thread) : on le relance.
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        pGame->RequestModel(modelId, 1);
+        pGame->LoadRequestedModels();
 
-        if (count > ((modelId >= 400 && modelId <= 611) ? 80u : 30u)) {   // vehicules : jusqu'a 8 s (streaming ssature par les objets)
+        if (count > ((modelId >= 400 && modelId <= 611) ? 50u : 100u)) {
             GuardEnd();
             s_failedAt[modelId] = GetTickCount();
             pUI->chat()->addDebugMessage("{ff0000} Error loading model %d", modelId);
@@ -1167,6 +1173,40 @@ void DumpStreamingState()
 // Le chargement bloquant (LoadRequestedModels) n'est utilise que pour les gros sauts et le filet de securite.
 #define STREAM_LOG(...) Log(__VA_ARGS__)
 extern CGame* pGame;
+// [fix vehicules charges] Le moteur ne prevoit que 20 places pour les pieces transparentes a dessiner
+// (m_alphaList et m_alphaBoatAtomicList) et 200 pour les entites transparentes. Avec des vehicules a
+// beaucoup de pieces, c'est trop peu. On ajoute des places libres aux listes, une seule fois.
+namespace {
+    struct CwAlphaLink { void* obj; void* cb; float z; CwAlphaLink* prev; CwAlphaLink* next; };
+
+    bool CwGrowList(void* lib, const char* symbol, int extra) {
+        auto* lnk = static_cast<CwAlphaLink*>(dlsym(lib, symbol));
+        if (!lnk) return true;                       // symbole absent : inutile de reessayer
+        CwAlphaLink* freeHead = lnk + 2;             // usedHead, usedTail, freeHead, freeTail
+        if (!freeHead->next) return false;           // liste pas encore initialisee
+        CwAlphaLink* pool = new CwAlphaLink[extra](); // garde pour toute la duree du jeu
+        for (int i = 0; i < extra; ++i) {
+            CwAlphaLink* n = &pool[i];
+            n->next = freeHead->next;
+            n->next->prev = n;
+            n->prev = freeHead;
+            freeHead->next = n;
+        }
+        Log("[veh] %s : %d places ajoutees", symbol, extra);
+        return true;
+    }
+
+    void CwGrowAlphaLists() {
+        static bool s_atomic = false, s_boat = false, s_entity = false;
+        if (s_atomic && s_boat && s_entity) return;
+        static void* lib = dlopen("libGame.so", RTLD_NOW | RTLD_NOLOAD);
+        if (!lib) return;
+        if (!s_atomic) s_atomic = CwGrowList(lib, "_ZN18CVisibilityPlugins11m_alphaListE", 1480);
+        if (!s_boat)   s_boat   = CwGrowList(lib, "_ZN18CVisibilityPlugins21m_alphaBoatAtomicListE", 180);
+        if (!s_entity) s_entity = CwGrowList(lib, "_ZN18CVisibilityPlugins17m_alphaEntityListE", 800);
+    }
+}
+
 void Crestwood_StreamWatch()
 {
     static uint32_t s_lastRefresh = 0;
@@ -1174,6 +1214,7 @@ void Crestwood_StreamWatch()
     static bool     s_hasLast = false;
 
     if (!pGame) return;
+    CwGrowAlphaLists();
     CPlayerPed* pPlayer = pGame->FindPlayerPed();
     if (!pPlayer || !pPlayer->m_pPed) return;
 
@@ -1219,7 +1260,42 @@ void Crestwood_StreamWatch()
     if ((now - s_lastGroundCheck) > 500) {
         s_lastGroundCheck = now;
         const float gz = CWorld::FindGroundZForCoord(pos.x, pos.y);
-        if ((gz < -90.0f && pos.z > -50.0f) || pos.z < -20.0f) forceLoad = true;   // pas de sol / deja en train de tomber
+        if ((gz == 20.0f && (pos.z < 17.0f || pos.z > 23.0f)) || pos.z < -20.0f) forceLoad = true;   // pas de sol / deja en train de tomber
+    }
+
+    // [fix chute 2] Filet de secours. Les logs montrent "sol trouve z=20.0" pendant les chutes : c'est la valeur
+    // par defaut du moteur quand il ne trouve AUCUN sol (l'ancien test gz < -90 ne se declenchait donc jamais).
+    // On memorise le dernier endroit sur (sol reel, ou arrivee de teleportation) et on y replace le joueur.
+    {
+        static CVector s_anchor, s_prev;
+        static bool s_hasAnchor = false;
+        static int s_rescues = 0;
+        static uint32_t s_lastRescue = 0;
+        const bool jumped = sqrtf((pos.x - s_prev.x) * (pos.x - s_prev.x) + (pos.y - s_prev.y) * (pos.y - s_prev.y)) > 50.0f;
+        s_prev = pos;
+        const float g = CWorld::FindGroundZForCoord(pos.x, pos.y);
+        const bool realGround = g != 20.0f && fabsf(pos.z - g) < 3.0f;
+        if (pos.z > 0.0f && (jumped || realGround)) { s_anchor = pos; s_hasAnchor = true; s_rescues = 0; }
+
+        const float ax = pos.x - s_anchor.x, ay = pos.y - s_anchor.y;
+        if (s_hasAnchor && pos.z < -20.0f && ax * ax + ay * ay < 150.0f * 150.0f
+                && s_rescues < 5 && (now - s_lastRescue) > 1500 && !pPlayer->IsAPassenger()) {
+            s_lastRescue = now;
+            s_rescues++;
+            CColStore::AddCollisionNeededAtPosn(&s_anchor);
+            CColStore::LoadCollision(s_anchor, false);
+            CColStore::EnsureCollisionIsInMemory(&s_anchor);
+            CIplStore::LoadIpls(s_anchor, false);
+            CIplStore::EnsureIplsAreInMemory(&s_anchor);
+            pGame->LoadRequestedModels();
+            CPhysical* body = pPlayer->IsInVehicle() ? (CPhysical*)pPlayer->GetGtaVehicle() : (CPhysical*)pPlayer->m_pPed;
+            if (body) {
+                body->ResetMoveSpeed();
+                body->SetPosn(s_anchor.x, s_anchor.y, s_anchor.z + 1.5f);
+                STREAM_LOG("[stream] chute : joueur replace en (%.0f, %.0f, %.0f), essai %d", s_anchor.x, s_anchor.y, s_anchor.z, s_rescues);
+            }
+            return;
+        }
     }
 
     if (moved > 150.0f) {                                   // teleportation / respawn
@@ -1231,6 +1307,11 @@ void Crestwood_StreamWatch()
     else if (forceLoad && (now - s_lastBlockLoad) > 1000) {  // sol absent sous le joueur
         s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
         pGame->RefreshStreamingAt(pos.x, pos.y);
+        CColStore::AddCollisionNeededAtPosn(&pos);
+        CColStore::LoadCollision(pos, false);
+        CColStore::EnsureCollisionIsInMemory(&pos);
+        CIplStore::LoadIpls(pos, false);
+        CIplStore::EnsureIplsAreInMemory(&pos);
         pGame->LoadRequestedModels();
         STREAM_LOG("[stream] sol absent en (%.0f, %.0f, %.0f) : chargement force de la collision", pos.x, pos.y, pos.z);
     }
