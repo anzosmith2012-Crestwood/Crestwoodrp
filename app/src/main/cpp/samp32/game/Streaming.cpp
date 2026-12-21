@@ -1169,7 +1169,7 @@ namespace {
             n->prev = freeHead;
             freeHead->next = n;
         }
-        Log("[veh] %s : %d places ajoutees", symbol, extra);
+        __android_log_print(ANDROID_LOG_INFO, "CW", "[veh] %s : %d places ajoutees", symbol, extra);
         return true;
     }
 
