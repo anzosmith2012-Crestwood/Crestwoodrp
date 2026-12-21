@@ -1709,16 +1709,14 @@ void CTaskSimpleUseGun__RemoveStanceAnims_hook(uintptr* thiz, void* ped, float a
     CTaskSimpleUseGun__RemoveStanceAnims(thiz, ped, a3);
 }
 
-int (*CCollision__ProcessVerticalLine)(float *a1, float *a2, int a3, int a4, int *a5, int a6, int a7, int a8);
-int CCollision__ProcessVerticalLine_hook(float *a1, float *a2, int a3, int a4, int *a5, int a6, int a7, int a8)
+// [fix chute 4] Cette fonction etait declaree avec des "int" (32 bits) pour des POINTEURS : sur arm64 les adresses
+// etaient tronquees avant l'appel de la vraie fonction, donc la detection du sol (FindGroundZForCoord, pieds du
+// joueur, roues) echouait ("sol trouve z=20.0" = rien trouve) et le jeu pouvait planter. Types corriges.
+bool (*CCollision__ProcessVerticalLine)(const void* line, const void* matrix, void* colModel, void* colPoint, float* maxDist, bool a6, bool a7, void* poly);
+bool CCollision__ProcessVerticalLine_hook(const void* line, const void* matrix, void* colModel, void* colPoint, float* maxDist, bool a6, bool a7, void* poly)
 {
-    int result; // r0
-
-    if (a3)
-        result = CCollision__ProcessVerticalLine(a1, a2, a3, a4, a5, a6, a7, a8);
-    else
-        result = 0;
-    return result;
+    if (!colModel) return false;
+    return CCollision__ProcessVerticalLine(line, matrix, colModel, colPoint, maxDist, a6, a7, poly);
 }
 
 
