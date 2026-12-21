@@ -4,12 +4,12 @@
    publications, likes), musique en cours, likes TikTok / X, appels recents, notes, dernier app ouverte.
    Double sauvegarde : localStorage de la page + SharedPreferences Android (SampPhone.saveStore / loadStore),
    pour survivre a un vidage du cache WebView ou a une mise a jour de l'appli.
-   Les contacts, SMS, appels et Wave restent sur le serveur (net.js).
+   Les contacts, SMS, appels et CrestPay restent sur le serveur (net.js).
    ========================================================================== */
 (function () {
   "use strict";
   var KEY = "cwPhoneState.v1";
-  var MIRROR = ["crestwoodPhoneApps", "crestwoodPhonePhotos"];   // cles deja utilisees par la page
+  var MIRROR = ["crestwoodPhoneApps", "crestwoodPhonePhotos", "cwPhoneLock.v1"];   // cles deja utilisees par la page
   var saveTimer = 0;
   var lastJson = "";
 
@@ -100,7 +100,7 @@
       box.innerHTML = "<div style='display:flex;flex-direction:column;height:100%;gap:10px'>"
         + "<div style='display:flex;justify-content:space-between;align-items:center'><button type='button' data-nb='back' style='border:0;background:none;color:#e6a100;font-size:16px;font-weight:600'>‹ Notes</button>"
         + "<button type='button' data-nb='del' style='border:0;background:none;color:#ff3b30;font-size:15px'>Supprimer</button></div>"
-        + "<textarea data-nb='text' placeholder='Écris ta note…' style='flex:1;min-height:260px;width:100%;border:0;outline:none;resize:none;background:transparent;font:16px/1.5 -apple-system,Roboto,sans-serif;color:#111'>" + esc(n.t) + "</textarea></div>";
+        + "<textarea data-nb='text' placeholder='Écris ta note…' style='flex:1;min-height:260px;width:100%;border:0;outline:none;resize:none;background:transparent;font:16px/1.5 Roboto,system-ui,sans-serif;color:#111'>" + esc(n.t) + "</textarea></div>";
       var ta = box.querySelector("textarea");
       ta.addEventListener("input", function () {
         if (!notes[openIdx]) notes.unshift({ t: "", d: Date.now() }), openIdx = 0;

@@ -375,7 +375,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             handleNpcDialog(dialogId, content);
             return;
         }
-        // Telephone : id 9700, titre "@phone", contenu JSON {"ev":...} (appels, SMS, Wave, urgences)
+        // Telephone : id 9700, titre "@phone", contenu JSON {"ev":...} (appels, SMS, CrestPay, urgences)
         if (dialogId == 9700) {
             handlePhoneDialog(content);
             return;
@@ -2797,7 +2797,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 hudWebView.evaluateJavascript("window.PhoneNet && PhoneNet.onNative(" + JSONObject.quote(json) + ")", null);
                 return;
             }
-            // telephone ferme : notification sur le HUD (appel entrant avec decrocher / refuser, SMS, Wave recu)
+            // telephone ferme : notification sur le HUD (appel entrant avec decrocher / refuser, SMS, CrestPay recu)
             try {
                 JSONObject o = new JSONObject(json);
                 String ev = o.optString("ev", "");

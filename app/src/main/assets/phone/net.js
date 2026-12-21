@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    Remplace les données de démonstration de index.html par les vraies :
    numéro, contacts, appels entre joueurs, SMS (Messages + WhatsApp),
-   numéros d'urgence (17 / 15 / 18), Uber = taxis en service, Wave.
+   numéros d'urgence (17 / 15 / 18), Uber = taxis en service, CrestPay.
    Serveur -> page : PhoneNet.onNative(json)   (dialogue "@phone" 9700, SAMP.java)
    Page -> serveur : SampPhone.action(type, json) -> /phoneact ...
    ============================================================ */
@@ -32,9 +32,9 @@
     return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
   }
 
-  /* ---------------- Verrou : pas d'iPhone = pas de téléphone ---------------- */
-  // Le serveur (dialogue @phone, ev "sync") confirme que l'iPhone est dans le sac.
-  // Tant qu'il n'a pas répondu la page reste invisible ; sans iPhone (own = 0) ou sans réponse, elle se ferme.
+  /* ---------------- Verrou : pas de téléphone (Xiaomi 18 Pro Max) = pas de page ---------------- */
+  // Le serveur (dialogue @phone, ev "sync") confirme que le téléphone est dans le sac.
+  // Tant qu'il n'a pas répondu la page reste invisible ; sans téléphone (own = 0) ou sans réponse, elle se ferme.
   let phoneConfirmed = false, lockTimer = 0;
   function revealPhone() {
     phoneConfirmed = true;
@@ -65,9 +65,9 @@
     try { localStorage.setItem("crestwoodPhoneApps", JSON.stringify(Array.from(this))); } catch (_) {}
     return this;
   };
-  // Application Wave (transfert d'argent)
-  S.wave = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#1dc4ff"><svg viewBox="0 0 48 48" width="40" height="40"><path fill="#fff" d="M6 20c4-6 8-6 12 0s8 6 12 0 8-6 12 0v6c-4 6-8 6-12 0s-8-6-12 0-8 6-12 0z"/></svg></div>';
-  if (!apps.some((a) => a.id === "wave")) apps.splice(5, 0, { id: "wave", bg: "bg-wave", lbl: "Wave", icon: "wave" });
+  // Application CrestPay (transfert d'argent)
+  S.wave = '<img src="crestpay-icon.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit">';
+  if (!apps.some((a) => a.id === "wave")) apps.splice(5, 0, { id: "wave", bg: "bg-wave", lbl: "CrestPay", icon: "wave" });
 
   /* badges (non lus) sur les icônes */
   const _renderHome = renderHome;
@@ -156,6 +156,12 @@
     if (!name || number.length < 2) { toast("Nom et numéro requis"); return; }
     send("addc", { num: number, name: name });
     toast("Contact enregistré");
+  };
+
+  // Supprimer : un 1er appui demande confirmation, le 2e supprime
+  window.phoneDelContact = function (id, el) {
+    if (el.dataset.ok !== "1") { el.dataset.ok = "1"; el.textContent = "✔️"; toast("Appuie encore pour supprimer"); return; }
+    send("delc", { id: id });
   };
 
   function emergencyPrompt(num) {
@@ -384,7 +390,7 @@
   window.uberCancel = function () { send("soscancel"); _uberCancel(); };
   window.uberStart = function () { uberState = "trip"; uberRender(); };
 
-  /* ---------------- Wave ---------------- */
+  /* ---------------- CrestPay ---------------- */
   function openWave() {
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     document.getElementById("lock").classList.remove("active");
@@ -403,7 +409,7 @@
     const el = document.getElementById("scr-wave");
     if (!el) return;
     const keep = el.querySelector("#wvNum") ? { n: el.querySelector("#wvNum").value, a: el.querySelector("#wvAmt").value } : { n: "", a: "" };
-    el.innerHTML = `<div class="atop" style="color:#fff;justify-content:center"><span style="font-weight:600;font-size:16px">Wave</span></div>
+    el.innerHTML = `<div class="atop" style="color:#fff;justify-content:center"></div><img src="crestpay-logo.jpg" alt="CrestPay" style="display:block;width:100%;max-height:30%;object-fit:contain;background:#000">
       <div class="content" style="padding:12px 16px;color:#fff">
         <div style="border-radius:20px;padding:18px;background:linear-gradient(135deg,#1dc4ff,#0a6cff);box-shadow:0 12px 26px rgba(10,108,255,.35)">
           <div style="font-size:12px;opacity:.85">Solde (compte bancaire)</div>
@@ -486,7 +492,7 @@
       case "wave":
         ST.bank = Number(d.bank) || ST.bank;
         ST.waveLog.unshift({ in: d.st === "in", who: d.name || fmt(d.num), amount: Number(d.amount) || 0, ts: Date.now() / 1000 });
-        toast(d.st === "in" ? "Wave reçu : " + money(d.amount) : "Envoyé : " + money(d.amount));
+        toast(d.st === "in" ? "CrestPay reçu : " + money(d.amount) : "Envoyé : " + money(d.amount));
         renderWave();
         if (d.st === "ok") { const el = document.getElementById("scr-wave"); if (el) { const a = el.querySelector("#wvAmt"); if (a) a.value = ""; } }
         break;

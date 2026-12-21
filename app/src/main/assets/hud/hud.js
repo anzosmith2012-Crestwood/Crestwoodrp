@@ -1968,7 +1968,7 @@
       const sender = firstName(decodePayload(data.label || data.name || "Joueur"));
       const amount = formatBankMoney(data.amount || 0);
       const message = previewText(`Tu as reçu ${amount} de ${sender}`);
-      showPhonePeek("assets/bancologo.png", "Wave", "Virement reçu", message, "");
+      showPhonePeek("assets/bancologo.png", "CrestPay", "Virement reçu", message, "");
       return;
 
       window.clearTimeout(phoneNotificationTimer);

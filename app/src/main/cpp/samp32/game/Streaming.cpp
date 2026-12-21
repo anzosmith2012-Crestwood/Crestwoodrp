@@ -1146,6 +1146,7 @@ char *CStreaming::GetModelCDName(int32 index) {
 //   - deplacement > 40 m (a pied, en voiture, en moto) : nouvelle demande de chargement, 1 fois par seconde max ;
 //   - sinon : rafraichissement de securite toutes les 10 s (comportement d'avant).
 // Le chargement bloquant (LoadRequestedModels) n'est utilise que pour les gros sauts et le filet de securite.
+#define STREAM_LOG(...) __android_log_print(ANDROID_LOG_INFO, "AFRP", __VA_ARGS__)
 extern CGame* pGame;
 void Crestwood_StreamWatch()
 {
@@ -1189,18 +1190,38 @@ void Crestwood_StreamWatch()
     const float dx = pos.x - s_lastX, dy = pos.y - s_lastY;
     const float moved = sqrtf(dx * dx + dy * dy);
 
+    // [fix chute dans le vide] La collision de la carte est chargee avec les modeles : si le joueur avance sans
+    // chargement bloquant, il arrive sur une zone dont le sol n'est pas encore en memoire et tombe. On force donc :
+    //   - un chargement bloquant toutes les 10 s MEME en mouvement (comme avant le suivi de position) ;
+    //   - un chargement bloquant immediat (1 fois/s max) des que le moteur ne trouve plus de sol sous le joueur.
+    static uint32_t s_lastBlockLoad = 0;
+    static uint32_t s_lastGroundCheck = 0;
+    bool forceLoad = false;
+    if ((now - s_lastGroundCheck) > 500) {
+        s_lastGroundCheck = now;
+        const float gz = CWorld::FindGroundZForCoord(pos.x, pos.y);
+        if ((gz < -90.0f && pos.z > -50.0f) || pos.z < -20.0f) forceLoad = true;   // pas de sol / deja en train de tomber
+    }
+
     if (moved > 150.0f) {                                   // teleportation / respawn
-        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        pGame->LoadRequestedModels();
+        STREAM_LOG("[stream] saut de %.0f m : rechargement de la carte autour du joueur", moved);
+    }
+    else if (forceLoad && (now - s_lastBlockLoad) > 1000) {  // sol absent sous le joueur
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        pGame->LoadRequestedModels();
+        STREAM_LOG("[stream] sol absent en (%.0f, %.0f, %.0f) : chargement force de la collision", pos.x, pos.y, pos.z);
+    }
+    else if ((now - s_lastBlockLoad) > 10000) {              // filet de securite, aussi en mouvement
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
         pGame->RefreshStreamingAt(pos.x, pos.y);
         pGame->LoadRequestedModels();
     }
     else if (moved > 40.0f && (now - s_lastRefresh) > 1000) {   // le joueur avance
         s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
         pGame->RefreshStreamingAt(pos.x, pos.y);
-    }
-    else if ((now - s_lastRefresh) > 10000) {               // filet de securite
-        s_lastRefresh = now;
-        pGame->RefreshStreamingAt(pos.x, pos.y);
-        pGame->LoadRequestedModels();
     }
 }

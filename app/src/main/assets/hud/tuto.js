@@ -41,7 +41,7 @@
       "Ta Blista t'attend au garage.",
       "Approche-toi et sors ton véhicule : tu peux le ranger dans n'importe quel garage de la ville." ] },
     { t: "Ton téléphone", lines: [
-      "Ton téléphone : WhatsApp, Instagram, TikTok, Wave pour envoyer de l'argent, Uber pour un taxi.",
+      "Ton téléphone : WhatsApp, Instagram, TikTok, CrestPay pour envoyer de l'argent, Uber pour un taxi.",
       "En cas de pépin : 17 la police, 15 le SAMU, 18 les pompiers. Quelqu'un arrive s'il est en service.",
       "Ton numéro est dans les réglages du téléphone. Donne-le à tes amis !" ] },
     { t: "La tablette RP", lines: [
