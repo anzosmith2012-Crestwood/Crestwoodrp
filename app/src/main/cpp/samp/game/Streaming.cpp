@@ -1233,17 +1233,165 @@ namespace {
 
 void Crestwood_StreamWatch()
 {
-    // Rechargement de la carte comme dans dev173 (version testee sans chute) : toutes les 10 s.
     static uint32_t s_lastRefresh = 0;
+    static float    s_lastX = 0.0f, s_lastY = 0.0f;
+    static bool     s_hasLast = false;
+
     if (!pGame) return;
-    CwGrowAlphaLists();   // pieces des vehicules (inchange)
-    const uint32_t now = GetTickCount();
-    if (now - s_lastRefresh <= 10000) return;
-    s_lastRefresh = now;
+    CwGrowAlphaLists();
     CPlayerPed* pPlayer = pGame->FindPlayerPed();
     if (!pPlayer || !pPlayer->m_pPed) return;
+
     CVector pos;
     pPlayer->getPosition(&pos);
-    pGame->RefreshStreamingAt(pos.x, pos.y);
-    pGame->LoadRequestedModels();
+    if (!(pos.x > -4000.0f && pos.x < 4000.0f && pos.y > -4000.0f && pos.y < 4000.0f)) return;   // position invalide (NaN, hors carte)
+
+    // [sol-diag] Diagnostic « chute dans le vide » : toutes les 2 s, compare la hauteur du joueur au sol que le moteur
+    // trouve sous lui (collision). Si le sol est introuvable (-100) ou tres en dessous, la collision de la carte manque.
+    {
+        static uint32_t s_lastDiag = 0;
+        static int      s_diagLines = 0;
+        const uint32_t t = GetTickCount();
+        if (s_diagLines < 80 && (t - s_lastDiag) > 2000) {
+            s_lastDiag = t;
+            const float gz = CWorld::FindGroundZForCoord(pos.x, pos.y);
+            if (gz < -90.0f || gz < pos.z - 6.0f || pos.z < -20.0f) {
+                s_diagLines++;
+                Log("[sol-diag] pos=(%.1f, %.1f, %.1f) sol trouve z=%.1f -> %s", pos.x, pos.y, pos.z, gz,
+                    (gz < -90.0f) ? "AUCUNE collision sous le joueur" : "sol bien en dessous du joueur");
+            }
+        }
+    }
+
+    const uint32_t now = GetTickCount();
+    if (!s_hasLast) {
+        s_hasLast = true;
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        return;
+    }
+
+    const float dx = pos.x - s_lastX, dy = pos.y - s_lastY;
+    const float moved = sqrtf(dx * dx + dy * dy);
+
+    // [fix chute dans le vide] La collision de la carte est chargee avec les modeles : si le joueur avance sans
+    // chargement bloquant, il arrive sur une zone dont le sol n'est pas encore en memoire et tombe. On force donc :
+    //   - un chargement bloquant toutes les 10 s MEME en mouvement (comme avant le suivi de position) ;
+    //   - un chargement bloquant immediat (1 fois/s max) des que le moteur ne trouve plus de sol sous le joueur.
+    static uint32_t s_lastBlockLoad = 0;
+    static uint32_t s_lastGroundCheck = 0;
+    bool forceLoad = false;
+    if ((now - s_lastGroundCheck) > 500) {
+        s_lastGroundCheck = now;
+        const float gz = CWorld::FindGroundZForCoord(pos.x, pos.y);
+        if ((gz == 20.0f && (pos.z < 17.0f || pos.z > 23.0f)) || pos.z < -20.0f) forceLoad = true;   // pas de sol / deja en train de tomber
+    }
+
+    // [fix chute 2] Filet de secours. Les logs montrent "sol trouve z=20.0" pendant les chutes : c'est la valeur
+    // par defaut du moteur quand il ne trouve AUCUN sol (l'ancien test gz < -90 ne se declenchait donc jamais).
+    // On memorise le dernier endroit sur (sol reel, ou arrivee de teleportation) et on y replace le joueur.
+    {
+        static CVector s_anchor, s_prev;
+        static bool s_hasAnchor = false;
+        static int s_rescues = 0;
+        static uint32_t s_lastRescue = 0;
+        const bool jumped = sqrtf((pos.x - s_prev.x) * (pos.x - s_prev.x) + (pos.y - s_prev.y) * (pos.y - s_prev.y)) > 50.0f;
+        s_prev = pos;
+        const float g = CWorld::FindGroundZForCoord(pos.x, pos.y);
+        const bool realGround = g != 20.0f && fabsf(pos.z - g) < 3.0f;
+        if (pos.z > 0.0f && (jumped || realGround)) { s_anchor = pos; s_hasAnchor = true; s_rescues = 0; }
+
+        const float ax = pos.x - s_anchor.x, ay = pos.y - s_anchor.y;
+        if (s_hasAnchor && pos.z < -20.0f && ax * ax + ay * ay < 150.0f * 150.0f
+                && s_rescues < 5 && (now - s_lastRescue) > 1500 && !pPlayer->IsAPassenger()) {
+            s_lastRescue = now;
+            s_rescues++;
+            CwDiagCol("avant", s_anchor);
+            if (s_rescues >= 2) CHook::CallFunction<void>(g_libGTASA + 0x3B31D4, &s_anchor);   // CStreaming::LoadScene : chargement complet
+            else                CHook::CallFunction<void>(g_libGTASA + 0x3B3954, &s_anchor);   // LoadSceneCollision
+            CColStore::AddCollisionNeededAtPosn(&s_anchor);
+            CColStore::LoadCollision(s_anchor, false);
+            CColStore::EnsureCollisionIsInMemory(&s_anchor);
+            CIplStore::LoadIpls(s_anchor, false);
+            CIplStore::EnsureIplsAreInMemory(&s_anchor);
+            pGame->LoadRequestedModels();
+            CwDiagCol("apres", s_anchor);
+            CPhysical* body = pPlayer->IsInVehicle() ? (CPhysical*)pPlayer->GetGtaVehicle() : (CPhysical*)pPlayer->m_pPed;
+            if (body) {
+                body->ResetMoveSpeed();
+                body->SetPosn(s_anchor.x, s_anchor.y, s_anchor.z + 1.5f);
+                STREAM_LOG("[stream] chute : joueur replace en (%.0f, %.0f, %.0f), essai %d", s_anchor.x, s_anchor.y, s_anchor.z, s_rescues);
+            }
+            return;
+        }
+    }
+
+    if (moved > 150.0f) {                                   // teleportation / respawn
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        // [fix chute 3] Sur 64 bits rien ne chargeait la collision a l'arrivee : le joueur tombait avant que le
+        // moteur la charge. LoadSceneCollision (fonction du moteur) la charge tout de suite, comme au respawn.
+        CHook::CallFunction<void>(g_libGTASA + 0x3B3954, &pos);   // CStreaming::LoadSceneCollision(CVector const&)
+        pGame->LoadRequestedModels();
+        STREAM_LOG("[stream] saut de %.0f m : rechargement de la carte autour du joueur", moved);
+    }
+    else if (forceLoad && (now - s_lastBlockLoad) > 1000) {  // sol absent sous le joueur
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        CColStore::AddCollisionNeededAtPosn(&pos);
+        CColStore::LoadCollision(pos, false);
+        CColStore::EnsureCollisionIsInMemory(&pos);
+        CIplStore::LoadIpls(pos, false);
+        CIplStore::EnsureIplsAreInMemory(&pos);
+        pGame->LoadRequestedModels();
+        STREAM_LOG("[stream] sol absent en (%.0f, %.0f, %.0f) : chargement force de la collision", pos.x, pos.y, pos.z);
+    }
+    else if ((now - s_lastBlockLoad) > 10000) {              // filet de securite, aussi en mouvement
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+        pGame->LoadRequestedModels();
+    }
+    else if (moved > 40.0f && (now - s_lastRefresh) > 1000) {   // le joueur avance
+        s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;
+        pGame->RefreshStreamingAt(pos.x, pos.y);
+    }
+    // [fix chute en roulant] Anticipation. Le sol n'etait verifie que SOUS le joueur : a grande vitesse la collision de la
+    // zone situee devant le vehicule n'est pas encore en memoire quand on y arrive, et on s'enfonce dans le sol.
+    // On estime la vitesse (m/s) et on verifie / charge le sol environ 3 s devant (150 m max).
+    {
+        static uint32_t s_vT = 0, s_lastAhead = 0;
+        static float    s_vX = 0.0f, s_vY = 0.0f;         // derniere position echantillonnee
+        static float    s_velX = 0.0f, s_velY = 0.0f;     // vitesse lissee
+        static int      s_aheadLogs = 0;
+        if (s_vT == 0) { s_vT = now; s_vX = pos.x; s_vY = pos.y; }
+        else if ((now - s_vT) >= 250) {
+            const float dt  = (now - s_vT) * 0.001f;
+            const float ddx = pos.x - s_vX, ddy = pos.y - s_vY;
+            if (ddx * ddx + ddy * ddy > 150.0f * 150.0f) { s_velX = 0.0f; s_velY = 0.0f; }   // teleportation
+            else { s_velX = s_velX * 0.5f + (ddx / dt) * 0.5f; s_velY = s_velY * 0.5f + (ddy / dt) * 0.5f; }
+            s_vT = now; s_vX = pos.x; s_vY = pos.y;
+        }
+        const float speed = sqrtf(s_velX * s_velX + s_velY * s_velY);
+        if (speed > 8.0f && (now - s_lastAhead) > 500) {
+            s_lastAhead = now;
+            float ahead = speed * 3.0f; if (ahead > 150.0f) ahead = 150.0f;
+            const float k  = ahead / speed;
+            const float ax = pos.x + s_velX * k, ay = pos.y + s_velY * k;
+            if (ax > -2900.0f && ax < 2900.0f && ay > -2900.0f && ay < 2900.0f) {
+                const float gzA = CWorld::FindGroundZForCoord(ax, ay);
+                const float gzM = CWorld::FindGroundZForCoord((pos.x + ax) * 0.5f, (pos.y + ay) * 0.5f);
+                if (gzA < -90.0f || gzM < -90.0f) {                       // sol absent devant : chargement bloquant
+                    if ((now - s_lastBlockLoad) > 1000) {
+                        s_lastBlockLoad = now;
+                        pGame->RefreshStreamingAt(ax, ay);
+                        pGame->LoadRequestedModels();
+                        if (s_aheadLogs < 40) { s_aheadLogs++; STREAM_LOG("[stream] sol absent devant (%.0f, %.0f) a %.0f m/s : chargement anticipe", ax, ay, speed); }
+                    }
+                } else if (speed > 15.0f) {
+                    pGame->RefreshStreamingAt(ax, ay);                      // demande non bloquante de la zone devant
+                }
+            }
+        }
+    }
+
 }

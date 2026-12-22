@@ -833,6 +833,23 @@ namespace {
 	void CommitWantedTextures(std::unordered_map<std::string, std::string> wanted)
 	{
         ApplySouth(wanted);
+		{   // [diag blanc] journal : materiau -> texture voulue (local, une fois par changement)
+			if (g_ctxPlayer == 0xFFFF) {
+				std::vector<std::string> lines;
+				for (const auto& kv : wanted) lines.push_back(kv.first + " = " + kv.second);
+				std::sort(lines.begin(), lines.end());
+				std::string all;
+				for (const auto& l : lines) all += l + "\n";
+				static size_t s_lastHash = 0;
+				const size_t h = std::hash<std::string>{}(all);
+				if (h != s_lastHash) {
+					s_lastHash = h;
+					Log("[diag-blanc] ===== %d materiaux voulus (top=%d bottom=%d shoes=%d skin=%d) =====", (int)lines.size(),
+						(int)g_look.topStyle, (int)g_look.bottomStyle, (int)g_look.shoesStyle, (int)g_look.skinTone);
+					for (const auto& l : lines) Log("[diag-blanc] %s", l.c_str());
+				}
+			}
+		}
 		const bool remote = g_ctxPlayer != 0xFFFF;
 		auto& applied = remote ? g_remoteApplied[g_ctxPlayer] : g_appliedTextures;
 		{
