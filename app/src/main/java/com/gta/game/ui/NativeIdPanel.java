@@ -50,6 +50,7 @@ public class NativeIdPanel extends FrameLayout {
     private TextView title, sub, nameVal, firstVal, sexVal, ageVal, feeText, validate, step;
     private EditText origin;
     private SignatureView sig;
+    private View sheetView, introCard;
 
     public NativeIdPanel(Context c, Callback cb) {
         super(c);
@@ -95,6 +96,7 @@ public class NativeIdPanel extends FrameLayout {
         int w = Math.min(dp(760), Math.round(c.getResources().getDisplayMetrics().widthPixels * 0.86f));
         LayoutParams slp = new LayoutParams(w, LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         addView(sheet, slp);
+        sheetView = sheet;
 
         // ---- colonne gauche : en-tete + formulaire ----
         LinearLayout left = new LinearLayout(c);
@@ -259,6 +261,33 @@ public class NativeIdPanel extends FrameLayout {
         right.addView(legal, lpm(-1, -2, 0, 8, 0, 0));
     }
 
+    /** Petite carte d'accueil : "Faire mon passeport", puis le formulaire. */
+    private void buildIntro() {
+        Context c = getContext();
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setClickable(true);
+        card.setPadding(dp(20), dp(18), dp(20), dp(18));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFFF7F6F1);
+        bg.setCornerRadius(dp(10));
+        card.setBackground(bg);
+        card.addView(new Seal(c), new LinearLayout.LayoutParams(dp(52), dp(52)));
+        card.addView(CwUi.text(c, "SERVICE DES PASSEPORTS", 13f, 0xFF0F2A5F, CwUi.black(c)), lpm(-2, -2, 0, 10, 0, 0));
+        card.addView(CwUi.text(c, "République de Crestwood", 10f, 0xFF6B7280, CwUi.medium(c)), lpm(-2, -2, 0, 4, 0, 14));
+        TextView go = CwUi.primaryButton(c, "FAIRE MON PASSEPORT");
+        go.setOnClickListener(v -> { introCard.setVisibility(GONE); sheetView.setVisibility(VISIBLE); });
+        card.addView(go, new LinearLayout.LayoutParams(-1, dp(44)));
+        TextView later = CwUi.text(c, "Plus tard", 11f, 0xFF5A6270, CwUi.bold(c));
+        later.setPadding(dp(16), dp(10), dp(16), dp(4));
+        later.setClickable(true);
+        later.setOnClickListener(v -> { if (cb != null) cb.onClose(); });
+        card.addView(later);
+        introCard = card;
+        addView(card, new LayoutParams(dp(290), LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+    }
+
     private TextView label(Context c, String s) {
         TextView t = CwUi.text(c, s, 9.5f, 0xFF6B7280, CwUi.bold(c));
         t.setLetterSpacing(0.1f);
@@ -313,6 +342,11 @@ public class NativeIdPanel extends FrameLayout {
             feeText.setText(fee > 0 ? "Timbre fiscal : " + fee + " $ (liquide ou banque) · validité 10 ans" : "Première carte : gratuite · validité 10 ans");
         } catch (Exception ignored) { }
         sig.clear();
+        boolean intro = false;
+        try { intro = new JSONObject(json == null || json.isEmpty() ? "{}" : json).optInt("intro", 0) == 1; } catch (Exception ignored) { }
+        if (introCard == null) buildIntro();
+        introCard.setVisibility(intro ? VISIBLE : GONE);
+        sheetView.setVisibility(intro ? GONE : VISIBLE);
         open = true;
         setVisibility(VISIBLE);
         setAlpha(0f);

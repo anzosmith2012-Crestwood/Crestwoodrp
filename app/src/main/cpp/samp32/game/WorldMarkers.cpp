@@ -140,6 +140,21 @@ namespace
     }
 
     // [v22] Icone "main" : le marqueur bleu (carre arrondi) avec une main blanche, onde bleue = "touche ici"
+    // oeil au-dessus de l'agent d'etat civil (passeport)
+    void Eye(ImDrawList* dl, ImVec2 c, float r, bool pressed)
+    {
+        if (pressed) r *= 0.9f;
+        dl->AddCircleFilled(c, r, IM_COL32(17, 20, 28, 225), 40);
+        dl->AddCircle(c, r, IM_COL32(59, 130, 255, 255), 40, r * 0.10f);
+        const float w = r * 0.68f, h = r * 0.62f;
+        const ImVec2 left(c.x - w, c.y), right(c.x + w, c.y);
+        dl->PathLineTo(left);
+        dl->PathBezierCurveTo(ImVec2(c.x - w * 0.45f, c.y - h), ImVec2(c.x + w * 0.45f, c.y - h), right);
+        dl->PathBezierCurveTo(ImVec2(c.x + w * 0.45f, c.y + h), ImVec2(c.x - w * 0.45f, c.y + h), left);
+        dl->PathStroke(IM_COL32(255, 255, 255, 255), false, r * 0.09f);
+        dl->AddCircleFilled(c, r * 0.20f, IM_COL32(255, 255, 255, 255), 24);
+    }
+
     void Hand(ImDrawList* dl, ImVec2 c, float r, float alpha, bool pressed, int cr = 59, int cg = 130, int cb = 255)
     {
         const float k = pressed ? 0.9f : 1.0f;
@@ -317,7 +332,7 @@ namespace
             case 8: return "Entrée";         case 9: return "Sortie";        case 10: return "Pêche";
             case 11: return "Maison";        case 12: return "Braquage";     case 13: return "Accessoires";
             case 14: return "Barbier";       case 15: return "Tatouage";     case 16: return "Station-service";
-            case 17: return "Location";      case 18: return "PNJ";           case 19: return "Location de vélo";
+            case 40: return "Passeport";     case 17: return "Location";      case 18: return "PNJ";           case 19: return "Location de vélo";
         }
         return "Point d'intérêt";
     }
@@ -743,13 +758,13 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         {
             const float dx = me.x - m.x, dy = me.y - m.y;
             const float d2 = std::sqrt(dx * dx + dy * dy);
-            const float lim = (m.type == 18) ? 2.4f : kHandDist2D;   // PNJ derriere un comptoir
+            const float lim = (m.type == 18 || m.type == 40) ? 2.4f : kHandDist2D;   // PNJ derriere un comptoir
             if (d2 < lim && std::fabs(me.z - m.z) < kHandDistZ && d2 < bestD)
             {
                 ImVec2 hc, hb, hu;
                 float dh, db, du;
                 const float bob = std::sin(t * 2.4f) * 0.05f;
-                const float hz = (m.type == 18) ? 2.25f : 1.85f;   // PNJ : au-dessus de la tete
+                const float hz = (m.type == 18 || m.type == 40) ? 2.25f : 1.85f;   // PNJ : au-dessus de la tete
                 if (ToScreen(m.x, m.y, m.z + hz + bob, hc, dh) && ToScreen(m.x, m.y, m.z, hb, db) && ToScreen(m.x, m.y, m.z + 1.0f, hu, du))
                 {
                     const float ppmH = std::fabs(hb.y - hu.y);
@@ -778,7 +793,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         const float ppm = std::fabs(base.y - up.y);
         if (ppm < 2.0f) continue;
 
-        if (m.type == 18) continue;   // [v18] PNJ : pas de pastille (la main apparait de pres)
+        if (m.type == 18 || m.type == 40) continue;   // [v18] PNJ : pas de pastille (la main apparait de pres)
         if (m.type == 1 && false)   // [v22] le t-shirt devient un marqueur bleu comme les autres
         {
             // t-shirt : flotte a ~1 m du sol, monte/descend et tourne sur lui-meme
@@ -831,12 +846,13 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         ImDrawList* fg = ImGui::GetForegroundDrawList();
         if (fg)
         {
-            { const Style hs = StyleOf(handM ? handM->type : 0); Hand(fg, ImVec2(handX, handY), handR, 1.0f, pressed, hs.r, hs.g, hs.b); }
+            if (handM && handM->type == 40) Eye(fg, ImVec2(handX, handY), handR, pressed);
+            else { const Style hs = StyleOf(handM ? handM->type : 0); Hand(fg, ImVec2(handX, handY), handR, 1.0f, pressed, hs.r, hs.g, hs.b); }
             // [v22] nom du lieu + "Toucher pour interagir" a droite de la main
             if (renderer && handM)
             {
                 const std::string nm(handM->label[0] ? handM->label : TypeName(handM->type));
-                const std::string hint("Toucher pour interagir");
+                const std::string hint(handM->type == 40 ? "Toucher l'oeil" : "Toucher pour interagir");
                 const float fs = UISettings::fontSize();
                 const float lf = std::fmax(fs * 0.7f, std::fmin(handR * 0.62f, fs * 1.0f)), hf = lf * 0.74f;
                 const ImVec2 ns = renderer->calculateTextSize(nm, lf);

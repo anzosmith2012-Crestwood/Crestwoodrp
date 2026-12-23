@@ -8,12 +8,16 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.LinearLayout;
+import android.view.View;
+import android.view.animation.LinearInterpolator;
+import android.graphics.Typeface;
 
 import org.json.JSONObject;
 
 import java.util.ArrayDeque;
 
-/** Notifications du bas de l'ecran (dialogue 9644) en natif. */
+/** Notifications a droite, sous l'argent (dialogue 9644), en natif. */
 public final class NativeNotify {
     private static final class Note {
         String type, title, message;
@@ -24,7 +28,9 @@ public final class NativeNotify {
     private final Activity act;
     private final ArrayDeque<Note> queue = new ArrayDeque<>();
     private final Runnable hide = this::next;
-    private TextView card;
+    private LinearLayout card;
+    private TextView icon, title, body;
+    private View bar;
     private Note current;
 
     public NativeNotify(Activity act) { this.act = act; }
@@ -50,37 +56,94 @@ public final class NativeNotify {
         current = null;
         Note n = queue.pollFirst();
         if (n != null) display(n);
-        else if (card != null) card.setVisibility(TextView.GONE);
+        else if (card != null) card.setVisibility(View.GONE);
+    }
+
+    private int dp(float v) { return Math.round(v * act.getResources().getDisplayMetrics().density); }
+
+    /** Carte a droite de l'ecran, juste sous la pastille d'argent. */
+    private void build() {
+        ViewGroup root = act.findViewById(android.R.id.content);
+        card = new LinearLayout(act);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClipToOutline(true);
+
+        LinearLayout row = new LinearLayout(act);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(10), dp(9), dp(12), dp(9));
+
+        icon = new TextView(act);
+        icon.setGravity(Gravity.CENTER);
+        icon.setTextSize(14);
+        icon.setTypeface(Typeface.DEFAULT_BOLD);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(30), dp(30)));
+
+        LinearLayout texts = new LinearLayout(act);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        title = new TextView(act);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(12.5f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        texts.addView(title);
+        body = new TextView(act);
+        body.setTextColor(0xFFC3C8D2);
+        body.setTextSize(11.5f);
+        texts.addView(body);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.leftMargin = dp(10);
+        row.addView(texts, tlp);
+        card.addView(row, new LinearLayout.LayoutParams(-1, -2));
+
+        bar = new View(act);
+        card.addView(bar, new LinearLayout.LayoutParams(-1, dp(2)));
+
+        int screenW = act.getResources().getDisplayMetrics().widthPixels;
+        int screenH = act.getResources().getDisplayMetrics().heightPixels;
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                Math.min(dp(270), Math.round(screenW * 0.34f)), ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.END);
+        lp.topMargin = Math.round(screenH * 0.19f);
+        lp.rightMargin = Math.round(screenW * 0.016f);
+        root.addView(card, lp);
+        card.setVisibility(View.GONE);
     }
 
     private void display(Note n) {
         current = n;
-        float d = act.getResources().getDisplayMetrics().density;
-        if (card == null) {
-            card = new TextView(act);
-            card.setTextColor(Color.WHITE);
-            card.setTextSize(13);
-            card.setMaxWidth(Math.round(420 * d));
-            int h = Math.round(16 * d), v = Math.round(10 * d);
-            card.setPadding(h, v, h, v);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            lp.bottomMargin = Math.round(24 * d);
-            ((ViewGroup) act.findViewById(android.R.id.content)).addView(card, lp);
-        }
-        int accent = n.type.equals("success") ? 0xFF3DBE6C
-                : n.type.equals("denied") || n.type.equals("restart") ? 0xFFE5484D
-                : n.type.equals("warning") || n.type.equals("admin") ? 0xFFF5A524 : 0xFF4C9AFF;
+        if (card == null) build();
+        boolean denied = n.type.equals("denied") || n.type.equals("restart");
+        boolean warn = n.type.equals("warning") || n.type.equals("admin");
+        boolean ok = n.type.equals("success");
+        int accent = ok ? 0xFF22C55E : denied ? 0xFFEF4444 : warn ? 0xFFF59E0B : 0xFF3B82F6;
+
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xE6121418);
-        bg.setCornerRadius(10 * d);
-        bg.setStroke(Math.round(2 * d), accent);
+        bg.setColor(0xE6141519);
+        bg.setCornerRadius(dp(14));
         card.setBackground(bg);
-        String text = n.title.isEmpty() ? n.message : n.title + "\n" + n.message;
-        card.setText(n.count > 1 ? text + "  \u00d7" + n.count : text);
-        card.setVisibility(TextView.VISIBLE);
+        GradientDrawable round = new GradientDrawable();
+        round.setShape(GradientDrawable.OVAL);
+        round.setColor(accent);
+        icon.setBackground(round);
+        icon.setTextColor(Color.WHITE);
+        icon.setText(ok ? "\u2713" : denied ? "\u2715" : warn ? "!" : "i");
+
+        String head = n.title.isEmpty() ? "Information" : n.title;
+        title.setText(n.count > 1 ? head + "  \u00d7" + n.count : head);
+        body.setText(n.message);
+        bar.setBackgroundColor(accent);
+        bar.setPivotX(0f);
+
+        boolean hidden = card.getVisibility() != View.VISIBLE;
+        card.setVisibility(View.VISIBLE);
         card.bringToFront();
+        if (hidden) {
+            card.setAlpha(0f);
+            card.setTranslationX(dp(60));
+            card.animate().alpha(1f).translationX(0f).setDuration(220).start();
+        }
+        bar.animate().cancel();
+        bar.setScaleX(1f);
+        bar.animate().scaleX(0f).setDuration(n.duration).setInterpolator(new LinearInterpolator()).start();
         card.removeCallbacks(hide);
         card.postDelayed(hide, n.duration);
     }
@@ -112,6 +175,6 @@ public final class NativeNotify {
     private static String decode(String s) {
         String raw = s.replaceAll("#([0-9A-Fa-f]{2})", "%$1");
         try { s = Uri.decode(raw); } catch (Exception ignored) { }
-        return s.replaceAll("\\s+", " ").trim();
+        return s.replaceAll("~[a-zA-Z]~", "").replaceAll("\\s+", " ").trim();
     }
 }

@@ -706,7 +706,13 @@ function renderFactions() {
       c.appendChild(el("p", "adm-hint", "Place-toi à pied à l'endroit voulu. Seuls les membres de la faction choisie pourront l'utiliser."));
       const add = el("button", "adm-btn primary", "Placer un arsenal ici");
       add.type = "button";
-      add.addEventListener("click", () => openModal({ title: "Arsenal de quelle faction ?", text: "Numéro de la faction (voir /factions) :", value: "1", number: true }, { fn: (v) => { const id = parseInt(v, 10); if (id > 0) send("arsenaladd", 0, String(id)); } }));
+      add.addEventListener("click", () => {
+        if (!state.fac.length) { toast("Aucune faction chargée : appuie sur Actualiser.", false); return; }
+        openModal({ title: "Arsenal de quelle faction ?", text: "Choisis la faction :", choices: state.fac.map((f) => f.n + " (#" + f.id + ")") }, { fn: (pick) => {
+          const f = state.fac[Number(pick)];
+          if (f) send("arsenaladd", 0, String(f.id));
+        } });
+      });
       c.appendChild(add);
       const del = el("button", "adm-btn", "Retirer l'arsenal le plus proche");
       del.type = "button";

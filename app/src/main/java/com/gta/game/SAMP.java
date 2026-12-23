@@ -239,7 +239,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     // [v19b] commandes autorisees depuis la roue du HUD (familles / sous-menus)
     private static final java.util.Set<String> WHEEL_COMMANDS = new java.util.HashSet<>(java.util.Arrays.asList(
             "/besoins", "/niveau", "/loto", "/ceinture", "/rendrelocation", "/emploi", "/aide", "/papiers", "/garage", "/course", "/mairie", "/vmenu", "/sim",
-            "/mdt", "/ems", "/fbi", "/armee", "/gouvernement", "/gfaction", "/arsenal", "/talkie", "/qg", "/registre"));
+            "/mdt", "/ems", "/fbi", "/armee", "/gouvernement", "/gfaction", "/arsenal", "/vestiaire", "/adminpanel", "/talkie", "/qg", "/registre"));
     private volatile String pendingHudJson = null;
     private volatile boolean hudFlushPosted = false;
     private final Runnable hudFlush = () -> {
