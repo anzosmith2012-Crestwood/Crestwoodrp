@@ -26,7 +26,7 @@ public class LoadingScreen {
     private static final long FADE_MS = 350L;
     // [v22] duree minimale d'affichage au demarrage : l'intro, le choix de langue, le diaporama et les astuces
     // ont le temps de se derouler meme si le jeu est pret plus vite. Le bouton "Entrer en jeu" passe outre.
-    private static final long MIN_FIRST_SHOW_MS = 30_000L;
+    private static final long MIN_FIRST_SHOW_MS = 5_000L;
     private final long firstShownAt = android.os.SystemClock.elapsedRealtime();
     private boolean minShowElapsed;
     private final Runnable delayedHide = this::hide;
