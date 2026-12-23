@@ -188,7 +188,7 @@ CRect CEntityGTA::GetBoundRect()
         rect.bottom = 0.0f;
         return rect;
     }
-    return CHook::CallFunction<CRect>(g_libGTASA + 0x48DD00, this);
+    return CHook::CallFunction<CRect>(g_libGTASA + 0x48BC58, this);
 }
 
 CVector CEntityGTA::GetBoundCentre()
@@ -196,7 +196,7 @@ CVector CEntityGTA::GetBoundCentre()
     if (!this || !m_pRwObject) {
         return CVector(0.0f, 0.0f, 0.0f);
     }
-    return CHook::CallFunction<CVector>(g_libGTASA + 0x48DD30, this);
+    return CHook::CallFunction<CVector>(g_libGTASA + 0x48BE9C, this);
 }
 
 float CEntityGTA::GetBoundRadius()
@@ -204,7 +204,11 @@ float CEntityGTA::GetBoundRadius()
     if (!this || !m_pRwObject) {
         return 1.0f;
     }
-    return CHook::CallFunction<float>(g_libGTASA + 0x48DD60, this);
+    // [fix arm64] 0x48DD60 tombait au milieu de CEntity::Add : rayon calcule depuis le rectangle englobant
+    const CRect r = CEntityGTA::GetBoundRect();
+    const float w = r.right > r.left ? r.right - r.left : r.left - r.right;
+    const float h = r.top > r.bottom ? r.top - r.bottom : r.bottom - r.top;
+    return (w > h ? w : h) * 0.5f;
 }
 
 void CEntityGTA::RegisterReference(CEntityGTA** entity)

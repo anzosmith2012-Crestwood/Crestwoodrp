@@ -166,7 +166,7 @@ CRect CPhysical::GetBoundRect()
         rect.bottom = 0.0f;
         return rect;
     }
-    return CHook::CallFunction<CRect>(g_libGTASA + 0x4A0940, this);
+    return CHook::CallFunction<CRect>(g_libGTASA + 0x4A0964, this);
 }
 
 CVector CPhysical::GetBoundCentre()
@@ -174,5 +174,5 @@ CVector CPhysical::GetBoundCentre()
     if (!this || !m_pRwObject || m_nModelIndex == 0xFFFF) {
         return CVector(0.0f, 0.0f, 0.0f);
     }
-    return CHook::CallFunction<CVector>(g_libGTASA + 0x4A0978, this);
+    return CHook::CallFunction<CVector>(g_libGTASA + 0x48BE9C, this);
 }
