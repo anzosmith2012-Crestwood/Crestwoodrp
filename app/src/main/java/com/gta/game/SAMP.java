@@ -198,6 +198,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile String lastGpsJson = null;      // {"x":..,"y":..,"auto":0|1} ou null
     /** [natif] HUD Android (minimap ; + compteur et infos en 32 bits), voir com.crestwood.ui.NativeHud */
     private com.crestwood.ui.NativeHud nativeHud;
+    private final com.crestwood.ui.NativeNotify nativeNotify = new com.crestwood.ui.NativeNotify(this);
     private static final boolean NATIVE_SPEEDO_INFO = false;   // 32 bits : compteur + infos natifs ; 64 bits : ImGui (Speedometer.cpp / HudInfo.cpp)
     private volatile float lastPosX = 0f, lastPosY = 0f;
     private volatile boolean hasLastPos = false;
@@ -2204,7 +2205,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             return;
         }
         if (dialogId == 9644) {                        // notification en bas de l'ecran
-            hudJs("window.HudApp && HudApp.receiveGameNotification && HudApp.receiveGameNotification(" + JSONObject.quote(json) + ")");
+            nativeNotify.show(json);
             hudJs("window.ReportApp && ReportApp.onNote && ReportApp.onNote(" + JSONObject.quote(json) + ")");
             return;
         }

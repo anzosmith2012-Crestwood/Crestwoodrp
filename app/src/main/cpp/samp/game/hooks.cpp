@@ -2510,6 +2510,21 @@ static void InstallPlayerInfoGuard()
         CHook::InlineHook((uintptr_t)proc, &CPlayerInfo__Process_hook, &CPlayerInfo__Process);
 }
 
+// [fix arm64] Un identifiant de piece corrompu (ex. 0x6b6f5f = "_ok") faisait ecrire hors du tableau
+// pendant la creation d'un vehicule (SIGSEGV dans CClumpModelInfo::FillFrameArrayCB).
+RwFrame* (*CClumpModelInfo_FillFrameArrayCB)(RwFrame*, void*);
+RwFrame* CClumpModelInfo_FillFrameArrayCB_hook(RwFrame* frame, void* data)
+{
+    const int id = CHook::CallFunction<int>("_ZN18CVisibilityPlugins19GetFrameHierarchyIdEP7RwFrame", frame);
+    if (id >= 0 && id < 25) // 25 = taille du plus grand tableau de pieces
+        return CClumpModelInfo_FillFrameArrayCB(frame, data);
+
+    Log("[fix-frame] identifiant de piece invalide 0x%x, piece ignoree", id);
+    CHook::CallFunction<void>("_Z21RwFrameForAllChildrenP7RwFramePFS0_S0_PvES1_",
+                              frame, &CClumpModelInfo_FillFrameArrayCB_hook, data);
+    return frame;
+}
+
 void InstallHooks()
 {
     CHook::InlineHook("_ZN4CPed6RenderEv", &CPed__Render_hook, &CPed__Render);
@@ -2581,6 +2596,8 @@ void InstallHooks()
      */
 
     CHook::Redirect("_ZN4CHID12GetInputTypeEv", &GetInputType);
+
+    CHook::InlineHook("_ZN15CClumpModelInfo16FillFrameArrayCBEP7RwFramePv", &CClumpModelInfo_FillFrameArrayCB_hook, &CClumpModelInfo_FillFrameArrayCB);
 
     //CHook::InlineHook("_ZN9CRenderer24RenderEverythingBarRoadsEv", &CRenderer_RenderEverythingBarRoads_hook, &CRenderer_RenderEverythingBarRoads);
 

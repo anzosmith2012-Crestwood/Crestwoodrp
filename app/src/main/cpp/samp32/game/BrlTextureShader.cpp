@@ -736,6 +736,9 @@ namespace {
 	struct PedSwap {
 		RpMaterial* material;
 		RwTexture* original;
+		RwRGBA color;
+		RpGeometry* geometry;
+		RwUInt32 flags;
 	};
 	auto& g_pedSwaps = *new std::vector<PedSwap>;
 	auto& g_pedSwapMarks = *new std::vector<size_t>;
@@ -744,6 +747,36 @@ namespace {
 		const std::vector<ShaderRule>* lists[2]{};
 		uint16_t modelId{};
 	};
+
+	// [fix taches blanches] Corps male.dff / female.dff : leurs textures d'origine sont des images 1x1
+	// que le moteur mobile affiche en BLANC. Regle : une piece "vide" n'est PAS dessinee (alpha 0),
+	// une piece de peau sans regle valide recoit la peau.
+	bool IsSouthBodyModel(uint16_t m) { return m == 8 || m == 169 || m == 7 || m == 12; }
+
+	bool IsPlaceholder(RwTexture* t)
+	{
+		return !t || (t->raster && t->raster->width < 16 && t->raster->height < 16);
+	}
+
+	RwTexture* FallbackSkin(const std::string& name, const PedRenderContext& ctx)
+	{
+		const char* part = nullptr;
+		const char* reference = nullptr;
+		if (name.rfind("body_torso", 0) == 0 || name.rfind("body_arm", 0) == 0 ||
+			name.rfind("body_shoulder", 0) == 0 || name == "body_hand") { part = "torso"; reference = "body_torso1"; }
+		else if (name.rfind("body_leg", 0) == 0) { part = "leg"; reference = "body_legleft1"; }
+		else if (name.rfind("body_feet", 0) == 0) { part = "feet"; reference = "body_feetleft"; }
+		else return nullptr;
+		// meme couleur de peau que le reste du corps
+		if (ctx.lists[0]) {
+			for (const ShaderRule& rule : *ctx.lists[0]) {
+				if (MaterialKey(rule.sourceTexture) == reference && rule.replacementTexture.rfind("brl_", 0) == 0)
+					return ResolveTexture(rule.replacementTexture);
+			}
+		}
+		const bool female = ctx.modelId == 169 || ctx.modelId == 12;
+		return ResolveTexture(std::string(female ? "brl_f9_skin_t01_" : "brl_m7_skin_t01_") + part);
+	}
 
 	RpAtomic* PedRenderAtomicCallback(RpAtomic* atomic, void* data)
 	{
@@ -756,19 +789,34 @@ namespace {
 		for (int i = 0; i < geometry->matList.numMaterials; ++i) {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material) continue;
+			RwTexture* replacement = nullptr;
+			bool hide = false;
 			bool done = false;
 			for (const auto* list : ctx->lists) {
 				if (!list || done) continue;
 				for (const ShaderRule& rule : *list) {
 					if (rule.modelId != kAnyShaderModelId && rule.modelId != ctx->modelId) continue;
 					if (!MaterialMatches(material, ctx->modelId, i, rule.sourceTexture)) continue;
-					RwTexture* replacement = ResolveTexture(rule.replacementTexture);
-					if (replacement && replacement != material->texture) {
-						g_pedSwaps.push_back({material, material->texture});
-						material->texture = replacement;
-					}
+					if (rule.replacementTexture == "south/clear.png") hide = true;
+					else replacement = ResolveTexture(rule.replacementTexture);
 					done = true;
 					break;
+				}
+			}
+			if (!hide && !replacement && IsSouthBodyModel(ctx->modelId) && IsPlaceholder(material->texture)) {
+				std::string name;
+				if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) name = it->second;
+				else if (material->texture) name = material->texture->name;
+				replacement = FallbackSkin(MaterialKey(name), *ctx);
+				hide = !replacement;
+			}
+			if (hide || (replacement && replacement != material->texture)) {
+				g_pedSwaps.push_back({material, material->texture, material->color, geometry, geometry->flags});
+				if (hide) {
+					material->color.alpha = 0;
+					geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
+				} else {
+					material->texture = replacement;
 				}
 			}
 		}
@@ -806,22 +854,25 @@ void BrlTextureShader::BeginPedRender(void* gtaPed)
 	g_pedSwapMarks.push_back(g_pedSwaps.size());
 
 	const int playerId = PlayerIdForPed(gtaPed);
-	if (playerId < 0) return;
+	if (!gtaPed) return;
 
 	auto* ped = static_cast<CPedGTA*>(gtaPed);
 	if (!ped->m_pRwObject) return;
 
-	CPlayerPed* playerPed = FindPlayerPed(static_cast<uint16_t>(playerId));
+	const bool southBody = IsSouthBodyModel(static_cast<uint16_t>(ped->m_nModelIndex));
+	if (playerId < 0 && !southBody) return;
+
+	CPlayerPed* playerPed = playerId < 0 ? nullptr : FindPlayerPed(static_cast<uint16_t>(playerId));
 	const uint8_t weapon = playerPed ? playerPed->GetCurrentWeapon() : 0;
 
 	std::lock_guard lock(g_shaderMutex);
 	PedRenderContext ctx;
 	ctx.modelId = static_cast<uint16_t>(ped->m_nModelIndex);
 	auto it = g_rules.find({BrlShaderTargetType::Player, static_cast<uint16_t>(playerId), 0});
-	if (it != g_rules.end()) ctx.lists[0] = &it->second;
+	if (playerId >= 0 && it != g_rules.end()) ctx.lists[0] = &it->second;
 	auto wit = g_rules.find({BrlShaderTargetType::Weapon, static_cast<uint16_t>(playerId), weapon});
-	if (wit != g_rules.end()) ctx.lists[1] = &wit->second;
-	if (!ctx.lists[0] && !ctx.lists[1]) return;
+	if (playerId >= 0 && wit != g_rules.end()) ctx.lists[1] = &wit->second;
+	if (!ctx.lists[0] && !ctx.lists[1] && !southBody) return;
 
 	ForEachAtomic(ped->m_pRwObject, PedRenderAtomicCallback, &ctx);
 }
@@ -834,6 +885,8 @@ void BrlTextureShader::EndPedRender()
 	while (g_pedSwaps.size() > mark) {
 		const PedSwap& swap = g_pedSwaps.back();
 		swap.material->texture = swap.original;
+		swap.material->color = swap.color;
+		swap.geometry->flags = swap.flags;
 		g_pedSwaps.pop_back();
 	}
 }
