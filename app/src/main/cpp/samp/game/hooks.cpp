@@ -1029,11 +1029,12 @@ int CPad__CycleCameraModeDownJustDown_hook(void* thiz)
     return 0;
 }
 
-int (*RwFrameAddChild)(int a1, int a2);
-int RwFrameAddChild_hook(int a1, int a2)
+// [fix arm64] les pointeurs etaient declares en "int" (32 bits) : adresses tronquees sur 64 bits.
+RwFrame* (*RwFrameAddChild)(RwFrame* parent, RwFrame* child);
+RwFrame* RwFrameAddChild_hook(RwFrame* parent, RwFrame* child)
 {
-    if(a1 == 0 || a2 == 0) return 0;
-    return RwFrameAddChild(a1, a2);
+    if (!parent || !child) return nullptr;
+    return RwFrameAddChild(parent, child);
 }
 
 int iLastTouchedWidgetId = -1;
@@ -1058,11 +1059,12 @@ int CTouchInterface__IsReleased_hook(int iWidgetId, int iUnk, int iEnableWidget)
 
 
 
-int (*CCustomRoadsignMgr_RenderRoadsignAtomic)(int a1, int a2);
-int CCustomRoadsignMgr_RenderRoadsignAtomic_hook(int a1, int a2)
+// [fix arm64] les pointeurs etaient declares en "int" (32 bits) : adresses tronquees sur 64 bits.
+uintptr_t (*CCustomRoadsignMgr_RenderRoadsignAtomic)(uintptr_t atomic, uintptr_t a2);
+uintptr_t CCustomRoadsignMgr_RenderRoadsignAtomic_hook(uintptr_t atomic, uintptr_t a2)
 {
-    if ( a1 )
-        return CCustomRoadsignMgr_RenderRoadsignAtomic(a1, a2);
+    if (!atomic) return 0;
+    return CCustomRoadsignMgr_RenderRoadsignAtomic(atomic, a2);
 }
 
 
@@ -1183,12 +1185,12 @@ void CTaskSimpleUseGun__SetMoveAnim_hook(uintptr_t *thiz, uintptr_t *a2)
     CTaskSimpleUseGun__SetMoveAnim(thiz, a2);
 }
 
-int (*CAnimManager_UncompressAnimation)(int result);
-int CAnimManager_UncompressAnimation_hook(int result)
+// [fix arm64] les pointeurs etaient declares en "int" (32 bits) : adresses tronquees sur 64 bits.
+uintptr_t (*CAnimManager_UncompressAnimation)(uintptr_t hierarchy);
+uintptr_t CAnimManager_UncompressAnimation_hook(uintptr_t hierarchy)
 {
-    if ( result )
-        return CAnimManager_UncompressAnimation(result);
-    return 0;
+    if (!hierarchy) return 0;
+    return CAnimManager_UncompressAnimation(hierarchy);
 }
 
 void readVehiclesAudioSettings();
@@ -1798,14 +1800,12 @@ static void CFont_PrintString_hook(float posX, float posY, uint16_t* text)
     CFont_PrintString(posX, posY, text);
 }
 
-int(*CAnimBlendNode__FindKeyFrame)(int, float, int, int);
-int CAnimBlendNode__FindKeyFrame_hook(int a1, float a2, int a3, int a4)
+// [fix arm64] les pointeurs etaient declares en "int" (32 bits) : adresses tronquees sur 64 bits.
+uintptr_t (*CAnimBlendNode__FindKeyFrame)(uintptr_t thiz, float time);
+uintptr_t CAnimBlendNode__FindKeyFrame_hook(uintptr_t thiz, float time)
 {
-    if (*(uintptr_t*)(a1 + 16))
-    {
-        return CAnimBlendNode__FindKeyFrame(a1, a2, a3, a4);
-    }
-    else return 0;
+    if (!thiz || !*(uintptr_t*)(thiz + 16)) return 0;
+    return CAnimBlendNode__FindKeyFrame(thiz, time);
 }
 
 RwFrame* CClumpModelInfo_GetFrameFromId_Post(RwFrame* pFrameResult, RpClump* pClump, int id)
@@ -2189,16 +2189,12 @@ void CPlaceable_InitMatrixArray_hook(void)
     // CMatrixLinkList::Init
     ((void (*)(uintptr_t, size_t))(g_libGTASA + 0x4AC048))(g_libGTASA + 0xA01668, 10000);
 }
-int (*_RwTextureDestroy)(int a1);
-int _RwTextureDestroy_hook(int a1)
+// [fix arm64] les pointeurs etaient declares en "int" (32 bits) : adresses tronquees sur 64 bits.
+int (*_RwTextureDestroy)(uintptr_t texture);
+int _RwTextureDestroy_hook(uintptr_t texture)
 {
-    int result; // r0
-
-    if ( (unsigned int)(a1 + 1) >= 2 )
-        result = _RwTextureDestroy(a1);
-    else
-        result = 0;
-    return result;
+    if (texture == 0 || texture == ~static_cast<uintptr_t>(0)) return 0;
+    return _RwTextureDestroy(texture);
 }
 
 
@@ -2445,8 +2441,8 @@ int GetMeshPriority_hook(RpMesh const* rpMesh)
 
     return GetMeshPriority(rpMesh);
 }
-int (*CUpsideDownCarCheck__IsCarUpsideDown)(int thiz, uintptr_t a2);
-int CUpsideDownCarCheck__IsCarUpsideDown_hook(int thiz, uintptr_t a2)
+int (*CUpsideDownCarCheck__IsCarUpsideDown)(uintptr_t thiz, uintptr_t a2);
+int CUpsideDownCarCheck__IsCarUpsideDown_hook(uintptr_t thiz, uintptr_t a2)
 {
     if(*(uintptr_t*)(a2 + 18))
         return CUpsideDownCarCheck__IsCarUpsideDown(thiz, a2);

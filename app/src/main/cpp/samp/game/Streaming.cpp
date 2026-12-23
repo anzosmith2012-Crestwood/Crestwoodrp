@@ -1263,6 +1263,24 @@ void Crestwood_StreamWatch()
         }
     }
 
+    // [diag chute 4] Detecte le DEBUT d'une chute (plus de 3 m perdus en 500 ms), sans attendre z < -20.
+    {
+        static uint32_t s_t = 0;
+        static float s_x = 0.0f, s_y = 0.0f, s_z = 0.0f;
+        static int s_lines = 0;
+        const uint32_t t = GetTickCount();
+        if ((t - s_t) >= 500) {
+            const bool sameArea = fabsf(pos.x - s_x) < 50.0f && fabsf(pos.y - s_y) < 50.0f;
+            if (s_t && sameArea && (s_z - pos.z) > 3.0f && s_lines < 30) {
+                s_lines++;
+                Log("[diag-chute] debut de chute pos=(%.1f, %.1f, %.1f) perte=%.1f sol=%.1f",
+                    pos.x, pos.y, pos.z, s_z - pos.z, CWorld::FindGroundZForCoord(pos.x, pos.y));
+                CwDiagCol("chute", pos);
+            }
+            s_t = t; s_x = pos.x; s_y = pos.y; s_z = pos.z;
+        }
+    }
+
     const uint32_t now = GetTickCount();
     if (!s_hasLast) {
         s_hasLast = true;
