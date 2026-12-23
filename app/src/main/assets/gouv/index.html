@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crestwood – gouvernement</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,500;0,600;0,800;1,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--u:.6px;--fond:#0a0907;--carte:#141210e0;--carte2:#1f1b15;--bord:#d4af3747;--gris:#a69d89;--or:#d4af37;--bleu:var(--or);--ambre:#ffb020;--vert:#1fbf63;--rouge:#e5383b;--expo:cubic-bezier(.16,1,.3,1)}
+html,body{height:100%;overflow:hidden;background:transparent;color:#eef1f6;font:600 calc(var(--u)*17) Exo,system-ui,sans-serif;color-scheme:dark;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--bleu);outline-offset:1px}
+#mdt{position:absolute;left:50%;top:50%;width:calc(var(--u)*1250);height:calc(var(--u)*580);transform:translate(-50%,-50%);padding:calc(var(--u)*12);border-radius:calc(var(--u)*26);background:linear-gradient(150deg,#f3d77a,#6b5216 16%,#1a1408 84%,#c9a13a);box-shadow:0 calc(var(--u)*20) calc(var(--u)*50) #000b,inset 0 0 0 2px #fbe9a8;transition:transform .7s var(--expo),opacity .4s,visibility 0s}
+#mdt.ferme{opacity:0;visibility:hidden;transform:translate(-50%,40%) scale(.9);transition:transform .45s cubic-bezier(.6,0,.9,.4),opacity .45s,visibility 0s .45s}
+#ecran{position:relative;height:100%;display:grid;grid-template-columns:calc(var(--u)*200) 1fr;grid-template-rows:calc(var(--u)*54) 1fr;overflow:hidden;border-radius:calc(var(--u)*16);background:var(--fond)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:calc(var(--u)*14);padding:0 calc(var(--u)*16);border-bottom:1px solid var(--bord);background:#100e0a}
+header h1{font-size:calc(var(--u)*23);font-style:italic;font-weight:900}header h1 b{color:var(--bleu)}
+.gyro{display:flex;gap:3px}.gyro i{width:calc(var(--u)*16);height:calc(var(--u)*7);border-radius:9px;background:var(--bleu);animation:gyro 1s steps(1) infinite}.gyro i+i{background:var(--rouge);animation-delay:-.5s}
+@keyframes gyro{50%{opacity:.2}}
+#agent{margin-left:auto;color:var(--gris)}
+#statut{padding:calc(var(--u)*5) calc(var(--u)*10);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord)}
+#panique{background:var(--rouge);padding:calc(var(--u)*7) calc(var(--u)*14);border-radius:calc(var(--u)*8);font-weight:900;font-style:italic}
+#panique.on{animation:alerte .5s infinite alternate}@keyframes alerte{to{box-shadow:0 0 calc(var(--u)*24) var(--rouge);transform:scale(1.07)}}
+#x{font-size:calc(var(--u)*24);width:calc(var(--u)*36);text-align:center}
+nav{display:flex;flex-direction:column;gap:2px;padding:calc(var(--u)*8);border-right:1px solid var(--bord);overflow-y:auto;scrollbar-width:none;position:relative}
+nav button{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*11) calc(var(--u)*12);border-radius:calc(var(--u)*8);color:var(--gris);line-height:1.2;flex-shrink:0;transition:color .2s}
+nav button[aria-current=page]{color:#fff}
+nav em{font-style:normal;font-size:calc(var(--u)*13);background:var(--rouge);color:#fff;border-radius:20px;padding:0 calc(var(--u)*7)}
+#curseur{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:0;height:0;border-radius:calc(var(--u)*8);background:#d4af3726;box-shadow:inset calc(var(--u)*4) 0 0 var(--bleu);transition:transform .45s var(--expo),height .45s var(--expo)}
+#page{min-width:0;min-height:0;overflow-y:auto;padding:calc(var(--u)*16);scrollbar-width:thin}
+.anim>*,.anim .liste>*{animation:entre .5s var(--expo) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.anim>.cols,.anim>.liste{animation:none}.anim .cols>*{animation:entre .5s var(--expo) backwards}
+@keyframes entre{from{opacity:0;transform:translateY(calc(var(--u)*24))}}
+h2{font-size:calc(var(--u)*24);font-style:italic;font-weight:900;line-height:1.3}
+h3{font-size:calc(var(--u)*17);font-weight:800;margin-bottom:calc(var(--u)*8)}
+.barre{display:flex;gap:calc(var(--u)*10);align-items:center;margin-bottom:calc(var(--u)*12);flex-wrap:wrap}
+.barre h2{margin-right:auto}
+input,select,textarea{background:#060504;border:1px solid var(--bord);border-radius:calc(var(--u)*8);padding:calc(var(--u)*8) calc(var(--u)*12);width:100%;user-select:text}
+.barre input{width:calc(var(--u)*320)}
+.liste{display:flex;flex-direction:column;gap:calc(var(--u)*7)}
+.ligne{display:flex;align-items:center;gap:calc(var(--u)*10);width:100%;padding:calc(var(--u)*10) calc(var(--u)*14);background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*10);text-align:left;transition:border-color .2s,transform .2s}
+button.ligne:hover{border-color:var(--bleu);transform:translateX(calc(var(--u)*4))}
+.ligne.sel{border-color:var(--bleu);background:#342a10}
+.ligne>span:first-child{flex:1;min-width:0}
+.ligne small,.gris{display:block;color:var(--gris);font-size:calc(var(--u)*14);font-weight:500}
+.cols{display:grid;grid-template-columns:calc(var(--u)*330) 1fr;gap:calc(var(--u)*14);align-items:start}
+.cols.egal{grid-template-columns:1fr 1fr}
+.bloc{background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*12);padding:calc(var(--u)*14);min-width:0}
+.bloc .ligne{background:var(--carte2)}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*10);margin-bottom:calc(var(--u)*14)}
+.tuile{background:var(--carte);border-radius:calc(var(--u)*12);border-top:calc(var(--u)*4) solid var(--c,var(--bleu));padding:calc(var(--u)*12) calc(var(--u)*14)}
+.tuile b{display:block;font-size:calc(var(--u)*36);font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;line-height:1.2}
+.puce{display:inline-block;padding:calc(var(--u)*2) calc(var(--u)*10);border-radius:30px;font-size:calc(var(--u)*13);font-weight:800;background:var(--carte2);border:1px solid currentColor;white-space:nowrap}
+.r{color:#ff6b6e}.v{color:#4ddb8a}.a{color:var(--ambre)}.b{color:#e8d9a8}
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.fiche div{background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*10)}
+.btns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.btn{padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord);font-weight:800;text-align:center;transition:transform .15s,filter .2s}
+.btn:active{transform:scale(.94)}.btn:hover{filter:brightness(1.2)}
+.btn.bleu{background:var(--or);color:#181204}.btn.vert{background:var(--vert);color:#fff}.btn.rouge{background:var(--rouge);color:#fff}
+#voile{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#050402d6;animation:fondu .25s}
+@keyframes fondu{from{opacity:0}}
+#form{width:calc(var(--u)*700);max-height:94%;display:flex;flex-direction:column;background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*16);padding:calc(var(--u)*16);animation:pop .45s var(--expo)}
+@keyframes pop{from{opacity:0;transform:translateY(calc(var(--u)*50)) scale(.9)}}
+#champs{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*9);margin:calc(var(--u)*10) 0;padding:2px}
+label{display:block;color:var(--gris);font-size:calc(var(--u)*14)}label>input,label>select,label>textarea{margin-top:3px;font-size:calc(var(--u)*17)}
+textarea{resize:none;height:calc(var(--u)*100)}
+.coches{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*6)}
+.coches label{display:flex;gap:calc(var(--u)*8);align-items:center;background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*9);color:#eef1f6;cursor:pointer}
+.coches input{width:auto;accent-color:var(--bleu)}
+.coches label:has(:checked){outline:2px solid var(--bleu)}
+#total{font-weight:900;font-size:calc(var(--u)*20);color:var(--ambre)}
+#pied{display:grid;grid-template-columns:1fr 1.4fr;gap:calc(var(--u)*12)}
+#pied .btn{font-size:calc(var(--u)*21);font-style:italic;font-weight:900;padding:calc(var(--u)*12)}
+#toast{position:absolute;right:calc(var(--u)*16);bottom:calc(var(--u)*16);z-index:6;padding:calc(var(--u)*11) calc(var(--u)*20);border-radius:calc(var(--u)*10);background:#fff;color:#141006;font-weight:800;pointer-events:none;transform:translateY(200%);visibility:hidden;transition:transform .45s var(--expo),visibility 0s .45s}
+#toast.on{transform:none;visibility:visible;transition:transform .45s var(--expo)}
+#ouvrir{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*30);background:var(--or);color:#181204;padding:calc(var(--u)*14) calc(var(--u)*26);border-radius:calc(var(--u)*12);font-weight:900}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+/* bordures nettes, or sur noir */
+#mdt{border-radius:calc(var(--u)*14)}#ecran{border-radius:calc(var(--u)*5);border:1px solid var(--or)}
+.ligne,.bloc,.tuile,.btn,.fiche div,#form,input,select,textarea,#curseur,.puce,#toast,#ouvrir,nav em{border-radius:calc(var(--u)*3)!important}
+header{border-bottom:calc(var(--u)*2) solid var(--or)}header h1{letter-spacing:.06em}header h1 b{color:var(--or)}
+.tuile{border:1px solid var(--bord);border-top:calc(var(--u)*4) solid var(--c)}.tuile b{color:#f6dd8d}
+h2{color:#f6e4a8}nav button[aria-current=page]{color:#f6dd8d}
+#sceau{width:calc(var(--u)*34);height:calc(var(--u)*34);fill:none;stroke:var(--or);stroke-width:2.5}
+#filigrane{grid-column:2;grid-row:2;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+#filigrane svg{width:calc(var(--u)*430);height:calc(var(--u)*430);fill:none;stroke:#d4af3717;stroke-width:1.4;stroke-dasharray:220;animation:dessine 2.4s var(--expo) both}
+@keyframes dessine{from{stroke-dashoffset:220}}
+nav{grid-column:1;grid-row:2}#page{grid-column:2;grid-row:2;position:relative;z-index:1}header,nav{position:relative;z-index:2}
+nav button{padding-block:calc(var(--u)*8)}
+.rang{display:grid;place-items:center;flex-shrink:0;width:calc(var(--u)*34);height:calc(var(--u)*34);position:relative;color:var(--or);font-weight:900;margin:0 calc(var(--u)*6);font-size:calc(var(--u)*15)}
+.ligne>span:nth-child(2){flex:1;min-width:0}.ligne>.rang+span{flex:1}
+.rang::before{content:"";position:absolute;inset:0;border:1px solid var(--or);transform:rotate(45deg)}
+.echelle{display:flex;flex-direction:column;gap:calc(var(--u)*4);margin:calc(var(--u)*8) 0}
+.echelle div{display:flex;gap:calc(var(--u)*10);align-items:center;padding:calc(var(--u)*4) calc(var(--u)*10);border-left:calc(var(--u)*4) solid #3a342a;color:var(--gris);font-size:calc(var(--u)*14)}
+.echelle div.fait{border-color:#7a6425;color:#d8cba4}.echelle div.ici{border-color:var(--or);background:#d4af3726;color:#fff;font-weight:800}
+.echelle i{font-style:normal;width:1em}
+.jauge{height:calc(var(--u)*6);background:#2c2718;margin-top:calc(var(--u)*7)}.jauge i{display:block;height:100%;background:linear-gradient(90deg,#8a6c1e,#f3d77a);transform-origin:left;animation:monte .9s var(--expo)}
+@keyframes monte{from{transform:scaleX(0)}}
+</style></head><body>
+<main id="app">
+<section id="mdt" aria-label="Panel du gouvernement"><div id="ecran">
+<header><svg id="sceau" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 14L20 4l16 10zM8 18v12M16 18v12M24 18v12M32 18v12M5 34h30"/></svg><h1>GOUVERNE<b>MENT</b></h1><span id="agent"></span><button id="x" aria-label="Fermer">✕</button></header>
+<div id="filigrane" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M4 14L20 4l16 10zM8 18v12M16 18v12M24 18v12M32 18v12M5 34h30"/></svg></div>
+<nav id="menu"></nav><div id="page"></div>
+<div id="toast" role="status"></div>
+</div></section>
+<button id="ouvrir" hidden>Ouvrir le gouvernement</button>
+</main>
+<script>
+// ===== Données d'exemple (remplacées par Gouvernement.definir(...)) =====
+let db={
+ moi:'GV-01',coffre:2450000,
+ grades:[
+  {niv:7,nom:'Gouverneur',salaire:12000,droits:'Tous les pouvoirs, décrets, coffre'},
+  {niv:6,nom:'Vice-Gouverneur',salaire:9500,droits:'Décrets, coffre, recruter et promouvoir'},
+  {niv:5,nom:'Ministre',salaire:8000,droits:'Retraits, taxes, recruter et promouvoir'},
+  {niv:4,nom:'Conseiller',salaire:6000,droits:'Annonces, licences, audiences'},
+  {niv:3,nom:'Secrétaire',salaire:4500,droits:'Audiences et dépôts'},
+  {niv:2,nom:'Agent de sécurité',salaire:3500,droits:'Protection et dépôts'},
+  {niv:1,nom:'Stagiaire',salaire:2000,droits:'Consultation seulement'}
+ ],
+ membres:[
+  {id:'GV-01',nom:'Alexander Ford',niv:7,service:true,avert:0},
+  {id:'GV-02',nom:'Elena Marsh',niv:6,service:true,avert:0},
+  {id:'GV-05',nom:'Samuel Ortega',niv:5,service:false,avert:0},
+  {id:'GV-09',nom:'Grace Bennett',niv:3,service:true,avert:1},
+  {id:'GV-14',nom:'Kevin Hart',niv:2,service:true,avert:0}
+ ],
+ mouvements:[{date:'21/12',texte:'Taxes des entreprises',montant:185000},{date:'20/12',texte:'Budget de la police',montant:-90000}],
+ decrets:[
+  {id:1,titre:'Couvre-feu dans le centre',texte:'Circulation interdite de 2 h à 5 h sauf services d’urgence.',statut:'Projet',date:'22/12'},
+  {id:2,titre:'Permis obligatoire',texte:'Tout conducteur doit présenter son permis lors d’un contrôle.',statut:'En vigueur',date:'10/12'}
+ ],
+ taxes:[{id:1,nom:'Entreprises',taux:12},{id:2,nom:'Salaires',taux:5},{id:3,nom:'Vente de véhicules',taux:8},{id:4,nom:'Propriétés',taux:3}],
+ licences:[{id:1,nom:'Garage Miller',type:'Commerce',statut:'Valide'},{id:2,nom:'Ten Green Bottles',type:'Bar',statut:'Demande'},{id:3,nom:'Taxi Reed',type:'Transport',statut:'Demande'}],
+ audiences:[{id:1,nom:'Sarah Coleman',sujet:'Demande de fonds pour l’hôpital',statut:'En attente'},{id:2,nom:'Jason Miller',sujet:'Ouverture d’un second garage',statut:'En attente'}],
+ annonces:[{id:1,texte:'La mairie recrute des agents de sécurité.',date:'21/12'}],
+ journal:[]
+};
+// ===== Outils =====
+const $=id=>document.getElementById(id);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const argent=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('fr-FR')+' $';
+const jour=()=>new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}),heure=()=>new Date().toTimeString().slice(0,5);
+const nid=l=>Math.max(0,...l.map(x=>x.id))+1;
+const moi=()=>db.membres.find(m=>m.id===db.moi)||{nom:'?',niv:1};
+const grade=n=>db.grades.find(g=>g.niv===n)||{nom:'?',salaire:0};
+const trouve=(k,id)=>db[k].find(x=>String(x.id)===String(id));
+const puce=(t,c)=>`<span class="puce ${c}">${e(t)}</span>`;
+const coul={'En vigueur':'v','Projet':'a','Abrogé':'r','Valide':'v','Demande':'a','Refusée':'r','Retirée':'r','En attente':'a','Acceptée':'v'};
+const vide=t=>`<div class="ligne gris">${t}</div>`;
+const act=(a,id,label,cl='')=>`<button class="btn ${cl}" data-a="${a}" data-id="${e(id)}">${label}</button>`;
+// droits selon le grade (à revérifier côté serveur)
+const peut=n=>moi().niv>=n,si=(n,html)=>peut(n)?html:'';
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+function envoyer(action,donnees){const d={action,donnees,auteur:db.moi};dispatchEvent(new CustomEvent('gouvernement',{detail:d}));window.Android?.onGouvernement?.(JSON.stringify(d))}
+function noter(action,donnees,texte){db.journal.unshift({heure:heure(),texte});envoyer(action,donnees);toast(texte)}
+// ===== Pages =====
+let page='accueil',q='',choix=1;
+const MENU=[['accueil','Tableau de bord'],['grades','Grades'],['rangs','Actions de rang'],['membres','Membres'],['coffre','Coffre'],['decrets','Décrets'],['taxes','Taxes'],['licences','Licences'],['audiences','Audiences'],['annonces','Annonces'],['journal','Journal']];
+const barre=(t,ph,bouton='')=>`<div class="barre"><h2>${t}</h2>${ph?`<input id="rech" type="search" placeholder="${ph}" aria-label="${ph}" value="${e(q)}">`:''}${bouton}</div>`;
+const ok=(...v)=>v.join(' ').toLowerCase().includes(q.toLowerCase());
+const tuile=(n,t,c)=>`<div class="tuile" style="--c:${c}"><b data-n="${n}">0</b>${t}</div>`;
+const liste=(l,msg)=>`<div class="liste">${l.join('')||vide(msg)}</div>`;
+const mouvement=m=>`<div class="ligne"><span>${e(m.texte)}<small>${e(m.date)}</small></span><strong class="${m.montant<0?'r':'v'}">${argent(m.montant)}</strong></div>`;
+const audience=a=>`<div class="ligne"><span>${e(a.nom)}<small>${e(a.sujet)}</small></span>${a.statut==='En attente'?si(3,act('accepter',a.id,'Accepter','vert')+act('refuser',a.id,'Refuser','rouge'))||puce(a.statut,'a'):puce(a.statut,coul[a.statut])}</div>`;
+const PAGES={
+ accueil:()=>`<div class="tuiles">${tuile(db.coffre,'Coffre ($)','var(--or)')}${tuile(db.membres.filter(m=>m.service).length,'Membres en service','var(--vert)')}${tuile(db.decrets.filter(d=>d.statut==='En vigueur').length,'Décrets en vigueur','var(--or)')}${tuile(db.audiences.filter(a=>a.statut==='En attente').length,'Audiences en attente','var(--rouge)')}</div>
+  <div class="cols egal"><div class="bloc"><h3>Audiences</h3>${liste(db.audiences.filter(a=>a.statut==='En attente').map(audience),'Aucune demande')}</div><div class="bloc"><h3>Derniers mouvements</h3>${liste(db.mouvements.slice(0,4).map(mouvement),'Aucun mouvement')}</div></div>`,
+ grades:()=>barre('Grades')+liste(db.grades.map(g=>`<div class="ligne${g.niv===moi().niv?' sel':''}"><b class="rang">${g.niv}</b><span>${e(g.nom)}<small>${e(g.droits)}</small></span>${puce(db.membres.filter(m=>m.niv===g.niv).length+' membre(s)','b')}${puce(argent(g.salaire),'a')}${si(7,act('salaire',g.niv,'Salaire'))}</div>`),'Aucun grade'),
+ rangs:()=>barre('Actions de rang','',si(5,act('recruter','','+ Recruter','vert')))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ membres:()=>barre('Membres','Nom, matricule ou grade')+`<div class="liste" id="res"></div>`,
+ coffre:()=>barre('Coffre','',act('depot','','+ Déposer','vert')+si(5,act('retrait','','− Retirer','rouge')+act('paie','','Payer les salaires','bleu')))+`<div class="tuiles">${tuile(db.coffre,'Solde disponible ($)','var(--or)')}</div>`+liste(db.mouvements.map(mouvement),'Aucun mouvement'),
+ decrets:()=>barre('Décrets','Titre du décret',si(6,act('ndecret','','+ Rédiger','bleu')))+`<div class="liste" id="res"></div>`,
+ taxes:()=>barre('Taxes')+liste(db.taxes.map(t=>`<div class="ligne"><span>${e(t.nom)}<div class="jauge"><i style="width:${Math.min(100,t.taux*2)}%"></i></div></span>${puce(t.taux+' %','a')}${si(5,act('taux',t.id,'Modifier'))}</div>`),'Aucune taxe'),
+ licences:()=>barre('Licences et entreprises','Nom ou type')+`<div class="liste" id="res"></div>`,
+ audiences:()=>barre('Audiences citoyennes')+liste(db.audiences.map(audience),'Aucune demande'),
+ annonces:()=>barre('Annonces publiques','',si(4,act('nannonce','','+ Publier','bleu')))+liste(db.annonces.map(a=>`<div class="ligne"><span>${e(a.texte)}<small>${e(a.date)}</small></span></div>`),'Aucune annonce'),
+ journal:()=>barre('Journal')+liste(db.journal.map(j=>`<div class="ligne"><span>${e(j.texte)}</span><small>${j.heure}</small></div>`),'Tes actions apparaîtront ici.')
+};
+function resultats(){const r=$('res');if(!r)return;let h='';
+ if(page==='rangs'){h=[...db.membres].sort((a,b)=>b.niv-a.niv).map(m=>`<button class="ligne${m.id===choix?' sel':''}" data-a="choisir" data-id="${e(m.id)}"><b class="rang">${m.niv}</b><span>${e(m.nom)}<small>${e(grade(m.niv).nom)}</small></span></button>`).join('');
+  const m=trouve('membres',choix),droit=m&&peut(5)&&m.niv<moi().niv;
+  $('det').innerHTML=m?`<h2>${e(m.nom)}</h2><div class="fiche"><div><small class="gris">Grade</small>${e(grade(m.niv).nom)}</div><div><small class="gris">Salaire</small>${argent(grade(m.niv).salaire)}</div><div><small class="gris">Avertissements</small>${m.avert} / 3</div></div>
+  <div class="echelle">${db.grades.map(g=>`<div class="${g.niv===m.niv?'ici':g.niv<m.niv?'fait':''}"><i>${g.niv}</i>${e(g.nom)}</div>`).join('')}</div>
+  ${droit?`<div class="btns">${m.niv+1<moi().niv?act('promouvoir',m.id,'▲ Promouvoir','vert'):''}${m.niv>1?act('retrograder',m.id,'▼ Rétrograder','bleu'):''}${act('avertir',m.id,'Avertir')}${act('virer',m.id,'Renvoyer','rouge')}</div>`:'<p class="gris">Ton grade ne permet pas d’agir sur ce membre.</p>'}`:'<p class="gris">Choisis un membre.</p>';}
+ if(page==='membres')h=db.membres.filter(m=>ok(m.nom,m.id,grade(m.niv).nom)).map(m=>`<div class="ligne"><b class="rang">${m.niv}</b><span>${e(m.nom)}<small>${e(grade(m.niv).nom)} · ${e(m.id)}</small></span>${m.avert?puce(m.avert+' avert.','r'):''}${puce(m.service?'En service':'Absent',m.service?'v':'b')}</div>`).join('');
+ if(page==='decrets')h=db.decrets.filter(d=>ok(d.titre)).map(d=>`<div class="ligne"><span>${e(d.titre)}<small>${e(d.date)} · ${e(d.texte)}</small></span>${puce(d.statut,coul[d.statut])}${peut(6)?d.statut==='Projet'?act('signer',d.id,'Signer','vert'):d.statut==='En vigueur'?act('abroger',d.id,'Abroger','rouge'):'':''}</div>`).join('');
+ if(page==='licences')h=db.licences.filter(l=>ok(l.nom,l.type)).map(l=>`<div class="ligne"><span>${e(l.nom)}<small>${e(l.type)}</small></span>${puce(l.statut,coul[l.statut])}${peut(4)?l.statut==='Demande'?act('accorder',l.id,'Accorder','vert')+act('rejeter',l.id,'Refuser','rouge'):l.statut==='Valide'?act('retirer',l.id,'Retirer','rouge'):'':''}</div>`).join('');
+ r.innerHTML=h||vide('Aucun résultat');
+}
+function afficher(anim){const p=$('page'),haut=anim?0:p.scrollTop;p.className='';p.innerHTML=PAGES[page]();resultats();
+ [...p.querySelectorAll('.tuile,.liste>*,.cols>*')].forEach((x,i)=>x.style.setProperty('--i',Math.min(i,12)));
+ if(anim){void p.offsetWidth;p.className='anim';setTimeout(()=>p.classList.remove('anim'),1100)}p.scrollTop=haut;
+ p.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n,montre=v=>b.textContent=v.toLocaleString('fr-FR');if(!anim)return montre(n);const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/900));montre(Math.round(n*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f)})(t0)});
+ $('agent').textContent=`${grade(moi().niv).nom} · ${moi().nom}`;menu()}
+function menu(){const n={audiences:db.audiences.filter(a=>a.statut==='En attente').length,licences:db.licences.filter(l=>l.statut==='Demande').length};
+ if(!$('curseur'))$('menu').innerHTML='<div id="curseur"></div>'+MENU.map(([id,t])=>`<button data-page="${id}">${t}<span></span></button>`).join('');
+ $('menu').querySelectorAll('button').forEach(b=>{const on=b.dataset.page===page;b.setAttribute('aria-current',on?'page':'false');b.lastChild.innerHTML=n[b.dataset.page]?`<em>${n[b.dataset.page]}</em>`:'';
+  if(on){$('curseur').style.height=b.offsetHeight+'px';$('curseur').style.transform=`translateY(${b.offsetTop}px)`}})}
+// ===== Formulaires : Annuler (rouge) / Valider (vert) =====
+function formulaire(titre,champs,valider){fermerForm();const v=document.createElement('div');v.id='voile';
+ v.innerHTML=`<form id="form" novalidate><h2>${e(titre)}</h2><div id="champs">${champs.map(([nom,label,type='text',opts])=>
+  type==='info'?`<p>${e(label)}</p>`:type==='select'?`<label>${label}<select name="${nom}">${opts.map(o=>`<option value="${e(o[0])}">${e(o[1])}</option>`).join('')}</select></label>`:
+  type==='textarea'?`<label>${label}<textarea name="${nom}"></textarea></label>`:`<label>${label}<input name="${nom}" autocomplete="off" inputmode="${type==='nombre'?'numeric':'text'}"></label>`).join('')}</div><div id="pied"><button type="button" class="btn rouge" data-a="annuler">✕ Annuler</button><button class="btn vert">✓ Valider</button></div></form>`;
+ $('ecran').append(v);$('form').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
+  for(const [n,label,t] of champs){if(t==='info'||t==='select')continue;if(!String(d[n]).trim())return toast('Remplis tous les champs');
+   if(t==='nombre'){if(!/^\d+$/.test(d[n].trim()))return toast('Entre un nombre entier');d[n]=+d[n]}}
+  if(valider(d)===false)return;fermerForm();afficher(false)}}
+function fermerForm(){$('voile')?.remove()}
+const confirmer=(titre,texte,fait)=>formulaire(titre,[['','' + texte,'info']],fait);
+function mouvementCoffre(montant,texte){db.coffre+=montant;db.mouvements.unshift({date:jour(),texte,montant});noter('coffre',{montant,texte,solde:db.coffre},`${texte} : ${argent(montant)}`)}
+const statut=(k,id,s,action,texte)=>{const x=trouve(k,id);x.statut=s;noter(action,{id:x.id,statut:s},texte+' : '+(x.titre||x.nom));afficher(false)};
+const rang=(id,delta,verbe)=>{const m=trouve('membres',id),g=grade(m.niv+delta);confirmer(verbe+' '+m.nom,`Nouveau grade : ${g.nom}`,()=>{m.niv+=delta;noter('grade',{membre:m.id,niveau:m.niv},`${m.nom} devient ${g.nom}`)})};
+const ACTIONS={
+ annuler:fermerForm,
+ choisir:id=>{choix=id;resultats();const d=$('det');d.style.animation='none';void d.offsetWidth;d.style.animation='entre .4s var(--expo)'},
+ promouvoir:id=>rang(id,1,'Promouvoir'),retrograder:id=>rang(id,-1,'Rétrograder'),
+ avertir:id=>{const m=trouve('membres',id);formulaire('Avertir '+m.nom,[['motif','Motif']],d=>{m.avert=Math.min(3,m.avert+1);noter('avertissement',{membre:m.id,motif:d.motif},`Avertissement donné à ${m.nom} (${m.avert}/3)`)})},
+ virer:id=>{const m=trouve('membres',id);confirmer('Renvoyer '+m.nom,'Ce membre quittera le gouvernement.',()=>{db.membres=db.membres.filter(x=>x!==m);noter('renvoi',{membre:m.id},m.nom+' a été renvoyé')})},
+ recruter:()=>formulaire('Recruter un membre',[['id','ID du joueur en ville','nombre'],['nom','Nom et prénom'],['niv','Grade','select',db.grades.filter(g=>g.niv<moi().niv).reverse().map(g=>[g.niv,g.nom])]],d=>{const id='GV-J'+d.id;if(trouve('membres',id)){toast('Ce joueur est déjà membre');return false}db.membres.push({id,nom:d.nom,niv:+d.niv,service:true,avert:0});choix=id;noter('recrutement',{joueur:d.id,nom:d.nom,niveau:+d.niv},d.nom+' recruté')}),
+ salaire:n=>{const g=grade(+n);formulaire('Salaire : '+g.nom,[['montant','Nouveau salaire ($)','nombre']],d=>{g.salaire=d.montant;noter('salaire',{niveau:g.niv,montant:d.montant},'Salaire modifié : '+g.nom)})},
+ depot:()=>formulaire('Déposer dans le coffre',[['montant','Montant ($)','nombre'],['motif','Motif']],d=>{if(!d.montant){toast('Montant invalide');return false}mouvementCoffre(d.montant,d.motif)}),
+ retrait:()=>formulaire('Retirer du coffre',[['montant','Montant ($)','nombre'],['motif','Motif']],d=>{if(!d.montant||d.montant>db.coffre){toast('Montant invalide ou solde insuffisant');return false}mouvementCoffre(-d.montant,d.motif)}),
+ paie:()=>{const total=db.membres.reduce((a,m)=>a+grade(m.niv).salaire,0);confirmer('Payer les salaires','Total à verser : '+argent(total),()=>{if(total>db.coffre){toast('Solde insuffisant');return false}mouvementCoffre(-total,'Salaires du gouvernement')})},
+ ndecret:()=>formulaire('Rédiger un décret',[['titre','Titre'],['texte','Texte du décret','textarea']],d=>{const x={id:nid(db.decrets),titre:d.titre,texte:d.texte,statut:'Projet',date:jour()};db.decrets.unshift(x);noter('decret',x,'Projet de décret enregistré')}),
+ signer:id=>statut('decrets',id,'En vigueur','decret_signe','Décret signé'),abroger:id=>statut('decrets',id,'Abrogé','decret_abroge','Décret abrogé'),
+ taux:id=>{const t=trouve('taxes',id);formulaire('Taxe : '+t.nom,[['taux','Nouveau taux (0 à 50 %)','nombre']],d=>{if(d.taux>50){toast('50 % maximum');return false}t.taux=d.taux;noter('taxe',{id:t.id,taux:t.taux},`${t.nom} : ${t.taux} %`)})},
+ accorder:id=>statut('licences',id,'Valide','licence','Licence accordée'),rejeter:id=>statut('licences',id,'Refusée','licence','Licence refusée'),retirer:id=>statut('licences',id,'Retirée','licence','Licence retirée'),
+ accepter:id=>statut('audiences',id,'Acceptée','audience','Audience acceptée'),refuser:id=>statut('audiences',id,'Refusée','audience','Audience refusée'),
+ nannonce:()=>formulaire('Annonce publique',[['texte','Message à toute la ville','textarea']],d=>{const a={id:nid(db.annonces),texte:d.texte,date:jour()};db.annonces.unshift(a);noter('annonce',a,'Annonce publiée')})
+};
+$('ecran').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.page){page=b.dataset.page;q='';afficher(true)}else if(b.dataset.a)ACTIONS[b.dataset.a](b.dataset.id)});
+$('ecran').addEventListener('input',ev=>{if(ev.target.id==='rech'){q=ev.target.value;resultats()}});
+function ouvrir(){$('mdt').classList.remove('ferme');$('ouvrir').hidden=true;choix=(db.membres[3]||db.membres[0])?.id;afficher(true)}
+function fermer(){fermerForm();$('mdt').classList.add('ferme');$('ouvrir').hidden=false;envoyer('fermer')}
+$('x').onclick=fermer;$('ouvrir').onclick=ouvrir;
+addEventListener('keydown',ev=>{if(ev.key==='Escape')$('voile')?fermerForm():fermer()});
+function cadrer(){if(document.activeElement?.matches('input,textarea')&&cadrer.l===innerWidth)return;cadrer.l=innerWidth;
+ const tourne=innerHeight>innerWidth,w=tourne?innerHeight:innerWidth,h=tourne?innerWidth:innerHeight,a=$('app');
+ a.style.width=w+'px';a.style.height=h+'px';a.style.transform=`translate(-50%,-50%)${tourne?' rotate(90deg)':''}`;
+ document.documentElement.style.setProperty('--u',Math.min(w/1280,h/600)+'px');menu()}
+window.Gouvernement={ouvrir,fermer,definir(d){Object.assign(db,d);ouvrir()}};
+addEventListener('resize',cadrer);cadrer();ouvrir();
+</script><script>const Q=new URLSearchParams(location.search),MOI=Q.get('moi')||'';
+const S=(a,d)=>window.Android&&Android.action('gouv',a,typeof d==='string'?d:Object.values(d||{}).filter(v=>typeof v!=='object').join(' '));
+addEventListener('gouvernement',e=>S(e.detail.action,e.detail.donnees));Gouvernement.ouvrir();</script></body></html>

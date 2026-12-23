@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crestwood – MDT police</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,500;0,600;0,800;1,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--u:.6px;--fond:#0e1116;--carte:#181c24;--carte2:#222834;--bord:#ffffff16;--gris:#929bac;--bleu:#3b82f6;--ambre:#ffb020;--vert:#1fbf63;--rouge:#e5383b;--expo:cubic-bezier(.16,1,.3,1)}
+html,body{height:100%;overflow:hidden;background:transparent;color:#eef1f6;font:600 calc(var(--u)*17) Exo,system-ui,sans-serif;color-scheme:dark;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--bleu);outline-offset:1px}
+#mdt{position:absolute;left:50%;top:50%;width:calc(var(--u)*1250);height:calc(var(--u)*580);transform:translate(-50%,-50%);padding:calc(var(--u)*12);border-radius:calc(var(--u)*26);background:linear-gradient(150deg,#3b4049,#0a0b0d 16%,#0a0b0d 84%,#2b2f36);box-shadow:0 calc(var(--u)*20) calc(var(--u)*50) #000b,inset 0 0 0 2px #535a66;transition:transform .7s var(--expo),opacity .4s,visibility 0s}
+#mdt.ferme{opacity:0;visibility:hidden;transform:translate(-50%,40%) scale(.9);transition:transform .45s cubic-bezier(.6,0,.9,.4),opacity .45s,visibility 0s .45s}
+#ecran{position:relative;height:100%;display:grid;grid-template-columns:calc(var(--u)*200) 1fr;grid-template-rows:calc(var(--u)*54) 1fr;overflow:hidden;border-radius:calc(var(--u)*16);background:var(--fond)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:calc(var(--u)*14);padding:0 calc(var(--u)*16);border-bottom:1px solid var(--bord);background:#12151c}
+header h1{font-size:calc(var(--u)*23);font-style:italic;font-weight:900}header h1 b{color:var(--bleu)}
+.gyro{display:flex;gap:3px}.gyro i{width:calc(var(--u)*16);height:calc(var(--u)*7);border-radius:9px;background:var(--bleu);animation:gyro 1s steps(1) infinite}.gyro i+i{background:var(--rouge);animation-delay:-.5s}
+@keyframes gyro{50%{opacity:.2}}
+#agent{margin-left:auto;color:var(--gris)}
+#statut{padding:calc(var(--u)*5) calc(var(--u)*10);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord)}
+#panique{background:var(--rouge);padding:calc(var(--u)*7) calc(var(--u)*14);border-radius:calc(var(--u)*8);font-weight:900;font-style:italic}
+#panique.on{animation:alerte .5s infinite alternate}@keyframes alerte{to{box-shadow:0 0 calc(var(--u)*24) var(--rouge);transform:scale(1.07)}}
+#x{font-size:calc(var(--u)*24);width:calc(var(--u)*36);text-align:center}
+nav{display:flex;flex-direction:column;gap:2px;padding:calc(var(--u)*8);border-right:1px solid var(--bord);overflow-y:auto;scrollbar-width:none;position:relative}
+nav button{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*11) calc(var(--u)*12);border-radius:calc(var(--u)*8);color:var(--gris);line-height:1.2;flex-shrink:0;transition:color .2s}
+nav button[aria-current=page]{color:#fff}
+nav em{font-style:normal;font-size:calc(var(--u)*13);background:var(--rouge);color:#fff;border-radius:20px;padding:0 calc(var(--u)*7)}
+#curseur{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:0;height:0;border-radius:calc(var(--u)*8);background:#3b82f62e;box-shadow:inset calc(var(--u)*4) 0 0 var(--bleu);transition:transform .45s var(--expo),height .45s var(--expo)}
+#page{min-width:0;min-height:0;overflow-y:auto;padding:calc(var(--u)*16);scrollbar-width:thin}
+.anim>*,.anim .liste>*{animation:entre .5s var(--expo) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.anim>.cols,.anim>.liste{animation:none}.anim .cols>*{animation:entre .5s var(--expo) backwards}
+@keyframes entre{from{opacity:0;transform:translateY(calc(var(--u)*24))}}
+h2{font-size:calc(var(--u)*24);font-style:italic;font-weight:900;line-height:1.3}
+h3{font-size:calc(var(--u)*17);font-weight:800;margin-bottom:calc(var(--u)*8)}
+.barre{display:flex;gap:calc(var(--u)*10);align-items:center;margin-bottom:calc(var(--u)*12);flex-wrap:wrap}
+.barre h2{margin-right:auto}
+input,select,textarea{background:#0a0d12;border:1px solid var(--bord);border-radius:calc(var(--u)*8);padding:calc(var(--u)*8) calc(var(--u)*12);width:100%;user-select:text}
+.barre input{width:calc(var(--u)*320)}
+.liste{display:flex;flex-direction:column;gap:calc(var(--u)*7)}
+.ligne{display:flex;align-items:center;gap:calc(var(--u)*10);width:100%;padding:calc(var(--u)*10) calc(var(--u)*14);background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*10);text-align:left;transition:border-color .2s,transform .2s}
+button.ligne:hover{border-color:var(--bleu);transform:translateX(calc(var(--u)*4))}
+.ligne.sel{border-color:var(--bleu);background:#1b2740}
+.ligne>span:first-child{flex:1;min-width:0}
+.ligne small,.gris{display:block;color:var(--gris);font-size:calc(var(--u)*14);font-weight:500}
+.cols{display:grid;grid-template-columns:calc(var(--u)*330) 1fr;gap:calc(var(--u)*14);align-items:start}
+.cols.egal{grid-template-columns:1fr 1fr}
+.bloc{background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*12);padding:calc(var(--u)*14);min-width:0}
+.bloc .ligne{background:var(--carte2)}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*10);margin-bottom:calc(var(--u)*14)}
+.tuile{background:var(--carte);border-radius:calc(var(--u)*12);border-top:calc(var(--u)*4) solid var(--c,var(--bleu));padding:calc(var(--u)*12) calc(var(--u)*14)}
+.tuile b{display:block;font-size:calc(var(--u)*36);font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;line-height:1.2}
+.puce{display:inline-block;padding:calc(var(--u)*2) calc(var(--u)*10);border-radius:30px;font-size:calc(var(--u)*13);font-weight:800;background:var(--carte2);border:1px solid currentColor;white-space:nowrap}
+.r{color:#ff6b6e}.v{color:#4ddb8a}.a{color:var(--ambre)}.b{color:#7fb0ff}
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.fiche div{background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*10)}
+.btns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.btn{padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord);font-weight:800;text-align:center;transition:transform .15s,filter .2s}
+.btn:active{transform:scale(.94)}.btn:hover{filter:brightness(1.2)}
+.btn.bleu{background:var(--bleu);color:#fff}.btn.vert{background:var(--vert);color:#fff}.btn.rouge{background:var(--rouge);color:#fff}
+#voile{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#05070bcc;animation:fondu .25s}
+@keyframes fondu{from{opacity:0}}
+#form{width:calc(var(--u)*700);max-height:94%;display:flex;flex-direction:column;background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*16);padding:calc(var(--u)*16);animation:pop .45s var(--expo)}
+@keyframes pop{from{opacity:0;transform:translateY(calc(var(--u)*50)) scale(.9)}}
+#champs{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*9);margin:calc(var(--u)*10) 0;padding:2px}
+label{display:block;color:var(--gris);font-size:calc(var(--u)*14)}label>input,label>select,label>textarea{margin-top:3px;font-size:calc(var(--u)*17)}
+textarea{resize:none;height:calc(var(--u)*100)}
+.coches{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*6)}
+.coches label{display:flex;gap:calc(var(--u)*8);align-items:center;background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*9);color:#eef1f6;cursor:pointer}
+.coches input{width:auto;accent-color:var(--bleu)}
+.coches label:has(:checked){outline:2px solid var(--bleu)}
+#total{font-weight:900;font-size:calc(var(--u)*20);color:var(--ambre)}
+#pied{display:grid;grid-template-columns:1fr 1.4fr;gap:calc(var(--u)*12)}
+#pied .btn{font-size:calc(var(--u)*21);font-style:italic;font-weight:900;padding:calc(var(--u)*12)}
+#toast{position:absolute;right:calc(var(--u)*16);bottom:calc(var(--u)*16);z-index:6;padding:calc(var(--u)*11) calc(var(--u)*20);border-radius:calc(var(--u)*10);background:#fff;color:#0c1220;font-weight:800;pointer-events:none;transform:translateY(200%);visibility:hidden;transition:transform .45s var(--expo),visibility 0s .45s}
+#toast.on{transform:none;visibility:visible;transition:transform .45s var(--expo)}
+#ouvrir{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*30);background:var(--bleu);padding:calc(var(--u)*14) calc(var(--u)*26);border-radius:calc(var(--u)*12);font-weight:900}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style></head><body>
+<main id="app">
+<section id="mdt" aria-label="Terminal de police"><div id="ecran">
+<header><div class="gyro"><i></i><i></i></div><h1>MDT <b>POLICE</b></h1><span id="agent"></span><select id="statut" aria-label="Mon statut" style="width:auto"><option>En service</option><option>En intervention</option><option>En pause</option><option>Hors service</option></select><button id="panique">PANIQUE 10-99</button><button id="x" aria-label="Fermer">✕</button></header>
+<nav id="menu"></nav><div id="page"></div>
+<div id="toast" role="status"></div>
+</div></section>
+<button id="ouvrir" hidden>Ouvrir le MDT</button>
+</main>
+<script>
+// ===== Données d'exemple (remplacées par MDT.definir(...)) =====
+let db={
+ agent:{nom:'Agent Martin',matricule:'CW-214',grade:'Sergent'},
+ citoyens:[
+  {id:1,nom:'Jason Miller',naissance:'14/03/1998',tel:'555-0147',adresse:'12 Grove Street',metier:'Mécanicien',permis:true,arme:false,casier:[{date:'02/12',type:'Amende',motif:'Excès de vitesse',montant:500,prison:0}],notes:''},
+  {id:2,nom:'Tony Vargas',naissance:'27/09/1991',tel:'555-0199',adresse:'4 Idlewood Ave',metier:'Sans emploi',permis:false,arme:false,casier:[{date:'28/11',type:'Arrestation',motif:'Vol de véhicule',montant:2000,prison:15},{date:'05/12',type:'Amende',motif:'Conduite sans permis',montant:1500,prison:0}],notes:'Peut tenter de fuir.'},
+  {id:3,nom:'Sarah Coleman',naissance:'08/06/2000',tel:'555-0112',adresse:'31 Vinewood Hills',metier:'Infirmière',permis:true,arme:true,casier:[],notes:''},
+  {id:4,nom:'Marcus Reed',naissance:'19/01/1987',tel:'555-0183',adresse:'7 Willowfield',metier:'Taxi',permis:true,arme:false,casier:[],notes:''}
+ ],
+ vehicules:[
+  {plaque:'CW-4821',modele:'Sultan',couleur:'Noir',proprio:2,statut:'Volé'},
+  {plaque:'CW-1093',modele:'Infernus',couleur:'Rouge',proprio:1,statut:'En règle'},
+  {plaque:'CW-7754',modele:'Premier',couleur:'Blanc',proprio:3,statut:'En règle'},
+  {plaque:'CW-3310',modele:'Taxi',couleur:'Jaune',proprio:4,statut:'En règle'}
+ ],
+ appels:[
+  {id:1,code:'10-31',titre:'Braquage en cours',lieu:'Superette d’Idlewood',heure:'23:41',priorite:'Haute',unite:null},
+  {id:2,code:'10-50',titre:'Accident de la route',lieu:'Autoroute nord',heure:'23:36',priorite:'Moyenne',unite:'Adam-12'},
+  {id:3,code:'10-15',titre:'Bagarre signalée',lieu:'Ten Green Bottles',heure:'23:30',priorite:'Basse',unite:null}
+ ],
+ mandats:[{id:1,cible:2,motif:'Vol de véhicule, délit de fuite',danger:'Élevé',date:'21/12'}],
+ rapports:[{id:1,titre:'Contrôle routier sur Grove Street',auteur:'Agent Martin',date:'20/12',texte:'Véhicule contrôlé, papiers en règle. Rien à signaler.'}],
+ preuves:[{id:1,ref:'P-001',objet:'Pied-de-biche',dossier:'Vol de véhicule',lieu:'Casier A3',date:'28/11'}],
+ effectif:[
+  {nom:'Commandant Brooks',matricule:'CW-001',grade:'Commandant',unite:'QG',statut:'En service'},
+  {nom:'Agent Martin',matricule:'CW-214',grade:'Sergent',unite:'Adam-12',statut:'En service'},
+  {nom:'Agent Diaz',matricule:'CW-230',grade:'Officier',unite:'Adam-12',statut:'En intervention'},
+  {nom:'Agent Price',matricule:'CW-251',grade:'Cadet',unite:'Lincoln-3',statut:'En pause'}
+ ],
+ journal:[]
+};
+const CODE=[
+ ['Route','Excès de vitesse',500,0],['Route','Feu rouge grillé',300,0],['Route','Conduite sans permis',1500,0],['Route','Conduite dangereuse',1200,0],['Route','Délit de fuite',3000,10],
+ ['Biens','Vol à l’étalage',800,5],['Biens','Vol de véhicule',2000,15],['Biens','Cambriolage',3500,20],['Biens','Braquage',8000,30],
+ ['Personnes','Menaces',1000,5],['Personnes','Agression',2500,15],['Personnes','Prise d’otage',10000,45],
+ ['Ordre public','Trouble à l’ordre public',400,0],['Ordre public','Outrage à agent',900,5],['Ordre public','Refus d’obtempérer',1500,10],
+ ['Armes','Port d’arme sans permis',4000,20],['Armes','Usage d’arme en public',5000,25],['Stupéfiants','Possession de stupéfiants',2000,10],['Stupéfiants','Trafic de stupéfiants',7000,35]
+];
+// ===== Outils =====
+const $=id=>document.getElementById(id);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const argent=n=>n.toLocaleString('fr-FR')+' $';
+const heure=()=>new Date().toTimeString().slice(0,5),jour=()=>new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+const cit=id=>db.citoyens.find(c=>c.id===+id)||{nom:'Inconnu'};
+const recherche=id=>db.mandats.some(m=>m.cible===id);
+const nid=l=>Math.max(0,...l.map(x=>x.id))+1;
+const puce=(t,c)=>`<span class="puce ${c}">${e(t)}</span>`;
+const coul={'Haute':'r','Moyenne':'a','Basse':'b','Élevé':'r','Moyen':'a','Faible':'b','Volé':'r','Recherché':'r','Fourrière':'a','En règle':'v','En service':'v','En intervention':'a','En pause':'b','Hors service':'r'};
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+function noter(action,donnees,texte){db.journal.unshift({heure:heure(),texte});const d={action,donnees,agent:db.agent.matricule};dispatchEvent(new CustomEvent('mdt',{detail:d}));window.Android?.onMDT?.(JSON.stringify(d));toast(texte)}
+const vide=t=>`<div class="ligne gris">${t}</div>`;
+const act=(a,id,label,cl='')=>`<button class="btn ${cl}" data-a="${a}" data-id="${e(id)}">${label}</button>`;
+// ===== Pages =====
+let page='accueil',choix={citoyen:1,vehicule:'CW-4821',rapport:1},q='';
+const MENU=[['accueil','Tableau de bord'],['appels','Dispatch 911'],['citoyens','Citoyens'],['vehicules','Véhicules'],['mandats','Mandats'],['rapports','Rapports'],['preuves','Preuves'],['effectif','Effectif'],['code','Code pénal'],['journal','Journal']];
+const ligneAppel=a=>`<div class="ligne"><span>${e(a.code)} · ${e(a.titre)}<small>${e(a.lieu)} · ${e(a.heure)}${a.unite?' · '+e(a.unite):''}</small></span>${puce(a.priorite,coul[a.priorite])}${a.unite?act('clore',a.id,'Terminer','vert'):act('prendre',a.id,'Répondre','bleu')}</div>`;
+const ligneMandat=m=>`<div class="ligne"><span>${e(cit(m.cible).nom)}<small>${e(m.motif)} · émis le ${e(m.date)}</small></span>${puce(m.danger,coul[m.danger])}${act('voir',m.cible,'Fiche')}${act('lever',m.id,'Lever','rouge')}</div>`;
+const tuile=(n,t,c)=>`<div class="tuile" style="--c:${c}"><b data-n="${n}">0</b>${t}</div>`;
+const barre=(t,ph,bouton='')=>`<div class="barre"><h2>${t}</h2>${ph?`<input id="rech" type="search" placeholder="${ph}" aria-label="${ph}" value="${e(q)}">`:''}${bouton}</div>`;
+const ok=(...v)=>v.join(' ').toLowerCase().includes(q.toLowerCase());
+
+const PAGES={
+ accueil:()=>`<div class="tuiles">${tuile(db.appels.length,'Appels actifs','var(--ambre)')}${tuile(db.mandats.length,'Personnes recherchées','var(--rouge)')}${tuile(db.effectif.filter(o=>o.statut!=='Hors service').length,'Agents connectés','var(--vert)')}${tuile(db.vehicules.filter(v=>v.statut!=='En règle').length,'Véhicules signalés','var(--bleu)')}</div>
+  <div class="cols egal"><div class="bloc"><h3>Appels en cours</h3><div class="liste">${db.appels.map(ligneAppel).join('')||vide('Aucun appel')}</div></div><div class="bloc"><h3>Avis de recherche</h3><div class="liste">${db.mandats.map(ligneMandat).join('')||vide('Personne n’est recherché')}</div></div></div>`,
+ appels:()=>barre('Dispatch 911','',act('nappel','','+ Nouvel appel','bleu'))+`<div class="liste">${db.appels.map(ligneAppel).join('')||vide('Aucun appel en attente')}</div>`,
+ citoyens:()=>barre('Citoyens','Nom ou numéro de téléphone',act('ncitoyen','','+ Enregistrer','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ vehicules:()=>barre('Véhicules','Plaque, modèle ou propriétaire',act('nvehicule','','+ Immatriculer','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ mandats:()=>barre('Mandats et avis de recherche','',act('nmandat','','+ Nouveau mandat','rouge'))+`<div class="liste">${db.mandats.map(ligneMandat).join('')||vide('Aucun mandat actif')}</div>`,
+ rapports:()=>barre('Rapports','Titre ou auteur',act('nrapport','','+ Rédiger','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ preuves:()=>barre('Preuves saisies','Référence, objet ou dossier',act('npreuve','','+ Ajouter','bleu'))+`<div class="liste" id="res"></div>`,
+ effectif:()=>barre('Effectif','Nom, matricule ou unité')+`<div class="liste" id="res"></div>`,
+ code:()=>barre('Code pénal','Chercher une infraction')+`<div class="liste" id="res"></div>`,
+ journal:()=>barre('Journal de service','')+`<div class="liste">${db.journal.map(j=>`<div class="ligne"><span>${e(j.texte)}</span><small>${j.heure}</small></div>`).join('')||vide('Tes actions de ce service apparaîtront ici.')}</div>`
+};
+// parties filtrées par la recherche (le champ garde le focus)
+function resultats(){const r=$('res');if(!r)return;let h='',d='';
+ const item=(id,sel,html)=>`<button class="ligne${sel?' sel':''}" data-a="choisir" data-id="${e(id)}">${html}</button>`;
+ if(page==='citoyens'){h=db.citoyens.filter(c=>ok(c.nom,c.tel)).map(c=>item(c.id,c.id===choix.citoyen,`<span>${e(c.nom)}<small>${e(c.tel)}</small></span>${recherche(c.id)?puce('Recherché','r'):''}`)).join('');
+  const c=db.citoyens.find(c=>c.id===choix.citoyen);if(c){const vs=db.vehicules.filter(v=>v.proprio===c.id);
+  d=`<h2>${e(c.nom)} ${recherche(c.id)?puce('Recherché','r'):''}</h2><div class="fiche">${[['Naissance',c.naissance],['Téléphone',c.tel],['Métier',c.metier],['Adresse',c.adresse]].map(x=>`<div><small class="gris">${x[0]}</small>${e(x[1])}</div>`).join('')}<div><small class="gris">Permis de conduire</small>${puce(c.permis?'Valide':'Aucun',c.permis?'v':'r')}</div><div><small class="gris">Port d’arme</small>${puce(c.arme?'Autorisé':'Non autorisé',c.arme?'v':'a')}</div></div>
+  <div class="btns">${act('amende',c.id,'Amende','bleu')}${act('arrestation',c.id,'Arrestation','rouge')}${act('mandatC',c.id,'Mandat')}${act('permis',c.id,c.permis?'Retirer le permis':'Rendre le permis')}${act('arme',c.id,c.arme?'Retirer le port d’arme':'Autoriser le port d’arme')}${act('note',c.id,'Note')}</div>
+  ${c.notes?`<p class="a">⚠ ${e(c.notes)}</p>`:''}<h3 style="margin-top:8px">Casier (${c.casier.length})</h3><div class="liste">${c.casier.map(k=>`<div class="ligne"><span>${e(k.motif)}<small>${e(k.date)} · ${e(k.type)}</small></span><span>${argent(k.montant)}${k.prison?' · '+k.prison+' min':''}</span></div>`).join('')||vide('Casier vierge')}</div>
+  <h3 style="margin-top:12px">Véhicules</h3><div class="liste">${vs.map(v=>`<div class="ligne"><span>${e(v.modele)}<small>${e(v.plaque)}</small></span>${puce(v.statut,coul[v.statut])}</div>`).join('')||vide('Aucun véhicule')}</div>`}}
+ if(page==='vehicules'){h=db.vehicules.filter(v=>ok(v.plaque,v.modele,cit(v.proprio).nom)).map(v=>item(v.plaque,v.plaque===choix.vehicule,`<span>${e(v.plaque)}<small>${e(v.modele)}</small></span>${puce(v.statut,coul[v.statut])}`)).join('');
+  const v=db.vehicules.find(v=>v.plaque===choix.vehicule);if(v)d=`<h2>${e(v.plaque)} ${puce(v.statut,coul[v.statut])}</h2><div class="fiche"><div><small class="gris">Modèle</small>${e(v.modele)}</div><div><small class="gris">Couleur</small>${e(v.couleur)}</div><div><small class="gris">Propriétaire</small>${e(cit(v.proprio).nom)}</div></div><div class="btns">${act('vole',v.plaque,'Signaler volé','rouge')}${act('fourriere',v.plaque,'Mettre en fourrière','bleu')}${act('regle',v.plaque,'Remettre en règle','vert')}${act('voir',v.proprio,'Fiche du propriétaire')}</div>`}
+ if(page==='rapports'){h=db.rapports.filter(x=>ok(x.titre,x.auteur)).map(x=>item(x.id,x.id===choix.rapport,`<span>${e(x.titre)}<small>${e(x.auteur)} · ${e(x.date)}</small></span>`)).join('');
+  const x=db.rapports.find(x=>x.id===choix.rapport);if(x)d=`<h2>${e(x.titre)}</h2><small class="gris">${e(x.auteur)} · ${e(x.date)}</small><p style="margin-top:12px;white-space:pre-wrap;line-height:1.6">${e(x.texte)}</p>`}
+ if(page==='preuves')h=db.preuves.filter(p=>ok(p.ref,p.objet,p.dossier)).map(p=>`<div class="ligne"><span>${e(p.ref)} · ${e(p.objet)}<small>${e(p.dossier)} · saisi le ${e(p.date)}</small></span>${puce(p.lieu,'b')}</div>`).join('');
+ if(page==='effectif')h=db.effectif.filter(o=>ok(o.nom,o.matricule,o.unite)).map(o=>`<div class="ligne"><span>${e(o.nom)}<small>${e(o.grade)} · ${e(o.matricule)} · ${e(o.unite)}</small></span>${puce(o.statut,coul[o.statut])}</div>`).join('');
+ if(page==='code')h=CODE.filter(c=>ok(c[0],c[1])).map(c=>`<div class="ligne"><span>${e(c[1])}<small>${e(c[0])}</small></span>${puce(argent(c[2]),'a')}${puce(c[3]?c[3]+' min de prison':'Pas de prison',c[3]?'r':'v')}</div>`).join('');
+ r.innerHTML=h||vide('Aucun résultat');if($('det'))$('det').innerHTML=d||'<p class="gris">Choisis un dossier dans la liste.</p>';
+}
+function afficher(anim){const p=$('page'),haut=anim?0:p.scrollTop;p.className='';p.innerHTML=PAGES[page]();resultats();
+ [...p.querySelectorAll('.tuile,.liste>*,.cols>*')].forEach((x,i)=>x.style.setProperty('--i',Math.min(i,12)));
+ if(anim){void p.offsetWidth;p.className='anim';setTimeout(()=>p.classList.remove('anim'),1100)}p.scrollTop=haut;
+ p.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n;if(!anim){b.textContent=n;return}const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/700));b.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)})(t0)});
+ menu()}
+function menu(){const n={appels:db.appels.filter(a=>!a.unite).length,mandats:db.mandats.length};
+ if(!$('curseur')){$('menu').innerHTML='<div id="curseur"></div>'+MENU.map(([id,t])=>`<button data-page="${id}">${t}<span></span></button>`).join('')}
+ $('menu').querySelectorAll('button').forEach(b=>{const on=b.dataset.page===page;b.setAttribute('aria-current',on?'page':'false');b.lastChild.innerHTML=n[b.dataset.page]?`<em>${n[b.dataset.page]}</em>`:'';
+  if(on){$('curseur').style.height=b.offsetHeight+'px';$('curseur').style.transform=`translateY(${b.offsetTop}px)`}})}
+function aller(p){page=p;q='';afficher(true)}
+// ===== Formulaires : Annuler (rouge) / Valider (vert) =====
+function formulaire(titre,champs,valider,total){fermerForm();const v=document.createElement('div');v.id='voile';
+ v.innerHTML=`<form id="form" novalidate><h2>${e(titre)}</h2><div id="champs">${champs.map(([nom,label,type='text',opts])=>
+  type==='select'?`<label>${label}<select name="${nom}">${opts.map(o=>`<option value="${e(o[0])}">${e(o[1])}</option>`).join('')}</select></label>`:
+  type==='textarea'?`<label>${label}<textarea name="${nom}"></textarea></label>`:
+  type==='infractions'?`<div class="coches">${CODE.map((c,i)=>`<label><input type="checkbox" name="inf" value="${i}">${e(c[1])}</label>`).join('')}</div>`:
+  `<label>${label}<input name="${nom}" autocomplete="off"></label>`).join('')}</div>${total?'<p id="total">0 $</p>':''}<div id="pied"><button type="button" class="btn rouge" data-a="annuler">✕ Annuler</button><button class="btn vert">✓ Valider</button></div></form>`;
+ $('ecran').append(v);const f=$('form');
+ const sel=()=>[...f.querySelectorAll('[name=inf]:checked')].map(x=>CODE[x.value]);
+ f.onchange=()=>{if(total){const s=sel();$('total').textContent=argent(s.reduce((a,c)=>a+c[2],0))+(total==='prison'?' · '+s.reduce((a,c)=>a+c[3],0)+' min de prison':'')}};f.onchange();
+ f.onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(f));d.infractions=sel();
+  const manque=champs.some(([n,,t])=>t==='infractions'?!d.infractions.length:(t!=='select'&&!String(d[n]||'').trim()));
+  if(manque)return toast(total?'Coche au moins une infraction':'Remplis tous les champs');
+  valider(d);fermerForm();afficher(false)};
+}
+function fermerForm(){$('voile')?.remove()}
+const optsCit=()=>db.citoyens.map(c=>[c.id,c.nom]);
+function sanction(id,prison){const c=cit(id);formulaire((prison?'Arrestation de ':'Amende pour ')+c.nom,[['inf','','infractions']],d=>{
+ const motif=d.infractions.map(x=>x[1]).join(', '),montant=d.infractions.reduce((a,x)=>a+x[2],0),min=prison?d.infractions.reduce((a,x)=>a+x[3],0):0;
+ c.casier.unshift({date:jour(),type:prison?'Arrestation':'Amende',motif,montant,prison:min});if(prison)db.mandats=db.mandats.filter(m=>m.cible!==c.id);
+ noter(prison?'arrestation':'amende',{citoyen:c.id,motif,montant,prison:min},`${prison?'Arrestation':'Amende'} : ${c.nom}, ${argent(montant)}${min?', '+min+' min':''}`)},prison?'prison':'amende')}
+function mandat(id){formulaire('Nouveau mandat',[['cible','Personne recherchée','select',id?[[id,cit(id).nom]]:optsCit()],['motif','Motif'],['danger','Dangerosité','select',[['Faible','Faible'],['Moyen','Moyen'],['Élevé','Élevé']]]],d=>{
+ const m={id:nid(db.mandats),cible:+d.cible,motif:d.motif,danger:d.danger,date:jour()};db.mandats.unshift(m);noter('mandat',m,'Mandat émis contre '+cit(m.cible).nom)})}
+const veh=p=>db.vehicules.find(v=>v.plaque===p);
+const statutVeh=(p,s)=>{veh(p).statut=s;noter('vehicule',{plaque:p,statut:s},p+' : '+s);afficher(false)};
+const ACTIONS={
+ choisir:id=>{const k={citoyens:'citoyen',vehicules:'vehicule',rapports:'rapport'}[page];choix[k]=k==='vehicule'?id:+id;resultats();const d=$('det');d.style.animation='none';void d.offsetWidth;d.style.animation='entre .4s var(--expo)'},
+ voir:id=>{choix.citoyen=+id;aller('citoyens')},
+ annuler:fermerForm,
+ prendre:id=>{const a=db.appels.find(a=>a.id===+id);a.unite=db.effectif.find(o=>o.matricule===db.agent.matricule)?.unite||db.agent.matricule;$('statut').value='En intervention';statut();noter('appel_pris',a,'Appel '+a.code+' pris en charge')},
+ clore:id=>{const a=db.appels.find(a=>a.id===+id);db.appels=db.appels.filter(x=>x!==a);noter('appel_clos',a,'Appel '+a.code+' terminé');afficher(false)},
+ lever:id=>{const m=db.mandats.find(m=>m.id===+id);db.mandats=db.mandats.filter(x=>x!==m);noter('mandat_leve',m,'Mandat levé : '+cit(m.cible).nom);afficher(false)},
+ amende:id=>sanction(+id,false),arrestation:id=>sanction(+id,true),mandatC:id=>mandat(+id),nmandat:()=>mandat(),
+ permis:id=>{const c=cit(id);c.permis=!c.permis;noter('permis',{citoyen:c.id,valide:c.permis},`Permis ${c.permis?'rendu à':'retiré à'} ${c.nom}`);afficher(false)},
+ arme:id=>{const c=cit(id);c.arme=!c.arme;noter('port_arme',{citoyen:c.id,autorise:c.arme},`Port d’arme ${c.arme?'autorisé pour':'retiré à'} ${c.nom}`);afficher(false)},
+ note:id=>{const c=cit(id);formulaire('Note sur '+c.nom,[['note','Note','textarea']],d=>{c.notes=d.note;noter('note',{citoyen:c.id,note:d.note},'Note enregistrée')})},
+ vole:p=>statutVeh(p,'Volé'),fourriere:p=>statutVeh(p,'Fourrière'),regle:p=>statutVeh(p,'En règle'),
+ nappel:()=>formulaire('Nouvel appel',[['titre','Nature de l’appel'],['lieu','Lieu'],['priorite','Priorité','select',[['Haute','Haute'],['Moyenne','Moyenne'],['Basse','Basse']]]],d=>{const a={id:nid(db.appels),code:'10-00',titre:d.titre,lieu:d.lieu,priorite:d.priorite,heure:heure(),unite:null};db.appels.unshift(a);noter('appel',a,'Appel créé')}),
+ ncitoyen:()=>formulaire('Enregistrer un citoyen',[['nom','Nom et prénom'],['naissance','Date de naissance'],['tel','Téléphone'],['adresse','Adresse'],['metier','Métier']],d=>{delete d.infractions;const c={...d,id:nid(db.citoyens),permis:false,arme:false,casier:[],notes:''};db.citoyens.push(c);choix.citoyen=c.id;noter('citoyen',c,c.nom+' enregistré')}),
+ nvehicule:()=>formulaire('Immatriculer un véhicule',[['plaque','Plaque'],['modele','Modèle'],['couleur','Couleur'],['proprio','Propriétaire','select',optsCit()]],d=>{const p=d.plaque.trim().toUpperCase();if(veh(p))return toast('Cette plaque existe déjà');const v={plaque:p,modele:d.modele,couleur:d.couleur,proprio:+d.proprio,statut:'En règle'};db.vehicules.push(v);choix.vehicule=p;noter('immatriculation',v,p+' immatriculé')}),
+ nrapport:()=>formulaire('Nouveau rapport',[['titre','Titre'],['texte','Compte rendu','textarea']],d=>{const x={id:nid(db.rapports),titre:d.titre,texte:d.texte,auteur:db.agent.nom,date:jour()};db.rapports.unshift(x);choix.rapport=x.id;noter('rapport',x,'Rapport enregistré')}),
+ npreuve:()=>formulaire('Ajouter une preuve',[['objet','Objet saisi'],['dossier','Dossier lié'],['lieu','Casier de stockage']],d=>{const id=nid(db.preuves),p={id,ref:'P-'+String(id).padStart(3,'0'),objet:d.objet,dossier:d.dossier,lieu:d.lieu,date:jour()};db.preuves.unshift(p);noter('preuve',p,p.ref+' enregistrée')})
+};
+$('ecran').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.page)aller(b.dataset.page);else if(b.dataset.a)ACTIONS[b.dataset.a](b.dataset.id)});
+$('ecran').addEventListener('input',ev=>{if(ev.target.id==='rech'){q=ev.target.value;resultats()}});
+function statut(){const s=$('statut').value,o=db.effectif.find(o=>o.matricule===db.agent.matricule);if(o)o.statut=s}
+$('statut').onchange=()=>{statut();noter('statut',$('statut').value,'Statut : '+$('statut').value);afficher(false)};
+$('panique').onclick=()=>{const on=$('panique').classList.toggle('on');noter(on?'panique':'panique_fin',null,on?'ALERTE 10-99 envoyée à toutes les unités':'Alerte 10-99 annulée')};
+function ouvrir(){$('mdt').classList.remove('ferme');$('ouvrir').hidden=true;$('agent').textContent=`${db.agent.grade} · ${db.agent.nom} · ${db.agent.matricule}`;afficher(true)}
+function fermer(){fermerForm();$('mdt').classList.add('ferme');$('ouvrir').hidden=false;dispatchEvent(new CustomEvent('mdt',{detail:{action:'fermer'}}));window.Android?.onMDT?.('{"action":"fermer"}')}
+$('x').onclick=fermer;$('ouvrir').onclick=ouvrir;
+addEventListener('keydown',ev=>{if(ev.key==='Escape')$('voile')?fermerForm():fermer()});
+// paysage forcé ; on ne recalcule pas pendant que le clavier est ouvert
+function cadrer(){if(document.activeElement?.matches('input:not([type=checkbox]),textarea')&&cadrer.l===innerWidth)return;cadrer.l=innerWidth;
+ const tourne=innerHeight>innerWidth,w=tourne?innerHeight:innerWidth,h=tourne?innerWidth:innerHeight,a=$('app');
+ a.style.width=w+'px';a.style.height=h+'px';a.style.transform=`translate(-50%,-50%)${tourne?' rotate(90deg)':''}`;
+ document.documentElement.style.setProperty('--u',Math.min(w/1280,h/600)+'px');menu()}
+window.MDT={ouvrir,fermer,definir(d){Object.assign(db,d);ouvrir()}};
+addEventListener('resize',cadrer);cadrer();ouvrir();
+</script><script>const Q=new URLSearchParams(location.search),MOI=Q.get('moi')||'';
+const S=(a,d)=>window.Android&&Android.action('cw_mdt',a,typeof d==='string'?d:Object.values(d||{}).filter(v=>typeof v!=='object').join(' '));
+addEventListener('mdt',e=>S(e.detail.action,e.detail.donnees));MDT.ouvrir();</script></body></html>

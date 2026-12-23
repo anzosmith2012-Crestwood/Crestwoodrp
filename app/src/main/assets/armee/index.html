@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crestwood – commandement militaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,500;0,600;0,800;1,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--u:.6px;--fond:#12150e;--carte:#1c2115ee;--carte2:#2a3020;--bord:#c8b98333;--gris:#a5a88f;--sable:#d8c48a;--bleu:var(--sable);--ambre:#ffb020;--vert:#1fbf63;--rouge:#e5383b;--expo:cubic-bezier(.16,1,.3,1)}
+html,body{height:100%;overflow:hidden;background:transparent;color:#eef1f6;font:600 calc(var(--u)*17) Exo,system-ui,sans-serif;color-scheme:dark;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--bleu);outline-offset:1px}
+#mdt{position:absolute;left:50%;top:50%;width:calc(var(--u)*1250);height:calc(var(--u)*580);transform:translate(-50%,-50%);padding:calc(var(--u)*12);border-radius:calc(var(--u)*26);background:linear-gradient(150deg,#77805a,#232818 16%,#232818 84%,#5d6546);box-shadow:0 calc(var(--u)*20) calc(var(--u)*50) #000b,inset 0 0 0 2px #8b9369;transition:transform .7s var(--expo),opacity .4s,visibility 0s}
+#mdt.ferme{opacity:0;visibility:hidden;transform:translate(-50%,40%) scale(.9);transition:transform .45s cubic-bezier(.6,0,.9,.4),opacity .45s,visibility 0s .45s}
+#ecran{position:relative;height:100%;display:grid;grid-template-columns:calc(var(--u)*200) 1fr;grid-template-rows:calc(var(--u)*54) 1fr;overflow:hidden;border-radius:calc(var(--u)*16);background:var(--fond)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:calc(var(--u)*14);padding:0 calc(var(--u)*16);border-bottom:1px solid var(--bord);background:#171b11}
+header h1{font-size:calc(var(--u)*23);font-style:italic;font-weight:900}header h1 b{color:var(--bleu)}
+.gyro{display:flex;gap:3px}.gyro i{width:calc(var(--u)*16);height:calc(var(--u)*7);border-radius:9px;background:var(--bleu);animation:gyro 1s steps(1) infinite}.gyro i+i{background:var(--rouge);animation-delay:-.5s}
+@keyframes gyro{50%{opacity:.2}}
+#agent{margin-left:auto;color:var(--gris)}
+#statut{padding:calc(var(--u)*5) calc(var(--u)*10);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord)}
+#panique{background:var(--rouge);padding:calc(var(--u)*7) calc(var(--u)*14);border-radius:calc(var(--u)*8);font-weight:900;font-style:italic}
+#panique.on{animation:alerte .5s infinite alternate}@keyframes alerte{to{box-shadow:0 0 calc(var(--u)*24) var(--rouge);transform:scale(1.07)}}
+#x{font-size:calc(var(--u)*24);width:calc(var(--u)*36);text-align:center}
+nav{display:flex;flex-direction:column;gap:2px;padding:calc(var(--u)*8);border-right:1px solid var(--bord);overflow-y:auto;scrollbar-width:none;position:relative}
+nav button{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*11) calc(var(--u)*12);border-radius:calc(var(--u)*8);color:var(--gris);line-height:1.2;flex-shrink:0;transition:color .2s}
+nav button[aria-current=page]{color:#fff}
+nav em{font-style:normal;font-size:calc(var(--u)*13);background:var(--rouge);color:#fff;border-radius:20px;padding:0 calc(var(--u)*7)}
+#curseur{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:0;height:0;border-radius:calc(var(--u)*8);background:#d8c48a26;box-shadow:inset calc(var(--u)*4) 0 0 var(--bleu);transition:transform .45s var(--expo),height .45s var(--expo)}
+#page{min-width:0;min-height:0;overflow-y:auto;padding:calc(var(--u)*16);scrollbar-width:thin}
+.anim>*,.anim .liste>*{animation:entre .5s var(--expo) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.anim>.cols,.anim>.liste{animation:none}.anim .cols>*{animation:entre .5s var(--expo) backwards}
+@keyframes entre{from{opacity:0;transform:translateY(calc(var(--u)*24))}}
+h2{font-size:calc(var(--u)*24);font-style:italic;font-weight:900;line-height:1.3}
+h3{font-size:calc(var(--u)*17);font-weight:800;margin-bottom:calc(var(--u)*8)}
+.barre{display:flex;gap:calc(var(--u)*10);align-items:center;margin-bottom:calc(var(--u)*12);flex-wrap:wrap}
+.barre h2{margin-right:auto}
+input,select,textarea{background:#0b0d08;border:1px solid var(--bord);border-radius:calc(var(--u)*8);padding:calc(var(--u)*8) calc(var(--u)*12);width:100%;user-select:text}
+.barre input{width:calc(var(--u)*320)}
+.liste{display:flex;flex-direction:column;gap:calc(var(--u)*7)}
+.ligne{display:flex;align-items:center;gap:calc(var(--u)*10);width:100%;padding:calc(var(--u)*10) calc(var(--u)*14);background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*10);text-align:left;transition:border-color .2s,transform .2s}
+button.ligne:hover{border-color:var(--bleu);transform:translateX(calc(var(--u)*4))}
+.ligne.sel{border-color:var(--bleu);background:#3a3b1f}
+.ligne>span:first-child{flex:1;min-width:0}
+.ligne small,.gris{display:block;color:var(--gris);font-size:calc(var(--u)*14);font-weight:500}
+.cols{display:grid;grid-template-columns:calc(var(--u)*330) 1fr;gap:calc(var(--u)*14);align-items:start}
+.cols.egal{grid-template-columns:1fr 1fr}
+.bloc{background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*12);padding:calc(var(--u)*14);min-width:0}
+.bloc .ligne{background:var(--carte2)}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*10);margin-bottom:calc(var(--u)*14)}
+.tuile{background:var(--carte);border-radius:calc(var(--u)*12);border-top:calc(var(--u)*4) solid var(--c,var(--bleu));padding:calc(var(--u)*12) calc(var(--u)*14)}
+.tuile b{display:block;font-size:calc(var(--u)*36);font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;line-height:1.2}
+.puce{display:inline-block;padding:calc(var(--u)*2) calc(var(--u)*10);border-radius:30px;font-size:calc(var(--u)*13);font-weight:800;background:var(--carte2);border:1px solid currentColor;white-space:nowrap}
+.r{color:#ff6b6e}.v{color:#4ddb8a}.a{color:var(--ambre)}.b{color:#cfd3b6}
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.fiche div{background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*10)}
+.btns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.btn{padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord);font-weight:800;text-align:center;transition:transform .15s,filter .2s}
+.btn:active{transform:scale(.94)}.btn:hover{filter:brightness(1.2)}
+.btn.bleu{background:var(--sable);color:#1d1a0c}.btn.vert{background:var(--vert);color:#fff}.btn.rouge{background:var(--rouge);color:#fff}
+#voile{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#05070bcc;animation:fondu .25s}
+@keyframes fondu{from{opacity:0}}
+#form{width:calc(var(--u)*700);max-height:94%;display:flex;flex-direction:column;background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*16);padding:calc(var(--u)*16);animation:pop .45s var(--expo)}
+@keyframes pop{from{opacity:0;transform:translateY(calc(var(--u)*50)) scale(.9)}}
+#champs{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*9);margin:calc(var(--u)*10) 0;padding:2px}
+label{display:block;color:var(--gris);font-size:calc(var(--u)*14)}label>input,label>select,label>textarea{margin-top:3px;font-size:calc(var(--u)*17)}
+textarea{resize:none;height:calc(var(--u)*100)}
+.coches{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*6)}
+.coches label{display:flex;gap:calc(var(--u)*8);align-items:center;background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*9);color:#eef1f6;cursor:pointer}
+.coches input{width:auto;accent-color:var(--bleu)}
+.coches label:has(:checked){outline:2px solid var(--bleu)}
+#total{font-weight:900;font-size:calc(var(--u)*20);color:var(--ambre)}
+#pied{display:grid;grid-template-columns:1fr 1.4fr;gap:calc(var(--u)*12)}
+#pied .btn{font-size:calc(var(--u)*21);font-style:italic;font-weight:900;padding:calc(var(--u)*12)}
+#toast{position:absolute;right:calc(var(--u)*16);bottom:calc(var(--u)*16);z-index:6;padding:calc(var(--u)*11) calc(var(--u)*20);border-radius:calc(var(--u)*10);background:#fff;color:#0c1220;font-weight:800;pointer-events:none;transform:translateY(200%);visibility:hidden;transition:transform .45s var(--expo),visibility 0s .45s}
+#toast.on{transform:none;visibility:visible;transition:transform .45s var(--expo)}
+#ouvrir{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*30);background:var(--sable);color:#1d1a0c;padding:calc(var(--u)*14) calc(var(--u)*26);border-radius:calc(var(--u)*12);font-weight:900}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+#mdt,#ecran,.ligne,.bloc,.tuile,.btn,.fiche div,#form,input,select,textarea,.puce{border-radius:calc(var(--u)*4)!important}
+header{border-bottom:calc(var(--u)*6) solid;border-image:repeating-linear-gradient(-45deg,#d8c48a 0 10px,#1c2115 10px 20px) 6}
+header h1{letter-spacing:.08em}header h1 b{color:var(--sable)}
+#etoile{width:calc(var(--u)*30);height:calc(var(--u)*30);fill:var(--sable);animation:respire 2s ease-in-out infinite alternate}@keyframes respire{to{transform:scale(1.15)}}
+#page{background:repeating-linear-gradient(0deg,transparent 0 39px,#d8c48a0a 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#d8c48a0a 39px 40px)}
+nav button{padding-block:calc(var(--u)*8)}.tuile b{color:var(--sable)}.ligne>span:first-child{flex:1;min-width:0}
+.defcon{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(var(--u)*10) calc(var(--u)*16);margin-bottom:calc(var(--u)*12);border:calc(var(--u)*2) solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.defcon b{display:block;font-size:calc(var(--u)*32);font-style:italic;color:var(--c);line-height:1.2}.defcon small{color:var(--gris)}
+.defcon .btn{width:calc(var(--u)*48)}.d4{--c:#4ddb8a}.d3{--c:#e8d25c}.d2{--c:#ff9a3d}.d1{--c:#ff4d50;animation:urgence .7s infinite alternate}
+@keyframes urgence{to{box-shadow:0 0 calc(var(--u)*24) var(--c)}}
+.rp{margin-top:calc(var(--u)*10);border-left:calc(var(--u)*4) solid #b98ad8;padding-left:calc(var(--u)*10);color:#d3b2ea;font-size:calc(var(--u)*14);line-height:1.6}.rp:empty{display:none}
+.chrono{font-size:calc(var(--u)*24);font-variant-numeric:tabular-nums;color:#ff8a8c}
+#form.large{width:calc(var(--u)*860)}#champ{position:relative;height:calc(var(--u)*330);margin:calc(var(--u)*10) 0;background:radial-gradient(#3a422b,#14170e);border:1px solid var(--bord);overflow:hidden;touch-action:none}
+.cible{position:absolute;width:calc(var(--u)*76);height:calc(var(--u)*76);border-radius:50%;background:repeating-radial-gradient(circle,#e5383b 0 18%,#fff 18% 34%);animation:surgit .18s var(--expo)}
+.cible.civil{background:repeating-radial-gradient(circle,#1fbf63 0 30%,#eafff2 30% 40%)}.cible.touche{animation:none;transform:scale(.4);opacity:.3;transition:.15s}
+@keyframes surgit{from{transform:scale(0)}}
+</style></head><body>
+<main id="app">
+<section id="mdt" aria-label="Terminal militaire"><div id="ecran">
+<header><svg id="etoile" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5 12h12l-10 8 4 13-11-8-11 8 4-13L3 15h12z"/></svg><h1>ARMÉE <b>CRESTWOOD</b></h1><span id="agent"></span><button id="x" aria-label="Fermer">✕</button></header>
+<nav id="menu"></nav><div id="page"></div>
+<div id="toast" role="status"></div>
+</div></section>
+<button id="ouvrir" hidden>Ouvrir le commandement</button>
+</main>
+<script>
+// ===== Données d'exemple (remplacées par Armee.definir(...)) =====
+let db={
+ moi:'AR-02',defcon:3,barriere:false,
+ grades:[{niv:6,nom:'Général'},{niv:5,nom:'Colonel'},{niv:4,nom:'Capitaine'},{niv:3,nom:'Lieutenant'},{niv:2,nom:'Sergent'},{niv:1,nom:'Soldat'}],
+ membres:[
+  {id:'AR-01',nom:'Général Stone',niv:6,service:true,escouade:'Alpha',qualifs:['Poing','Assaut','Lourd']},
+  {id:'AR-02',nom:'Colonel Hayes',niv:5,service:true,escouade:'Alpha',qualifs:['Poing','Assaut']},
+  {id:'AR-08',nom:'Lt. Rivera',niv:3,service:true,escouade:'Bravo',qualifs:['Poing','Assaut','Lourd']},
+  {id:'AR-15',nom:'Sgt. Brooks',niv:2,service:true,escouade:'Bravo',qualifs:['Poing']},
+  {id:'AR-21',nom:'Soldat Young',niv:1,service:true,escouade:'Charlie',qualifs:[]}
+ ],
+ missions:[
+  {id:1,titre:'Convoi d’armes',lieu:'Dépôt du port',escouade:'Bravo',prime:2500,statut:'En cours',objectifs:[{texte:'Charger le camion',fait:true},{texte:'Escorter le convoi',fait:false},{texte:'Livrer à la base',fait:false}]},
+  {id:2,titre:'Patrouille frontière',lieu:'Désert nord',escouade:'Charlie',prime:1000,statut:'Planifiée',objectifs:[{texte:'Rejoindre le secteur',fait:false},{texte:'Contrôler trois véhicules',fait:false}]}
+ ],
+ armes:[
+  {id:1,nom:'Colt 45',classe:'Poing',rang:1,defcon:4,stock:12,balles:600,porteurs:[]},
+  {id:2,nom:'M4',classe:'Assaut',rang:2,defcon:3,stock:8,balles:900,porteurs:['AR-08']},
+  {id:3,nom:'Sniper',classe:'Assaut',rang:3,defcon:2,stock:2,balles:60,porteurs:[]},
+  {id:4,nom:'Lance-roquettes',classe:'Lourd',rang:3,defcon:2,stock:2,balles:8,porteurs:[]}
+ ],
+ vehicules:[
+  {id:1,nom:'Patriot',model:470,rang:1,defcon:4,pilote:null},{id:2,nom:'Barracks',model:433,rang:2,defcon:4,pilote:'AR-15'},
+  {id:3,nom:'Rhino (char)',model:432,rang:3,defcon:2,pilote:null},{id:4,nom:'Cargobob',model:548,rang:3,defcon:3,pilote:null},{id:5,nom:'Hydra',model:520,rang:4,defcon:1,pilote:null}
+ ],
+ visiteurs:[
+  {id:1,nom:'Jason Miller',joueur:7,motif:'Livraison de pièces',piece:'Carte d’identité valide',suspect:'',statut:'En attente'},
+  {id:2,nom:'Tony Vargas',joueur:14,motif:'Dit avoir rendez-vous',piece:'Aucune pièce d’identité',suspect:'un pistolet',statut:'En attente'}
+ ],
+ arrets:[],
+ radio:[{texte:'Bravo : camion chargé, départ imminent.',de:'Lt. Rivera',heure:'06:52'}],
+ journal:[]
+};
+// ===== Outils =====
+const $=id=>document.getElementById(id);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const argent=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('fr-FR')+' $';
+const jour=()=>new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}),heure=()=>new Date().toTimeString().slice(0,5);
+const nid=l=>Math.max(0,...l.map(x=>x.id))+1;
+const moi=()=>db.membres.find(m=>m.id===db.moi)||{nom:'?',niv:1};
+const grade=n=>db.grades.find(g=>g.niv===n)||{nom:'?',salaire:0};
+const trouve=(k,id)=>db[k].find(x=>String(x.id)===String(id));
+const puce=(t,c)=>`<span class="puce ${c}">${e(t)}</span>`;
+const coul={'En cours':'a','Planifiée':'b','Terminée':'v','Abandonnée':'r','En attente':'a','Autorisé':'v','Refusé':'r','En vigueur':'v','Projet':'a','Abrogé':'r','Valide':'v','Demande':'a','Refusée':'r','Retirée':'r','En attente':'a','Acceptée':'v'};
+const vide=t=>`<div class="ligne gris">${t}</div>`;
+const act=(a,id,label,cl='')=>`<button class="btn ${cl}" data-a="${a}" data-id="${e(id)}">${label}</button>`;
+// droits selon le grade (à revérifier côté serveur)
+const peut=n=>moi().niv>=n,si=(n,html)=>peut(n)?html:'';
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+function envoyer(action,donnees){const d={action,donnees,auteur:db.moi};dispatchEvent(new CustomEvent('armee',{detail:d}));window.Android?.onArmee?.(JSON.stringify(d))}
+function noter(action,donnees,texte){db.journal.unshift({heure:heure(),texte});envoyer(action,donnees);toast(texte)}
+const histoRp=[];
+function me(t){const x='/me '+t;histoRp.unshift(x);histoRp.length=Math.min(histoRp.length,3);envoyer('rp_me',{texte:x})}
+// ===== Pages =====
+let page='accueil',q='',choix='AR-21';
+const MENU=[['accueil','Quartier général'],['missions','Missions'],['effectif','Effectif'],['armurerie','Armurerie'],['tir','Stand de tir'],['controle','Poste de contrôle'],['vehicules','Véhicules'],['arrets','Arrêts'],['radio','Radio'],['journal','Journal']];
+const barre=(t,ph,bouton='')=>`<div class="barre"><h2>${t}</h2>${ph?`<input id="rech" type="search" placeholder="${ph}" aria-label="${ph}" value="${e(q)}">`:''}${bouton}</div>`;
+const ok=(...v)=>v.join(' ').toLowerCase().includes(q.toLowerCase());
+const tuile=(n,t,c)=>`<div class="tuile" style="--c:${c}"><b data-n="${n}">0</b>${t}</div>`;
+const liste=(l,msg)=>`<div class="liste">${l.join('')||vide(msg)}</div>`;
+const nom=id=>trouve('membres',id)?.nom||'Inconnu';
+const DEFCON={4:['Paix','Armes légères uniquement'],3:['Vigilance','Fusils d’assaut autorisés'],2:['Alerte','Armes lourdes et blindés autorisés'],1:['Guerre','Tout le monde sur le pont']};
+const enArret=id=>db.arrets.some(a=>a.soldat===id);
+const dehors=id=>db.armes.filter(a=>a.porteurs.includes(id)).map(a=>a.nom);
+const temps=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const rpBloc=()=>`<div class="rp">${histoRp.map(t=>`<div>${e(t)}</div>`).join('')}</div>`;
+const carteMission=m=>`<div class="bloc"><h3>${e(m.titre)} ${puce(m.statut,coul[m.statut])}</h3><p class="gris">${e(m.lieu)} · ${e(m.escouade)} · prime ${argent(m.prime)} par soldat</p><div class="liste">${m.objectifs.map((o,i)=>`<div class="ligne"><span>${o.fait?'✓':'○'} ${e(o.texte)}</span>${m.statut==='En cours'&&!o.fait?act('objectif',m.id+':'+i,'Accompli','vert'):''}</div>`).join('')}</div><div class="btns">${m.statut==='Planifiée'?si(4,act('lancer',m.id,'Lancer la mission','vert')+act('annulerMission',m.id,'Annuler','rouge')):''}${m.statut==='En cours'?act('renforts',m.id,'Demander des renforts','bleu')+si(4,act('echec',m.id,'Abandonner','rouge')):''}</div></div>`;
+const PAGES={
+ accueil:()=>`<div class="defcon d${db.defcon}"><div><small>Niveau d’alerte</small><b>DEFCON ${db.defcon}</b>${DEFCON[db.defcon][0]} : ${DEFCON[db.defcon][1]}</div><div class="btns">${[4,3,2,1].map(n=>`<button class="btn${n===db.defcon?' bleu':''}" data-a="defcon" data-id="${n}">${n}</button>`).join('')}</div></div>
+  <div class="tuiles">${tuile(db.membres.filter(m=>m.service).length,'Soldats en service','var(--vert)')}${tuile(db.missions.filter(m=>m.statut==='En cours').length,'Missions en cours','var(--sable)')}${tuile(db.armes.reduce((a,x)=>a+x.porteurs.length,0),'Armes sorties','var(--ambre)')}${tuile(db.arrets.length,'Aux arrêts','var(--rouge)')}</div>
+  <div class="cols egal"><div class="liste">${db.missions.filter(m=>m.statut!=='Terminée').slice(0,2).map(carteMission).join('')||vide('Aucune mission')}</div><div class="bloc"><h3>Radio</h3>${liste(db.radio.slice(0,4).map(r=>`<div class="ligne"><span>${e(r.texte)}<small>${e(r.de)} · ${e(r.heure)}</small></span></div>`),'Silence radio')}</div></div>`,
+ missions:()=>barre('Missions','',si(4,act('nmission','','+ Planifier','bleu')))+`<div class="cols egal">${db.missions.map(carteMission).join('')||vide('Aucune mission')}</div>`+rpBloc(),
+ effectif:()=>barre('Effectif et grades','',si(5,act('recruter','','+ Enrôler','vert')))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ armurerie:()=>barre('Armurerie')+`<p class="gris" style="margin-bottom:8px">Pour sortir une arme : en service, grade suffisant, qualification au tir et niveau d’alerte adapté.</p>`+liste(db.armes.map(a=>`<div class="ligne"><span>${e(a.nom)}<small>${a.classe} · grade mini ${e(grade(a.rang).nom)} · DEFCON ${a.defcon} ou moins${a.porteurs.length?' · portée par '+a.porteurs.map(id=>e(nom(id))).join(', '):''}</small></span>${puce(a.stock+' en râtelier',a.stock?'v':'r')}${puce(a.balles+' balles','b')}${act('sortirArme',a.id,'Remettre','vert')}${a.porteurs.length?act('rendreArme',a.id,'Réintégrer','bleu'):''}${si(4,act('munitions',a.id,'+ Munitions'))}</div>`),'Armurerie vide')+rpBloc(),
+ tir:()=>barre('Stand de tir')+`<div class="bloc"><p>Choisis le soldat et la qualification. Touche les cibles <b class="r">rouges</b>, jamais les civils <b class="v">verts</b>. Il faut ${SEUIL} points en 20 secondes.</p><div class="btns">${['Poing','Assaut','Lourd'].map(c=>act('tirer',c,'Passer « '+c+' »','bleu')).join('')}</div></div><h3 style="margin-top:14px">Qualifications</h3>`+liste(db.membres.map(m=>`<div class="ligne"><span>${e(m.nom)}<small>${e(grade(m.niv).nom)}</small></span>${m.qualifs.map(c=>puce(c,'v')).join('')||puce('Aucune','r')}</div>`),'Aucun soldat'),
+ controle:()=>barre('Poste de contrôle','',act('intrusion','','Alerte intrusion','rouge'))+`<p class="gris" style="margin-bottom:8px">Barrière : ${db.barriere?puce('Ouverte','a'):puce('Fermée','v')}</p>`+liste(db.visiteurs.map(v=>`<div class="ligne"><span>${e(v.nom)} · ID ${v.joueur}<small>${e(v.motif)} · ${e(v.piece)}</small></span>${v.statut==='En attente'?act('identite',v.id,'Contrôler')+act('fouiller',v.id,'Fouiller','bleu')+act('autoriser',v.id,'Laisser passer','vert')+act('refuser',v.id,'Refuser','rouge'):puce(v.statut,coul[v.statut])}</div>`),'Personne à l’entrée')+rpBloc(),
+ vehicules:()=>barre('Véhicules')+liste(db.vehicules.map(v=>`<div class="ligne"><span>${e(v.nom)}<small>Modèle ${v.model} · grade mini ${e(grade(v.rang).nom)}${v.pilote?' · conduit par '+e(nom(v.pilote)):''}</small></span>${puce(v.pilote?'Sorti':'Au hangar',v.pilote?'a':'v')}${v.pilote?act('rentrer',v.id,'Rentrer','bleu'):act('sortirVeh',v.id,'Sortir','vert')}</div>`),'Aucun véhicule'),
+ arrets:()=>barre('Mise aux arrêts','',si(4,act('narret','','+ Sanctionner','rouge')))+liste(db.arrets.map(a=>`<div class="ligne"><span>${e(nom(a.soldat))}<small>${e(a.motif)}</small></span><strong class="chrono" data-arret="${a.soldat}">${temps(a.reste)}</strong>${si(5,act('gracier',a.soldat,'Libérer','vert'))}</div>`),'Personne aux arrêts'),
+ radio:()=>barre('Radio militaire','',act('nradio','','+ Message','bleu'))+`<div class="btns">${['Reçu','En position','Zone sécurisée','Contact hostile','Besoin d’un médecin','Repli immédiat'].map(t=>act('code',t,t)).join('')}</div>`+liste(db.radio.map(r=>`<div class="ligne"><span>${e(r.texte)}<small>${e(r.de)} · ${e(r.heure)}</small></span></div>`),'Silence radio'),
+ journal:()=>barre('Journal')+liste(db.journal.map(j=>`<div class="ligne"><span>${e(j.texte)}</span><small>${j.heure}</small></div>`),'Tes actions apparaîtront ici.')
+};
+function resultats(){const r=$('res');if(!r)return;
+ r.innerHTML=[...db.membres].sort((a,b)=>b.niv-a.niv).map(m=>`<button class="ligne${m.id===choix?' sel':''}" data-a="choisir" data-id="${e(m.id)}"><span>${e(m.nom)}<small>${e(grade(m.niv).nom)} · ${e(m.escouade)}</small></span>${puce(enArret(m.id)?'Arrêts':m.service?'En service':'Absent',enArret(m.id)?'r':m.service?'v':'b')}</button>`).join('');
+ const m=trouve('membres',choix),droit=m&&peut(5)&&m.niv<moi().niv;
+ $('det').innerHTML=m?`<h2>${e(m.nom)}</h2><div class="fiche"><div><small class="gris">Grade</small>${e(grade(m.niv).nom)}</div><div><small class="gris">Escouade</small>${e(m.escouade)}</div><div><small class="gris">Matricule</small>${e(m.id)}</div></div>
+ <p><span class="gris">Qualifications</span>${m.qualifs.map(c=>puce(c,'v')).join(' ')||'Aucune'}</p><p><span class="gris">Armes perçues</span>${e(dehors(m.id).join(', ')||'Aucune')}</p>
+ ${droit?`<div class="btns">${m.niv+1<moi().niv?act('promouvoir',m.id,'▲ Promouvoir','vert'):''}${m.niv>1?act('retrograder',m.id,'▼ Rétrograder','bleu'):''}${act('escouade',m.id,'Changer d’escouade')}${act('virer',m.id,'Renvoyer','rouge')}</div>`:'<p class="gris">Ton grade ne permet pas d’agir sur ce soldat.</p>'}`:'<p class="gris">Choisis un soldat.</p>';
+}
+function afficher(anim){const p=$('page'),haut=anim?0:p.scrollTop;p.className='';p.innerHTML=PAGES[page]();resultats();
+ [...p.querySelectorAll('.tuile,.liste>*,.cols>*')].forEach((x,i)=>x.style.setProperty('--i',Math.min(i,12)));
+ if(anim){void p.offsetWidth;p.className='anim';setTimeout(()=>p.classList.remove('anim'),1100)}p.scrollTop=haut;
+ p.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n,montre=v=>b.textContent=v.toLocaleString('fr-FR');if(!anim)return montre(n);const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/900));montre(Math.round(n*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f)})(t0)});
+ $('agent').textContent=`${grade(moi().niv).nom} · ${moi().nom}`;menu()}
+function menu(){const n={controle:db.visiteurs.filter(v=>v.statut==='En attente').length,arrets:db.arrets.length};
+ if(!$('curseur'))$('menu').innerHTML='<div id="curseur"></div>'+MENU.map(([id,t])=>`<button data-page="${id}">${t}<span></span></button>`).join('');
+ $('menu').querySelectorAll('button').forEach(b=>{const on=b.dataset.page===page;b.setAttribute('aria-current',on?'page':'false');b.lastChild.innerHTML=n[b.dataset.page]?`<em>${n[b.dataset.page]}</em>`:'';
+  if(on){$('curseur').style.height=b.offsetHeight+'px';$('curseur').style.transform=`translateY(${b.offsetTop}px)`}})}
+// ===== Formulaires : Annuler (rouge) / Valider (vert) =====
+function formulaire(titre,champs,valider){fermerForm();const v=document.createElement('div');v.id='voile';
+ v.innerHTML=`<form id="form" novalidate><h2>${e(titre)}</h2><div id="champs">${champs.map(([nom,label,type='text',opts])=>
+  type==='info'?`<p>${e(label)}</p>`:type==='select'?`<label>${label}<select name="${nom}">${opts.map(o=>`<option value="${e(o[0])}">${e(o[1])}</option>`).join('')}</select></label>`:
+  type==='textarea'?`<label>${label}<textarea name="${nom}"></textarea></label>`:`<label>${label}<input name="${nom}" autocomplete="off" inputmode="${type==='nombre'?'numeric':'text'}"></label>`).join('')}</div><div id="pied"><button type="button" class="btn rouge" data-a="annuler">✕ Annuler</button><button class="btn vert">✓ Valider</button></div></form>`;
+ $('ecran').append(v);$('form').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
+  for(const [n,label,t] of champs){if(t==='info'||t==='select')continue;if(!String(d[n]).trim())return toast('Remplis tous les champs');
+   if(t==='nombre'){if(!/^\d+$/.test(d[n].trim()))return toast('Entre un nombre entier');d[n]=+d[n]}}
+  if(valider(d)===false)return;fermerForm();afficher(false)}}
+function fermerForm(){$('voile')?.remove()}
+const confirmer=(titre,texte,fait)=>formulaire(titre,[['','' + texte,'info']],fait);
+const maj=(action,d,t)=>{noter(action,d,t);afficher(false)};
+const radio=texte=>{db.radio.unshift({texte,de:moi().nom,heure:heure()});envoyer('radio',{texte})};
+const rang=(id,delta,verbe)=>{const m=trouve('membres',id),g=grade(m.niv+delta);confirmer(verbe+' '+m.nom,'Nouveau grade : '+g.nom,()=>{m.niv+=delta;noter('grade',{membre:m.id,niveau:m.niv},m.nom+' devient '+g.nom)})};
+const escouades=()=>['Alpha','Bravo','Charlie'].map(x=>[x,x]);
+const aptes=(f=()=>true)=>db.membres.filter(m=>m.service&&!enArret(m.id)&&f(m)).map(m=>[m.id,m.nom]);
+const mis=id=>trouve('missions',id),vis=id=>trouve('visiteurs',id),arme=id=>trouve('armes',id);
+function visite(id,statut,geste){const v=vis(id);v.statut=statut;db.barriere=statut==='Autorisé';me(geste+' '+v.nom+'.');maj('controle',{joueur:v.joueur,statut},v.nom+' : '+statut.toLowerCase())}
+function finir(m,statut){m.statut=statut;const gagne=statut==='Terminée';noter('mission_fin',{mission:m.id,succes:gagne,prime:gagne?m.prime:0,soldats:db.membres.filter(x=>x.escouade===m.escouade&&x.service).map(x=>x.id)},gagne?'Mission accomplie : '+m.titre:'Mission abandonnée : '+m.titre);radio(`${m.escouade} : mission « ${m.titre} » ${gagne?'accomplie':'abandonnée'}.`)}
+// ===== Stand de tir : mini-jeu =====
+const SEUIL=10;let tir=null;
+function arreterTir(){if(tir){clearInterval(tir.t);clearInterval(tir.c);tir=null}}
+function stand(m,classe){fermerForm();const v=document.createElement('div');v.id='voile';
+ v.innerHTML=`<div id="form" class="large"><h2>${e(m.nom)} · ${classe}</h2><p><b id="pts">0</b> / ${SEUIL} points · <b id="sec">20</b> s</p><div id="champ"></div><button class="btn rouge" data-a="annuler">✕ Quitter</button></div>`;
+ $('ecran').append(v);const champ=$('champ');tir={pts:0,sec:20};
+ const pop=()=>{champ.innerHTML='';const civil=Math.random()<.25,c=document.createElement('button');c.className='cible'+(civil?' civil':'');c.style.left=5+Math.random()*80+'%';c.style.top=5+Math.random()*68+'%';c.setAttribute('aria-label',civil?'Civil':'Cible hostile');
+  c.onpointerdown=()=>{if(!tir||c.disabled)return;c.disabled=true;tir.pts+=civil?-3:1;$('pts').textContent=tir.pts;c.classList.add('touche')};champ.append(c)};
+ const rythme={Poing:950,Assaut:800,Lourd:700}[classe];pop();tir.t=setInterval(pop,rythme);
+ tir.c=setInterval(()=>{if(--tir.sec>0){$('sec').textContent=tir.sec;return}const reussi=tir.pts>=SEUIL,pts=tir.pts;arreterTir();fermerForm();
+  if(reussi&&!m.qualifs.includes(classe))m.qualifs.push(classe);me(`repose son arme sur la table du stand, ${pts} points.`);maj('qualification',{soldat:m.id,classe,points:pts,reussi},reussi?`${m.nom} est qualifié « ${classe} » (${pts} pts)`:`Échec : ${pts} points sur ${SEUIL}`)},1000)}
+const ACTIONS={
+ annuler:()=>{arreterTir();fermerForm()},
+ choisir:id=>{choix=id;resultats()},
+ defcon:n=>{if(+n===db.defcon)return;if(!peut(5))return toast('Grade requis : '+grade(5).nom);confirmer('Passer en DEFCON '+n,DEFCON[n][0]+' : '+DEFCON[n][1],()=>{db.defcon=+n;radio('À toutes les unités : DEFCON '+n+'.');noter('defcon',{niveau:+n},'DEFCON '+n)})},
+ nmission:()=>formulaire('Planifier une mission',[['titre','Nom de l’opération'],['lieu','Lieu'],['escouade','Escouade','select',escouades()],['prime','Prime par soldat ($)','nombre'],['obj','Objectifs, un par ligne','textarea']],d=>{if(d.prime>20000){toast('Prime maximale : 20 000 $');return false}const m={id:nid(db.missions),titre:d.titre,lieu:d.lieu,escouade:d.escouade,prime:d.prime,statut:'Planifiée',objectifs:d.obj.split('\n').filter(x=>x.trim()).map(texte=>({texte,fait:false}))};db.missions.unshift(m);noter('mission',m,'Mission planifiée')}),
+ lancer:id=>{const m=mis(id);if(db.missions.some(x=>x.statut==='En cours'&&x.escouade===m.escouade))return toast(m.escouade+' est déjà en mission');if(!db.membres.some(x=>x.escouade===m.escouade&&x.service&&!enArret(x.id)))return toast('Aucun soldat disponible dans '+m.escouade);m.statut='En cours';me(`rassemble l’escouade ${m.escouade} et donne le départ.`);radio(`${m.escouade}, départ pour « ${m.titre} », ${m.lieu}.`);maj('mission_depart',{mission:m.id,escouade:m.escouade,lieu:m.lieu},'Mission lancée')},
+ objectif:v=>{const[id,i]=v.split(':'),m=mis(id);m.objectifs[i].fait=true;radio(`${m.escouade} : objectif accompli, ${m.objectifs[i].texte}.`);if(m.objectifs.every(o=>o.fait))finir(m,'Terminée');else noter('objectif',{mission:m.id,index:+i},'Objectif accompli');afficher(false)},
+ echec:id=>confirmer('Abandonner la mission','Aucune prime ne sera versée.',()=>finir(mis(id),'Abandonnée')),
+ annulerMission:id=>{const m=mis(id);db.missions=db.missions.filter(x=>x!==m);maj('mission_annulee',{mission:m.id},'Mission annulée')},
+ renforts:id=>{const m=mis(id);radio(`Renforts demandés par ${m.escouade} à ${m.lieu} !`);maj('renforts',{mission:m.id,lieu:m.lieu},'Demande de renforts envoyée')},
+ recruter:()=>formulaire('Enrôler une recrue',[['id','ID du joueur en ville','nombre'],['nom','Nom et prénom'],['escouade','Escouade','select',escouades()]],d=>{const id='AR-J'+d.id;if(trouve('membres',id)){toast('Déjà enrôlé');return false}db.membres.push({id,nom:d.nom,niv:1,service:false,escouade:d.escouade,qualifs:[]});choix=id;noter('enrolement',{joueur:d.id,nom:d.nom},d.nom+' enrôlé')}),
+ promouvoir:id=>rang(id,1,'Promouvoir'),retrograder:id=>rang(id,-1,'Rétrograder'),
+ escouade:id=>{const m=trouve('membres',id);formulaire('Affecter '+m.nom,[['x','Escouade','select',escouades()]],d=>{m.escouade=d.x;noter('affectation',{membre:m.id,escouade:d.x},m.nom+' rejoint '+d.x)})},
+ virer:id=>{const m=trouve('membres',id);if(dehors(id).length||db.vehicules.some(v=>v.pilote===id))return toast('Récupère d’abord son arme et son véhicule');confirmer('Renvoyer '+m.nom,'Il quittera l’armée.',()=>{db.membres=db.membres.filter(x=>x!==m);db.arrets=db.arrets.filter(a=>a.soldat!==id);noter('renvoi',{membre:id},m.nom+' renvoyé')})},
+ sortirArme:id=>{const a=arme(id);if(!a.stock)return toast('Plus d’arme au râtelier');if(db.defcon>a.defcon)return toast(`Interdit en DEFCON ${db.defcon}`);
+  const l=aptes(m=>m.niv>=a.rang&&m.qualifs.includes(a.classe)&&!a.porteurs.includes(m.id));if(!l.length)return toast('Aucun soldat apte : vérifie service, grade et qualification');
+  formulaire('Remettre : '+a.nom,[['s','Soldat','select',l],['n','Balles','nombre']],d=>{if(!d.n||d.n>a.balles||d.n>300){toast('Munitions : entre 1 et '+Math.min(300,a.balles));return false}a.stock--;a.balles-=d.n;a.porteurs.push(d.s);me(`tend un ${a.nom} et ${d.n} balles à ${nom(d.s)}.`);noter('arme_sortie',{arme:a.id,soldat:d.s,balles:d.n},a.nom+' remis à '+nom(d.s))})},
+ rendreArme:id=>{const a=arme(id);formulaire('Réintégrer : '+a.nom,[['s','Soldat','select',a.porteurs.map(s=>[s,nom(s)])]],d=>{a.porteurs=a.porteurs.filter(s=>s!==d.s);a.stock++;me(`décharge le ${a.nom} et le range au râtelier.`);noter('arme_rendue',{arme:a.id,soldat:d.s},a.nom+' rendu par '+nom(d.s))})},
+ munitions:id=>{const a=arme(id);formulaire('Munitions : '+a.nom,[['n','Quantité','nombre']],d=>{if(!d.n||d.n>2000){toast('Entre 1 et 2000');return false}a.balles+=d.n;noter('munitions',{arme:a.id,quantite:d.n},d.n+' balles ajoutées')})},
+ tirer:classe=>{const l=aptes();if(!l.length)return toast('Aucun soldat en service');formulaire('Qualification '+classe,[['s','Soldat au pas de tir','select',l]],d=>{setTimeout(()=>stand(trouve('membres',d.s),classe),0)})},
+ identite:id=>{const v=vis(id);me(`demande les papiers de ${v.nom} et les vérifie.`);toast(v.piece);envoyer('controle_identite',{joueur:v.joueur});afficher(false)},
+ fouiller:id=>{const v=vis(id);me(`fouille ${v.nom}.`);envoyer('demande_fouille',{joueur:v.joueur});maj('fouille',{joueur:v.joueur},v.suspect?'Objet interdit trouvé : '+v.suspect:'Rien de suspect')},
+ autoriser:id=>visite(id,'Autorisé','lève la barrière pour'),refuser:id=>visite(id,'Refusé','barre la route à'),
+ intrusion:()=>{db.barriere=false;radio('Intrusion dans la base ! Barrière fermée, tous à vos postes.');maj('intrusion',{},'Alerte intrusion déclenchée')},
+ sortirVeh:id=>{const v=trouve('vehicules',id);if(db.defcon>v.defcon)return toast(`Interdit en DEFCON ${db.defcon}`);const l=aptes(m=>m.niv>=v.rang&&!db.vehicules.some(x=>x.pilote===m.id));if(!l.length)return toast('Aucun pilote disponible avec ce grade');formulaire('Sortir : '+v.nom,[['s','Pilote','select',l]],d=>{v.pilote=d.s;noter('vehicule_sorti',{model:v.model,id:v.id,pilote:d.s},v.nom+' sorti')})},
+ rentrer:id=>{const v=trouve('vehicules',id);v.pilote=null;maj('vehicule_rentre',{id:v.id},v.nom+' rentré au hangar')},
+ narret:()=>{const l=db.membres.filter(m=>m.niv<moi().niv&&!enArret(m.id)).map(m=>[m.id,m.nom]);formulaire('Mettre aux arrêts',[['s','Soldat','select',l],['min','Durée en minutes (1 à 30)','nombre'],['motif','Motif']],d=>{if(!d.min||d.min>30){toast('Entre 1 et 30 minutes');return false}if(dehors(d.s).length){toast('Réintègre d’abord son arme');return false}db.arrets.push({soldat:d.s,motif:d.motif,reste:d.min*60});me(`conduit ${nom(d.s)} en cellule.`);noter('arrets',{soldat:d.s,minutes:d.min,motif:d.motif},nom(d.s)+' mis aux arrêts')})},
+ gracier:id=>{db.arrets=db.arrets.filter(a=>a.soldat!==id);maj('liberation',{soldat:id},nom(id)+' libéré')},
+ code:t=>{radio(t);maj('radio_code',{code:t},'Radio : '+t)},
+ nradio:()=>formulaire('Message radio',[['t','Message']],d=>{radio(d.t);noter('radio_message',{},'Message envoyé')}),
+ duty:()=>{const m=moi();m.service=!m.service;majService();me(m.service?'enfile son treillis et prend son service.':'retire son treillis et quitte son service.');maj('prise_service',{service:m.service},m.service?'Prise de service':'Fin de service')}
+};
+const majService=()=>{const b=$('duty');b.textContent=moi().service?'En service':'Hors service';b.className='btn '+(moi().service?'vert':'rouge')};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!moi().service&&!['duty','annuler','choisir'].includes(b.dataset.a)){ev.stopPropagation();toast('Prends ton service d’abord')}},true);
+setInterval(()=>{if(!db.arrets.length)return;db.arrets.forEach(a=>{a.reste--;const el=document.querySelector(`[data-arret="${CSS.escape(a.soldat)}"]`);if(el)el.textContent=temps(Math.max(0,a.reste))});const finis=db.arrets.filter(a=>a.reste<=0);if(finis.length){db.arrets=db.arrets.filter(a=>a.reste>0);finis.forEach(a=>noter('liberation',{soldat:a.soldat},nom(a.soldat)+' a purgé sa peine'));if(page==='arrets')afficher(false)}},1000);
+$('agent').insertAdjacentHTML('afterend','<button id="duty" data-a="duty"></button>');majService();
+$('ecran').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.page){page=b.dataset.page;q='';afficher(true)}else if(b.dataset.a)ACTIONS[b.dataset.a](b.dataset.id)});
+$('ecran').addEventListener('input',ev=>{if(ev.target.id==='rech'){q=ev.target.value;resultats()}});
+function ouvrir(){$('mdt').classList.remove('ferme');$('ouvrir').hidden=true;choix=db.membres[db.membres.length-1]?.id;afficher(true)}
+function fermer(){arreterTir();fermerForm();$('mdt').classList.add('ferme');$('ouvrir').hidden=false;envoyer('fermer')}
+$('x').onclick=fermer;$('ouvrir').onclick=ouvrir;
+addEventListener('keydown',ev=>{if(ev.key==='Escape')$('voile')?ACTIONS.annuler():fermer()});
+function cadrer(){if(document.activeElement?.matches('input,textarea')&&cadrer.l===innerWidth)return;cadrer.l=innerWidth;
+ const tourne=innerHeight>innerWidth,w=tourne?innerHeight:innerWidth,h=tourne?innerWidth:innerHeight,a=$('app');
+ a.style.width=w+'px';a.style.height=h+'px';a.style.transform=`translate(-50%,-50%)${tourne?' rotate(90deg)':''}`;
+ document.documentElement.style.setProperty('--u',Math.min(w/1280,h/600)+'px');menu()}
+window.Armee={ouvrir,fermer,definir(d){Object.assign(db,d);ouvrir()}};
+addEventListener('resize',cadrer);cadrer();ouvrir();
+</script><script>const Q=new URLSearchParams(location.search),MOI=Q.get('moi')||'';
+const S=(a,d)=>window.Android&&Android.action('armee',a,typeof d==='string'?d:Object.values(d||{}).filter(v=>typeof v!=='object').join(' '));
+addEventListener('armee',e=>S(e.detail.action,e.detail.donnees));Armee.ouvrir();</script></body></html>

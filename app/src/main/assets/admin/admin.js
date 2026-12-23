@@ -702,6 +702,18 @@ function renderFactions() {
       }
     }));
 
+    box.appendChild(serverCard("Arsenaux de faction", 4, (c) => {
+      c.appendChild(el("p", "adm-hint", "Place-toi à pied à l'endroit voulu. Seuls les membres de la faction choisie pourront l'utiliser."));
+      const add = el("button", "adm-btn primary", "Placer un arsenal ici");
+      add.type = "button";
+      add.addEventListener("click", () => openModal({ title: "Arsenal de quelle faction ?", text: "Numéro de la faction (voir /factions) :", value: "1", number: true }, { fn: (v) => { const id = parseInt(v, 10); if (id > 0) send("arsenaladd", 0, String(id)); } }));
+      c.appendChild(add);
+      const del = el("button", "adm-btn", "Retirer l'arsenal le plus proche");
+      del.type = "button";
+      del.addEventListener("click", () => send("arsenaldel", 0, ""));
+      c.appendChild(del);
+    }));
+
     box.appendChild(serverCard("Vestiaires de faction", 4, (c) => {
       c.appendChild(el("p", "adm-hint", "Place-toi à l'endroit voulu (à pied), choisis la faction : le vestiaire apparaît avec une icône et un texte 3D."));
       const add = el("button", "adm-btn primary", "Créer un vestiaire ici");

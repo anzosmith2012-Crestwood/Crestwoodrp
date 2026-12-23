@@ -147,14 +147,13 @@ namespace {
         auto bytes = static_cast<jbyteArray>(env->CallObjectMethod(pJavaWrapper->activity, method, path));
         env->DeleteLocalRef(path); env->DeleteLocalRef(cls);
         if (env->ExceptionCheck()) { env->ExceptionClear(); if (bytes) env->DeleteLocalRef(bytes); return nullptr; }
-        if (!bytes) { Log("[diag-blanc] texture NON chargee (Java) : %s", name.c_str()); return nullptr; }
+        if (!bytes) return nullptr;
         const auto len = env->GetArrayLength(bytes);
         unsigned char header[4]{};
         if (len < 4) { env->DeleteLocalRef(bytes); return nullptr; }
         env->GetByteArrayRegion(bytes, 0, 4, reinterpret_cast<jbyte*>(header));
         const int w = header[0] | (header[1] << 8), h = header[2] | (header[3] << 8);
         if (w <= 0 || h <= 0 || w > 512 || h > 512 || len != 4 + w * h * 4) {
-            Log("[diag-blanc] texture refusee (taille %dx%d) : %s", w, h, name.c_str());
             env->DeleteLocalRef(bytes); return nullptr;
         }
         // [v37] On ne libere plus jamais une texture en cours de jeu : une texture liberee pouvait rester pointee par un

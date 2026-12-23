@@ -107,6 +107,39 @@ public class MainActivity extends AppCompatActivity {
         connectionStatus = findViewById(R.id.connectionStatus);
         restoreAndPersistNickname();
         setStartEnabled(false);
+        showHtmlHome();
+    }
+
+    /** Accueil HTML : les vues natives restent dessous et gardent la logique (pseudo, JOUER, liens). */
+    private void showHtmlHome() {
+        View bg = findViewById(R.id.homeBackground);
+        if (bg == null) return;
+        android.view.ViewGroup root = (android.view.ViewGroup) bg.getParent();
+        WebView home = new WebView(this);
+        home.getSettings().setJavaScriptEnabled(true);
+        home.setBackgroundColor(Color.BLACK);
+        home.addJavascriptInterface(new HomeBridge(), "AndroidHome");
+        root.addView(home, new android.view.ViewGroup.LayoutParams(-1, -1));
+        home.loadUrl("file:///android_asset/home/index.html");
+    }
+
+    private final class HomeBridge {
+        @android.webkit.JavascriptInterface public String pseudo() {
+            return getSharedPreferences(LAUNCHER_PREFERENCES, MODE_PRIVATE).getString(SAVED_NICKNAME_KEY, "");
+        }
+        @android.webkit.JavascriptInterface public void setPseudo(String f, String l) {
+            runOnUiThread(() -> { firstInput.setText(f); lastInput.setText(l); });
+        }
+        @android.webkit.JavascriptInterface public void jouer() {
+            runOnUiThread(() -> {
+                if (startButton.isEnabled()) startButton.performClick();
+                else Toast.makeText(MainActivity.this, "Préparation des données en cours…", Toast.LENGTH_SHORT).show();
+            });
+        }
+        @android.webkit.JavascriptInterface public void lien(int i) {
+            int[] ids = {R.id.planetButton, R.id.youtubeButton, R.id.discordButton};
+            if (i >= 0 && i < ids.length) runOnUiThread(() -> findViewById(ids[i]).performClick());
+        }
     }
 
     /** [v22] Prenom + Nom -> "Prenom_Nom" (lettres seulement, majuscule initiale, 24 car. max). */

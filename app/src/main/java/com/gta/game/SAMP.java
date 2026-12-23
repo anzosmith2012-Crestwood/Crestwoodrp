@@ -237,7 +237,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private static final long HUD_MIN_INTERVAL_MS = 66L;
     // [v19b] commandes autorisees depuis la roue du HUD (familles / sous-menus)
     private static final java.util.Set<String> WHEEL_COMMANDS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "/besoins", "/niveau", "/loto", "/ceinture", "/rendrelocation", "/emploi", "/aide", "/papiers", "/garage", "/course", "/mairie", "/vmenu", "/sim"));
+            "/besoins", "/niveau", "/loto", "/ceinture", "/rendrelocation", "/emploi", "/aide", "/papiers", "/garage", "/course", "/mairie", "/vmenu", "/sim",
+            "/mdt", "/ems", "/fbi", "/armee", "/gouvernement", "/gfaction", "/arsenal", "/talkie", "/qg", "/registre"));
     private volatile String pendingHudJson = null;
     private volatile boolean hudFlushPosted = false;
     private final Runnable hudFlush = () -> {
@@ -378,7 +379,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             }
         }
         // Lieu d'apparition : id 9777, titre "@spawn" (page assets/spawn/index.html, image a 4 vignettes).
+        if (dialogId == 9873) {
+            openCwPage(content);
+            return;
+        }
         if (dialogId == 9777) {
+            cwSpawnJson = content;
             handleSpawnDialog();
             return;
         }
@@ -1186,6 +1192,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudWebView.addJavascriptInterface(new SampPhoneBridge(), "SampPhone");
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
         hudWebView.addJavascriptInterface(new SampHudBridge(hudWebView), "SampHud");
+        hudWebView.addJavascriptInterface(new SampCwBridge(), "Android");
         hudWebView.addJavascriptInterface(new SampBankBridge(), "SampBank");
         hudWebView.setVisibility(View.VISIBLE);
         return hudWebView;
@@ -1606,6 +1613,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private void onHudShownAgain() {
         if (hudMain == null) return;
         replayMapState();
+        applyWheel();
         final String hot = lastHotbarJson;
         if (hot != null) hudMain.evaluateJavascript("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hot) + ")", null);
         final String obj = lastObjJson;
@@ -2023,6 +2031,63 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             navigate("file:///android_asset/hud/index.html");
             if (notifyServer && wasOpen) sendChatInput("/policeact close");
         });
+    }
+
+    private boolean cwPageOpen;
+    private volatile String cwSpawnJson = "{}";
+
+    /** Pages Crestwood ouvertes par le serveur (dialogue 9873 "@cwpage"). */
+    private void openCwPage(final String json) {
+        runOnUiThread(() -> {
+            try {
+                JSONObject o = new JSONObject(json);
+                String p = o.optString("p", "");
+                if (p.equals("roue")) {
+                    cwWheel = o.optString("items", "").replaceAll("[^a-z,]", "");
+                    applyWheel();
+                    return;
+                }
+                if (hudWebView == null || authOpen || !p.matches("cw_mdt|ems|fbi|armee|gouv|gfaction|arsenal|talkie")) return;
+                cwPageOpen = true;
+                configOpen = true;
+                hudWebView.setWheelOpen(false);
+                hudWebView.setPhonePage(false);
+                hudWebView.setFullscreenPage(true);
+                hudWebView.setVisibility(View.VISIBLE);
+                navigate("file:///android_asset/" + p + "/index.html?moi=" + android.net.Uri.encode(o.optString("moi")));
+            } catch (Exception e) {
+                Log.e(TAG, "page Crestwood", e);
+            }
+        });
+    }
+
+    private volatile String cwWheel = "";
+
+    /** Entrees "Groupe" de la roue, selon la faction / le gang envoyes par le serveur. */
+    private void applyWheel() {
+        if (hudMain != null) hudMain.evaluateJavascript("window.cwSys && cwSys('" + cwWheel + "')", null);
+    }
+
+    private void closeCwPage() {
+        runOnUiThread(() -> {
+            if (hudWebView == null || !cwPageOpen) return;
+            cwPageOpen = false;
+            configOpen = false;
+            hudWebView.setFullscreenPage(false);
+            hudWebView.setVisibility(View.VISIBLE);
+            navigate("file:///android_asset/hud/index.html");
+        });
+    }
+
+    private final class SampCwBridge {
+        @JavascriptInterface public void action(String page, String type, String arg) {
+            if ("fermer".equals(type)) { closeCwPage(); return; }
+            String p = page == null ? "" : page.replaceAll("[^a-z_]", "");
+            String t = type == null ? "" : type.replaceAll("[^a-z_]", "");
+            String a = arg == null ? "" : arg.replaceAll("[\\r\\n\\t%{}\"\\\\]", " ").trim();
+            if (a.length() > 80) a = a.substring(0, 80);
+            if (!p.isEmpty() && !t.isEmpty()) sendHudCommand("/cwsys " + p + " " + t + " " + a);
+        }
     }
 
     private final class SampPoliceBridge {
@@ -3208,12 +3273,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     private final class SampSpawnBridge {
         @JavascriptInterface public void choose(int n) {
-            closeSpawnPage(n < 0 || n > 3 ? 3 : n);
+            closeSpawnPage(n < 0 || n > 4 ? 3 : n);
         }
         @JavascriptInterface public void ready() {
             spawnReady = true;
             runOnUiThread(() -> {
-                if (hudWebView != null) hudWebView.evaluateJavascript("window.SpawnApp && SpawnApp.open()", null);
+                if (hudWebView != null) hudWebView.evaluateJavascript("window.SpawnApp && SpawnApp.open(" + JSONObject.quote(cwSpawnJson) + ")", null);
             });
         }
     }
@@ -4582,41 +4647,70 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     public synchronized String prepareClothesModel(String gender) {
         if (!"male".equals(gender) && !"female".equals(gender)) return null;
 
-        // Priorite au pack South partage : /storage/emulated/0/data/clothes/south/<gender>skin/.
-        // Le natif lit directement les DFF/TXD depuis ce dossier, sans recopier les skins dans le cache APK.
+        // [fix corps] Les corps homme/femme de l'APK sont TOUJOURS prioritaires : ils s'appliquent meme si un
+        // skin ou un pack du dossier data remplace deja le corps du jeu. AVANT : le dossier
+        // /storage/emulated/0/data/clothes/south/ passait en premier, donc un ancien corps ou un corps
+        // incomplet laisse dans data masquait celui de l'APK (corps invisible / pieces manquantes).
+        // Le dossier data ne sert plus que de repli si les fichiers de l'APK sont absents.
+        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v1/" + gender + "skin");
+        if (dir.isDirectory() || dir.mkdirs()) {
+            try {
+                // Cache invalide a chaque mise a jour de l'APK : un ancien corps copie ne peut plus survivre.
+                long stampValue = 0L;
+                try {
+                    stampValue = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+                } catch (Exception ignored) { }
+                java.io.File stamp = new java.io.File(dir, ".apkstamp");
+                boolean fresh = false;
+                if (stamp.isFile()) {
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(stamp))) {
+                        fresh = String.valueOf(stampValue).equals(r.readLine());
+                    } catch (java.io.IOException ignored) { }
+                }
+                for (String extension : new String[]{"dff", "txd"}) {
+                    String name = gender + "." + extension;
+                    java.io.File target = new java.io.File(dir, name);
+                    if (fresh && target.isFile() && target.length() > 0) continue;
+                    java.io.File temp = new java.io.File(dir, name + ".tmp");
+                    try (java.io.InputStream input = getAssets().open("clothes/south/" + gender + "skin/" + name);
+                         java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
+                        byte[] buffer = new byte[65536]; int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                        output.getFD().sync();
+                    }
+                    if (target.exists() && !target.delete()) throw new java.io.IOException("Cannot replace clothing model");
+                    if (!temp.renameTo(target)) throw new java.io.IOException("Cannot install clothing model");
+                }
+                try (java.io.FileWriter w = new java.io.FileWriter(stamp, false)) { w.write(String.valueOf(stampValue)); }
+                // Fichiers .dff / .txd parasites (anciens packs) : le natif ne doit voir QUE le corps de l'APK.
+                java.io.File[] extra = dir.listFiles();
+                if (extra != null) {
+                    for (java.io.File f : extra) {
+                        String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+                        if ((n.endsWith(".dff") || n.endsWith(".txd")) && !n.equals(gender + ".dff") && !n.equals(gender + ".txd")) {
+                            //noinspection ResultOfMethodCallIgnored
+                            f.delete();
+                        }
+                    }
+                }
+                Log.i(TAG, "[clothes] corps " + gender + " depuis l'APK: " + dir.getAbsolutePath());
+                return dir.getAbsolutePath();
+            } catch (java.io.IOException e) {
+                Log.e(TAG, "[clothes] Corps APK indisponible (" + gender + "), repli dossier data", e);
+            }
+        }
+
+        // Repli : pack partage /storage/emulated/0/data/clothes/south/<gender>skin/ (si l'APK n'a pas le corps).
         java.io.File sharedSouth = new java.io.File(
                 android.os.Environment.getExternalStorageDirectory(), "data/clothes/south/" + gender + "skin");
         java.io.File sharedDff = new java.io.File(sharedSouth, gender + ".dff");
         java.io.File sharedTxd = new java.io.File(sharedSouth, gender + ".txd");
         if (sharedSouth.isDirectory() && sharedDff.isFile() && sharedDff.length() > 0
                 && sharedTxd.isFile() && sharedTxd.length() > 0) {
-            Log.i(TAG, "[clothes] South model depuis DATA: " + sharedSouth.getAbsolutePath());
+            Log.w(TAG, "[clothes] South model repli DATA: " + sharedSouth.getAbsolutePath());
             return sharedSouth.getAbsolutePath();
         }
-
-        // Repli de compatibilite si le pack partage ne contient pas encore les deux fichiers.
-        java.io.File dir = new java.io.File(getCacheDir(), "crestwood-clothes-v1/" + gender + "skin");
-        if (!dir.isDirectory() && !dir.mkdirs()) return null;
-        try {
-            for (String extension : new String[]{"dff", "txd"}) {
-                String name = gender + "." + extension;
-                java.io.File target = new java.io.File(dir, name);
-                if (target.isFile() && target.length() > 0) continue;
-                java.io.File temp = new java.io.File(dir, name + ".tmp");
-                try (java.io.InputStream input = getAssets().open("clothes/south/" + gender + "skin/" + name);
-                     java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
-                    byte[] buffer = new byte[65536]; int count;
-                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-                    output.getFD().sync();
-                }
-                if (!temp.renameTo(target)) throw new java.io.IOException("Cannot install clothing model");
-            }
-            Log.w(TAG, "[clothes] South model DATA absent/incomplet, repli APK: " + dir.getAbsolutePath());
-            return dir.getAbsolutePath();
-        } catch (java.io.IOException e) {
-            Log.e(TAG, "[clothes] Falha ao preparar modelo", e);
-            return null;
-        }
+        return null;
     }
 
     public byte[] loadClothesTexture(String path) {

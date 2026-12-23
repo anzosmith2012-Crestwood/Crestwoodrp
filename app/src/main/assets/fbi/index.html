@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crestwood – terminal FBI</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,500;0,600;0,800;1,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--u:.6px;--fond:#09090a;--carte:#151517c4;--carte2:#222225;--bord:#ffffff16;--gris:#94969c;--bleu:#c9ccd3;--ambre:#ffb020;--vert:#1fbf63;--rouge:#e5383b;--expo:cubic-bezier(.16,1,.3,1)}
+html,body{height:100%;overflow:hidden;background:transparent;color:#eef1f6;font:600 calc(var(--u)*17) Exo,system-ui,sans-serif;color-scheme:dark;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--bleu);outline-offset:1px}
+#mdt{position:absolute;left:50%;top:50%;width:calc(var(--u)*1250);height:calc(var(--u)*580);transform:translate(-50%,-50%);padding:calc(var(--u)*12);border-radius:calc(var(--u)*26);background:linear-gradient(150deg,#3b4049,#0a0b0d 16%,#0a0b0d 84%,#2b2f36);box-shadow:0 calc(var(--u)*20) calc(var(--u)*50) #000b,inset 0 0 0 2px #535a66;transition:transform .7s var(--expo),opacity .4s,visibility 0s}
+#mdt.ferme{opacity:0;visibility:hidden;transform:translate(-50%,40%) scale(.9);transition:transform .45s cubic-bezier(.6,0,.9,.4),opacity .45s,visibility 0s .45s}
+#ecran{position:relative;height:100%;display:grid;grid-template-columns:calc(var(--u)*200) 1fr;grid-template-rows:calc(var(--u)*54) 1fr;overflow:hidden;border-radius:calc(var(--u)*16);background:var(--fond)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:calc(var(--u)*14);padding:0 calc(var(--u)*16);border-bottom:1px solid var(--bord);background:#0e0e10}
+header h1{font-size:calc(var(--u)*23);font-style:italic;font-weight:900}header h1 b{color:var(--bleu)}
+.gyro{display:flex;gap:3px}.gyro i{width:calc(var(--u)*16);height:calc(var(--u)*7);border-radius:9px;background:var(--bleu);animation:gyro 1s steps(1) infinite}.gyro i+i{background:var(--rouge);animation-delay:-.5s}
+@keyframes gyro{50%{opacity:.2}}
+#agent{margin-left:auto;color:var(--gris)}
+#statut{padding:calc(var(--u)*5) calc(var(--u)*10);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord)}
+#panique{background:var(--rouge);padding:calc(var(--u)*7) calc(var(--u)*14);border-radius:calc(var(--u)*8);font-weight:900;font-style:italic}
+#panique.on{animation:alerte .5s infinite alternate}@keyframes alerte{to{box-shadow:0 0 calc(var(--u)*24) var(--rouge);transform:scale(1.07)}}
+#x{font-size:calc(var(--u)*24);width:calc(var(--u)*36);text-align:center}
+nav{display:flex;flex-direction:column;gap:2px;padding:calc(var(--u)*8);border-right:1px solid var(--bord);overflow-y:auto;scrollbar-width:none;position:relative}
+nav button{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*11) calc(var(--u)*12);border-radius:calc(var(--u)*8);color:var(--gris);line-height:1.2;flex-shrink:0;transition:color .2s}
+nav button[aria-current=page]{color:#fff}
+nav em{font-style:normal;font-size:calc(var(--u)*13);background:var(--rouge);color:#fff;border-radius:20px;padding:0 calc(var(--u)*7)}
+#curseur{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:0;height:0;border-radius:calc(var(--u)*8);background:#ffffff17;box-shadow:inset calc(var(--u)*4) 0 0 var(--bleu);transition:transform .45s var(--expo),height .45s var(--expo)}
+#page{min-width:0;min-height:0;overflow-y:auto;padding:calc(var(--u)*16);scrollbar-width:thin}
+.anim>*,.anim .liste>*{animation:entre .5s var(--expo) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.anim>.cols,.anim>.liste{animation:none}.anim .cols>*{animation:entre .5s var(--expo) backwards}
+@keyframes entre{from{opacity:0;transform:translateY(calc(var(--u)*24))}}
+h2{font-size:calc(var(--u)*24);font-style:italic;font-weight:900;line-height:1.3}
+h3{font-size:calc(var(--u)*17);font-weight:800;margin-bottom:calc(var(--u)*8)}
+.barre{display:flex;gap:calc(var(--u)*10);align-items:center;margin-bottom:calc(var(--u)*12);flex-wrap:wrap}
+.barre h2{margin-right:auto}
+input,select,textarea{background:#050506;border:1px solid var(--bord);border-radius:calc(var(--u)*8);padding:calc(var(--u)*8) calc(var(--u)*12);width:100%;user-select:text}
+.barre input{width:calc(var(--u)*320)}
+.liste{display:flex;flex-direction:column;gap:calc(var(--u)*7)}
+.ligne{display:flex;align-items:center;gap:calc(var(--u)*10);width:100%;padding:calc(var(--u)*10) calc(var(--u)*14);background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*10);text-align:left;transition:border-color .2s,transform .2s}
+button.ligne:hover{border-color:var(--bleu);transform:translateX(calc(var(--u)*4))}
+.ligne.sel{border-color:var(--bleu);background:#2b2b2f}
+.ligne>span:first-child{flex:1;min-width:0}
+.ligne small,.gris{display:block;color:var(--gris);font-size:calc(var(--u)*14);font-weight:500}
+.cols{display:grid;grid-template-columns:calc(var(--u)*330) 1fr;gap:calc(var(--u)*14);align-items:start}
+.cols.egal{grid-template-columns:1fr 1fr}
+.bloc{background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*12);padding:calc(var(--u)*14);min-width:0}
+.bloc .ligne{background:var(--carte2)}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*10);margin-bottom:calc(var(--u)*14)}
+.tuile{background:var(--carte);border-radius:calc(var(--u)*12);border-top:calc(var(--u)*4) solid var(--c,var(--bleu));padding:calc(var(--u)*12) calc(var(--u)*14)}
+.tuile b{display:block;font-size:calc(var(--u)*36);font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;line-height:1.2}
+.puce{display:inline-block;padding:calc(var(--u)*2) calc(var(--u)*10);border-radius:30px;font-size:calc(var(--u)*13);font-weight:800;background:var(--carte2);border:1px solid currentColor;white-space:nowrap}
+.r{color:#ff6b6e}.v{color:#4ddb8a}.a{color:var(--ambre)}.b{color:#7fb0ff}
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.fiche div{background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*10)}
+.btns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.btn{padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord);font-weight:800;text-align:center;transition:transform .15s,filter .2s}
+.btn:active{transform:scale(.94)}.btn:hover{filter:brightness(1.2)}
+.btn.bleu{background:var(--bleu);color:#0b0b0c}.btn.vert{background:var(--vert);color:#fff}.btn.rouge{background:var(--rouge);color:#fff}
+#voile{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#05070bcc;animation:fondu .25s}
+@keyframes fondu{from{opacity:0}}
+#form{width:calc(var(--u)*700);max-height:94%;display:flex;flex-direction:column;background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*16);padding:calc(var(--u)*16);animation:pop .45s var(--expo)}
+@keyframes pop{from{opacity:0;transform:translateY(calc(var(--u)*50)) scale(.9)}}
+#champs{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*9);margin:calc(var(--u)*10) 0;padding:2px}
+label{display:block;color:var(--gris);font-size:calc(var(--u)*14)}label>input,label>select,label>textarea{margin-top:3px;font-size:calc(var(--u)*17)}
+textarea{resize:none;height:calc(var(--u)*100)}
+.coches{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*6)}
+.coches label{display:flex;gap:calc(var(--u)*8);align-items:center;background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*9);color:#eef1f6;cursor:pointer}
+.coches input{width:auto;accent-color:var(--bleu)}
+.coches label:has(:checked){outline:2px solid var(--bleu)}
+#total{font-weight:900;font-size:calc(var(--u)*20);color:var(--ambre)}
+#pied{display:grid;grid-template-columns:1fr 1.4fr;gap:calc(var(--u)*12)}
+#pied .btn{font-size:calc(var(--u)*21);font-style:italic;font-weight:900;padding:calc(var(--u)*12)}
+#toast{position:absolute;right:calc(var(--u)*16);bottom:calc(var(--u)*16);z-index:6;padding:calc(var(--u)*11) calc(var(--u)*20);border-radius:calc(var(--u)*10);background:#fff;color:#0c1220;font-weight:800;pointer-events:none;transform:translateY(200%);visibility:hidden;transition:transform .45s var(--expo),visibility 0s .45s}
+#toast.on{transform:none;visibility:visible;transition:transform .45s var(--expo)}
+#ouvrir{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*30);background:var(--bleu);padding:calc(var(--u)*14) calc(var(--u)*26);border-radius:calc(var(--u)*12);font-weight:900;color:#0b0b0c}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+.radar{width:calc(var(--u)*28);height:calc(var(--u)*28);border-radius:50%;border:2px solid var(--bleu);background:conic-gradient(#fff9,transparent 30%);animation:tour 2.4s linear infinite}
+@keyframes tour{to{transform:rotate(1turn)}}
+#secret{color:#ff8a8c}
+#page{position:relative;z-index:1}nav,header{position:relative;z-index:2}nav{grid-column:1;grid-row:2}#page{grid-column:2;grid-row:2}
+#filigrane{grid-column:2;grid-row:2;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+#filigrane span{display:grid;place-items:center;width:calc(var(--u)*440);height:calc(var(--u)*440);border-radius:50%;border:calc(var(--u)*5) double #ffffff1c;font-size:calc(var(--u)*170);font-style:italic;font-weight:900;color:#ffffff14;animation:respire 5s ease-in-out infinite alternate}
+@keyframes respire{to{transform:scale(1.05)}}
+nav button{padding-block:calc(var(--u)*5.5);font-size:calc(var(--u)*16)}
+.carte-w{border-left:calc(var(--u)*4) solid var(--rouge)}
+</style></head><body>
+<main id="app">
+<section id="mdt" aria-label="Terminal FBI"><div id="ecran">
+<header><div class="radar" aria-hidden="true"></div><h1>FBI <b>TERMINAL</b></h1><span class="puce" id="secret">CONFIDENTIEL</span><span id="agent"></span><select id="statut" aria-label="Mon statut" style="width:auto"><option>En service</option><option>En intervention</option><option>En pause</option><option>Hors service</option></select><button id="panique">AGENT EN DANGER</button><button id="x" aria-label="Fermer">✕</button></header>
+<div id="filigrane" aria-hidden="true"><span>FBI</span></div><nav id="menu"></nav><div id="page"></div>
+<div id="toast" role="status"></div>
+</div></section>
+<button id="ouvrir" hidden>Ouvrir le terminal</button>
+</main>
+<script>
+// ===== Données d'exemple (remplacées par FBI.definir(...)) =====
+let db={
+ agent:{nom:'Agent Carter',matricule:'FBI-07',grade:'Agent spécial'},
+ citoyens:[
+  {id:1,nom:'Victor Kane',naissance:'02/02/1984',tel:'555-0231',adresse:'Las Venturas',metier:'Homme d’affaires',permis:true,arme:false,casier:[{date:'11/11',type:'Arrestation',motif:'Blanchiment d’argent',montant:25000,prison:30}],notes:'Entouré de gardes armés.'},
+  {id:2,nom:'Nina Volkov',naissance:'17/07/1993',tel:'555-0266',adresse:'Ocean Docks',metier:'Import-export',permis:true,arme:false,casier:[],notes:''},
+  {id:3,nom:'Derek Stone',naissance:'30/10/1989',tel:'555-0208',adresse:'East Los Santos',metier:'Inconnu',permis:false,arme:false,casier:[{date:'03/12',type:'Arrestation',motif:'Trafic d’armes',montant:30000,prison:45}],notes:'Dangereux.'}
+ ],
+ vehicules:[
+  {plaque:'CW-9001',modele:'Stretch',couleur:'Noir',proprio:1,statut:'Recherché'},
+  {plaque:'CW-6120',modele:'Burrito',couleur:'Gris',proprio:2,statut:'En règle'},
+  {plaque:'CW-2284',modele:'Sabre',couleur:'Vert',proprio:3,statut:'Volé'}
+ ],
+ appels:[
+  {id:1,code:'ALPHA',titre:'Livraison d’armes signalée',lieu:'Ocean Docks',heure:'06:31',priorite:'Haute',unite:null},
+  {id:2,code:'BRAVO',titre:'Mouvement de fonds suspect',lieu:'Banque centrale',heure:'06:12',priorite:'Moyenne',unite:null}
+ ],
+ mandats:[{id:1,cible:1,motif:'Direction d’une organisation criminelle',danger:'Élevé',date:'18/12'},{id:2,cible:3,motif:'Trafic d’armes',danger:'Élevé',date:'20/12'}],
+ dossiers:[
+  {id:1,nom:'Opération Marée Noire',statut:'En cours',priorite:'Haute',chef:'Agent Carter',suspects:'Victor Kane, Nina Volkov',notes:[{date:'20/12',texte:'Ouverture du dossier après la saisie au port.'}]},
+  {id:2,nom:'Dossier Fausse Monnaie',statut:'Ouverte',priorite:'Moyenne',chef:'Agent Wells',suspects:'Inconnu',notes:[]}
+ ],
+ organisations:[
+  {id:1,nom:'Cartel Kane',menace:'Élevé',chef:'Victor Kane',territoire:'Las Venturas et le port',membres:['Nina Volkov']},
+  {id:2,nom:'Les Vipères',menace:'Moyen',chef:'Inconnu',territoire:'East Los Santos',membres:['Derek Stone']}
+ ],
+ surveillance:[
+  {id:1,cible:'Nina Volkov',type:'Filature',mandat:'J-0412',statut:'Active'},
+  {id:2,cible:'Victor Kane',type:'Écoute téléphonique',mandat:'J-0398',statut:'Active'}
+ ],
+ temoins:[{id:1,code:'MERLE',dossier:'Opération Marée Noire',lieu:'Planque B',agent:'Agent Wells',statut:'Protégé'}],
+ rapports:[{id:1,titre:'Saisie au port',auteur:'Agent Carter',date:'20/12',texte:'Deux caisses d’armes saisies. Le conteneur est lié à une société écran.'}],
+ preuves:[{id:1,ref:'F-001',objet:'Registre comptable',dossier:'Opération Marée Noire',lieu:'Coffre 2',date:'20/12'}],
+ effectif:[
+  {nom:'Directeur Hayes',matricule:'FBI-01',grade:'Directeur',unite:'Siège',statut:'En service'},
+  {nom:'Agent Carter',matricule:'FBI-07',grade:'Agent spécial',unite:'Delta-1',statut:'En service'},
+  {nom:'Agent Wells',matricule:'FBI-12',grade:'Agent',unite:'Delta-1',statut:'En intervention'},
+  {nom:'Agent Ortiz',matricule:'FBI-19',grade:'Recrue',unite:'Echo-2',statut:'En pause'}
+ ],
+ journal:[]
+};
+const CODE=[
+ ['Organisé','Appartenance à une organisation criminelle',15000,25],['Organisé','Direction d’une organisation criminelle',40000,60],['Organisé','Racket',12000,25],
+ ['Finances','Blanchiment d’argent',25000,30],['Finances','Fausse monnaie',20000,30],['Finances','Corruption',18000,25],['Finances','Braquage fédéral',35000,50],
+ ['Trafics','Trafic d’armes',30000,45],['Trafics','Trafic de stupéfiants',25000,40],['Trafics','Contrebande',10000,20],
+ ['Personnes','Enlèvement',30000,45],['Personnes','Meurtre',50000,60],['Personnes','Agression sur agent fédéral',20000,30],
+ ['État','Terrorisme',60000,60],['État','Espionnage',45000,60],['État','Entrave à une enquête',8000,15],['État','Usurpation d’identité fédérale',15000,25]
+];
+// ===== Outils =====
+const $=id=>document.getElementById(id);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const argent=n=>n.toLocaleString('fr-FR')+' $';
+const heure=()=>new Date().toTimeString().slice(0,5),jour=()=>new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+const cit=id=>db.citoyens.find(c=>c.id===+id)||{nom:'Inconnu'};
+const recherche=id=>db.mandats.some(m=>m.cible===id);
+const nid=l=>Math.max(0,...l.map(x=>x.id))+1;
+const puce=(t,c)=>`<span class="puce ${c}">${e(t)}</span>`;
+const coul={'Haute':'r','Moyenne':'a','Basse':'b','Élevé':'r','Moyen':'a','Faible':'b','Volé':'r','Recherché':'r','Fourrière':'a','En règle':'v','Active':'v','Suspendue':'a','En cours':'a','Ouverte':'b','Classée':'v','Protégé':'v','Terminée':'b','En service':'v','En intervention':'a','En pause':'b','Hors service':'r'};
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+function noter(action,donnees,texte){db.journal.unshift({heure:heure(),texte});const d={action,donnees,agent:db.agent.matricule};dispatchEvent(new CustomEvent('fbi',{detail:d}));window.Android?.onFBI?.(JSON.stringify(d));toast(texte)}
+const vide=t=>`<div class="ligne gris">${t}</div>`;
+const act=(a,id,label,cl='')=>`<button class="btn ${cl}" data-a="${a}" data-id="${e(id)}">${label}</button>`;
+// ===== Pages =====
+let page='accueil',choix={citoyen:1,vehicule:'CW-9001',rapport:1,dossier:1,organisation:1},q='';
+const MENU=[['accueil','Tableau de bord'],['appels','Alertes'],['dossiers','Enquêtes'],['citoyens','Suspects'],['organisations','Organisations'],['surveillance','Surveillance'],['temoins','Témoins'],['mandats','Mandats'],['vehicules','Véhicules'],['rapports','Rapports'],['preuves','Preuves'],['effectif','Agents'],['code','Code fédéral'],['journal','Journal']];
+const ligneAppel=a=>`<div class="ligne"><span>${e(a.code)} · ${e(a.titre)}<small>${e(a.lieu)} · ${e(a.heure)}${a.unite?' · '+e(a.unite):''}</small></span>${puce(a.priorite,coul[a.priorite])}${a.unite?act('clore',a.id,'Terminer','vert'):act('prendre',a.id,'Répondre','bleu')}</div>`;
+const ligneMandat=m=>`<div class="ligne"><span>${e(cit(m.cible).nom)}<small>${e(m.motif)} · émis le ${e(m.date)}</small></span>${puce(m.danger,coul[m.danger])}${act('voir',m.cible,'Fiche')}${act('lever',m.id,'Lever','rouge')}</div>`;
+const tuile=(n,t,c)=>`<div class="tuile" style="--c:${c}"><b data-n="${n}">0</b>${t}</div>`;
+const barre=(t,ph,bouton='')=>`<div class="barre"><h2>${t}</h2>${ph?`<input id="rech" type="search" placeholder="${ph}" aria-label="${ph}" value="${e(q)}">`:''}${bouton}</div>`;
+const ok=(...v)=>v.join(' ').toLowerCase().includes(q.toLowerCase());
+
+const PAGES={
+ accueil:()=>`<div class="tuiles">${tuile(db.appels.length,'Alertes actives','var(--ambre)')}${tuile(db.mandats.length,'Fugitifs recherchés','var(--rouge)')}${tuile(db.effectif.filter(o=>o.statut!=='Hors service').length,'Agents connectés','var(--vert)')}${tuile(db.dossiers.filter(d=>d.statut!=='Classée').length,'Enquêtes ouvertes','var(--bleu)')}</div>
+  <div class="cols egal"><div class="bloc"><h3>Alertes en cours</h3><div class="liste">${db.appels.map(ligneAppel).join('')||vide('Aucune alerte')}</div></div><div class="bloc"><h3>Les plus recherchés</h3><div class="liste">${db.mandats.map(ligneMandat).join('')||vide('Personne n’est recherché')}</div></div></div>`,
+ dossiers:()=>barre('Enquêtes','Nom ou suspect',act('ndossier','','+ Ouvrir une enquête','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ organisations:()=>barre('Organisations criminelles','Nom ou chef',act('norga','','+ Ficher','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ surveillance:()=>barre('Surveillance','Cible ou type',act('nsurv','','+ Nouvelle surveillance','bleu'))+`<div class="liste" id="res"></div>`,
+ temoins:()=>barre('Protection des témoins','Nom de code ou dossier',act('ntemoin','','+ Protéger un témoin','bleu'))+`<div class="liste" id="res"></div>`,
+ appels:()=>barre('Alertes fédérales','',act('nappel','','+ Nouvelle alerte','bleu'))+`<div class="liste">${db.appels.map(ligneAppel).join('')||vide('Aucune alerte en attente')}</div>`,
+ citoyens:()=>barre('Suspects et individus','Nom ou numéro de téléphone',act('ncitoyen','','+ Enregistrer','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ vehicules:()=>barre('Véhicules','Plaque, modèle ou propriétaire',act('nvehicule','','+ Immatriculer','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ mandats:()=>barre('Mandats et avis de recherche','',act('nmandat','','+ Nouveau mandat','rouge'))+`<div class="liste">${db.mandats.map(ligneMandat).join('')||vide('Aucun mandat actif')}</div>`,
+ rapports:()=>barre('Rapports','Titre ou auteur',act('nrapport','','+ Rédiger','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ preuves:()=>barre('Preuves saisies','Référence, objet ou dossier',act('npreuve','','+ Ajouter','bleu'))+`<div class="liste" id="res"></div>`,
+ effectif:()=>barre('Agents','Nom, matricule ou unité')+`<div class="liste" id="res"></div>`,
+ code:()=>barre('Code fédéral','Chercher une infraction')+`<div class="liste" id="res"></div>`,
+ journal:()=>barre('Journal de service','')+`<div class="liste">${db.journal.map(j=>`<div class="ligne"><span>${e(j.texte)}</span><small>${j.heure}</small></div>`).join('')||vide('Tes actions de ce service apparaîtront ici.')}</div>`
+};
+// parties filtrées par la recherche (le champ garde le focus)
+function resultats(){const r=$('res');if(!r)return;let h='',d='';
+ const item=(id,sel,html)=>`<button class="ligne${sel?' sel':''}" data-a="choisir" data-id="${e(id)}">${html}</button>`;
+ if(page==='citoyens'){h=db.citoyens.filter(c=>ok(c.nom,c.tel)).map(c=>item(c.id,c.id===choix.citoyen,`<span>${e(c.nom)}<small>${e(c.tel)}</small></span>${recherche(c.id)?puce('Recherché','r'):''}`)).join('');
+  const c=db.citoyens.find(c=>c.id===choix.citoyen);if(c){const vs=db.vehicules.filter(v=>v.proprio===c.id);
+  d=`<h2>${e(c.nom)} ${recherche(c.id)?puce('Recherché','r'):''}</h2><div class="fiche">${[['Naissance',c.naissance],['Téléphone',c.tel],['Métier',c.metier],['Adresse',c.adresse]].map(x=>`<div><small class="gris">${x[0]}</small>${e(x[1])}</div>`).join('')}<div><small class="gris">Permis de conduire</small>${puce(c.permis?'Valide':'Aucun',c.permis?'v':'r')}</div><div><small class="gris">Port d’arme</small>${puce(c.arme?'Autorisé':'Non autorisé',c.arme?'v':'a')}</div></div>
+  <div class="btns">${act('amende',c.id,'Amende','bleu')}${act('arrestation',c.id,'Arrestation','rouge')}${act('mandatC',c.id,'Mandat')}${act('permis',c.id,c.permis?'Retirer le permis':'Rendre le permis')}${act('arme',c.id,c.arme?'Retirer le port d’arme':'Autoriser le port d’arme')}${act('note',c.id,'Note')}</div>
+  ${c.notes?`<p class="a">⚠ ${e(c.notes)}</p>`:''}<h3 style="margin-top:8px">Casier (${c.casier.length})</h3><div class="liste">${c.casier.map(k=>`<div class="ligne"><span>${e(k.motif)}<small>${e(k.date)} · ${e(k.type)}</small></span><span>${argent(k.montant)}${k.prison?' · '+k.prison+' min':''}</span></div>`).join('')||vide('Casier vierge')}</div>
+  <h3 style="margin-top:12px">Véhicules</h3><div class="liste">${vs.map(v=>`<div class="ligne"><span>${e(v.modele)}<small>${e(v.plaque)}</small></span>${puce(v.statut,coul[v.statut])}</div>`).join('')||vide('Aucun véhicule')}</div>`}}
+ if(page==='vehicules'){h=db.vehicules.filter(v=>ok(v.plaque,v.modele,cit(v.proprio).nom)).map(v=>item(v.plaque,v.plaque===choix.vehicule,`<span>${e(v.plaque)}<small>${e(v.modele)}</small></span>${puce(v.statut,coul[v.statut])}`)).join('');
+  const v=db.vehicules.find(v=>v.plaque===choix.vehicule);if(v)d=`<h2>${e(v.plaque)} ${puce(v.statut,coul[v.statut])}</h2><div class="fiche"><div><small class="gris">Modèle</small>${e(v.modele)}</div><div><small class="gris">Couleur</small>${e(v.couleur)}</div><div><small class="gris">Propriétaire</small>${e(cit(v.proprio).nom)}</div></div><div class="btns">${act('vole',v.plaque,'Signaler volé','rouge')}${act('fourriere',v.plaque,'Mettre en fourrière','bleu')}${act('regle',v.plaque,'Remettre en règle','vert')}${act('voir',v.proprio,'Fiche du propriétaire')}</div>`}
+ if(page==='rapports'){h=db.rapports.filter(x=>ok(x.titre,x.auteur)).map(x=>item(x.id,x.id===choix.rapport,`<span>${e(x.titre)}<small>${e(x.auteur)} · ${e(x.date)}</small></span>`)).join('');
+  const x=db.rapports.find(x=>x.id===choix.rapport);if(x)d=`<h2>${e(x.titre)}</h2><small class="gris">${e(x.auteur)} · ${e(x.date)}</small><p style="margin-top:12px;white-space:pre-wrap;line-height:1.6">${e(x.texte)}</p>`}
+ if(page==='preuves')h=db.preuves.filter(p=>ok(p.ref,p.objet,p.dossier)).map(p=>`<div class="ligne"><span>${e(p.ref)} · ${e(p.objet)}<small>${e(p.dossier)} · saisi le ${e(p.date)}</small></span>${puce(p.lieu,'b')}</div>`).join('');
+ if(page==='effectif')h=db.effectif.filter(o=>ok(o.nom,o.matricule,o.unite)).map(o=>`<div class="ligne"><span>${e(o.nom)}<small>${e(o.grade)} · ${e(o.matricule)} · ${e(o.unite)}</small></span>${puce(o.statut,coul[o.statut])}</div>`).join('');
+ if(page==='code')h=CODE.filter(c=>ok(c[0],c[1])).map(c=>`<div class="ligne"><span>${e(c[1])}<small>${e(c[0])}</small></span>${puce(argent(c[2]),'a')}${puce(c[3]?c[3]+' min de prison':'Pas de prison',c[3]?'r':'v')}</div>`).join('');
+ if(page==='dossiers'){h=db.dossiers.filter(x=>ok(x.nom,x.suspects)).map(x=>item(x.id,x.id===choix.dossier,`<span>${e(x.nom)}<small>${e(x.chef)}</small></span>${puce(x.statut,coul[x.statut])}`)).join('');
+  const x=db.dossiers.find(x=>x.id===choix.dossier);if(x)d=`<h2>${e(x.nom)}</h2><div class="fiche"><div><small class="gris">Statut</small>${puce(x.statut,coul[x.statut])}</div><div><small class="gris">Priorité</small>${puce(x.priorite,coul[x.priorite])}</div><div><small class="gris">Responsable</small>${e(x.chef)}</div></div><p><span class="gris">Suspects</span>${e(x.suspects)}</p><div class="btns">${act('avancer',x.id,'Ajouter une avancée','bleu')}${x.statut==='Classée'?act('rouvrir',x.id,'Rouvrir'):act('classer',x.id,'Classer l’enquête','vert')}</div><h3>Chronologie</h3><div class="liste">${x.notes.map(n=>`<div class="ligne"><span>${e(n.texte)}<small>${e(n.date)}</small></span></div>`).join('')||vide('Aucune avancée')}</div>`}
+ if(page==='organisations'){h=db.organisations.filter(o=>ok(o.nom,o.chef)).map(o=>item(o.id,o.id===choix.organisation,`<span>${e(o.nom)}<small>${o.membres.length} membre(s) connu(s)</small></span>${puce(o.menace,coul[o.menace])}`)).join('');
+  const o=db.organisations.find(o=>o.id===choix.organisation);if(o)d=`<h2>${e(o.nom)} ${puce('Menace '+o.menace.toLowerCase(),coul[o.menace])}</h2><div class="fiche"><div><small class="gris">Chef présumé</small>${e(o.chef)}</div><div style="grid-column:span 2"><small class="gris">Territoire</small>${e(o.territoire)}</div></div><div class="btns">${act('membre',o.id,'Ajouter un membre','bleu')}</div><h3>Membres</h3><div class="liste">${o.membres.map(m=>`<div class="ligne"><span>${e(m)}</span></div>`).join('')||vide('Aucun membre connu')}</div>`}
+ if(page==='surveillance')h=db.surveillance.filter(s=>ok(s.cible,s.type)).map(s=>`<div class="ligne"><span>${e(s.cible)}<small>${e(s.type)} · mandat du juge ${e(s.mandat)}</small></span>${puce(s.statut,coul[s.statut])}${s.statut==='Active'?act('stopper',s.id,'Arrêter','rouge'):act('relancer',s.id,'Relancer','vert')}</div>`).join('');
+ if(page==='temoins')h=db.temoins.filter(t=>ok(t.code,t.dossier)).map(t=>`<div class="ligne"><span>Témoin « ${e(t.code)} »<small>${e(t.dossier)} · ${e(t.lieu)} · ${e(t.agent)}</small></span>${puce(t.statut,coul[t.statut])}${t.statut==='Protégé'?act('liberer',t.id,'Fin de protection','rouge'):''}</div>`).join('');
+ r.innerHTML=h||vide('Aucun résultat');if($('det'))$('det').innerHTML=d||'<p class="gris">Choisis un dossier dans la liste.</p>';
+}
+function afficher(anim){const p=$('page'),haut=anim?0:p.scrollTop;p.className='';p.innerHTML=PAGES[page]();resultats();
+ [...p.querySelectorAll('.tuile,.liste>*,.cols>*')].forEach((x,i)=>x.style.setProperty('--i',Math.min(i,12)));
+ if(anim){void p.offsetWidth;p.className='anim';setTimeout(()=>p.classList.remove('anim'),1100)}p.scrollTop=haut;
+ p.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n;if(!anim){b.textContent=n;return}const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/700));b.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)})(t0)});
+ menu()}
+function menu(){const n={appels:db.appels.filter(a=>!a.unite).length,mandats:db.mandats.length};
+ if(!$('curseur')){$('menu').innerHTML='<div id="curseur"></div>'+MENU.map(([id,t])=>`<button data-page="${id}">${t}<span></span></button>`).join('')}
+ $('menu').querySelectorAll('button').forEach(b=>{const on=b.dataset.page===page;b.setAttribute('aria-current',on?'page':'false');b.lastChild.innerHTML=n[b.dataset.page]?`<em>${n[b.dataset.page]}</em>`:'';
+  if(on){$('curseur').style.height=b.offsetHeight+'px';$('curseur').style.transform=`translateY(${b.offsetTop}px)`}})}
+function aller(p){page=p;q='';afficher(true)}
+// ===== Formulaires : Annuler (rouge) / Valider (vert) =====
+function formulaire(titre,champs,valider,total){fermerForm();const v=document.createElement('div');v.id='voile';
+ v.innerHTML=`<form id="form" novalidate><h2>${e(titre)}</h2><div id="champs">${champs.map(([nom,label,type='text',opts])=>
+  type==='select'?`<label>${label}<select name="${nom}">${opts.map(o=>`<option value="${e(o[0])}">${e(o[1])}</option>`).join('')}</select></label>`:
+  type==='textarea'?`<label>${label}<textarea name="${nom}"></textarea></label>`:
+  type==='infractions'?`<div class="coches">${CODE.map((c,i)=>`<label><input type="checkbox" name="inf" value="${i}">${e(c[1])}</label>`).join('')}</div>`:
+  `<label>${label}<input name="${nom}" autocomplete="off"></label>`).join('')}</div>${total?'<p id="total">0 $</p>':''}<div id="pied"><button type="button" class="btn rouge" data-a="annuler">✕ Annuler</button><button class="btn vert">✓ Valider</button></div></form>`;
+ $('ecran').append(v);const f=$('form');
+ const sel=()=>[...f.querySelectorAll('[name=inf]:checked')].map(x=>CODE[x.value]);
+ f.onchange=()=>{if(total){const s=sel();$('total').textContent=argent(s.reduce((a,c)=>a+c[2],0))+(total==='prison'?' · '+s.reduce((a,c)=>a+c[3],0)+' min de prison':'')}};f.onchange();
+ f.onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(f));d.infractions=sel();
+  const manque=champs.some(([n,,t])=>t==='infractions'?!d.infractions.length:(t!=='select'&&!String(d[n]||'').trim()));
+  if(manque)return toast(total?'Coche au moins une infraction':'Remplis tous les champs');
+  valider(d);fermerForm();afficher(false)};
+}
+function fermerForm(){$('voile')?.remove()}
+const optsCit=()=>db.citoyens.map(c=>[c.id,c.nom]);
+function sanction(id,prison){const c=cit(id);formulaire((prison?'Arrestation de ':'Amende pour ')+c.nom,[['inf','','infractions']],d=>{
+ const motif=d.infractions.map(x=>x[1]).join(', '),montant=d.infractions.reduce((a,x)=>a+x[2],0),min=prison?d.infractions.reduce((a,x)=>a+x[3],0):0;
+ c.casier.unshift({date:jour(),type:prison?'Arrestation':'Amende',motif,montant,prison:min});if(prison)db.mandats=db.mandats.filter(m=>m.cible!==c.id);
+ noter(prison?'arrestation':'amende',{citoyen:c.id,motif,montant,prison:min},`${prison?'Arrestation':'Amende'} : ${c.nom}, ${argent(montant)}${min?', '+min+' min':''}`)},prison?'prison':'amende')}
+function mandat(id){formulaire('Nouveau mandat',[['cible','Personne recherchée','select',id?[[id,cit(id).nom]]:optsCit()],['motif','Motif'],['danger','Dangerosité','select',[['Faible','Faible'],['Moyen','Moyen'],['Élevé','Élevé']]]],d=>{
+ const m={id:nid(db.mandats),cible:+d.cible,motif:d.motif,danger:d.danger,date:jour()};db.mandats.unshift(m);noter('mandat',m,'Mandat émis contre '+cit(m.cible).nom)})}
+const trouve=(k,id)=>db[k].find(x=>x.id===+id);
+const veh=p=>db.vehicules.find(v=>v.plaque===p);
+const statutVeh=(p,s)=>{veh(p).statut=s;noter('vehicule',{plaque:p,statut:s},p+' : '+s);afficher(false)};
+const ACTIONS={
+ choisir:id=>{const k={citoyens:'citoyen',vehicules:'vehicule',rapports:'rapport',dossiers:'dossier',organisations:'organisation'}[page];choix[k]=k==='vehicule'?id:+id;resultats();const d=$('det');d.style.animation='none';void d.offsetWidth;d.style.animation='entre .4s var(--expo)'},
+ voir:id=>{choix.citoyen=+id;aller('citoyens')},
+ annuler:fermerForm,
+ prendre:id=>{const a=db.appels.find(a=>a.id===+id);a.unite=db.effectif.find(o=>o.matricule===db.agent.matricule)?.unite||db.agent.matricule;$('statut').value='En intervention';statut();noter('appel_pris',a,'Alerte '+a.code+' prise en charge')},
+ clore:id=>{const a=db.appels.find(a=>a.id===+id);db.appels=db.appels.filter(x=>x!==a);noter('appel_clos',a,'Alerte '+a.code+' terminée');afficher(false)},
+ lever:id=>{const m=db.mandats.find(m=>m.id===+id);db.mandats=db.mandats.filter(x=>x!==m);noter('mandat_leve',m,'Mandat levé : '+cit(m.cible).nom);afficher(false)},
+ amende:id=>sanction(+id,false),arrestation:id=>sanction(+id,true),mandatC:id=>mandat(+id),nmandat:()=>mandat(),
+ permis:id=>{const c=cit(id);c.permis=!c.permis;noter('permis',{citoyen:c.id,valide:c.permis},`Permis ${c.permis?'rendu à':'retiré à'} ${c.nom}`);afficher(false)},
+ arme:id=>{const c=cit(id);c.arme=!c.arme;noter('port_arme',{citoyen:c.id,autorise:c.arme},`Port d’arme ${c.arme?'autorisé pour':'retiré à'} ${c.nom}`);afficher(false)},
+ note:id=>{const c=cit(id);formulaire('Note sur '+c.nom,[['note','Note','textarea']],d=>{c.notes=d.note;noter('note',{citoyen:c.id,note:d.note},'Note enregistrée')})},
+ vole:p=>statutVeh(p,'Volé'),fourriere:p=>statutVeh(p,'Fourrière'),regle:p=>statutVeh(p,'En règle'),
+ ndossier:()=>formulaire('Ouvrir une enquête',[['nom','Nom de l’opération'],['suspects','Suspects'],['priorite','Priorité','select',[['Haute','Haute'],['Moyenne','Moyenne'],['Basse','Basse']]]],d=>{const x={id:nid(db.dossiers),nom:d.nom,suspects:d.suspects,priorite:d.priorite,statut:'Ouverte',chef:db.agent.nom,notes:[]};db.dossiers.unshift(x);choix.dossier=x.id;noter('enquete',x,'Enquête ouverte : '+x.nom)}),
+ avancer:id=>{const x=trouve('dossiers',id);formulaire('Avancée : '+x.nom,[['texte','Ce qui a été découvert','textarea']],d=>{x.notes.unshift({date:jour(),texte:d.texte});x.statut='En cours';noter('avancee',{dossier:x.id,texte:d.texte},'Avancée ajoutée')})},
+ classer:id=>{const x=trouve('dossiers',id);x.statut='Classée';noter('enquete_classee',{dossier:x.id},'Enquête classée');afficher(false)},
+ rouvrir:id=>{const x=trouve('dossiers',id);x.statut='En cours';noter('enquete_rouverte',{dossier:x.id},'Enquête rouverte');afficher(false)},
+ norga:()=>formulaire('Ficher une organisation',[['nom','Nom'],['chef','Chef présumé'],['territoire','Territoire'],['menace','Menace','select',[['Faible','Faible'],['Moyen','Moyen'],['Élevé','Élevé']]]],d=>{const o={id:nid(db.organisations),nom:d.nom,chef:d.chef,territoire:d.territoire,menace:d.menace,membres:[]};db.organisations.push(o);choix.organisation=o.id;noter('organisation',o,o.nom+' fichée')}),
+ membre:id=>{const o=trouve('organisations',id);formulaire('Nouveau membre : '+o.nom,[['nom','Nom du membre']],d=>{o.membres.push(d.nom);noter('membre',{organisation:o.id,nom:d.nom},d.nom+' ajouté')})},
+ nsurv:()=>formulaire('Nouvelle surveillance',[['cible','Cible'],['type','Type','select',[['Filature','Filature'],['Écoute téléphonique','Écoute téléphonique'],['Caméra','Caméra'],['Traceur GPS','Traceur GPS']]],['mandat','Numéro du mandat du juge']],d=>{const s={id:nid(db.surveillance),cible:d.cible,type:d.type,mandat:d.mandat,statut:'Active'};db.surveillance.unshift(s);noter('surveillance',s,'Surveillance lancée : '+s.cible)}),
+ stopper:id=>{const s=trouve('surveillance',id);s.statut='Suspendue';noter('surveillance_stop',s,'Surveillance arrêtée');afficher(false)},
+ relancer:id=>{const s=trouve('surveillance',id);s.statut='Active';noter('surveillance_reprise',s,'Surveillance relancée');afficher(false)},
+ ntemoin:()=>formulaire('Protéger un témoin',[['code','Nom de code'],['dossier','Dossier','select',db.dossiers.map(x=>[x.nom,x.nom])],['lieu','Planque']],d=>{const t={id:nid(db.temoins),code:d.code.toUpperCase(),dossier:d.dossier,lieu:d.lieu,agent:db.agent.nom,statut:'Protégé'};db.temoins.unshift(t);noter('temoin',t,'Témoin « '+t.code+' » protégé')}),
+ liberer:id=>{const t=trouve('temoins',id);t.statut='Terminée';noter('temoin_fin',t,'Protection terminée');afficher(false)},
+ nappel:()=>formulaire('Nouvelle alerte',[['titre','Nature de l’alerte'],['lieu','Lieu'],['priorite','Priorité','select',[['Haute','Haute'],['Moyenne','Moyenne'],['Basse','Basse']]]],d=>{const a={id:nid(db.appels),code:'DELTA',titre:d.titre,lieu:d.lieu,priorite:d.priorite,heure:heure(),unite:null};db.appels.unshift(a);noter('appel',a,'Alerte créée')}),
+ ncitoyen:()=>formulaire('Enregistrer un citoyen',[['nom','Nom et prénom'],['naissance','Date de naissance'],['tel','Téléphone'],['adresse','Adresse'],['metier','Métier']],d=>{delete d.infractions;const c={...d,id:nid(db.citoyens),permis:false,arme:false,casier:[],notes:''};db.citoyens.push(c);choix.citoyen=c.id;noter('citoyen',c,c.nom+' enregistré')}),
+ nvehicule:()=>formulaire('Immatriculer un véhicule',[['plaque','Plaque'],['modele','Modèle'],['couleur','Couleur'],['proprio','Propriétaire','select',optsCit()]],d=>{const p=d.plaque.trim().toUpperCase();if(veh(p))return toast('Cette plaque existe déjà');const v={plaque:p,modele:d.modele,couleur:d.couleur,proprio:+d.proprio,statut:'En règle'};db.vehicules.push(v);choix.vehicule=p;noter('immatriculation',v,p+' immatriculé')}),
+ nrapport:()=>formulaire('Nouveau rapport',[['titre','Titre'],['texte','Compte rendu','textarea']],d=>{const x={id:nid(db.rapports),titre:d.titre,texte:d.texte,auteur:db.agent.nom,date:jour()};db.rapports.unshift(x);choix.rapport=x.id;noter('rapport',x,'Rapport enregistré')}),
+ npreuve:()=>formulaire('Ajouter une preuve',[['objet','Objet saisi'],['dossier','Dossier lié'],['lieu','Casier de stockage']],d=>{const id=nid(db.preuves),p={id,ref:'P-'+String(id).padStart(3,'0'),objet:d.objet,dossier:d.dossier,lieu:d.lieu,date:jour()};db.preuves.unshift(p);noter('preuve',p,p.ref+' enregistrée')})
+};
+$('ecran').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.page)aller(b.dataset.page);else if(b.dataset.a)ACTIONS[b.dataset.a](b.dataset.id)});
+$('ecran').addEventListener('input',ev=>{if(ev.target.id==='rech'){q=ev.target.value;resultats()}});
+function statut(){const s=$('statut').value,o=db.effectif.find(o=>o.matricule===db.agent.matricule);if(o)o.statut=s}
+$('statut').onchange=()=>{statut();noter('statut',$('statut').value,'Statut : '+$('statut').value);afficher(false)};
+$('panique').onclick=()=>{const on=$('panique').classList.toggle('on');noter(on?'panique':'panique_fin',null,on?'ALERTE : agent en danger, renforts demandés':'Alerte annulée')};
+function ouvrir(){$('mdt').classList.remove('ferme');$('ouvrir').hidden=true;$('agent').textContent=`${db.agent.grade} · ${db.agent.nom} · ${db.agent.matricule}`;afficher(true)}
+function fermer(){fermerForm();$('mdt').classList.add('ferme');$('ouvrir').hidden=false;dispatchEvent(new CustomEvent('fbi',{detail:{action:'fermer'}}));window.Android?.onFBI?.('{"action":"fermer"}')}
+$('x').onclick=fermer;$('ouvrir').onclick=ouvrir;
+addEventListener('keydown',ev=>{if(ev.key==='Escape')$('voile')?fermerForm():fermer()});
+// paysage forcé ; on ne recalcule pas pendant que le clavier est ouvert
+function cadrer(){if(document.activeElement?.matches('input:not([type=checkbox]),textarea')&&cadrer.l===innerWidth)return;cadrer.l=innerWidth;
+ const tourne=innerHeight>innerWidth,w=tourne?innerHeight:innerWidth,h=tourne?innerWidth:innerHeight,a=$('app');
+ a.style.width=w+'px';a.style.height=h+'px';a.style.transform=`translate(-50%,-50%)${tourne?' rotate(90deg)':''}`;
+ document.documentElement.style.setProperty('--u',Math.min(w/1280,h/600)+'px');menu()}
+window.FBI={ouvrir,fermer,definir(d){Object.assign(db,d);ouvrir()}};
+addEventListener('resize',cadrer);cadrer();ouvrir();
+</script><script>const Q=new URLSearchParams(location.search),MOI=Q.get('moi')||'';
+const S=(a,d)=>window.Android&&Android.action('fbi',a,typeof d==='string'?d:Object.values(d||{}).filter(v=>typeof v!=='object').join(' '));
+addEventListener('fbi',e=>S(e.detail.action,e.detail.donnees));FBI.ouvrir();</script></body></html>

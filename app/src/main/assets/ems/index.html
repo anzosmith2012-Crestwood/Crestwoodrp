@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crestwood – terminal EMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,500;0,600;0,800;1,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--u:.6px;--fond:#f3f4f2;--carte:#ffffff;--carte2:#f0f1ee;--bord:#1b1f1d1c;--gris:#667069;--bleu:#24312b;--ambre:#ffb020;--vert:#1fbf63;--rouge:#e5383b;--expo:cubic-bezier(.16,1,.3,1)}
+html,body{height:100%;overflow:hidden;background:transparent;color:#17201b;font:600 calc(var(--u)*17) Exo,system-ui,sans-serif;color-scheme:light;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--bleu);outline-offset:1px}
+#mdt{position:absolute;left:50%;top:50%;width:calc(var(--u)*1250);height:calc(var(--u)*580);transform:translate(-50%,-50%);padding:calc(var(--u)*12);border-radius:calc(var(--u)*26);background:linear-gradient(150deg,#3b4049,#0a0b0d 16%,#0a0b0d 84%,#2b2f36);box-shadow:0 calc(var(--u)*20) calc(var(--u)*50) #000b,inset 0 0 0 2px #535a66;transition:transform .7s var(--expo),opacity .4s,visibility 0s}
+#mdt.ferme{opacity:0;visibility:hidden;transform:translate(-50%,40%) scale(.9);transition:transform .45s cubic-bezier(.6,0,.9,.4),opacity .45s,visibility 0s .45s}
+#ecran{position:relative;height:100%;display:grid;grid-template-columns:calc(var(--u)*200) 1fr;grid-template-rows:calc(var(--u)*54) 1fr;overflow:hidden;border-radius:calc(var(--u)*16);background:var(--fond)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:calc(var(--u)*14);padding:0 calc(var(--u)*16);border-bottom:1px solid var(--bord);background:#fff}
+header h1{font-size:calc(var(--u)*23);font-style:italic;font-weight:900}header h1 b{color:var(--bleu)}
+.gyro{display:flex;gap:3px}.gyro i{width:calc(var(--u)*16);height:calc(var(--u)*7);border-radius:9px;background:var(--bleu);animation:gyro 1s steps(1) infinite}.gyro i+i{background:var(--rouge);animation-delay:-.5s}
+@keyframes gyro{50%{opacity:.2}}
+#agent{margin-left:auto;color:var(--gris)}
+#statut{padding:calc(var(--u)*5) calc(var(--u)*10);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord)}
+#panique{background:var(--rouge);padding:calc(var(--u)*7) calc(var(--u)*14);border-radius:calc(var(--u)*8);font-weight:900;font-style:italic}
+#panique.on{animation:alerte .5s infinite alternate}@keyframes alerte{to{box-shadow:0 0 calc(var(--u)*24) var(--rouge);transform:scale(1.07)}}
+#x{font-size:calc(var(--u)*24);width:calc(var(--u)*36);text-align:center}
+nav{display:flex;flex-direction:column;gap:2px;padding:calc(var(--u)*8);border-right:1px solid var(--bord);overflow-y:auto;scrollbar-width:none;position:relative}
+nav button{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*11) calc(var(--u)*12);border-radius:calc(var(--u)*8);color:var(--gris);line-height:1.2;flex-shrink:0;transition:color .2s}
+nav button[aria-current=page]{color:#b3161b}
+nav em{font-style:normal;font-size:calc(var(--u)*13);background:var(--rouge);color:#fff;border-radius:20px;padding:0 calc(var(--u)*7)}
+#curseur{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:0;height:0;border-radius:calc(var(--u)*8);background:#e5383b1c;box-shadow:inset calc(var(--u)*4) 0 0 var(--rouge);transition:transform .45s var(--expo),height .45s var(--expo)}
+#page{min-width:0;min-height:0;overflow-y:auto;padding:calc(var(--u)*16);scrollbar-width:thin}
+.anim>*,.anim .liste>*{animation:entre .5s var(--expo) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.anim>.cols,.anim>.liste{animation:none}.anim .cols>*{animation:entre .5s var(--expo) backwards}
+@keyframes entre{from{opacity:0;transform:translateY(calc(var(--u)*24))}}
+h2{font-size:calc(var(--u)*24);font-style:italic;font-weight:900;line-height:1.3}
+h3{font-size:calc(var(--u)*17);font-weight:800;margin-bottom:calc(var(--u)*8)}
+.barre{display:flex;gap:calc(var(--u)*10);align-items:center;margin-bottom:calc(var(--u)*12);flex-wrap:wrap}
+.barre h2{margin-right:auto}
+input,select,textarea{background:#fff;border:1px solid var(--bord);border-radius:calc(var(--u)*8);padding:calc(var(--u)*8) calc(var(--u)*12);width:100%;user-select:text}
+.barre input{width:calc(var(--u)*320)}
+.liste{display:flex;flex-direction:column;gap:calc(var(--u)*7)}
+.ligne{display:flex;align-items:center;gap:calc(var(--u)*10);width:100%;padding:calc(var(--u)*10) calc(var(--u)*14);background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*10);text-align:left;transition:border-color .2s,transform .2s}
+button.ligne:hover{border-color:var(--rouge);transform:translateX(calc(var(--u)*4))}
+.ligne.sel{border-color:var(--rouge);background:#fdeaea}
+.ligne>span:first-child{flex:1;min-width:0}
+.ligne small,.gris{display:block;color:var(--gris);font-size:calc(var(--u)*14);font-weight:500}
+.cols{display:grid;grid-template-columns:calc(var(--u)*330) 1fr;gap:calc(var(--u)*14);align-items:start}
+.cols.egal{grid-template-columns:1fr 1fr}
+.bloc{background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*12);padding:calc(var(--u)*14);min-width:0}
+.bloc .ligne{background:var(--carte2)}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*10);margin-bottom:calc(var(--u)*14)}
+.tuile{background:var(--carte);border-radius:calc(var(--u)*12);border-top:calc(var(--u)*4) solid var(--c,var(--bleu));padding:calc(var(--u)*12) calc(var(--u)*14)}
+.tuile b{display:block;font-size:calc(var(--u)*36);font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;line-height:1.2}
+.puce{display:inline-block;padding:calc(var(--u)*2) calc(var(--u)*10);border-radius:30px;font-size:calc(var(--u)*13);font-weight:800;background:var(--carte2);border:1px solid currentColor;white-space:nowrap}
+.r{color:#c41f24}.v{color:#0d7a3e}.a{color:#9a6200}.b{color:#4a5850}
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.fiche div{background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*10)}
+.btns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin:calc(var(--u)*10) 0}
+.btn{padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:calc(var(--u)*8);background:var(--carte2);border:1px solid var(--bord);font-weight:800;text-align:center;transition:transform .15s,filter .2s}
+.btn:active{transform:scale(.94)}.btn:hover{filter:brightness(1.2)}
+.btn.bleu{background:var(--bleu);color:#fff}.btn.vert{background:var(--vert);color:#fff}.btn.rouge{background:var(--rouge);color:#fff}
+#voile{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#1a1f1c99;animation:fondu .25s}
+@keyframes fondu{from{opacity:0}}
+#form{width:calc(var(--u)*700);max-height:94%;display:flex;flex-direction:column;background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*16);padding:calc(var(--u)*16);animation:pop .45s var(--expo)}
+@keyframes pop{from{opacity:0;transform:translateY(calc(var(--u)*50)) scale(.9)}}
+#champs{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*9);margin:calc(var(--u)*10) 0;padding:2px}
+label{display:block;color:var(--gris);font-size:calc(var(--u)*14)}label>input,label>select,label>textarea{margin-top:3px;font-size:calc(var(--u)*17)}
+textarea{resize:none;height:calc(var(--u)*100)}
+.coches{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*6)}
+.coches label{display:flex;gap:calc(var(--u)*8);align-items:center;background:var(--carte2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*9);color:#17201b;cursor:pointer}
+.coches input{width:auto;accent-color:var(--bleu)}
+.coches label:has(:checked){outline:2px solid var(--bleu)}
+#total{font-weight:900;font-size:calc(var(--u)*20);color:var(--ambre)}
+#pied{display:grid;grid-template-columns:1fr 1.4fr;gap:calc(var(--u)*12)}
+#pied .btn{font-size:calc(var(--u)*21);font-style:italic;font-weight:900;padding:calc(var(--u)*12)}
+#toast{position:absolute;right:calc(var(--u)*16);bottom:calc(var(--u)*16);z-index:6;padding:calc(var(--u)*11) calc(var(--u)*20);border-radius:calc(var(--u)*10);background:#17201b;color:#fff;font-weight:800;pointer-events:none;transform:translateY(200%);visibility:hidden;transition:transform .45s var(--expo),visibility 0s .45s}
+#toast.on{transform:none;visibility:visible;transition:transform .45s var(--expo)}
+#ouvrir{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*30);background:var(--rouge);color:#fff;padding:calc(var(--u)*14) calc(var(--u)*26);border-radius:calc(var(--u)*12);font-weight:900}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+header{border-bottom:calc(var(--u)*3) solid var(--rouge)}header h1 b{color:var(--rouge)}
+#mdt{background:linear-gradient(150deg,#ffffff,#b9beba 16%,#d9ddda 84%,#fff);box-shadow:0 calc(var(--u)*20) calc(var(--u)*50) #0008,inset 0 0 0 2px #fff}
+#croix{width:calc(var(--u)*32);height:calc(var(--u)*32);background:var(--rouge);clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%);animation:bat 1.2s ease-in-out infinite}
+@keyframes bat{12%{transform:scale(1.18)}24%{transform:scale(1)}36%{transform:scale(1.1)}48%{transform:scale(1)}}
+#ecg{flex:1;height:calc(var(--u)*36);fill:none;stroke:var(--rouge);stroke-width:2;min-width:0}#ecg path{stroke-dasharray:35 65;animation:trace 2.4s linear infinite}
+@keyframes trace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#agent{margin-left:0}
+.btn.bleu{background:#24312b;color:#fff}.btn:hover{filter:brightness(.95)}
+.tuile{box-shadow:0 2px 10px #0000000f}.tuile b{color:#17201b}
+.ligne.urgent{border-color:var(--rouge);animation:urgence 1s ease-in-out infinite alternate}
+@keyframes urgence{to{box-shadow:0 0 0 calc(var(--u)*4) #e5383b40}}
+.ligne>span:first-child{flex:1;min-width:0}
+.jauge{height:calc(var(--u)*7);background:#e4e7e3;margin-top:calc(var(--u)*7);border-radius:9px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--vert);transform-origin:left;animation:monte .9s var(--expo)}.jauge.bas i{background:var(--rouge)}
+@keyframes monte{from{transform:scaleX(0)}}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*12)}
+.lit{border-top:calc(var(--u)*5) solid var(--vert)}.lit.pris{border-top-color:var(--rouge)}
+.soins{display:grid;grid-template-columns:calc(var(--u)*230) 1fr;gap:calc(var(--u)*14);align-items:start}
+#corps{display:block;width:100%;height:calc(var(--u)*400)}.peau *{fill:#d5dad6;stroke:#9ba39d;stroke-width:1.5}
+.plaie{fill:var(--rouge);stroke:#fff;stroke-width:3;animation:plaie 1s ease-in-out infinite alternate}.plaie.ok{fill:var(--vert);animation:none}
+@keyframes plaie{to{r:14px;opacity:.6}}
+.moniteur{background:#0d1712;color:#4dff9a;border-radius:calc(var(--u)*10);padding:calc(var(--u)*10) calc(var(--u)*14);margin-bottom:calc(var(--u)*10)}
+.moniteur svg{width:100%;height:calc(var(--u)*46);fill:none;stroke:currentColor;stroke-width:2}.moniteur path{stroke-dasharray:60 40;animation:trace 1.5s linear infinite}
+.moniteur div{display:flex;justify-content:space-between;font-size:calc(var(--u)*13)}.moniteur b{display:block;font-size:calc(var(--u)*24)}.moniteur.plat{color:#ff6b6e}
+#chrono{font-size:calc(var(--u)*30);font-weight:900;font-variant-numeric:tabular-nums;color:#9a6200}#chrono.vite{color:var(--rouge);animation:urgence .5s infinite alternate}
+button.ligne:disabled{opacity:.55;pointer-events:none}
+.rp{margin-top:calc(var(--u)*8);border-left:calc(var(--u)*4) solid #8e5bb5;padding-left:calc(var(--u)*10);color:#6d3f93;font-size:calc(var(--u)*14);line-height:1.6}
+#piste{position:relative;height:calc(var(--u)*44);margin:calc(var(--u)*18) 0;background:#e4e7e3;border-radius:9px;overflow:hidden}
+#piste i{position:absolute;top:0;bottom:0;left:40%;width:22%;background:#1fbf6377}
+#piste u{position:absolute;top:0;bottom:0;left:0;width:calc(var(--u)*8);background:#c41f24;animation:balaye 1.1s linear infinite alternate}
+@keyframes balaye{to{left:calc(100% - var(--u)*8)}}
+@media (prefers-reduced-motion:reduce){#piste u{animation-duration:2.5s!important;animation-iteration-count:infinite!important}}
+</style></head><body>
+<main id="app">
+<section id="mdt" aria-label="Terminal médical"><div id="ecran">
+<header><span id="croix" aria-hidden="true"></span><h1>EMS <b>CRESTWOOD</b></h1><svg id="ecg" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H45l6-6 6 6h12l6-18 9 32 8-20 6 6h20l8-8 8 8H200"/></svg><span id="agent"></span><button id="x" aria-label="Fermer">✕</button></header>
+<nav id="menu"></nav><div id="page"></div>
+<div id="toast" role="status"></div>
+</div></section>
+<button id="ouvrir" hidden>Ouvrir le terminal EMS</button>
+</main>
+<script>
+// ===== Données d'exemple (remplacées par EMS.definir(...)) =====
+let db={
+ moi:'MD-03',
+ grades:[{niv:5,nom:'Directeur médical'},{niv:4,nom:'Chirurgien'},{niv:3,nom:'Médecin'},{niv:2,nom:'Infirmier'},{niv:1,nom:'Ambulancier stagiaire'}],
+ membres:[{id:'MD-01',nom:'Dr. Helen Ward',niv:5,statut:'En service'},{id:'MD-03',nom:'Dr. Adam Cole',niv:3,statut:'En service'},{id:'MD-07',nom:'Inf. Mia Torres',niv:2,statut:'En intervention'},{id:'MD-11',nom:'Leo Grant',niv:1,statut:'En pause'}],
+ appels:[
+  {id:1,titre:'Blessé par balle',lieu:'Grove Street',heure:'06:48',priorite:'Critique',unite:null},
+  {id:2,titre:'Accident de moto',lieu:'Pont est',heure:'06:40',priorite:'Urgent',unite:null},
+  {id:3,titre:'Malaise',lieu:'Mairie',heure:'06:22',priorite:'Stable',unite:'AMB-2'}
+ ],
+ patients:[
+  {id:1,nom:'Jason Miller',age:28,sang:'O+',allergies:'Aucune',tel:'555-0147',etat:'Stable',histo:[{date:'18/12',type:'Soin',texte:'Plaie au bras suturée.'}]},
+  {id:2,nom:'Tony Vargas',age:35,sang:'A−',allergies:'Pénicilline',tel:'555-0199',etat:'Urgent',histo:[]},
+  {id:3,nom:'Sarah Coleman',age:26,sang:'B+',allergies:'Aucune',tel:'555-0112',etat:'Stable',histo:[]}
+ ],
+ lits:[{id:1,nom:'Urgences 1',patient:2},{id:2,nom:'Urgences 2',patient:null},{id:3,nom:'Réanimation',patient:null},{id:4,nom:'Bloc opératoire',patient:null},{id:5,nom:'Chambre 101',patient:null},{id:6,nom:'Chambre 102',patient:null}],
+ pharmacie:[{id:1,nom:'Bandages',stock:42,mini:10},{id:2,nom:'Kits de soin',stock:8,mini:10},{id:3,nom:'Antidouleurs',stock:25,mini:8},{id:4,nom:'Poches de sang',stock:5,mini:6},{id:5,nom:'Défibrillateurs',stock:3,mini:2}],
+ factures:[{id:1,patient:1,motif:'Sutures',montant:750,statut:'Impayée'}],
+ ambulances:[{id:1,nom:'AMB-1',statut:'Disponible'},{id:2,nom:'AMB-2',statut:'En intervention'},{id:3,nom:'Hélico MED-1',statut:'Disponible'}],
+ rapports:[{id:1,titre:'Intervention sur l’autoroute',auteur:'Dr. Adam Cole',date:'21/12',texte:'Deux blessés légers pris en charge sur place.'}],
+ journal:[]
+};
+// ===== Outils =====
+const $=id=>document.getElementById(id);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const argent=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('fr-FR')+' $';
+const jour=()=>new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}),heure=()=>new Date().toTimeString().slice(0,5);
+const nid=l=>Math.max(0,...l.map(x=>x.id))+1;
+const moi=()=>db.membres.find(m=>m.id===db.moi)||{nom:'?',niv:1};
+const grade=n=>db.grades.find(g=>g.niv===n)||{nom:'?',salaire:0};
+const trouve=(k,id)=>db[k].find(x=>String(x.id)===String(id));
+const puce=(t,c)=>`<span class="puce ${c}">${e(t)}</span>`;
+const coul={'Critique':'r','Urgent':'a','Stable':'v','Décédé':'r','Disponible':'v','En intervention':'a','Hors service':'r','En service':'v','En pause':'b','Impayée':'r','Payée':'v','En vigueur':'v','Projet':'a','Abrogé':'r','Valide':'v','Demande':'a','Refusée':'r','Retirée':'r','En attente':'a','Acceptée':'v'};
+const vide=t=>`<div class="ligne gris">${t}</div>`;
+const act=(a,id,label,cl='')=>`<button class="btn ${cl}" data-a="${a}" data-id="${e(id)}">${label}</button>`;
+// droits selon le grade (à revérifier côté serveur)
+const peut=n=>moi().niv>=n,si=(n,html)=>peut(n)?html:'';
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+function envoyer(action,donnees){const d={action,donnees,auteur:db.moi};dispatchEvent(new CustomEvent('ems',{detail:d}));window.Android?.onEMS?.(JSON.stringify(d))}
+function noter(action,donnees,texte){db.journal.unshift({heure:heure(),texte});envoyer(action,donnees);toast(texte)}
+// ===== Pages =====
+let page='accueil',q='',choix=1;
+const MENU=[['accueil','Tableau de bord'],['urgences','Urgences'],['patients','Patients'],['lits','Lits'],['pharmacie','Pharmacie'],['factures','Factures'],['ambulances','Ambulances'],['rapports','Rapports'],['equipe','Équipe'],['journal','Journal']];
+const barre=(t,ph,bouton='')=>`<div class="barre"><h2>${t}</h2>${ph?`<input id="rech" type="search" placeholder="${ph}" aria-label="${ph}" value="${e(q)}">`:''}${bouton}</div>`;
+const ok=(...v)=>v.join(' ').toLowerCase().includes(q.toLowerCase());
+const tuile=(n,t,c)=>`<div class="tuile" style="--c:${c}"><b data-n="${n}">0</b>${t}</div>`;
+const liste=(l,msg)=>`<div class="liste">${l.join('')||vide(msg)}</div>`;
+const nomP=id=>trouve('patients',id)?.nom||'Inconnu';
+let appel=a=>`<div class="ligne ${a.priorite==='Critique'&&!a.unite?'urgent':''}"><span>${e(a.titre)}<small>${e(a.lieu)} · ${e(a.heure)}${a.unite?' · '+e(a.unite):''}</small></span>${puce(a.priorite,coul[a.priorite])}${a.unite?act('terminer',a.id,'Terminer','vert'):act('partir',a.id,'Envoyer','bleu')}</div>`;
+const bas=p=>p.stock<=p.mini;
+const PAGES={
+ accueil:()=>`<div class="tuiles">${tuile(db.appels.length,'Urgences en cours','var(--rouge)')}${tuile(db.lits.filter(l=>!l.patient).length,'Lits libres','var(--vert)')}${tuile(db.ambulances.filter(a=>a.statut==='Disponible').length,'Véhicules disponibles','var(--ambre)')}${tuile(db.pharmacie.filter(bas).length,'Stocks bas','var(--rouge)')}</div>
+  <div class="cols egal"><div class="bloc"><h3>Appels d’urgence</h3>${liste(db.appels.map(appel),'Aucune urgence')}</div><div class="bloc"><h3>Patients à surveiller</h3>${liste(db.patients.filter(p=>p.etat!=='Stable').map(p=>`<div class="ligne"><span>${e(p.nom)}<small>Sang ${e(p.sang)} · allergies : ${e(p.allergies)}</small></span>${puce(p.etat,coul[p.etat])}${act('voir',p.id,'Dossier')}</div>`),'Tous les patients sont stables')}</div></div>`,
+ urgences:()=>barre('Appels d’urgence','',act('nappel','','+ Nouvel appel','rouge'))+liste(db.appels.map(appel),'Aucune urgence'),
+ patients:()=>barre('Dossiers patients','Nom ou téléphone',act('npatient','','+ Admettre','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ lits:()=>barre('Lits et salles')+`<div class="grille">${db.lits.map(l=>`<div class="bloc lit${l.patient?' pris':''}"><h3>${e(l.nom)}</h3><p>${l.patient?e(nomP(l.patient)):'Libre'}</p><div class="btns">${l.patient?act('sortie',l.id,'Faire sortir','vert'):act('installer',l.id,'Installer un patient','bleu')}</div></div>`).join('')}</div>`,
+ pharmacie:()=>barre('Pharmacie')+liste(db.pharmacie.map(p=>`<div class="ligne"><span>${e(p.nom)}<div class="jauge${bas(p)?' bas':''}"><i style="width:${Math.min(100,p.stock/(p.mini*4)*100)}%"></i></div></span>${puce(p.stock+' en stock',bas(p)?'r':'v')}${act('utiliser',p.id,'Utiliser')}${act('commander',p.id,'Commander','bleu')}</div>`),'Pharmacie vide'),
+ factures:()=>barre('Factures','Nom du patient',act('nfacture','','+ Facturer','bleu'))+`<div class="liste" id="res"></div>`,
+ ambulances:()=>barre('Ambulances')+liste(db.ambulances.map(a=>`<div class="ligne"><span>${e(a.nom)}</span>${puce(a.statut,coul[a.statut])}${a.statut==='Disponible'?act('hs',a.id,'Mettre hors service','rouge'):act('dispo',a.id,'Rendre disponible','vert')}</div>`),'Aucun véhicule'),
+ rapports:()=>barre('Rapports médicaux','',act('nrapport','','+ Rédiger','bleu'))+liste(db.rapports.map(r=>`<div class="ligne"><span>${e(r.titre)}<small>${e(r.auteur)} · ${e(r.date)} · ${e(r.texte)}</small></span></div>`),'Aucun rapport'),
+ equipe:()=>barre('Équipe médicale')+liste(db.membres.map(m=>`<div class="ligne"><span>${e(m.nom)}<small>${e(grade(m.niv).nom)} · ${e(m.id)}</small></span>${puce(m.statut,coul[m.statut])}${m.id===db.moi?act('service','','Changer mon statut'):''}</div>`),'Aucun membre'),
+ journal:()=>barre('Journal de garde')+liste(db.journal.map(j=>`<div class="ligne"><span>${e(j.texte)}</span><small>${j.heure}</small></div>`),'Tes actions apparaîtront ici.')
+};
+function resultats(){const r=$('res');if(!r)return;let h='';
+ if(page==='patients'){h=db.patients.filter(p=>ok(p.nom,p.tel)).map(p=>`<button class="ligne${p.id===choix?' sel':''}" data-a="choisir" data-id="${p.id}"><span>${e(p.nom)}<small>${p.age} ans · ${e(p.sang)}</small></span>${puce(p.etat,coul[p.etat])}</button>`).join('');
+  const p=trouve('patients',choix);
+  $('det').innerHTML=p?`<h2>${e(p.nom)} ${puce(p.etat,coul[p.etat])}</h2><div class="fiche"><div><small class="gris">Âge</small>${p.age} ans</div><div><small class="gris">Groupe sanguin</small>${e(p.sang)}</div><div><small class="gris">Téléphone</small>${e(p.tel)}</div></div><p class="${p.allergies==='Aucune'?'gris':'r'}">Allergies : ${e(p.allergies)}</p>
+  <div class="btns">${p.etat==='Décédé'?'':act('soin',p.id,'Soin','vert')+act('ordonnance',p.id,'Ordonnance','bleu')+act('etat',p.id,'Changer l’état')+act('facturer',p.id,'Facturer')}${p.etat!=='Décédé'&&peut(3)?act('deces',p.id,'Déclarer le décès','rouge'):''}</div>
+  <h3>Historique</h3>${liste(p.histo.map(x=>`<div class="ligne"><span>${e(x.texte)}<small>${e(x.date)} · ${e(x.type)}</small></span></div>`),'Aucun antécédent')}`:'<p class="gris">Choisis un patient.</p>';}
+ if(page==='factures')h=db.factures.filter(f=>ok(nomP(f.patient))).map(f=>`<div class="ligne"><span>${e(nomP(f.patient))}<small>${e(f.motif)}</small></span>${puce(argent(f.montant),'a')}${puce(f.statut,coul[f.statut])}${f.statut==='Impayée'?act('payer',f.id,'Encaisser','vert'):''}</div>`).join('');
+ r.innerHTML=h||vide('Aucun résultat');
+}
+function afficher(anim){const p=$('page'),haut=anim?0:p.scrollTop;p.className='';p.innerHTML=PAGES[page]();resultats();
+ [...p.querySelectorAll('.tuile,.liste>*,.cols>*')].forEach((x,i)=>x.style.setProperty('--i',Math.min(i,12)));
+ if(anim){void p.offsetWidth;p.className='anim';setTimeout(()=>p.classList.remove('anim'),1100)}p.scrollTop=haut;
+ p.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n,montre=v=>b.textContent=v.toLocaleString('fr-FR');if(!anim)return montre(n);const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/900));montre(Math.round(n*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f)})(t0)});
+ $('agent').textContent=`${grade(moi().niv).nom} · ${moi().nom}`;menu()}
+function menu(){const n={urgences:db.appels.filter(a=>!a.unite).length,factures:db.factures.filter(f=>f.statut==='Impayée').length};
+ if(!$('curseur'))$('menu').innerHTML='<div id="curseur"></div>'+MENU.map(([id,t])=>`<button data-page="${id}">${t}<span></span></button>`).join('');
+ $('menu').querySelectorAll('button').forEach(b=>{const on=b.dataset.page===page;b.setAttribute('aria-current',on?'page':'false');b.lastChild.innerHTML=n[b.dataset.page]?`<em>${n[b.dataset.page]}</em>`:'';
+  if(on){$('curseur').style.height=b.offsetHeight+'px';$('curseur').style.transform=`translateY(${b.offsetTop}px)`}})}
+// ===== Formulaires : Annuler (rouge) / Valider (vert) =====
+function formulaire(titre,champs,valider){fermerForm();const v=document.createElement('div');v.id='voile';
+ v.innerHTML=`<form id="form" novalidate><h2>${e(titre)}</h2><div id="champs">${champs.map(([nom,label,type='text',opts])=>
+  type==='info'?`<p>${e(label)}</p>`:type==='select'?`<label>${label}<select name="${nom}">${opts.map(o=>`<option value="${e(o[0])}">${e(o[1])}</option>`).join('')}</select></label>`:
+  type==='textarea'?`<label>${label}<textarea name="${nom}"></textarea></label>`:`<label>${label}<input name="${nom}" autocomplete="off" inputmode="${type==='nombre'?'numeric':'text'}"></label>`).join('')}</div><div id="pied"><button type="button" class="btn rouge" data-a="annuler">✕ Annuler</button><button class="btn vert">✓ Valider</button></div></form>`;
+ $('ecran').append(v);$('form').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
+  for(const [n,label,t] of champs){if(t==='info'||t==='select')continue;if(!String(d[n]).trim())return toast('Remplis tous les champs');
+   if(t==='nombre'){if(!/^\d+$/.test(d[n].trim()))return toast('Entre un nombre entier');d[n]=+d[n]}}
+  if(valider(d)===false)return;fermerForm();afficher(false)}}
+function fermerForm(){$('voile')?.remove()}
+const confirmer=(titre,texte,fait)=>formulaire(titre,[['','' + texte,'info']],fait);
+const histo=(p,type,texte)=>p.histo.unshift({date:jour(),type,texte});
+const maj=(action,d,t)=>{noter(action,d,t);afficher(false)};
+function facturer(id){formulaire('Nouvelle facture',[['patient','Patient','select',(id?[trouve('patients',id)]:db.patients).map(p=>[p.id,p.nom])],['motif','Motif'],['montant','Montant ($)','nombre']],d=>{if(!d.montant){toast('Montant invalide');return false}const f={id:nid(db.factures),patient:+d.patient,motif:d.motif,montant:d.montant,statut:'Impayée'};db.factures.unshift(f);noter('facture',f,`Facture de ${argent(f.montant)} pour ${nomP(f.patient)}`)})}
+function texteMedical(id,type,titre){const p=trouve('patients',id);formulaire(titre+' : '+p.nom,[...(p.allergies==='Aucune'?[]:[['','⚠ Allergies : '+p.allergies,'info']]),['texte','Détail','textarea']],d=>{histo(p,type,d.texte);noter(type.toLowerCase(),{patient:p.id,texte:d.texte},type+' enregistré(e) pour '+p.nom)})}
+const ACTIONS={
+ annuler:fermerForm,
+ choisir:id=>{choix=+id;resultats();const d=$('det');d.style.animation='none';void d.offsetWidth;d.style.animation='entre .4s var(--expo)'},
+ voir:id=>{choix=+id;page='patients';q='';afficher(true)},
+ partir:id=>{const a=trouve('appels',id),libres=db.ambulances.filter(x=>x.statut==='Disponible');if(!libres.length)return toast('Aucun véhicule disponible');
+  formulaire('Envoyer une équipe',[['v','Véhicule','select',libres.map(x=>[x.id,x.nom])]],d=>{const v=trouve('ambulances',d.v);v.statut='En intervention';a.unite=v.nom;noter('depart',{appel:a.id,vehicule:v.nom},v.nom+' envoyé : '+a.titre)})},
+ terminer:id=>{const a=trouve('appels',id),v=db.ambulances.find(x=>x.nom===a.unite);if(v)v.statut='Disponible';db.appels=db.appels.filter(x=>x!==a);maj('appel_clos',{appel:a.id},'Intervention terminée')},
+ nappel:()=>formulaire('Nouvel appel',[['titre','Nature de l’urgence'],['lieu','Lieu'],['priorite','Priorité','select',[['Critique','Critique'],['Urgent','Urgent'],['Stable','Stable']]]],d=>{const a={id:nid(db.appels),titre:d.titre,lieu:d.lieu,priorite:d.priorite,heure:heure(),unite:null};db.appels.unshift(a);noter('appel',a,'Appel enregistré')}),
+ npatient:()=>formulaire('Admettre un patient',[['nom','Nom et prénom'],['age','Âge','nombre'],['sang','Groupe sanguin','select',['O+','O−','A+','A−','B+','B−','AB+','AB−'].map(s=>[s,s])],['allergies','Allergies (ou « Aucune »)'],['tel','Téléphone']],d=>{const p={...d,id:nid(db.patients),etat:'Urgent',histo:[]};db.patients.push(p);choix=p.id;noter('admission',p,p.nom+' admis')}),
+ soin:id=>texteMedical(id,'Soin','Soin'),ordonnance:id=>texteMedical(id,'Ordonnance','Ordonnance'),
+ etat:id=>{const p=trouve('patients',id);formulaire('État de '+p.nom,[['etat','Nouvel état','select',['Stable','Urgent','Critique'].map(s=>[s,s])]],d=>{p.etat=d.etat;noter('etat',{patient:p.id,etat:p.etat},p.nom+' : '+p.etat)})},
+ deces:id=>{const p=trouve('patients',id);formulaire('Déclarer le décès de '+p.nom,[['cause','Cause du décès']],d=>{p.etat='Décédé';histo(p,'Décès',d.cause);db.lits.forEach(l=>{if(l.patient===p.id)l.patient=null});noter('deces',{patient:p.id,cause:d.cause},'Décès déclaré : '+p.nom)})},
+ facturer:id=>facturer(+id),nfacture:()=>facturer(),
+ payer:id=>{const f=trouve('factures',id);f.statut='Payée';maj('paiement',{facture:f.id,montant:f.montant},'Facture encaissée')},
+ installer:id=>{const l=trouve('lits',id),occupes=db.lits.map(x=>x.patient),dispo=db.patients.filter(p=>p.etat!=='Décédé'&&!occupes.includes(p.id));if(!dispo.length)return toast('Aucun patient à installer');
+  formulaire(l.nom,[['p','Patient','select',dispo.map(p=>[p.id,p.nom])]],d=>{l.patient=+d.p;noter('lit',{lit:l.id,patient:l.patient},nomP(l.patient)+' installé : '+l.nom)})},
+ sortie:id=>{const l=trouve('lits',id),n=nomP(l.patient);l.patient=null;maj('sortie',{lit:l.id},n+' a quitté '+l.nom)},
+ utiliser:id=>{const p=trouve('pharmacie',id);if(!p.stock)return toast('Stock épuisé');p.stock--;maj('pharmacie',{id:p.id,stock:p.stock},p.nom+' : 1 utilisé')},
+ commander:id=>{const p=trouve('pharmacie',id);formulaire('Commander : '+p.nom,[['n','Quantité','nombre']],d=>{if(!d.n||d.n>500){toast('Entre 1 et 500');return false}p.stock+=d.n;noter('commande',{id:p.id,quantite:d.n},`${d.n} × ${p.nom} ajoutés`)})},
+ hs:id=>{const a=trouve('ambulances',id);if(a.statut!=='Disponible')return;a.statut='Hors service';maj('vehicule',{id:a.id,statut:a.statut},a.nom+' hors service')},
+ dispo:id=>{const a=trouve('ambulances',id);a.statut='Disponible';db.appels.forEach(x=>{if(x.unite===a.nom)x.unite=null});maj('vehicule',{id:a.id,statut:a.statut},a.nom+' disponible')},
+ nrapport:()=>formulaire('Rapport médical',[['titre','Titre'],['texte','Compte rendu','textarea']],d=>{const r={id:nid(db.rapports),titre:d.titre,texte:d.texte,auteur:moi().nom,date:jour()};db.rapports.unshift(r);noter('rapport',r,'Rapport enregistré')}),
+ service:()=>formulaire('Mon statut',[['s','Statut','select',['En service','En intervention','En pause','Hors service'].map(s=>[s,s])]],d=>{moi().statut=d.s;noter('statut',{statut:d.s},'Statut : '+d.s)})
+};
+// ===== Gameplay RP =====
+db.service=true;db.interventions=[];db.rp=[];
+db.pharmacie.push({id:6,nom:'Attelles',stock:12,mini:4},{id:7,nom:'Gel brûlure',stock:9,mini:4});
+// blessures envoyées par le jeu avec chaque appel
+const EXEMPLES={1:{patient:2,joueur:14,blessures:[['jambeG','Hémorragie'],['torse','Balle']]},2:{patient:1,joueur:7,blessures:[['brasD','Fracture'],['jambeD','Hémorragie']]},3:{patient:3,joueur:22,blessures:[['torse','Arrêt cardiaque']]}};
+db.appels.forEach(a=>Object.assign(a,EXEMPLES[a.id]));
+const ZONES={tete:['la tête',80,26],torse:['le torse',80,95],brasG:['le bras gauche',122,112],brasD:['le bras droit',38,112],jambeG:['la jambe gauche',99,215],jambeD:['la jambe droite',61,215]};
+// blessure -> outil adapté, stock consommé, grade minimum
+const SOINS={
+ 'Arrêt cardiaque':{outil:'defib',rang:2},
+ 'Hémorragie':{outil:'garrot',rang:1},
+ 'Balle':{outil:'extraire',rang:3},
+ 'Fracture':{outil:'attelle',rang:1},
+ 'Brûlure':{outil:'gel',rang:1}
+};
+const OUTILS={
+ defib:['Défibrillateur',null,'place les électrodes et choque'],
+ garrot:['Garrot et bandage','Bandages','pose un garrot et un bandage sur'],
+ extraire:['Extraire la balle','Kits de soin','extrait la balle et recoud'],
+ attelle:['Attelle','Attelles','immobilise avec une attelle'],
+ gel:['Gel brûlure','Gel brûlure','applique un gel sur']
+};
+let inter=null;
+const enCours=()=>db.interventions.find(i=>i.id===inter);
+function me(texte){const t=`/me ${texte}`;db.rp.unshift(t);db.rp.length=Math.min(db.rp.length,4);envoyer('rp_me',{texte:t})}
+const reste=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const vitaux=i=>{const n=i.blessures.filter(b=>!b.soigne),arret=n.some(b=>b.type==='Arrêt cardiaque');
+ if(i.mort||arret)return{pouls:0,o2:55,tension:'—'};const g=n.length*14+(n.some(b=>b.type==='Hémorragie')?18:0);
+ return{pouls:Math.min(170,76+g+(i.stress||0)),o2:Math.max(70,99-n.length*6),tension:n.some(b=>b.type==='Hémorragie')?'8/5':'12/8'}};
+const silhouette=i=>`<svg id="corps" viewBox="0 0 160 290" role="img" aria-label="Blessures du patient"><g class="peau"><circle cx="80" cy="28" r="22"/><path d="M55 56h50l8 100H47z"/><path d="M55 58L36 66 26 152l15 2 15-70zM105 58l19 8 10 86-15 2-15-70z"/><path d="M48 158h30l-7 122H52zM82 158h30l-4 122H89z"/></g>${i.blessures.map(b=>{const z=ZONES[b.zone];return `<circle class="plaie${b.soigne?' ok':''}" cx="${z[1]}" cy="${z[2]+(b.type==='Balle'?14:0)}" r="10"/>`}).join('')}</svg>`;
+
+MENU.splice(2,0,['intervention','Intervention']);
+MENU.splice(5,0,['certificats','Certificats']);
+db.certificats=[];
+PAGES.intervention=()=>{const i=enCours()||db.interventions[0];if(!i)return barre('Intervention')+vide('Envoie une équipe depuis Urgences, puis appuie sur « Sur place ».');
+ inter=i.id;const v=vitaux(i),p=trouve('patients',i.patient),fini=i.blessures.every(b=>b.soigne);
+ return `<div class="barre"><h2>${e(p.nom)} <small class="gris" style="display:inline">ID ${i.joueur}</small></h2>${db.interventions.length>1?db.interventions.map(x=>act('ouvrirInter',x.id,e(nomP(x.patient)),x.id===inter?'bleu':'')).join(''):''}${i.mort?puce('Mort clinique','r'):fini?puce('Stabilisé','v'):`<span id="chrono" class="${i.reste<60?'vite':''}">${reste(i.reste)}</span>`}</div>
+ <div class="soins"><div class="bloc">${silhouette(i)}</div>
+ <div><div class="moniteur${v.pouls?'':' plat'}"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path pathLength="100" style="animation-duration:${v.pouls?(120/v.pouls).toFixed(2):3}s" d="${v.pouls?'M0 24H60l7-7 7 7h10l7-20 10 34 8-20 9 6h82':'M0 24H200'}"/></svg><div><span><b>${v.pouls}</b>pouls</span><span><b>${v.o2}%</b>oxygène</span><span><b>${v.tension}</b>tension</span><span><b>${fini&&!i.mort?'Oui':'Non'}</b>conscient</span></div></div>
+ <h3>Blessures : touche celle à soigner</h3><div class="liste">${i.blessures.map((b,n)=>`<button class="ligne${i.cible===n?' sel':''}" data-a="cible" data-id="${n}" ${b.soigne?'disabled':''}><span>${e(b.type)}<small>sur ${ZONES[b.zone][0]}</small></span>${puce(b.soigne?'Soigné':'À soigner',b.soigne?'v':'r')}</button>`).join('')}</div>
+ ${i.mort?`<p class="r">Le temps est écoulé. Seul un médecin peut déclarer le décès.</p><div class="btns">${peut(3)?act('constat',i.id,'Déclarer le décès','rouge'):''}</div>`:fini?`<div class="btns">${act('transporter',i.id,'Transporter à l’hôpital','vert')}${act('liberer',i.id,'Soigné sur place','bleu')}</div>`:`<h3>Matériel</h3><div class="btns">${Object.entries(OUTILS).map(([k,o])=>act('outil',k,o[0]+(o[1]?` (${db.pharmacie.find(x=>x.nom===o[1]).stock})`:''))).join('')}</div>`}
+ <div class="rp">${db.rp.map(t=>`<div>${e(t)}</div>`).join('')||'<div>Tes actions RP apparaîtront ici.</div>'}</div></div></div>`};
+appel=a=>`<div class="ligne ${a.priorite==='Critique'&&!a.unite?'urgent':''}"><span>${e(a.titre)}<small>${e(a.lieu)} · ${e(a.heure)}${a.unite?' · '+e(a.unite):''}</small></span>${puce(a.priorite,coul[a.priorite])}${act('gps',a.id,'GPS')}${!a.unite?act('partir',a.id,'Envoyer','bleu'):a.blessures?act('surplace',a.id,'Sur place','vert'):act('terminer',a.id,'Terminer','vert')}</div>`;
+PAGES.certificats=()=>barre('Certificats médicaux','',act('ncertif','','+ Délivrer','bleu'))+liste(db.certificats.map(c=>`<div class="ligne"><span>${e(nomP(c.patient))}<small>${e(c.type)} · ${e(c.date)} · ${e(c.medecin)}</small></span>${puce(c.avis,c.avis==='Apte'?'v':'r')}</div>`),'Aucun certificat. Utile pour le permis de port d’arme ou la reprise d’un métier.');
+PAGES.factures=()=>barre('Factures','Nom du patient',act('nfacture','','+ Facturer','bleu'))+`<div class="liste" id="res"></div>`;
+const baseResultats=resultats;
+resultats=function(){if(page!=='factures')return baseResultats();
+ $('res').innerHTML=db.factures.filter(f=>ok(nomP(f.patient))).map(f=>`<div class="ligne"><span>${e(nomP(f.patient))}<small>${e(f.motif)}</small></span>${puce(argent(f.montant),'a')}${puce(f.statut,f.statut==='Payée'?'v':f.statut==='Refusée'?'r':'a')}${f.statut==='Impayée'?act('presenter',f.id,'Présenter au patient','bleu'):f.statut==='En attente'&&!window.Android?act('simOui',f.id,'Test : il accepte','vert')+act('simNon',f.id,'Test : il refuse','rouge'):''}</div>`).join('')||vide('Aucune facture')};
+function reponseFacture(id,oui){const f=trouve('factures',id);if(!f||f.statut!=='En attente')return;f.statut=oui?'Payée':'Refusée';noter('facture_reponse',{facture:f.id,acceptee:!!oui},`${nomP(f.patient)} a ${oui?'payé':'refusé'} la facture`);afficher(false)}
+function soigner(i,b){b.soigne=true;i.cible=null;if(i.blessures.every(x=>x.soigne)){me(`vérifie que ${nomP(i.patient)} est stable.`);trouve('patients',i.patient).etat='Stable';noter('stabilise',{joueur:i.joueur},'Patient stabilisé')}else noter('soin_blessure',{joueur:i.joueur,zone:b.zone,type:b.type},b.type+' : soigné')}
+// défibrillateur : choquer quand le curseur est dans la zone verte
+function defib(i,b){fermerForm();const v=document.createElement('div');v.id='voile';
+ v.innerHTML=`<div id="form"><h2>Défibrillation</h2><p>Choque quand le curseur passe dans la zone verte.</p><div id="piste"><i></i><u></u></div><div id="pied"><button class="btn rouge" data-a="annuler">✕ Annuler</button><button class="btn vert" data-a="choc">⚡ Choquer</button></div></div>`;
+ $('ecran').append(v);ACTIONS.choc=()=>{const c=v.querySelector('u').getBoundingClientRect(),z=v.querySelector('i').getBoundingClientRect();
+  const axe=c.height>c.width*1.5?'x':'y',tourne=innerHeight>innerWidth,centre=tourne?c.top+c.height/2:c.left+c.width/2,[d,f]=tourne?[z.top,z.bottom]:[z.left,z.right];
+  fermerForm();if(i.mort)return;if(centre>=d&&centre<=f){me(`choque ${nomP(i.patient)}, le cœur repart.`);soigner(i,b)}else{i.reste=Math.max(1,i.reste-20);toast('Choc raté : 20 secondes perdues');me(`choque ${nomP(i.patient)}, sans réaction.`)}afficher(false)}}
+Object.assign(ACTIONS,{
+ gps:id=>{const a=trouve('appels',id);noter('gps',{appel:a.id,lieu:a.lieu},'GPS placé : '+a.lieu)},
+ surplace:id=>{const a=trouve('appels',id);let i=db.interventions.find(x=>x.appel===a.id);if(!i){i={id:a.id,appel:a.id,patient:a.patient,joueur:a.joueur,reste:300,mort:false,cible:null,blessures:a.blessures.map(([zone,type])=>({zone,type,soigne:false}))};db.interventions.push(i);me(`s’agenouille près de ${nomP(i.patient)} et l’examine.`);noter('sur_place',{appel:a.id,joueur:a.joueur},'Arrivé sur place')}inter=i.id;page='intervention';afficher(true)},
+ ouvrirInter:id=>{inter=+id;afficher(false)},
+ cible:n=>{enCours().cible=+n;afficher(false)},
+ outil:k=>{const i=enCours(),b=i.blessures[i.cible];if(i.mort)return;if(!b||b.soigne)return toast('Choisis d’abord une blessure');
+  const s=SOINS[b.type],o=OUTILS[k],ouverts=i.blessures.filter(x=>!x.soigne).map(x=>x.type);
+  if(ouverts.includes('Arrêt cardiaque')&&b.type!=='Arrêt cardiaque')return toast('Le cœur d’abord !');
+  if(b.type==='Balle'&&ouverts.includes('Hémorragie'))return toast('Arrête d’abord l’hémorragie');
+  if(s.outil!==k){i.stress=(i.stress||0)+8;toast('Matériel inadapté, le patient souffre');return afficher(false)}
+  if(!peut(s.rang))return toast('Grade requis : '+grade(s.rang).nom);
+  if(o[1]){const st=db.pharmacie.find(x=>x.nom===o[1]);if(!st.stock)return toast('Plus de stock : '+o[1]);st.stock--;envoyer('pharmacie',{id:st.id,stock:st.stock})}
+  if(k==='defib')return defib(i,b);
+  me(`${o[2]} ${ZONES[b.zone][0]} de ${nomP(i.patient)}.`);soigner(i,b);afficher(false)},
+ transporter:id=>{const i=db.interventions.find(x=>x.id===+id),l=db.lits.find(x=>x.patient===i.patient)||db.lits.find(x=>!x.patient);if(!l)return toast('Aucun lit libre');l.patient=i.patient;me(`installe ${nomP(i.patient)} sur le brancard et le charge dans l’ambulance.`);cloturer(i,'transport','Transport vers '+l.nom)},
+ liberer:id=>{const i=db.interventions.find(x=>x.id===+id);me(`aide ${nomP(i.patient)} à se relever.`);cloturer(i,'releve','Patient relevé')},
+ constat:id=>{const i=db.interventions.find(x=>x.id===+id),p=trouve('patients',i.patient);confirmer('Déclarer le décès de '+p.nom,'Cette décision est définitive pour ce personnage. Vérifie les règles RP de ton serveur.',()=>{p.etat='Décédé';histo(p,'Décès','Mort sur les lieux');me(`recouvre le corps de ${p.nom} d’un drap.`);cloturer(i,'deces','Décès déclaré')})},
+ presenter:id=>{const f=trouve('factures',id);f.statut='En attente';maj('facture_presentee',{facture:f.id,montant:f.montant,patient:f.patient},'Facture envoyée au patient')},
+ simOui:id=>reponseFacture(id,true),simNon:id=>reponseFacture(id,false),
+ ncertif:()=>formulaire('Délivrer un certificat',[['patient','Patient','select',db.patients.filter(p=>p.etat!=='Décédé').map(p=>[p.id,p.nom])],['type','Type','select',['Aptitude au port d’arme','Aptitude au travail','Arrêt de travail'].map(x=>[x,x])],['avis','Avis','select',[['Apte','Apte'],['Inapte','Inapte']]]],d=>{if(!peut(3)){toast('Réservé aux médecins');return false}const c={id:nid(db.certificats),patient:+d.patient,type:d.type,avis:d.avis,date:jour(),medecin:moi().nom};db.certificats.unshift(c);me(`signe un certificat et le tend à ${nomP(c.patient)}.`);noter('certificat',c,'Certificat délivré')}),
+ duty:()=>{db.service=!db.service;moi().statut=db.service?'En service':'Hors service';majService();noter('prise_service',{service:db.service},db.service?'Prise de service':'Fin de service');afficher(false)}
+});
+function cloturer(i,action,texte){const a=db.appels.find(x=>x.id===i.appel),v=a&&db.ambulances.find(x=>x.nom===a.unite);if(v)v.statut='Disponible';db.appels=db.appels.filter(x=>x!==a);db.interventions=db.interventions.filter(x=>x!==i);inter=null;noter(action,{joueur:i.joueur},texte);afficher(true)}
+const majService=()=>{const b=$('duty');b.textContent=db.service?'En service':'Hors service';b.className='btn '+(db.service?'vert':'rouge')};
+$('agent').insertAdjacentHTML('afterend','<button id="duty" data-a="duty"></button>');majService();
+// hors service : on consulte, mais on n'agit pas
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!db.service&&!['duty','annuler','choisir','voir','ouvrirInter'].includes(b.dataset.a)){ev.stopPropagation();toast('Prends ton service d’abord')}},true);
+// chronomètre du coma
+setInterval(()=>{db.interventions.forEach(i=>{if(i.mort||i.blessures.every(b=>b.soigne))return;if(--i.reste<=0){i.reste=0;i.mort=true;if(i.id===inter&&$('piste'))fermerForm();noter('coma_termine',{joueur:i.joueur},nomP(i.patient)+' : mort clinique');if(page==='intervention')afficher(false)}else if(i.id===inter&&$('chrono')){$('chrono').textContent=reste(i.reste);$('chrono').classList.toggle('vite',i.reste<60)}})},1000);
+$('ecran').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.page){page=b.dataset.page;q='';afficher(true)}else if(b.dataset.a)ACTIONS[b.dataset.a](b.dataset.id)});
+$('ecran').addEventListener('input',ev=>{if(ev.target.id==='rech'){q=ev.target.value;resultats()}});
+function ouvrir(){$('mdt').classList.remove('ferme');$('ouvrir').hidden=true;choix=db.patients[0]?.id;afficher(true)}
+function fermer(){fermerForm();$('mdt').classList.add('ferme');$('ouvrir').hidden=false;envoyer('fermer')}
+$('x').onclick=fermer;$('ouvrir').onclick=ouvrir;
+addEventListener('keydown',ev=>{if(ev.key==='Escape')$('voile')?fermerForm():fermer()});
+function cadrer(){if(document.activeElement?.matches('input,textarea')&&cadrer.l===innerWidth)return;cadrer.l=innerWidth;
+ const tourne=innerHeight>innerWidth,w=tourne?innerHeight:innerWidth,h=tourne?innerWidth:innerHeight,a=$('app');
+ a.style.width=w+'px';a.style.height=h+'px';a.style.transform=`translate(-50%,-50%)${tourne?' rotate(90deg)':''}`;
+ document.documentElement.style.setProperty('--u',Math.min(w/1280,h/600)+'px');menu()}
+window.EMS={reponseFacture:(id,oui)=>reponseFacture(id,oui),ouvrir,fermer,definir(d){Object.assign(db,d);ouvrir()}};
+addEventListener('resize',cadrer);cadrer();ouvrir();
+</script><script>const Q=new URLSearchParams(location.search),MOI=Q.get('moi')||'';
+const S=(a,d)=>window.Android&&Android.action('ems',a,typeof d==='string'?d:Object.values(d||{}).filter(v=>typeof v!=='object').join(' '));
+addEventListener('ems',e=>S(e.detail.action,e.detail.donnees));EMS.ouvrir();</script></body></html>
