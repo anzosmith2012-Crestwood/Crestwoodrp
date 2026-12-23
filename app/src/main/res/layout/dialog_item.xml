@@ -15,7 +15,7 @@
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
-		app:srcCompat="@drawable/ic_dialog_select" />
+		android:src="@drawable/ic_dialog_select" />
 
 	<TextView
 		android:textSize="@dimen/_8sdp"
@@ -29,7 +29,7 @@
 		android:maxLines="1"
 		android:lines="1"
 		android:singleLine="true"
-		android:fontFamily="@font/roboto_regular"
+		android:fontFamily="@font/montserrat_medium"
 		android:paddingEnd="@dimen/_5sdp"
 		android:layout_marginStart="@dimen/_4sdp"
 		app:layout_constraintStart_toStartOf="parent"
@@ -47,7 +47,7 @@
 		android:maxLines="1"
 		android:lines="1"
 		android:singleLine="true"
-		android:fontFamily="@font/roboto_regular"
+		android:fontFamily="@font/montserrat_medium"
 		android:paddingEnd="@dimen/_5sdp"
 		app:layout_constraintStart_toEndOf="@+id/item_field1"
 		app:layout_constraintTop_toTopOf="parent" />
@@ -64,7 +64,7 @@
 		android:maxLines="1"
 		android:lines="1"
 		android:singleLine="true"
-		android:fontFamily="@font/roboto_regular"
+		android:fontFamily="@font/montserrat_medium"
 		android:paddingEnd="@dimen/_5sdp"
 		app:layout_constraintStart_toEndOf="@+id/item_field2"
 		app:layout_constraintTop_toTopOf="parent" />
@@ -81,7 +81,7 @@
 		android:maxLines="1"
 		android:lines="1"
 		android:singleLine="true"
-		android:fontFamily="@font/roboto_regular"
+		android:fontFamily="@font/montserrat_medium"
 		android:paddingEnd="@dimen/_5sdp"
 		app:layout_constraintStart_toEndOf="@+id/item_field3"
 		app:layout_constraintTop_toTopOf="parent" />

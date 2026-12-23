@@ -1481,6 +1481,20 @@
         "texture": "7/pack10/tshirt/camisas_6_12.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+      },
+      {
+        "name": "maillot_ci_orange",
+        "material": "fantasy_m_torso2",
+        "texture": "7/cotedivoire/ci_orange.jpg",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "maillot_ci_blanc",
+        "material": "fantasy_m_torso2",
+        "texture": "7/cotedivoire/ci_blanc.jpg",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       }
     ]
   },

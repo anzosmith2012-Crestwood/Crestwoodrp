@@ -1,3 +1,4 @@
+#include <chrono>
 #include <cstring>
 #include <utility>
 #include "BrlTextureShader.h"
@@ -134,6 +135,38 @@ namespace {
     // APK assets, decoded lazily on the game thread. No external cache installation.
     auto& g_southBytes = *new std::unordered_map<std::string, size_t>;
     size_t& g_southTotal = *new size_t(0);
+    // [fix articles invisibles] date du dernier affichage de chaque texture chargee depuis l'APK.
+    auto& g_southLastUse = *new std::unordered_map<std::string, std::chrono::steady_clock::time_point>;
+    constexpr size_t kSouthCap = 128u * 1024u * 1024u;
+
+    // Libere les textures les moins recemment affichees. Les regles ne gardent que des NOMS et une texture
+    // affichee est re-resolue a chaque rendu : une texture inutilisee depuis 10 s n'est plus sur aucun
+    // materiau, et elle sera rechargee si on la redemande.
+    void EvictSouthTextures(size_t needed) {
+        const auto limit = std::chrono::steady_clock::now() - std::chrono::seconds(10);
+        while (g_southTotal + needed > kSouthCap) {
+            std::string oldest;
+            auto oldestTime = limit;
+            for (const auto& [name, bytes] : g_southBytes) {
+                if (bytes <= 4096) continue;
+                const auto it = g_southLastUse.find(name);
+                if (it != g_southLastUse.end() && it->second < oldestTime) { oldest = name; oldestTime = it->second; }
+            }
+            if (oldest.empty()) return;
+            std::string key = oldest;
+            std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            RwTexture* texture = g_textureCache.get(key);
+            if (texture) {
+                // retire le nom et ses alias brl_* avant de detruire
+                std::erase_if(g_textureCache.v, [texture](const auto& e) { return e.second == texture; });
+                RwTextureDestroy(texture);
+                g_southTotal -= g_southBytes[oldest];
+            }
+            g_southBytes.erase(oldest);
+            g_southLastUse.erase(oldest);
+        }
+    }
+
     RwTexture* LoadSouthTexture(const std::string& name) {
         if (!pJavaWrapper || !RwImageCreate || !RwImageAllocatePixels || !RwImageFindRasterFormat ||
             !RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate) return nullptr;
@@ -161,8 +194,9 @@ namespace {
         // la nouvelle texture n'est simplement pas chargee (le vetement ne s'affiche pas) ; ClearAll() remet a zero.
         // [fix peau blanche] les toutes petites textures (ex. clear.png) ne sont jamais refusees : sans elles la piece
         // du corps retombe sur la texture d'origine du modele (blanche). Le refus est journalise une fois.
+        EvictSouthTextures(static_cast<size_t>(w) * h * 4);
         if (static_cast<size_t>(w) * h * 4 > 4096 &&
-            g_southTotal + static_cast<size_t>(w) * h * 4 > 128u * 1024u * 1024u) {
+            g_southTotal + static_cast<size_t>(w) * h * 4 > kSouthCap) {
             static bool s_capLogged = false;
             if (!s_capLogged) { s_capLogged = true; Log("[BrlShader] plafond memoire textures atteint (%zu octets) : '%s' non charge, des pieces peuvent apparaitre blanches.", g_southTotal, name.c_str()); }
             env->DeleteLocalRef(bytes); return nullptr;
@@ -207,6 +241,7 @@ namespace {
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);
         g_southBytes[name] = static_cast<size_t>(w * h * 4);
         g_southTotal += w * h * 4;
+        g_southLastUse[name] = std::chrono::steady_clock::now();
         return texture;
     }
 
@@ -248,7 +283,15 @@ namespace {
 		std::lock_guard<std::recursive_mutex> texLock(g_texCacheMutex);
 
 		const std::string normalized = NormalizeName(textureName);
-		if (RwTexture* cachedTex = g_textureCache.get(normalized)) return cachedTex;
+		if (RwTexture* cachedTex = g_textureCache.get(normalized)) {
+			// rafraichit la date du fichier source (le nom demande peut etre un alias brl_*)
+			std::string source = textureName;
+			if (textureName.rfind("brl_", 0) == 0) {
+				if (const char* apkPath = UtgBrlMap::Find(textureName.c_str())) source = apkPath;
+			}
+			if (auto it = g_southLastUse.find(source); it != g_southLastUse.end()) it->second = std::chrono::steady_clock::now();
+			return cachedTex;
+		}
 
 		if (textureName.rfind("south/", 0) == 0) {
             RwTexture* loaded = LoadSouthTexture(textureName);
@@ -275,7 +318,7 @@ namespace {
 		// le corps restait sans texture donc invisible : seuls les vetements s'affichaient.
 		if (!texture && textureName.rfind("brl_", 0) == 0) {
 			if (const char* apkPath = UtgBrlMap::Find(textureName.c_str())) {
-				texture = LoadSouthTexture(apkPath);
+				texture = ResolveTexture(apkPath);   // une seule copie par fichier
 				if (texture) g_textureCache.put(normalized, texture);
 			}
 		}
@@ -655,7 +698,7 @@ void BrlTextureShader::ClearAll()
     for (const auto& [name, bytes] : g_southBytes) {
         if (RwTexture* cachedTex = g_textureCache.get(name)) RwTextureDestroy(cachedTex);
     }
-    g_southBytes.clear(); g_southTotal = 0;
+    g_southBytes.clear(); g_southTotal = 0; g_southLastUse.clear();
 	g_textureCache.clear();
 	g_originalMaterialTextures.clear();
 	g_originalMaterialNames.clear();
@@ -851,6 +894,9 @@ namespace {
 			if (hide || (replacement && replacement != material->texture)) {
 				g_pedSwaps.push_back({material, material->texture, material->color, geometry, geometry->flags});
 				if (hide) {
+					// [fix taches blanches] alpha 0 seul ne suffit pas : la texture 1x1 (opaque) reste
+					// dessinee en blanc. On pose aussi la texture transparente.
+					if (RwTexture* clear = ResolveTexture("south/clear.png")) material->texture = clear;
 					material->color.alpha = 0;
 					geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
 				} else {

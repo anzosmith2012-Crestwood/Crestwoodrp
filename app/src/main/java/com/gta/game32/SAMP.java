@@ -618,6 +618,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             Log.w(TAG, "[bank] dialogue " + dialogId + " NON intercepte, titre='" + caption + "'");
         }
+        // Canal de donnees "@xxx" + JSON non gere par cette appli (ex. "@store") : jamais affiche au joueur.
+        if (caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim().startsWith("@") && looksJson(content)) {
+            android.util.Log.w("SAMP", "dialogue de donnees ignore : " + dialogId + " " + caption);
+            return;
+        }
         // Le dialogue de connexion du serveur (login/inscription) s'affiche DERRIERE l'ecran de chargement :
         // sans cette ligne le joueur ne pouvait jamais le voir, donc jamais arriver au spawn.
         loadingClosedByGame = true;

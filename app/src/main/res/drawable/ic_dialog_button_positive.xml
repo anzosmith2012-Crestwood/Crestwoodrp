@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:aapt="http://schemas.android.com/aapt">
-    <item>
-        <shape>
-            <corners
-                android:radius="12.0dip" />
-            <gradient
-                android:startColor="#008BF6"
-                android:endColor="#1900FD"
-                android:angle="315.0" />
-        </shape>
-    </item>
-</layer-list>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFF4F5F7" />
+    <corners android:radius="12dp" />
+</shape>
