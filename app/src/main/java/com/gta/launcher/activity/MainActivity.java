@@ -353,7 +353,7 @@ public class MainActivity extends AppCompatActivity {
         if (!dataReady || updateWebView == null) return;
         lastUpdatePercent = 100;
         updateWebView.evaluateJavascript("window.LoadingBridge&&LoadingBridge.ready()", value ->
-                handler.postDelayed(this::hideUpdateScreen, 2500L));
+                handler.postDelayed(this::hideUpdateScreen, 600L));
     }
 
     private void showRecoverableError(String message) {

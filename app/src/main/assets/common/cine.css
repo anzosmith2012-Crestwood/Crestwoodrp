@@ -1,0 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Exo:ital,wght@1,600;1,900&display=swap");
+@font-face{ font-family:CiAlt; src:url(fonts/montserrat_black.ttf); }
+:root{ --bleu:#1668ff; --expo:cubic-bezier(.16,1,.3,1); --ci:Exo,CiAlt,sans-serif; }
+.cine{ position:fixed; inset:0; overflow:hidden; background:#01030a; pointer-events:none; font-family:var(--ci); font-style:italic; color:#fff; }
+.cine video{ width:100%; height:100%; object-fit:cover; animation:ci-in 2.4s var(--expo) both; }
+.ci-grade{ position:absolute; inset:0; background:linear-gradient(0deg,#01030af2,#01030a99 35%,transparent 65%,#01030a99),linear-gradient(90deg,#06256e66,transparent 55%); }
+.ci-logo{ position:absolute; left:7vw; width:max-content; text-align:center; }
+.ci-logo h2{ font-size:17vh; font-weight:900; line-height:1.1; margin:0; }
+.ci-logo span{ display:inline-block; animation:ci-letter .85s var(--expo) both; animation-delay:calc(.7s + var(--i)*55ms); text-shadow:0 1vh 4vh #000a; }
+.ci-logo .bl{ color:var(--bleu); }
+.ci-line{ height:1vh; background:linear-gradient(90deg,var(--bleu),#fff); transform:skewX(-30deg); animation:ci-line .9s 1.35s var(--expo) both; }
+.ci-logo p{ margin:1.5vh 0 0; font-size:3.6vh; font-weight:600; letter-spacing:.8em; padding-left:.8em; color:#b9d3ff; animation:ci-fade .8s 1.6s both; }
+.blade{ position:absolute; top:-10%; left:0; width:135%; height:120%; background:var(--bleu); transform:translateX(-125%) skewX(-18deg); animation:ci-wipe 1.15s cubic-bezier(.75,0,.15,1) both; }
+.blade.b2{ background:#fff; animation-delay:.09s; } .blade.b3{ background:#030b26; animation-delay:.18s; }
+@keyframes ci-in{ from{ transform:scale(1.25); filter:blur(14px) brightness(1.6) } }
+@keyframes ci-letter{ from{ opacity:0; transform:translate(-7vh,9vh) skewX(-28deg) scale(1.5); filter:blur(10px) } }
+@keyframes ci-line{ from{ transform:scaleX(0) skewX(-30deg) } }
+@keyframes ci-fade{ from{ opacity:0; letter-spacing:1.6em } }
+@keyframes ci-wipe{ 0%{ transform:translateX(-125%) skewX(-18deg) } 45%,55%{ transform:translateX(-12%) skewX(-18deg) } 100%{ transform:translateX(125%) skewX(-18deg) } }

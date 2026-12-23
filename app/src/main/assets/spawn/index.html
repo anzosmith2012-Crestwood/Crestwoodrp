@@ -223,7 +223,7 @@ function charger(){
   })(t0);
 }
 $('son').onclick=()=>{bg.muted=!bg.muted;$('son').classList.toggle('muet',bg.muted)};
-</script><script>choisirSpawn();const M={maison:0,gang:2,hub:3,faction:4};
+</script><script>if(window.AndroidIntro){choisirSpawn=()=>AndroidIntro.done();document.getElementById('start').click()}else{app.classList.add('go','done');document.getElementById('start').style.display='none';choisirSpawn()}const M={maison:0,gang:2,hub:3,faction:4};
 window.SpawnApp={open(d){try{d=JSON.parse(d)}catch(e){d={}}window.definirSpawn({maison:!!d.maison,gang:!!d.gang,faction:d.faction?'oui':''})}};
 addEventListener('spawn',e=>window.SampSpawn&&SampSpawn.choose(M[e.detail]??3));
-try{SampSpawn.ready()}catch(e){}</script></body></html>
+try{SampSpawn.ready()}catch(e){}</script><script src="slots.js"></script></body></html>

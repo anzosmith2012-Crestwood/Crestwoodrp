@@ -111,7 +111,6 @@
   function regStep(form) { $("regChoice").hidden = !!form; $("registerForm").hidden = !form; card.scrollTop = 0; }
   $("btnCrestwood").addEventListener("click", () => regStep(true));
   $("regBack").addEventListener("click", () => regStep(false));
-  $("btnGoogle").addEventListener("click", () => notify(T("Connexion Google bientôt disponible. Utilise « Continuer avec Crestwood » pour l'instant."), "info"));
   document.querySelectorAll(".cw-tab").forEach((t) => t.addEventListener("click", () => showScreen(t.dataset.screen)));
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => showScreen(b.dataset.go)));
   document.querySelectorAll("[data-eye]").forEach((b) => b.addEventListener("click", () => {
@@ -356,13 +355,6 @@
       if (d.screen === "identity") { showScreen("identity"); return; }
       showScreen(d.screen === "register" || d.screen === "recover" ? d.screen : "login");
       loadRemembered();
-      if (d.screen === "register") {
-        const nm = name.replace(/_/g, " ");
-        notify(L("Bienvenue " + nm + " ! Crée ton compte, et si tu as un code promo, entre-le pour recevoir tes cadeaux.",
-          "Welcome " + nm + "! Create your account, and if you have a promo code, enter it to get your gifts.",
-          "Bem-vindo " + nm + "! Crie sua conta e, se tiver um código promocional, digite para ganhar seus presentes."),
-          "info", { title: L("Nouveau à Crestwood", "New to Crestwood", "Novo em Crestwood"), duration: 8000 });
-      }
     }
   };
   window.RevoltAuth = {

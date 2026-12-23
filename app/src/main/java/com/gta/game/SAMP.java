@@ -516,6 +516,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
         // Connexion / inscription : dialogues speciaux ids 9520 (ouvrir), 9521 (reponse du serveur), 9522 (fermer),
         // titre "@auth", contenu JSON. Rien n'est affiche en dialogue : on pilote assets/login/index.html.
+        // Portrait du personnage (slot) : le serveur place la camera de face puis envoie ce dialogue
+        if (dialogId == 9530 && caption.startsWith("@portrait")) {
+            capturePortrait(content.replace("\u0000", "").trim());
+            return;
+        }
         if (dialogId >= 9520 && dialogId <= 9522) {
             final String capAuth = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
             final boolean authJson = looksJson(content);
@@ -3271,7 +3276,39 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         });
     }
 
+    private void capturePortrait(final String name) {
+        runOnUiThread(() -> {
+            View gv = findViewById(R.id.viewGame);
+            if (!(gv instanceof android.view.SurfaceView) || gv.getHeight() <= 0) return;
+            android.view.SurfaceView game = (android.view.SurfaceView) gv;
+            android.graphics.Rect f = game.getHolder().getSurfaceFrame();
+            int h = f.height(), w = Math.min(f.width(), Math.round(h * 0.6f)), x = (f.width() - w) / 2;
+            if (w <= 0) return;
+            android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(480, 800, android.graphics.Bitmap.Config.ARGB_8888);
+            try {
+                android.view.PixelCopy.request(game, new android.graphics.Rect(x, 0, x + w, h), bmp, result -> {
+                    if (result != android.view.PixelCopy.SUCCESS) return;
+                    try (java.io.FileOutputStream out = openFileOutput("portrait.jpg", MODE_PRIVATE)) {
+                        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out);
+                        getSharedPreferences("portrait", MODE_PRIVATE).edit().putString("name", name).apply();
+                    } catch (java.io.IOException e) { Log.w(TAG, "[portrait] " + e); }
+                }, new android.os.Handler(android.os.Looper.getMainLooper()));
+            } catch (Throwable t) { Log.w(TAG, "[portrait] " + t); }
+        });
+    }
+
     private final class SampSpawnBridge {
+        @JavascriptInterface public String portraitName() {
+            return getSharedPreferences("portrait", MODE_PRIVATE).getString("name", "");
+        }
+        @JavascriptInterface public String portrait() {
+            try (java.io.FileInputStream in = openFileInput("portrait.jpg")) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+                return "data:image/jpeg;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+            } catch (java.io.IOException e) { return ""; }
+        }
         @JavascriptInterface public void choose(int n) {
             closeSpawnPage(n < 0 || n > 4 ? 3 : n);
         }
