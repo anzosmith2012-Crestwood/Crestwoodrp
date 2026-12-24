@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const bridge = window.SampLocker || null;
-  const state = { police: 1, fac: 0, facName: "Police", rank: 1, rankName: "", uniform: 0, female: 0, belt: 1, vest: 1, hat: 0 };
+  const state = { police: 1, fac: 0, facName: "Police", rank: 1, rankName: "", uniform: 0, female: 0, belt: 1, vest: 1, hat: 0, variants: 0, variant: 0 };
 
   const PIECES = [
     { k: "belt", label: "Ceinture", sub: "Équipement" },
@@ -65,6 +65,19 @@
     });
   }
 
+  // tenues de la faction (haut, bas, gilet, coiffe)
+  function renderVariants() {
+    const box = $("lkVariants");
+    $("lkVariantCard").hidden = !state.variants;
+    box.replaceChildren();
+    for (let i = 0; i < state.variants; i++) {
+      const c = el("button", "lk-chip" + (i === state.variant ? " on" : ""), "Tenue " + (i + 1));
+      c.type = "button";
+      c.addEventListener("click", () => { state.variant = i; state.vest = 1; state.hat = 1; render(); });
+      box.appendChild(c);
+    }
+  }
+
   function renderPresets() {
     const box = $("lkPresets");
     box.replaceChildren();
@@ -113,6 +126,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".lk-seg-btn"), (b) => b.classList.toggle("on", Number(b.dataset.v) === state.female));
     $("lkCivil").classList.toggle("locked", !state.uniform);
     $("lkWear").textContent = state.uniform ? "Mettre à jour la tenue" : "Enfiler la tenue de service";
+    renderVariants();
     renderToggles();
     renderFigure();
   }
@@ -127,6 +141,8 @@
     state.belt = Number(d.belt) ? 1 : 0;
     state.vest = Number(d.vest) ? 1 : 0;
     state.hat = Number(d.hat) ? 1 : 0;
+    state.variants = Number(d.variants) || 0;
+    if (Number(d.variant) >= 0) state.variant = Number(d.variant) || 0;
     state.police = d.police === undefined ? 1 : (Number(d.police) ? 1 : 0);
     // autres factions : tenue simple (pas de ceinture / gilet / casquette de police)
     document.body.classList.toggle("lk-simple", !state.police);
@@ -136,7 +152,7 @@
 
   Array.prototype.forEach.call(document.querySelectorAll(".lk-seg-btn"), (b) =>
     b.addEventListener("click", () => { state.female = Number(b.dataset.v); render(); }));
-  $("lkWear").addEventListener("click", () => send("wear", [state.female, state.belt, state.vest, state.hat].join(" ")));
+  $("lkWear").addEventListener("click", () => send("wear", [state.female, state.belt, state.vest, state.hat, state.variant].join(" ")));
   $("lkCivil").addEventListener("click", () => { if (state.uniform) send("civil", ""); });
   $("lkClose").addEventListener("click", () => {
     if (bridge && typeof bridge.close === "function") { try { bridge.close(); } catch (_) {} }

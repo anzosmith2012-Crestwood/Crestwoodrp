@@ -28,6 +28,12 @@ inline constexpr SouthClothes::Item items0[] = {
     {"Pompiers · Haut 2","fantasy_m_cop_torso3","271/corps/bombeiros/bombeiro_tshirt_torso3.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
     {"Cérémonie · Haut 1","fantasy_m_cop_torso4","271/corps/cerimonia/cerimonia_blusa_torso5.png","","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
     {"Mécano · Haut 1","fantasy_m_cop_torso3","271/corps/mec/tshirt_mec_torso3.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"Police · Haut","fantasy_m_cop_torso4","271/corps/crestwood/police_topStyle.png","","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"FBI · Haut","fantasy_m_cop_torso4","271/corps/crestwood/fbi_topStyle.png","","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"Routière · Haut","fantasy_m_cop_torso4","271/corps/crestwood/routiere_topStyle.png","","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"Militaire · Haut","fantasy_m_cop_torso4","271/corps/crestwood/militaire_topStyle.png","","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"EMS · Haut","fantasy_m_cop_torso4","271/corps/crestwood/ems_topStyle.png","","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"EMS marine · Haut","fantasy_m_cop_torso4","271/corps/crestwood/ems2_topStyle.png","","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
 };
 inline constexpr SouthClothes::Item items1[] = {
     {"Entraînement · Bas 1","fantasy_m_cop_short1","271/corps/training/fantasy_m_cop_short1.png","body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4","body_legleft1,body_legright1"},
@@ -43,6 +49,12 @@ inline constexpr SouthClothes::Item items1[] = {
     {"Pompiers · Bas 2","fantasy_m_cop_pants1","271/corps/bombeiros/bombeiro_calcas2_pants1.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
     {"Cérémonie · Bas 1","fantasy_m_cop_pants1","271/corps/cerimonia/cerimonia_calcas_pants4.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
     {"Mécano · Bas 1","fantasy_m_cop_pants1","271/corps/mec/calcas_mec_pants1.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
+    {"Police · Bas","fantasy_m_cop_pants1","271/corps/crestwood/police_bottomStyle.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
+    {"FBI · Bas","fantasy_m_cop_pants1","271/corps/crestwood/fbi_bottomStyle.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
+    {"Routière · Bas","fantasy_m_cop_pants1","271/corps/crestwood/routiere_bottomStyle.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
+    {"Militaire · Bas","fantasy_m_cop_pants1","271/corps/crestwood/militaire_bottomStyle.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
+    {"EMS · Bas","fantasy_m_cop_pants1","271/corps/crestwood/ems_bottomStyle.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
+    {"EMS marine · Bas","fantasy_m_cop_pants1","271/corps/crestwood/ems2_bottomStyle.png","body_legleft4,body_legleft5,body_legright4,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
 };
 inline constexpr SouthClothes::Item items2[] = {
     {"Entraînement · Bottes 1","fantasy_m_cop_boot1","271/corps/training/fantasy_m_cop_boot1.png","","body_feetleft,body_feetright"},
@@ -50,6 +62,12 @@ inline constexpr SouthClothes::Item items2[] = {
     {"Basique · Bottes 2","fantasy_m_cop_boot2","271/boot/2/1.png","","body_feetleft,body_feetright"},
     {"PSP · Bottes 1","fantasy_m_cop_boot2","271/corps/psp/botas_psp_boot2.png","","body_feetleft,body_feetright"},
     {"GOE · Bottes 1","fantasy_m_cop_boot2","271/corps/goe/botas_goe_boot2.png","","body_feetleft,body_feetright"},
+    {"Police · Bottes","fantasy_m_cop_boot2","271/corps/crestwood/police_shoesStyle.png","","body_feetleft,body_feetright"},
+    {"FBI · Bottes","fantasy_m_cop_boot2","271/corps/crestwood/fbi_shoesStyle.png","","body_feetleft,body_feetright"},
+    {"Routière · Bottes","fantasy_m_cop_boot2","271/corps/crestwood/routiere_shoesStyle.png","","body_feetleft,body_feetright"},
+    {"Militaire · Bottes","fantasy_m_cop_boot2","271/corps/crestwood/militaire_shoesStyle.png","","body_feetleft,body_feetright"},
+    {"EMS · Bottes","fantasy_m_cop_boot2","271/corps/crestwood/ems_shoesStyle.png","","body_feetleft,body_feetright"},
+    {"EMS marine · Bottes","fantasy_m_cop_boot2","271/corps/crestwood/ems2_shoesStyle.png","","body_feetleft,body_feetright"},
 };
 inline constexpr SouthClothes::Item items3[] = {
     {"Basique · Gilet 1","fantasy_m_cop_vest1","271/vest/1/1.png","",""},
@@ -63,6 +81,12 @@ inline constexpr SouthClothes::Item items3[] = {
     {"GNR · Gilet 2","fantasy_m_cop_vest1","271/corps/gnr/colete_gnr_transito_vest1.png","",""},
     {"GNR · Gilet 3","fantasy_m_cop_vest3","271/corps/gnr/colete_gnr_vest3.png","",""},
     {"GOE · Gilet 1","fantasy_m_cop_vest2","271/corps/goe/colete_goe_vest2.png","",""},
+    {"Police · Gilet","fantasy_m_cop_vest3","271/corps/crestwood/police_policeVest.png","",""},
+    {"FBI · Gilet","fantasy_m_cop_vest2","271/corps/crestwood/fbi_policeVest.png","",""},
+    {"Routière · Gilet","fantasy_m_cop_vest1","271/corps/crestwood/routiere_policeVest.png","",""},
+    {"Militaire · Gilet","fantasy_m_cop_vest3","271/corps/crestwood/militaire_policeVest.png","",""},
+    {"EMS · Gilet","fantasy_m_cop_vest1","271/corps/crestwood/ems_policeVest.png","",""},
+    {"EMS marine · Gilet","fantasy_m_cop_vest1","271/corps/crestwood/ems2_policeVest.png","",""},
 };
 inline constexpr SouthClothes::Item items4[] = {
     {"Entraînement · Coiffe 1","fantasy_m_cop_hat1","271/corps/training/fantasy_m_cop_hat2.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
@@ -78,6 +102,12 @@ inline constexpr SouthClothes::Item items4[] = {
     {"Municipale · Coiffe 1","fantasy_m_cop_hat1","271/corps/municipal/chapeu_municipal_hat1.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
     {"Pompiers · Coiffe 1","fantasy_m_cop_hat1","271/corps/bombeiros/bombeiro_chapeu_hat1.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
     {"Cérémonie · Coiffe 1","fantasy_m_cop_hat1","271/corps/cerimonia/cerimonia_boina_hat8.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
+    {"Police · Coiffe","fantasy_m_cop_hat1","271/corps/crestwood/police_policeHat.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
+    {"FBI · Coiffe","fantasy_m_cop_hat1","271/corps/crestwood/fbi_policeHat.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
+    {"Routière · Coiffe","fantasy_m_cop_hat1","271/corps/crestwood/routiere_policeHat.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
+    {"Militaire · Coiffe","fantasy_m_cop_hat3","271/corps/crestwood/militaire_policeHat.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
+    {"EMS · Coiffe","fantasy_m_cop_hat1","271/corps/crestwood/ems_policeHat.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
+    {"EMS marine · Coiffe","fantasy_m_cop_hat1","271/corps/crestwood/ems2_policeHat.png","","hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"},
 };
 inline constexpr SouthClothes::Item items5[] = {
     {"Basique · Ceinturon 1","fantasy_m_cop_belt1","271/corps/fantasy_m_cop_belt1_template.png","",""},
@@ -106,6 +136,12 @@ inline constexpr SouthClothes::Item items6[] = {
     {"Armée · Haut 1","fantasy_f_cop_torso3","272/corps/eb/fantasy_f_cop_torso3.png","body_armleft,body_armright","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"},
     {"Armée · Haut 2","fantasy_f_cop_torso4","272/corps/eb/fantasy_f_cop_torso4.png","","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"},
     {"RECOM · Haut 1","fantasy_f_cop_torso4","272/corps/recom/fantasy_f_cop_torso4.png","","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"},
+    {"Police · Haut","fantasy_f_cop_torso4","272/corps/crestwood/police_topStyle.png","","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"},
+    {"FBI · Haut","fantasy_f_cop_torso4","272/corps/crestwood/fbi_topStyle.png","","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"},
+    {"Routière · Haut","fantasy_f_cop_torso4","272/corps/crestwood/routiere_topStyle.png","","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"},
+    {"Militaire · Haut","fantasy_f_cop_torso4","272/corps/crestwood/militaire_topStyle.png","","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"},
+    {"EMS · Haut","fantasy_f_cop_torso4","272/corps/crestwood/ems_topStyle.png","","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"},
+    {"EMS marine · Haut","fantasy_f_cop_torso4","272/corps/crestwood/ems2_topStyle.png","","body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"},
 };
 inline constexpr SouthClothes::Item items7[] = {
     {"Entraînement · Bas 1","fantasy_f_cop_short1","272/corps/training/fantasy_f_cop_short1.png","body_legleft3,body_legright3","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2"},
@@ -121,6 +157,12 @@ inline constexpr SouthClothes::Item items7[] = {
     {"BOPE · Bas 1","fantasy_f_cop_pants1","272/corps/bope/fantasy_f_cop_pants1.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
     {"Armée · Bas 1","fantasy_f_cop_pants1","272/corps/eb/fantasy_f_cop_pants1.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
     {"RECOM · Bas 1","fantasy_f_cop_pants1","272/corps/recom/fantasy_f_cop_pants1.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
+    {"Police · Bas","fantasy_f_cop_pants1","272/corps/crestwood/police_bottomStyle.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
+    {"FBI · Bas","fantasy_f_cop_pants1","272/corps/crestwood/fbi_bottomStyle.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
+    {"Routière · Bas","fantasy_f_cop_pants1","272/corps/crestwood/routiere_bottomStyle.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
+    {"Militaire · Bas","fantasy_f_cop_pants1","272/corps/crestwood/militaire_bottomStyle.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
+    {"EMS · Bas","fantasy_f_cop_pants1","272/corps/crestwood/ems_bottomStyle.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
+    {"EMS marine · Bas","fantasy_f_cop_pants1","272/corps/crestwood/ems2_bottomStyle.png","","body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"},
 };
 inline constexpr SouthClothes::Item items8[] = {
     {"Entraînement · Bottes 1","fantasy_f_cop_boot1","272/corps/training/fantasy_f_cop_boot1.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
@@ -136,6 +178,12 @@ inline constexpr SouthClothes::Item items8[] = {
     {"BOPE · Bottes 1","fantasy_f_cop_boot2","272/corps/bope/fantasy_f_cop_boot2.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
     {"Armée · Bottes 1","fantasy_f_cop_boot2","272/corps/eb/fantasy_f_cop_boot2.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
     {"RECOM · Bottes 1","fantasy_f_cop_boot2","272/corps/recom/fantasy_f_cop_boot2.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
+    {"Police · Bottes","fantasy_f_cop_boot2","272/corps/crestwood/police_shoesStyle.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
+    {"FBI · Bottes","fantasy_f_cop_boot2","272/corps/crestwood/fbi_shoesStyle.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
+    {"Routière · Bottes","fantasy_f_cop_boot2","272/corps/crestwood/routiere_shoesStyle.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
+    {"Militaire · Bottes","fantasy_f_cop_boot2","272/corps/crestwood/militaire_shoesStyle.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
+    {"EMS · Bottes","fantasy_f_cop_boot2","272/corps/crestwood/ems_shoesStyle.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
+    {"EMS marine · Bottes","fantasy_f_cop_boot2","272/corps/crestwood/ems2_shoesStyle.png","","body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"},
 };
 inline constexpr SouthClothes::Item items9[] = {
     {"Basique · Gilet 1","fantasy_f_cop_vest1","272/vest/1/1.png","",""},
@@ -151,6 +199,12 @@ inline constexpr SouthClothes::Item items9[] = {
     {"BOPE · Gilet 1","fantasy_f_cop_vest3","272/corps/bope/fantasy_f_cop_vest3.png","",""},
     {"Armée · Gilet 1","fantasy_f_cop_vest3","272/corps/eb/fantasy_f_cop_vest3.png","",""},
     {"RECOM · Gilet 1","fantasy_f_cop_vest3","272/corps/recom/fantasy_f_cop_vest3.png","",""},
+    {"Police · Gilet","fantasy_f_cop_vest1","272/corps/crestwood/police_policeVest.png","",""},
+    {"FBI · Gilet","fantasy_f_cop_vest2","272/corps/crestwood/fbi_policeVest.png","",""},
+    {"Routière · Gilet","fantasy_f_cop_vest1","272/corps/crestwood/routiere_policeVest.png","",""},
+    {"Militaire · Gilet","fantasy_f_cop_vest3","272/corps/crestwood/militaire_policeVest.png","",""},
+    {"EMS · Gilet","fantasy_f_cop_vest1","272/corps/crestwood/ems_policeVest.png","",""},
+    {"EMS marine · Gilet","fantasy_f_cop_vest1","272/corps/crestwood/ems2_policeVest.png","",""},
 };
 inline constexpr SouthClothes::Item items10[] = {
     {"Entraînement · Coiffe 1","fantasy_f_cop_hat2","272/corps/training/fantasy_f_cop_hat2.png","",""},
@@ -162,18 +216,24 @@ inline constexpr SouthClothes::Item items10[] = {
     {"BOPE · Coiffe 1","fantasy_f_cop_hat3","272/corps/bope/fantasy_f_cop_hat3.png","",""},
     {"Armée · Coiffe 1","fantasy_f_cop_hat3","272/corps/eb/fantasy_f_cop_hat3.png","",""},
     {"RECOM · Coiffe 1","fantasy_f_cop_hat3","272/corps/recom/fantasy_f_cop_hat3.png","",""},
+    {"Police · Coiffe","fantasy_f_cop_hat3","272/corps/crestwood/police_policeHat.png","",""},
+    {"FBI · Coiffe","fantasy_f_cop_hat3","272/corps/crestwood/fbi_policeHat.png","",""},
+    {"Routière · Coiffe","fantasy_f_cop_hat3","272/corps/crestwood/routiere_policeHat.png","",""},
+    {"Militaire · Coiffe","fantasy_f_cop_hat3","272/corps/crestwood/militaire_policeHat.png","",""},
+    {"EMS · Coiffe","fantasy_f_cop_hat3","272/corps/crestwood/ems_policeHat.png","",""},
+    {"EMS marine · Coiffe","fantasy_f_cop_hat3","272/corps/crestwood/ems2_policeHat.png","",""},
 };
 inline constexpr SouthClothes::Group groups[] = {
-    {271,"topStyle","Hauts","police",items0,24},
-    {271,"bottomStyle","Bas","police",items1,13},
-    {271,"shoesStyle","Chaussures","police",items2,5},
-    {271,"policeVest","Gilets","police",items3,11},
-    {271,"policeHat","Coiffes","police",items4,13},
+    {271,"topStyle","Hauts","police",items0,30},
+    {271,"bottomStyle","Bas","police",items1,19},
+    {271,"shoesStyle","Chaussures","police",items2,11},
+    {271,"policeVest","Gilets","police",items3,17},
+    {271,"policeHat","Coiffes","police",items4,19},
     {271,"policeBelt","Ceinturons","police",items5,1},
-    {272,"topStyle","Hauts","police",items6,23},
-    {272,"bottomStyle","Bas","police",items7,13},
-    {272,"shoesStyle","Chaussures","police",items8,13},
-    {272,"policeVest","Gilets","police",items9,13},
-    {272,"policeHat","Coiffes","police",items10,9},
+    {272,"topStyle","Hauts","police",items6,29},
+    {272,"bottomStyle","Bas","police",items7,19},
+    {272,"shoesStyle","Chaussures","police",items8,19},
+    {272,"policeVest","Gilets","police",items9,19},
+    {272,"policeHat","Coiffes","police",items10,15},
 };
 }

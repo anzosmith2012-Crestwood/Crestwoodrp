@@ -4307,7 +4307,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 if (!t.equals("wear") && !t.equals("civil") && !t.equals("refresh") && !t.equals("gear")) return;   // [v24] gear = armurerie
                 JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
                 String arg = t.equals("gear") ? o.optString("arg", "").replaceAll("[^a-z]", "")
-                                              : o.optString("arg", "").replaceAll("[^01 ]", "").trim();
+                                              : o.optString("arg", "").replaceAll("[^0-9 ]", "").trim();
                 if (arg.length() > 12) arg = arg.substring(0, 12);
                 sendHudCommand("/lockeract " + t + (arg.isEmpty() ? "" : " " + arg));
             } catch (Exception e) {
