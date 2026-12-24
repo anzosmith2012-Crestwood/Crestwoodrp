@@ -10491,5 +10491,1059 @@ window.SouthCatalogue = [
         "remove": ""
       }
     ]
+  },
+  {
+    "model": 271,
+    "key": "topStyle",
+    "label": "Hauts",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Entraînement · Haut 1",
+        "material": "fantasy_m_cop_torso1",
+        "texture": "271/corps/training/fantasy_m_cop_torso1.png",
+        "apply": "body_torso4,body_torso3,body_torso2,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,fantasy_tatto_torso_front,fantasy_tatto_torso_back"
+      },
+      {
+        "name": "Entraînement · Haut 2",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/corps/training/fantasy_m_cop_torso3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Basique · Haut 1",
+        "material": "fantasy_m_cop_torso1",
+        "texture": "271/tshirts/1/1.png",
+        "apply": "body_torso4,body_torso3,body_torso2,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,fantasy_tatto_torso_front,fantasy_tatto_torso_back"
+      },
+      {
+        "name": "Basique · Haut 2",
+        "material": "fantasy_m_cop_torso2",
+        "texture": "271/tshirts/2/1.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Basique · Haut 3",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/tshirts/3/1.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Basique · Haut 4",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/tshirts/4/1.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "PSP · Haut 1",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/psp/blusa_psp_torso4.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "PSP · Haut 2",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/psp/blusa2_psp_torso5.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "PSP · Haut 3",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/psp/blusa3_psp_torso55.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "PSP · Haut 4",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/corps/psp/tshirt_psp_torso3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "GNR · Haut 1",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/gnr/blusa_gnr_torso4.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "GNR · Haut 2",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/gnr/blusa_gnr2_torso55.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "GNR · Haut 3",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/corps/gnr/tshirt_gnr_torso3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "GOE · Haut 1",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/goe/blusa_goe_torso4.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Maritime · Haut 1",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/maritima/blusa_maritima_torso4.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Maritime · Haut 2",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/corps/maritima/tshirt_maritima_torso3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Municipale · Haut 1",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/municipal/blusa_municipal_torso4.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Municipale · Haut 2",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/corps/municipal/tshirt_municipal_torso3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "INEM · Haut 1",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/inem/blusa_inem_torso4.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "INEM · Haut 2",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/corps/inem/tshirt_inem_torso3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Pompiers · Haut 1",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/bombeiros/bombeiro_blusa_torso4.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Pompiers · Haut 2",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/corps/bombeiros/bombeiro_tshirt_torso3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Cérémonie · Haut 1",
+        "material": "fantasy_m_cop_torso4",
+        "texture": "271/corps/cerimonia/cerimonia_blusa_torso5.png",
+        "apply": "",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      },
+      {
+        "name": "Mécano · Haut 1",
+        "material": "fantasy_m_cop_torso3",
+        "texture": "271/corps/mec/tshirt_mec_torso3.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+      }
+    ]
+  },
+  {
+    "model": 271,
+    "key": "bottomStyle",
+    "label": "Bas",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Entraînement · Bas 1",
+        "material": "fantasy_m_cop_short1",
+        "texture": "271/corps/training/fantasy_m_cop_short1.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1"
+      },
+      {
+        "name": "Basique · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/pants/1/1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "Basique · Bas 2",
+        "material": "fantasy_m_cop_short1",
+        "texture": "271/pants/2/1.png",
+        "apply": "body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "remove": "body_legleft1,body_legright1"
+      },
+      {
+        "name": "PSP · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/psp/calcas_psp_pants1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "PSP · Bas 2",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/psp/calcas2_psp_pants2.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "GNR · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/gnr/calcas_gnr_pants1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "GOE · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/goe/calcas_goe_pants1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "Municipale · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/municipal/calcas_municipal_pants1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "INEM · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/inem/calcas_inem_pants1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "Pompiers · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/bombeiros/bombeiro_calcas_pants1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "Pompiers · Bas 2",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/bombeiros/bombeiro_calcas2_pants1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "Cérémonie · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/cerimonia/cerimonia_calcas_pants4.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      },
+      {
+        "name": "Mécano · Bas 1",
+        "material": "fantasy_m_cop_pants1",
+        "texture": "271/corps/mec/calcas_mec_pants1.png",
+        "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
+      }
+    ]
+  },
+  {
+    "model": 271,
+    "key": "shoesStyle",
+    "label": "Chaussures",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Entraînement · Bottes 1",
+        "material": "fantasy_m_cop_boot1",
+        "texture": "271/corps/training/fantasy_m_cop_boot1.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright"
+      },
+      {
+        "name": "Basique · Bottes 1",
+        "material": "fantasy_m_cop_boot1",
+        "texture": "271/boot/1/1.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright"
+      },
+      {
+        "name": "Basique · Bottes 2",
+        "material": "fantasy_m_cop_boot2",
+        "texture": "271/boot/2/1.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright"
+      },
+      {
+        "name": "PSP · Bottes 1",
+        "material": "fantasy_m_cop_boot2",
+        "texture": "271/corps/psp/botas_psp_boot2.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright"
+      },
+      {
+        "name": "GOE · Bottes 1",
+        "material": "fantasy_m_cop_boot2",
+        "texture": "271/corps/goe/botas_goe_boot2.png",
+        "apply": "",
+        "remove": "body_feetleft,body_feetright"
+      }
+    ]
+  },
+  {
+    "model": 271,
+    "key": "policeVest",
+    "label": "Gilets",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Basique · Gilet 1",
+        "material": "fantasy_m_cop_vest1",
+        "texture": "271/vest/1/1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Basique · Gilet 2",
+        "material": "fantasy_m_cop_vest2",
+        "texture": "271/vest/2/1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Basique · Gilet 3",
+        "material": "fantasy_m_cop_vest3",
+        "texture": "271/vest/3/1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PSP · Gilet 1",
+        "material": "fantasy_m_cop_vest3",
+        "texture": "271/corps/psp/colete_psp_goe_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PSP · Gilet 2",
+        "material": "fantasy_m_cop_vest3",
+        "texture": "271/corps/psp/colete_psp_negociador_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PSP · Gilet 3",
+        "material": "fantasy_m_cop_vest1",
+        "texture": "271/corps/psp/colete_psp_transito_vest2.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PSP · Gilet 4",
+        "material": "fantasy_m_cop_vest3",
+        "texture": "271/corps/psp/colete_psp_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "GNR · Gilet 1",
+        "material": "fantasy_m_cop_vest3",
+        "texture": "271/corps/gnr/colete_gnr_negociador_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "GNR · Gilet 2",
+        "material": "fantasy_m_cop_vest1",
+        "texture": "271/corps/gnr/colete_gnr_transito_vest1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "GNR · Gilet 3",
+        "material": "fantasy_m_cop_vest3",
+        "texture": "271/corps/gnr/colete_gnr_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "GOE · Gilet 1",
+        "material": "fantasy_m_cop_vest2",
+        "texture": "271/corps/goe/colete_goe_vest2.png",
+        "apply": "",
+        "remove": ""
+      }
+    ]
+  },
+  {
+    "model": 271,
+    "key": "policeHat",
+    "label": "Coiffes",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Entraînement · Coiffe 1",
+        "material": "fantasy_m_cop_hat1",
+        "texture": "271/corps/training/fantasy_m_cop_hat2.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "Basique · Coiffe 1",
+        "material": "fantasy_m_cop_hat1",
+        "texture": "271/hat/1/1.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "Basique · Coiffe 2",
+        "material": "fantasy_m_cop_hat2",
+        "texture": "271/hat/2/1.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "Basique · Coiffe 3",
+        "material": "fantasy_m_cop_hat3",
+        "texture": "271/hat/3/1.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "PSP · Coiffe 1",
+        "material": "fantasy_m_cop_hat1",
+        "texture": "271/corps/psp/chapeu_psp_hat1.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "PSP · Coiffe 2",
+        "material": "fantasy_m_cop_hat3",
+        "texture": "271/corps/psp/chapeu_psp3_hat3333.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "PSP · Coiffe 3",
+        "material": "fantasy_m_cop_hat1",
+        "texture": "271/corps/psp/chapeu_psp2_hat55.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "GNR · Coiffe 1",
+        "material": "fantasy_m_cop_hat3",
+        "texture": "271/corps/gnr/boina_gnr_hat3.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "GOE · Coiffe 1",
+        "material": "fantasy_m_cop_hat3",
+        "texture": "271/corps/goe/boina_goe_hat3.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "Maritime · Coiffe 1",
+        "material": "fantasy_m_cop_hat1",
+        "texture": "271/corps/maritima/boina_maritima_hat1.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "Municipale · Coiffe 1",
+        "material": "fantasy_m_cop_hat1",
+        "texture": "271/corps/municipal/chapeu_municipal_hat1.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "Pompiers · Coiffe 1",
+        "material": "fantasy_m_cop_hat1",
+        "texture": "271/corps/bombeiros/bombeiro_chapeu_hat1.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "Cérémonie · Coiffe 1",
+        "material": "fantasy_m_cop_hat1",
+        "texture": "271/corps/cerimonia/cerimonia_boina_hat8.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      }
+    ]
+  },
+  {
+    "model": 271,
+    "key": "policeBelt",
+    "label": "Ceinturons",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Basique · Ceinturon 1",
+        "material": "fantasy_m_cop_belt1",
+        "texture": "271/corps/fantasy_m_cop_belt1_template.png",
+        "apply": "",
+        "remove": ""
+      }
+    ]
+  },
+  {
+    "model": 272,
+    "key": "topStyle",
+    "label": "Hauts",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Entraînement · Haut 1",
+        "material": "fantasy_f_cop_torso1",
+        "texture": "272/corps/training/fantasy_f_cop_torso1.png",
+        "apply": "body_shoulderleft,body_shoulderright,body_armleft,body_armright,body_torso1",
+        "remove": "body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "Entraînement · Haut 2",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/corps/training/fantasy_f_cop_torso3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "Basique · Haut 1",
+        "material": "fantasy_f_cop_torso1",
+        "texture": "272/tshirts/1/1.png",
+        "apply": "body_shoulderleft,body_shoulderright,body_armleft,body_armright,body_torso1",
+        "remove": "body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "Basique · Haut 2",
+        "material": "fantasy_f_cop_torso2",
+        "texture": "272/tshirts/2/1.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "Basique · Haut 3",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/tshirts/3/1.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "Basique · Haut 4",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/tshirts/4/1.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "PSP · Haut 1",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/corps/psp/fantasy_f_cop_torso3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "PSP · Haut 2",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/psp/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "GOE · Haut 1",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/goe/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "PMERJ · Haut 1",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/corps/pmerj/fantasy_f_cop_torso3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "PMERJ · Haut 2",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/pmerj/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "PCERJ · Haut 1",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/corps/pcerj/fantasy_f_cop_torso3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "PCERJ · Haut 2",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/pcerj/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "PF · Haut 1",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/corps/pf/fantasy_f_cop_torso3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "PF · Haut 2",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/pf/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "PRF · Haut 1",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/corps/prf/fantasy_f_cop_torso3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "PRF · Haut 2",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/prf/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "ROTA · Haut 1",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/corps/rota/fantasy_f_cop_torso3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "ROTA · Haut 2",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/rota/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "BOPE · Haut 1",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/bope/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "Armée · Haut 1",
+        "material": "fantasy_f_cop_torso3",
+        "texture": "272/corps/eb/fantasy_f_cop_torso3.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+      },
+      {
+        "name": "Armée · Haut 2",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/eb/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      },
+      {
+        "name": "RECOM · Haut 1",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "272/corps/recom/fantasy_f_cop_torso4.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
+      }
+    ]
+  },
+  {
+    "model": 272,
+    "key": "bottomStyle",
+    "label": "Bas",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Entraînement · Bas 1",
+        "material": "fantasy_f_cop_short1",
+        "texture": "272/corps/training/fantasy_f_cop_short1.png",
+        "apply": "body_legleft3,body_legright3",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2"
+      },
+      {
+        "name": "Basique · Bas 1",
+        "material": "fantasy_f_cop_short1",
+        "texture": "272/pants/2/1.png",
+        "apply": "body_legleft3,body_legright3",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2"
+      },
+      {
+        "name": "Basique · Bas 2",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/pants/1/1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "PSP · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/psp/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "GOE · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/goe/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "PMERJ · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/pmerj/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "PCERJ · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/pcerj/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "PF · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/pf/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "PRF · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/prf/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "ROTA · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/rota/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "BOPE · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/bope/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "Armée · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/eb/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      },
+      {
+        "name": "RECOM · Bas 1",
+        "material": "fantasy_f_cop_pants1",
+        "texture": "272/corps/recom/fantasy_f_cop_pants1.png",
+        "apply": "",
+        "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
+      }
+    ]
+  },
+  {
+    "model": 272,
+    "key": "shoesStyle",
+    "label": "Chaussures",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Entraînement · Bottes 1",
+        "material": "fantasy_f_cop_boot1",
+        "texture": "272/corps/training/fantasy_f_cop_boot1.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "Basique · Bottes 1",
+        "material": "fantasy_f_cop_boot1",
+        "texture": "272/boot/1/1.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "Basique · Bottes 2",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/boot/2/1.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "PSP · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/psp/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "GOE · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/goe/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "PMERJ · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/pmerj/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "PCERJ · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/pcerj/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "PF · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/pf/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "PRF · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/prf/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "ROTA · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/rota/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "BOPE · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/bope/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "Armée · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/eb/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      },
+      {
+        "name": "RECOM · Bottes 1",
+        "material": "fantasy_f_cop_boot2",
+        "texture": "272/corps/recom/fantasy_f_cop_boot2.png",
+        "apply": "",
+        "remove": "body_feets,body_feets2,body_legleft4,body_legleft5,body_legright4,body_legright5"
+      }
+    ]
+  },
+  {
+    "model": 272,
+    "key": "policeVest",
+    "label": "Gilets",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Basique · Gilet 1",
+        "material": "fantasy_f_cop_vest1",
+        "texture": "272/vest/1/1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Basique · Gilet 2",
+        "material": "fantasy_f_cop_vest2",
+        "texture": "272/vest/2/1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Basique · Gilet 3",
+        "material": "fantasy_f_cop_vest3",
+        "texture": "272/vest/3/1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PSP · Gilet 1",
+        "material": "fantasy_f_cop_vest1",
+        "texture": "272/corps/psp/fantasy_f_cop_vest1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "GOE · Gilet 1",
+        "material": "fantasy_f_cop_vest2",
+        "texture": "272/corps/goe/fantasy_f_cop_vest2.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PMERJ · Gilet 1",
+        "material": "fantasy_f_cop_vest3",
+        "texture": "272/corps/pmerj/fantasy_f_cop_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PCERJ · Gilet 1",
+        "material": "fantasy_f_cop_vest1",
+        "texture": "272/corps/pcerj/fantasy_f_cop_vest1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PF · Gilet 1",
+        "material": "fantasy_f_cop_vest2",
+        "texture": "272/corps/pf/fantasy_f_cop_vest2.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PRF · Gilet 1",
+        "material": "fantasy_f_cop_vest3",
+        "texture": "272/corps/prf/fantasy_f_cop_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "ROTA · Gilet 1",
+        "material": "fantasy_f_cop_vest3",
+        "texture": "272/corps/rota/fantasy_f_cop_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "BOPE · Gilet 1",
+        "material": "fantasy_f_cop_vest3",
+        "texture": "272/corps/bope/fantasy_f_cop_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Armée · Gilet 1",
+        "material": "fantasy_f_cop_vest3",
+        "texture": "272/corps/eb/fantasy_f_cop_vest3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "RECOM · Gilet 1",
+        "material": "fantasy_f_cop_vest3",
+        "texture": "272/corps/recom/fantasy_f_cop_vest3.png",
+        "apply": "",
+        "remove": ""
+      }
+    ]
+  },
+  {
+    "model": 272,
+    "key": "policeHat",
+    "label": "Coiffes",
+    "tab": "police",
+    "items": [
+      {
+        "name": "Entraînement · Coiffe 1",
+        "material": "fantasy_f_cop_hat2",
+        "texture": "272/corps/training/fantasy_f_cop_hat2.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Basique · Coiffe 1",
+        "material": "fantasy_f_cop_hat2",
+        "texture": "272/hat/1/1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Basique · Coiffe 2",
+        "material": "fantasy_f_cop_hat3",
+        "texture": "272/hat/2/1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "GOE · Coiffe 1",
+        "material": "fantasy_f_cop_hat3",
+        "texture": "272/corps/goe/fantasy_f_cop_hat3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "PMERJ · Coiffe 1",
+        "material": "fantasy_f_cop_hat3",
+        "texture": "272/corps/pmerj/fantasy_f_cop_hat3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "ROTA · Coiffe 1",
+        "material": "fantasy_f_cop_hat3",
+        "texture": "272/corps/rota/fantasy_f_cop_hat3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "BOPE · Coiffe 1",
+        "material": "fantasy_f_cop_hat3",
+        "texture": "272/corps/bope/fantasy_f_cop_hat3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Armée · Coiffe 1",
+        "material": "fantasy_f_cop_hat3",
+        "texture": "272/corps/eb/fantasy_f_cop_hat3.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "RECOM · Coiffe 1",
+        "material": "fantasy_f_cop_hat3",
+        "texture": "272/corps/recom/fantasy_f_cop_hat3.png",
+        "apply": "",
+        "remove": ""
+      }
+    ]
   }
 ];

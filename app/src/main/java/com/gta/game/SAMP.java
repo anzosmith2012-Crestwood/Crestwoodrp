@@ -4688,7 +4688,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     public synchronized String prepareClothesModel(String gender) {
-        if (!"male".equals(gender) && !"female".equals(gender)) return null;
+        if (!"male".equals(gender) && !"female".equals(gender)
+                && !"male_police".equals(gender) && !"female_police".equals(gender)) return null;
 
         // [fix corps] Les corps homme/femme de l'APK sont TOUJOURS prioritaires : ils s'appliquent meme si un
         // skin ou un pack du dossier data remplace deja le corps du jeu. AVANT : le dossier

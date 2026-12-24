@@ -526,7 +526,8 @@ public class NativeClothesPanel extends FrameLayout {
         List<Group> out = new ArrayList<>();
         List<Group> cat = sCatalogue;
         if (cat == null) return out;
-        int m = (model == 9 || model == 12) ? 9 : 7;
+        // 280 / 246 = policiers homme / femme (uniformes 271 / 272 du catalogue)
+        int m = model == 280 ? 271 : model == 246 ? 272 : (model == 9 || model == 12) ? 9 : 7;
         for (Group g : cat) {
             if (g.model != m) continue;
             Field f = field(g.key);
@@ -572,7 +573,11 @@ public class NativeClothesPanel extends FrameLayout {
             out.add(sl);
         }
         List<Field> rest = new ArrayList<>();
-        for (Field f : fields) if (active.equals(f.tab) && !f.key.startsWith("south")) rest.add(f);
+        for (Field f : fields) {
+            boolean inCatalogue = false;
+            for (Slot sl : out) if (sl.key.equals(f.key)) inCatalogue = true;
+            if (active.equals(f.tab) && !inCatalogue && !f.key.startsWith("south")) rest.add(f);
+        }
         for (Field f : rest) {
             if (f.key.endsWith("Color") && fieldOf(rest, f.key.substring(0, f.key.length() - 5) + "Style") != null) continue;
             Slot sl = new Slot();

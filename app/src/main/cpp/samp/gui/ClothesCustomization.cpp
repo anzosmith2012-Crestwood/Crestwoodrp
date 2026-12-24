@@ -1,5 +1,6 @@
 #include "ClothesCustomization.h"
 #include "SouthClothes.h"
+#include "PoliceClothes.h"
 #include "SouthModelLoader.h"
 #include "SkinRegistry.h"
 #include "ClothesCatalog.h"
@@ -66,21 +67,6 @@ namespace {
 			{"fantasy_m_hair3", "fantasy_m_hair3", 5}
 	}};
 
-	constexpr std::array<ClothingOption, 2> kPoliceMaleTopStyles = {{
-			{"fantasy_m_cop_torso2", "fantasy_m_cop_torso2", 1},
-			{"fantasy_m_cop_torso4", "fantasy_m_cop_torso4", 2}
-	}};
-
-	constexpr std::array<ClothingOption, 2> kPoliceMaleBottomStyles = {{
-			{"fantasy_m_underwear", "fantasy_m_underwear", 1},
-			{"fantasy_m_cop_pants1", "fantasy_m_cop_pants1", 1}
-	}};
-
-	constexpr std::array<ClothingOption, 2> kPoliceMaleShoesStyles = {{
-			{"fantasy_m_cop_boot1", "fantasy_m_cop_boot1", 1},
-			{"fantasy_m_cop_boot2", "fantasy_m_cop_boot2", 1}
-	}};
-
 	constexpr std::array<FemaleClothingOption, 5> kFemaleHairStyles = {{
 			{{"fantasy_f_hair1", nullptr}, {"fantasy_f_hair1", nullptr}, 1, 6},
 			{{"fantasy_f_hair2", nullptr}, {"fantasy_f_hair2", nullptr}, 1, 6},
@@ -116,21 +102,6 @@ namespace {
 			{{"fantasy_f_hair3", nullptr}, {"fantasy_f_hair3", nullptr}, 1, 7},
 			{{"fantasy_f_hair4", nullptr}, {"fantasy_f_hair4", nullptr}, 1, 7},
 			{{"fantasy_f_hair5", nullptr}, {"fantasy_f_hair5", nullptr}, 1, 7}
-	}};
-
-	constexpr std::array<FemaleClothingOption, 2> kPoliceFemaleTopStyles = {{
-			{{"fantasy_f_cop_torso2", nullptr}, {"fantasy_f_cop_torso2", nullptr}, 1, 1},
-			{{"fantasy_f_cop_torso4", nullptr}, {"fantasy_f_cop_torso4", nullptr}, 1, 2}
-	}};
-
-	constexpr std::array<FemaleClothingOption, 2> kPoliceFemaleBottomStyles = {{
-			{{"fantasy_f_cop_pants1", nullptr}, {"fantasy_f_cop_pants1", nullptr}, 1, 1},
-			{{"fantasy_f_cop_short1", nullptr}, {"fantasy_f_cop_short1", nullptr}, 1, 1}
-	}};
-
-	constexpr std::array<FemaleClothingOption, 2> kPoliceFemaleShoesStyles = {{
-			{{"fantasy_f_cop_boot1", nullptr}, {"fantasy_f_cop_boot1", nullptr}, 1, 1},
-			{{"fantasy_f_cop_boot2", nullptr}, {"fantasy_f_cop_boot2", nullptr}, 1, 1}
 	}};
 
 	constexpr std::array<const char*, 9> kTorsoMaterials = {
@@ -366,21 +337,42 @@ namespace {
 		ClampAccessories(true);
 	}
 
+	int PoliceCount(int model, const char* key)
+	{
+		for (const auto& group : PoliceClothes::groups)
+			if (group.model == model && std::string(group.key) == key) return group.count;
+		return 0;
+	}
+
+	uint8_t* PoliceValue(const std::string& key)
+	{
+		if (key == "topStyle") return &g_look.topStyle;
+		if (key == "bottomStyle") return &g_look.bottomStyle;
+		if (key == "shoesStyle") return &g_look.shoesStyle;
+		if (key == "policeVest") return &g_look.policeVest;
+		if (key == "policeHat") return &g_look.policeHat;
+		if (key == "policeBelt") return &g_look.policeBelt;
+		return nullptr;
+	}
+
+	// haut et bas toujours portes (min 1) ; le reste peut etre retire (0)
+	int PoliceMin(const std::string& key) { return key == "topStyle" || key == "bottomStyle" ? 1 : 0; }
+
+	void ClampPoliceUniform(int model)
+	{
+		for (const char* key : {"topStyle", "bottomStyle", "shoesStyle", "policeVest", "policeHat", "policeBelt"}) {
+			uint8_t* value = PoliceValue(key);
+			*value = ClampU8(*value, PoliceMin(key), PoliceCount(model, key));
+		}
+	}
+
 	void ClampPoliceMaleSelection()
 	{
 		g_look.skinTone = ClampU8(g_look.skinTone, 1, 6);
 		g_look.face = ClampU8(g_look.face, 1, std::min(kFaceCountByTone[g_look.skinTone], kDffFaceSlots));
 		g_look.hairStyle = ClampU8(g_look.hairStyle, 1, static_cast<int>(kPoliceMaleHairStyles.size()));
-		g_look.topStyle = ClampU8(g_look.topStyle, 1, static_cast<int>(kPoliceMaleTopStyles.size()));
-		g_look.bottomStyle = ClampU8(g_look.bottomStyle, 1, static_cast<int>(kPoliceMaleBottomStyles.size()));
-		g_look.shoesStyle = ClampU8(g_look.shoesStyle, 1, static_cast<int>(kPoliceMaleShoesStyles.size()));
 		g_look.hairColor = ClampU8(g_look.hairColor, 1, kPoliceMaleHairStyles[g_look.hairStyle - 1].maxValue);
-		g_look.topColor = ClampU8(g_look.topColor, 1, kPoliceMaleTopStyles[g_look.topStyle - 1].maxValue);
-		g_look.bottomColor = ClampU8(g_look.bottomColor, 1, kPoliceMaleBottomStyles[g_look.bottomStyle - 1].maxValue);
-		g_look.shoesColor = ClampU8(g_look.shoesColor, 1, kPoliceMaleShoesStyles[g_look.shoesStyle - 1].maxValue);
-		g_look.policeBelt = ClampU8(g_look.policeBelt, 0, 1);
-		g_look.policeVest = ClampU8(g_look.policeVest, 0, 1);
-		g_look.policeHat = ClampU8(g_look.policeHat, 0, 1);
+		ClampPoliceUniform(271);
 	}
 
 	void ClampPoliceFemaleSelection()
@@ -388,16 +380,8 @@ namespace {
 		g_look.skinTone = ClampU8(g_look.skinTone, 1, 6);
 		g_look.face = ClampU8(g_look.face, 1, kFemaleFaceCountByTone[g_look.skinTone]);
 		g_look.hairStyle = ClampU8(g_look.hairStyle, 1, static_cast<int>(kPoliceFemaleHairStyles.size()));
-		g_look.topStyle = ClampU8(g_look.topStyle, 1, static_cast<int>(kPoliceFemaleTopStyles.size()));
-		g_look.bottomStyle = ClampU8(g_look.bottomStyle, 1, static_cast<int>(kPoliceFemaleBottomStyles.size()));
-		g_look.shoesStyle = ClampU8(g_look.shoesStyle, 1, static_cast<int>(kPoliceFemaleShoesStyles.size()));
 		g_look.hairColor = ClampU8(g_look.hairColor, 1, kPoliceFemaleHairStyles[g_look.hairStyle - 1].maxValue);
-		g_look.topColor = ClampU8(g_look.topColor, 1, kPoliceFemaleTopStyles[g_look.topStyle - 1].maxValue);
-		g_look.bottomColor = ClampU8(g_look.bottomColor, 1, kPoliceFemaleBottomStyles[g_look.bottomStyle - 1].maxValue);
-		g_look.shoesColor = ClampU8(g_look.shoesColor, 1, kPoliceFemaleShoesStyles[g_look.shoesStyle - 1].maxValue);
-		g_look.policeBelt = ClampU8(g_look.policeBelt, 0, 1);
-		g_look.policeVest = ClampU8(g_look.policeVest, 0, 1);
-		g_look.policeHat = ClampU8(g_look.policeHat, 0, 1);
+		ClampPoliceUniform(272);
 	}
 
 	// Contexte d'application : par defaut le ped local. ApplyRemote() le bascule
@@ -492,61 +476,7 @@ namespace {
 			return false;
 		}
 
-		if (IsPoliceFemaleSkin()) {
-			std::string femaleValue = value;
-			std::replace(femaleValue.begin(), femaleValue.end(), '.', '_');
-			if (g_look.bottomStyle == 1) {
-				if (femaleValue == "body_legleft1" || femaleValue == "body_legright1" ||
-						femaleValue == "body_legright2" || femaleValue == "body_legleft2" ||
-						femaleValue == "body_legright3" || femaleValue == "body_legleft3" ||
-						femaleValue == "body_legleft4" || femaleValue == "body_legright4") return true;
-			}
-			if (g_look.bottomStyle == 2) {
-				if (femaleValue == "body_legleft1" || femaleValue == "body_legright1" ||
-						femaleValue == "body_legright2" || femaleValue == "body_legleft2") return true;
-			}
-			if (g_look.shoesStyle >= 1 && g_look.shoesStyle <= static_cast<int>(kPoliceFemaleShoesStyles.size())) {
-				if (femaleValue == "body_legright5" || femaleValue == "body_legleft5" || femaleValue == "body_feets") return true;
-			}
-			if (g_look.topStyle == 1) {
-				if (femaleValue == "body_torso1" || femaleValue == "body_torso3" ||
-						femaleValue == "body_shoulderleft" || femaleValue == "body_shoulderright" ||
-						femaleValue == "body_torso4") return true;
-			}
-			if (g_look.topStyle == 2) {
-				if (femaleValue == "body_torso1" || femaleValue == "body_shoulderleft" ||
-						femaleValue == "body_shoulderright" || femaleValue == "body_torso3" ||
-						femaleValue == "body_torso4" || femaleValue == "body_armright" ||
-						femaleValue == "body_armleft" || femaleValue == "fantasy_tatto_arm_l" ||
-						femaleValue == "fantasy_tatto_arm_r") return true;
-			}
-			return false;
-		}
-
-		if (IsPoliceMaleSkin()) {
-			std::string policeMaleValue = value;
-			std::replace(policeMaleValue.begin(), policeMaleValue.end(), '.', '_');
-			if (g_look.topStyle == 1) {
-				if (policeMaleValue == "body_shoulderleft" || policeMaleValue == "body_shoulderright" ||
-						policeMaleValue == "body_torso1" || policeMaleValue == "fantasy_tatto_torso_back" ||
-						policeMaleValue == "fantasy_tatto_torso_front") return true;
-			}
-			if (g_look.topStyle == 2) {
-				if (policeMaleValue == "body_shoulderleft" || policeMaleValue == "body_shoulderright" ||
-						policeMaleValue == "body_armleft" || policeMaleValue == "body_armright" ||
-						policeMaleValue == "fantasy_tatto_arm_l" || policeMaleValue == "fantasy_tatto_arm_r") return true;
-			}
-			if (g_look.bottomStyle == 2) {
-				if (policeMaleValue == "body_legleft1" || policeMaleValue == "body_legleft2" ||
-						policeMaleValue == "body_legleft3" || policeMaleValue == "body_legright1" ||
-						policeMaleValue == "body_legright2" || policeMaleValue == "body_legright3" ||
-						policeMaleValue == "fantasy_tatto_leg_l_3" || policeMaleValue == "fantasy_tatto_leg_r_3") return true;
-			}
-			if (g_look.shoesStyle >= 1 && g_look.shoesStyle <= 2) {
-				if (policeMaleValue == "body_feetright" || policeMaleValue == "body_feetleft") return true;
-			}
-			return false;
-		}
+		if (IsPoliceFemaleSkin() || IsPoliceMaleSkin()) return false;
 
 		std::string maleValue = value;
 		std::replace(maleValue.begin(), maleValue.end(), '.', '_');
@@ -824,6 +754,47 @@ namespace {
             SouthParts(item->remove, [&](const std::string& part) { wanted[part] = kClearTexture; });
     }
 
+	void WantPoliceUniform(std::unordered_map<std::string, std::string>& wanted, int model,
+			const std::string& torso, const std::string& leg, const std::string& feet)
+	{
+		const bool female = model == 272;
+		std::unordered_map<std::string, std::string> body;
+		for (auto material : kTorsoMaterials) body[material] = torso;
+		for (auto material : kLegMaterials) body[material] = leg;
+		for (auto material : kFeetMaterials) body[material] = feet;
+
+		// pieces du modele non choisies : transparentes
+		const std::string prefix = female ? "fantasy_f_" : "fantasy_m_";
+		for (const char* piece : {"cop_belt1", "cop_boot1", "cop_boot2", "cop_hat1", "cop_hat2", "cop_hat3", "cop_pants1", "cop_short1",
+				"cop_torso1", "cop_torso2", "cop_torso3", "cop_torso4", "cop_vest1", "cop_vest2", "cop_vest3", "underwear", "bikinibotton"})
+			wanted[prefix + piece] = kClearTexture;
+		for (const char* side : {"l", "r"}) {
+			wanted.try_emplace(std::string("fantasy_tatto_shoulder_") + side, kClearTexture);
+			for (int i = 1; i <= 6; ++i) wanted.try_emplace(std::string("fantasy_tatto_leg_") + side + "_" + std::to_string(i), kClearTexture);
+		}
+		for (const char* m : {"fantasy_tatto_torso_back", "fantasy_tatto_torso_back1", "fantasy_tatto_torso_back2",
+				"fantasy_tatto_torso_front", "fantasy_tatto_torso_front1", "fantasy_tatto_torso_front2", "fantasy_tatto_torso_front3"})
+			wanted.try_emplace(m, kClearTexture);
+
+		for (int i = 1; i <= 5; ++i) wanted.try_emplace(prefix + "hair" + std::to_string(i), kClearTexture);
+
+		std::vector<const SouthClothes::Item*> selected;
+		for (const auto& group : PoliceClothes::groups) {
+			if (group.model != model) continue;
+			const int id = *PoliceValue(group.key);
+			if (id < 1 || id > group.count) continue;
+			const auto& item = group.items[id - 1];
+			selected.push_back(&item);
+			SouthParts(item.apply, [&](const std::string& part) {
+				const auto it = body.find(part);
+				if (it != body.end()) wanted[part] = it->second;
+			});
+			wanted[item.material] = std::string("south/") + item.texture;
+		}
+		for (const auto* item : selected)
+			SouthParts(item->remove, [&](const std::string& part) { wanted[part] = kClearTexture; });
+	}
+
 	// [v24] dernier corps habille (local / chaque joueur distant) : au changement de corps
 	// (7 -> 12, sexe change, tenue enregistree...) on repart de zero, sinon le cache "deja pose"
 	// sautait des pieces et le corps femme restait sans vetements.
@@ -994,22 +965,9 @@ namespace {
 		WantList(wanted, kPoliceMaleFeetMaterials, feet);
 		WantTexture(wanted, kPoliceMaleFaceMaterials[g_look.face - 1], head);
 
-		WantPoliceMaleClothing(wanted, kPoliceMaleTopStyles[g_look.topStyle - 1], g_look.topColor);
-		WantPoliceMaleClothing(wanted, kPoliceMaleBottomStyles[g_look.bottomStyle - 1], g_look.bottomColor);
-		WantPoliceMaleClothing(wanted, kPoliceMaleShoesStyles[g_look.shoesStyle - 1], g_look.shoesColor);
-		if (g_look.policeBelt == 1) {
-			WantPoliceMaleClothing(wanted, {"fantasy_m_cop_belt1", "fantasy_m_cop_belt1", 1}, 1);
-		}
-		if (g_look.policeVest == 1) {
-			WantPoliceMaleClothing(wanted, {"fantasy_m_cop_vest3", "fantasy_m_cop_vest3", 1}, 1);
-		}
-		if (g_look.policeHat == 1) {
-			WantTexture(wanted, "fantasy_m_cop_hat3", "BRLboina1");
-		}
-		else {
-			WantClothing(wanted, kPoliceMaleHairStyles[g_look.hairStyle - 1], g_look.hairColor);
-		}
+		WantClothing(wanted, kPoliceMaleHairStyles[g_look.hairStyle - 1], g_look.hairColor);
 		ApplyMaleFaceAccessoriesAndTattoos(wanted);
+		WantPoliceUniform(wanted, 271, torso, leg, feet);
 
 		CommitWantedTextures(wanted);
 	}
@@ -1024,61 +982,14 @@ namespace {
 		const std::string feet = FemaleMobileTextureName("feet", g_look.skinTone);
 		const std::string head = FemaleMobileTextureName("head", g_look.skinTone, g_look.face);
 
-		if (g_look.bottomStyle == 1) {
-			WantClearList(wanted, std::array<const char*, 8>{
-					"body_legleft1", "body_legright1", "body_legright2", "body_legleft2",
-					"body_legright3", "body_legleft3", "body_legleft4", "body_legright4"
-			});
-		}
-		else if (g_look.bottomStyle == 2) {
-			WantClearList(wanted, std::array<const char*, 4>{
-					"body_legleft1", "body_legright1", "body_legright2", "body_legleft2"
-			});
-		}
-
-		if (g_look.shoesStyle >= 1 && g_look.shoesStyle <= static_cast<int>(kPoliceFemaleShoesStyles.size())) {
-			WantClearList(wanted, std::array<const char*, 3>{
-					"body_legright5", "body_legleft5", "body_feets"
-			});
-		}
-
-		if (g_look.topStyle == 1) {
-			WantClearList(wanted, std::array<const char*, 5>{
-					"body_torso1", "body_torso3", "body_shoulderleft",
-					"body_shoulderright", "body_torso4"
-			});
-		}
-		else if (g_look.topStyle == 2) {
-			WantClearList(wanted, std::array<const char*, 8>{
-					"body_torso1", "body_shoulderleft", "body_shoulderright",
-					"body_torso3", "body_torso4", "body_armright",
-					"body_armleft", "fantasy_tatto_arm_l"
-			});
-			WantClearList(wanted, std::array<const char*, 1>{"fantasy_tatto_arm_r"});
-		}
-
 		WantList(wanted, kFemaleTorsoMaterials, torso);
 		WantList(wanted, kFemaleLegMaterials, leg);
 		WantList(wanted, kFemaleFeetMaterials, feet);
 		WantTexture(wanted, kFemaleStableFaceMaterial, head);
 
 		WantFemaleClothing(wanted, kPoliceFemaleHairStyles[g_look.hairStyle - 1], g_look.hairColor);
-		WantPoliceFemaleClothing(wanted, kPoliceFemaleTopStyles[g_look.topStyle - 1], g_look.topColor);
-		WantPoliceFemaleClothing(wanted, kPoliceFemaleBottomStyles[g_look.bottomStyle - 1], g_look.bottomColor);
-		WantPoliceFemaleClothing(wanted, kPoliceFemaleShoesStyles[g_look.shoesStyle - 1], g_look.shoesColor);
-		if (g_look.policeBelt == 1) {
-			WantTexture(wanted, "fantasy_m_cop_belt1", PoliceFemaleTextureName("fantasy_m_cop_belt1", 1));
-		}
-		if (g_look.policeVest == 1) {
-			WantPoliceFemaleClothing(wanted, {{"fantasy_f_cop_vest3", nullptr}, {"fantasy_f_cop_vest3", nullptr}, 1, 1}, 1);
-		}
-		if (g_look.policeHat == 1) {
-			WantTexture(wanted, "fantasy_f_cop_hat3", "BRLboina1");
-		}
-		else {
-			WantFemaleClothing(wanted, kPoliceFemaleHairStyles[g_look.hairStyle - 1], g_look.hairColor);
-		}
 		ApplyPoliceFemaleFaceAccessories(wanted);
+		WantPoliceUniform(wanted, 272, torso, leg, feet);
 
 		CommitWantedTextures(wanted);
 	}
@@ -1390,7 +1301,7 @@ bool ClothesCustomization::IsSupportedLocalSkin()
 void ClothesCustomization::ApplyCurrent()
 {
     const uint16_t realModel = RealLocalModelId();
-    if (SkinBodies::IsSouthBodySlot(realModel)) {   // [v52] 8 / 169 (+ 7 / 12) ; 163 / 9 natifs non touches
+    if (SkinBodies::IsSouthBodySlot(realModel) || realModel == 280 || realModel == 246) {   // [v52] 8 / 169 (+ 7 / 12) ; 163 / 9 natifs non touches
         std::string error;
         // Shared model is loaded once per body, on the game thread, for local and remote players.
         if (!SouthModelLoader::LoadForModel(realModel, error)) {
@@ -1630,15 +1541,8 @@ void ClothesCustomization::RenderPanel()
 		}
 		DrawSelectorResettingColor("Style de cheveux", g_look.hairStyle, g_look.hairColor, 1, static_cast<int>(kPoliceFemaleHairStyles.size()));
 		DrawSelector("Couleur des cheveux", g_look.hairColor, 1, kPoliceFemaleHairStyles[g_look.hairStyle - 1].maxValue);
-		DrawSelectorResettingColor("Hauts", g_look.topStyle, g_look.topColor, 1, static_cast<int>(kPoliceFemaleTopStyles.size()));
-		DrawSelector("Couleur du haut", g_look.topColor, 1, kPoliceFemaleTopStyles[g_look.topStyle - 1].maxValue);
-		DrawSelectorResettingColor("Bas", g_look.bottomStyle, g_look.bottomColor, 1, static_cast<int>(kPoliceFemaleBottomStyles.size()));
-		DrawSelector("Couleur du bas", g_look.bottomColor, 1, kPoliceFemaleBottomStyles[g_look.bottomStyle - 1].maxValue);
-		DrawSelectorResettingColor("Chaussures", g_look.shoesStyle, g_look.shoesColor, 1, static_cast<int>(kPoliceFemaleShoesStyles.size()));
-		DrawSelector("Couleur des chaussures", g_look.shoesColor, 1, kPoliceFemaleShoesStyles[g_look.shoesStyle - 1].maxValue);
-		DrawSelector("Arme à la ceinture", g_look.policeBelt, 0, 1);
-		DrawSelector("Gilet", g_look.policeVest, 0, 1);
-		DrawSelector("Béret", g_look.policeHat, 0, 1);
+		for (const auto& group : PoliceClothes::groups)
+			if (group.model == 272) DrawSelector(group.label, *PoliceValue(group.key), PoliceMin(group.key), group.count);
 		DrawSelector("Tatouage bras gauche", g_look.tattooArmLeft, 0, kMaleTattooArmCount);
 		DrawSelector("Tatouage bras droit", g_look.tattooArmRight, 0, kMaleTattooArmCount);
 	}
@@ -1656,15 +1560,8 @@ void ClothesCustomization::RenderPanel()
 		}
 		DrawSelectorResettingColor("Style de cheveux", g_look.hairStyle, g_look.hairColor, 1, static_cast<int>(kPoliceMaleHairStyles.size()));
 		DrawSelector("Couleur des cheveux", g_look.hairColor, 1, kPoliceMaleHairStyles[g_look.hairStyle - 1].maxValue);
-		DrawSelectorResettingColor("Hauts", g_look.topStyle, g_look.topColor, 1, static_cast<int>(kPoliceMaleTopStyles.size()));
-		DrawSelector("Couleur du haut", g_look.topColor, 1, kPoliceMaleTopStyles[g_look.topStyle - 1].maxValue);
-		DrawSelectorResettingColor("Bas", g_look.bottomStyle, g_look.bottomColor, 1, static_cast<int>(kPoliceMaleBottomStyles.size()));
-		DrawSelector("Couleur du bas", g_look.bottomColor, 1, kPoliceMaleBottomStyles[g_look.bottomStyle - 1].maxValue);
-		DrawSelectorResettingColor("Chaussures", g_look.shoesStyle, g_look.shoesColor, 1, static_cast<int>(kPoliceMaleShoesStyles.size()));
-		DrawSelector("Couleur des chaussures", g_look.shoesColor, 1, kPoliceMaleShoesStyles[g_look.shoesStyle - 1].maxValue);
-		DrawSelector("Arme à la ceinture", g_look.policeBelt, 0, 1);
-		DrawSelector("Gilet", g_look.policeVest, 0, 1);
-		DrawSelector("Béret", g_look.policeHat, 0, 1);
+		for (const auto& group : PoliceClothes::groups)
+			if (group.model == 271) DrawSelector(group.label, *PoliceValue(group.key), PoliceMin(group.key), group.count);
 		DrawSelector("Tatouage bras gauche", g_look.tattooArmLeft, 0, kMaleTattooArmCount);
 		DrawSelector("Tatouage bras droit", g_look.tattooArmRight, 0, kMaleTattooArmCount);
 		DrawSelector("Tatouage jambe gauche", g_look.tattooLegLeft, 0, kMaleTattooLegCount);
@@ -1760,11 +1657,10 @@ namespace {
 		f.push_back({ "tattooFront", "Tatouage ventre", "tatouages", &g_look.tattooFront, 0, kMaleTattooFrontCount, nullptr });
 	}
 
-	void AddPoliceGear(std::vector<OptField>& f)
+	void AddPoliceGear(std::vector<OptField>& f, int model)
 	{
-		f.push_back({ "policeBelt", "Arme à la ceinture", "police", &g_look.policeBelt, 0, 1, nullptr });
-		f.push_back({ "policeVest", "Gilet", "police", &g_look.policeVest, 0, 1, nullptr });
-		f.push_back({ "policeHat", "Béret", "police", &g_look.policeHat, 0, 1, nullptr });
+		for (const auto& group : PoliceClothes::groups)
+			if (group.model == model) f.push_back({ group.key, group.label, group.tab, PoliceValue(group.key), PoliceMin(group.key), group.count, nullptr });
 	}
 
 	void AddMaleEyebrowsAndBeard(std::vector<OptField>& f)
@@ -1843,8 +1739,9 @@ namespace {
 		}
 		else if (modelId == 246) {
 			AddFemaleFace(f, true);
-			AddBaseClothes(f, kPoliceFemaleHairStyles, kPoliceFemaleTopStyles, kPoliceFemaleBottomStyles, kPoliceFemaleShoesStyles, 1, 1);
-			AddPoliceGear(f);
+			f.push_back({ "hairStyle", "Style de cheveux", "cheveux", &g_look.hairStyle, 1, static_cast<int>(kPoliceFemaleHairStyles.size()), &g_look.hairColor });
+			f.push_back({ "hairColor", "Couleur des cheveux", "cheveux", &g_look.hairColor, 1, kPoliceFemaleHairStyles[g_look.hairStyle - 1].maxValue, nullptr });
+			AddPoliceGear(f, 272);
 			AddArmTattoos(f);
 		}
 		else if (modelId == 280) {
@@ -1853,8 +1750,9 @@ namespace {
 			ClampPoliceMaleSelection();
 			f.push_back({ "face", "Forme du visage", "visage", &g_look.face, 1, std::min(kFaceCountByTone[g_look.skinTone], kDffFaceSlots), nullptr });
 			AddMaleEyebrowsAndBeard(f);
-			AddBaseClothes(f, kPoliceMaleHairStyles, kPoliceMaleTopStyles, kPoliceMaleBottomStyles, kPoliceMaleShoesStyles, 1, 1);
-			AddPoliceGear(f);
+			f.push_back({ "hairStyle", "Style de cheveux", "cheveux", &g_look.hairStyle, 1, static_cast<int>(kPoliceMaleHairStyles.size()), &g_look.hairColor });
+			f.push_back({ "hairColor", "Couleur des cheveux", "cheveux", &g_look.hairColor, 1, kPoliceMaleHairStyles[g_look.hairStyle - 1].maxValue, nullptr });
+			AddPoliceGear(f, 271);
 			AddAllTattoos(f);
 		}
 		else if (modelId == 163) {
@@ -1929,13 +1827,15 @@ bool ClothesCustomization::SetOption(const std::string& key, int value)
 			*o.ref = static_cast<uint8_t>(v);
 			if (o.colorRef) *o.colorRef = 1; // nouveau style -> premiere couleur
 		}
-        if (key == "topStyle" || key == "topColor") g_look.southTop = 0;
-        if (key == "bottomStyle" || key == "bottomColor") g_look.southBottom = 0;
-        if (key == "shoesStyle" || key == "shoesColor") g_look.southShoes = 0;
-        if (key == "backpackStyle" || key == "backpackColor") g_look.southBackpack = 0;
-        if (key == "maskStyle" || key == "maskColor") g_look.southMask = 0;
-        if (key == "earStyle" || key == "earColor") g_look.southEar = 0;
-        if (key == "clockStyle" || key == "clockColor") g_look.southClock = 0;
+        if (!IsPoliceMaleSkin() && !IsPoliceFemaleSkin()) {
+            if (key == "topStyle" || key == "topColor") g_look.southTop = 0;
+            if (key == "bottomStyle" || key == "bottomColor") g_look.southBottom = 0;
+            if (key == "shoesStyle" || key == "shoesColor") g_look.southShoes = 0;
+            if (key == "backpackStyle" || key == "backpackColor") g_look.southBackpack = 0;
+            if (key == "maskStyle" || key == "maskColor") g_look.southMask = 0;
+            if (key == "earStyle" || key == "earColor") g_look.southEar = 0;
+            if (key == "clockStyle" || key == "clockColor") g_look.southClock = 0;
+        }
 		ApplyCurrent();
 		return true;
 	}

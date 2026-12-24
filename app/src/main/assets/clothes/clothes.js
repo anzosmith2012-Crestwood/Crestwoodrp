@@ -21,7 +21,7 @@
   function send(method) { if (!bridge || finished) return; try { bridge[method].apply(bridge, Array.prototype.slice.call(arguments,1)); } catch (e) { toast('Impossible d\'envoyer l\'action au jeu.'); } }
   function fields() { return state.fields.filter(function (f) { return f.tab === active; }); }
   function field(key) { return state.fields.find(function (f) { return f.key === key; }); }
-  function groups() { var model = state.model === 9 || state.model === 12 ? 9 : 7; return source.filter(function (g) { return g.model === model && fields().some(function (f) { return f.key === g.key; }); }); }
+  function groups() { var model = state.model === 280 ? 271 : state.model === 246 ? 272 : state.model === 9 || state.model === 12 ? 9 : 7; return source.filter(function (g) { return g.model === model && fields().some(function (f) { return f.key === g.key; }); }); }
   function currentGroup() { var gs = groups(); return gs.find(function (g) { return g.key === focusedKey; }) || gs[0]; }
   function setOption(key,value) { var f = field(key); if (!f) return; value = Math.max(f.min,Math.min(f.max,value)); f.val = value; pending[key] = value; send('setOption',key,value); if (!bridge) delete pending[key]; render(); }
   function pretty(name) { return name.replace(/_/g,' ').replace(/\b\w/g,function (s) { return s.toUpperCase(); }); }
@@ -62,7 +62,7 @@
         b.onclick = function () { focusedKey = g.key; setOption(g.key,index+1); }; $('items').appendChild(b);
       }); }); $('items').scrollTop = scroll;
     } else {
-      $('fields').replaceChildren(); fields().filter(function (f) { return f.key.indexOf('south') !== 0; }).forEach(function (f) {
+      $('fields').replaceChildren(); fields().filter(function (f) { return f.key.indexOf('south') !== 0 && !gs.some(function (g) { return g.key === f.key; }); }).forEach(function (f) {
         var div = document.createElement('div'); div.className = 'field'; var label = document.createElement('label'); label.textContent = labels[f.key] || f.label; div.appendChild(label);
         var controls = document.createElement('div'); controls.className = 'field-controls'; var prev = document.createElement('button'), next = document.createElement('button'), value = document.createElement('output');
         prev.textContent = '−'; next.textContent = '+'; value.textContent = f.val + ' / ' + f.max;

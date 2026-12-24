@@ -419,7 +419,7 @@ bool EndsWithIgnoreCase(const char* name, const char* ext) {
 } // namespace
 
 bool SouthModelLoader::GetSkinDir(int modelId, char* out, size_t outSize) {
-    const char* gender = (modelId == 7 || modelId == 163 || modelId == 8) ? "male" : (modelId == 9 || modelId == 12 || modelId == 169) ? "female" : nullptr;
+    const char* gender = (modelId == 7 || modelId == 163 || modelId == 8) ? "male" : (modelId == 9 || modelId == 12 || modelId == 169) ? "female" : modelId == 280 ? "male_police" : modelId == 246 ? "female_police" : nullptr;
     if (!gender || !out) {
         return false;
     }
@@ -458,7 +458,7 @@ bool SouthModelLoader::IsLoaded(int modelId) {
 }
 
 bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
-    if (!(modelId == 7 || modelId == 8 || modelId == 9 || modelId == 12 || modelId == 163 || modelId == 169)) {
+    if (!(modelId == 7 || modelId == 8 || modelId == 9 || modelId == 12 || modelId == 163 || modelId == 169 || modelId == 280 || modelId == 246)) {
         err = "unsupported model " + std::to_string(modelId);
         return false;
     }
@@ -488,7 +488,7 @@ bool SouthModelLoader::LoadForModel(int modelId, std::string& err) {
     // est arbitraire : un DFF d'extras / LOD / ancien pack pouvait passer devant le vrai corps et le
     // chargement semblait "coupe" (pieces manquantes). MAINTENANT : on prefere <genre>.dff
     // (male.dff / female.dff), sinon le PLUS GROS .dff du dossier ; les .txd sont merges dans un ordre stable.
-    const char* wantedDff = (modelId == 7 || modelId == 163 || modelId == 8) ? "male.dff" : "female.dff";
+    const char* wantedDff = (modelId == 7 || modelId == 163 || modelId == 8) ? "male.dff" : modelId == 280 ? "male_police.dff" : modelId == 246 ? "female_police.dff" : "female.dff";
     long bestSize = -1;
     while (dirent* entry = readdir(handle)) {
         const char* name = entry->d_name;
