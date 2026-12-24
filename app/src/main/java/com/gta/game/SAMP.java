@@ -4845,6 +4845,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             }
             @Override public void onSave() { sendClothesCommand(2, "", 0); closeClothesPage(); }
             @Override public void onCancel() { sendClothesCommand(3, "", 0); closeClothesPage(); }
+            @Override public void onFaction(int code) {
+                sendClothesCommand(3, "", 0);   // annule l'essayage en cours avant de changer de tenue
+                closeClothesPage();
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> sendHudCommand("/essaifaction " + code), 600);
+            }
         });
         parent.addView(nativeClothes, fullScreenParams());
         nativeClothes.setElevation(dp(30));

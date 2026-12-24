@@ -75,25 +75,33 @@ namespace {
 			{{"fantasy_f_hair5", nullptr}, {"fantasy_f_hair5", nullptr}, 1, 7}
 	}};
 
-	constexpr std::array<FemaleClothingOption, 4> kFemaleTopStyles = {{
-			{{"fantasy_f_bikinitop", nullptr}, {"fantasy_f_bikinitop", nullptr}, 1, 12},
-			{{"fantasy_f_torso5", nullptr}, {"fantasy_f_torso5", nullptr}, 1, 35},
+	constexpr std::array<FemaleClothingOption, 7> kFemaleTopStyles = {{
+			{{"fantasy_f_bikinitop", nullptr}, {"fantasy_f_bikinitop", nullptr}, 1, 13},
+			{{"fantasy_f_torso5", nullptr}, {"fantasy_f_torso5", nullptr}, 1, 39},
 			{{"fantasy_f_torso2", nullptr}, {"fantasy_f_torso2", nullptr}, 1, 20},
-			{{"fantasy_f_torso6", nullptr}, {"fantasy_f_torso6", nullptr}, 1, 20}
+			{{"fantasy_f_torso6", nullptr}, {"fantasy_f_torso6", nullptr}, 1, 20},
+			{{"fantasy_f_torso1", nullptr}, {"fantasy_f_torso1", nullptr}, 1, 13},
+			{{"fantasy_f_torso3", nullptr}, {"fantasy_f_torso3", nullptr}, 1, 16},
+			{{"fantasy_f_torso4", nullptr}, {"fantasy_f_torso4", nullptr}, 1, 42}
 	}};
 
-	constexpr std::array<FemaleClothingOption, 4> kFemaleBottomStyles = {{
-			{{"fantasy_f_bikinibotton", nullptr}, {"fantasy_f_bikinibotton", nullptr}, 1, 12},
+	constexpr std::array<FemaleClothingOption, 6> kFemaleBottomStyles = {{
+			{{"fantasy_f_bikinibotton", nullptr}, {"fantasy_f_bikinibotton", nullptr}, 1, 13},
 			{{"fantasy_f_pants1", nullptr}, {"fantasy_f_pants1", nullptr}, 1, 16},
 			{{"fantasy_f_pants5", nullptr}, {"fantasy_f_pants5", nullptr}, 1, 40},
-			{{"fantasy_f_short1", nullptr}, {"fantasy_f_short1", nullptr}, 1, 11}
+			{{"fantasy_f_short1", nullptr}, {"fantasy_f_short1", nullptr}, 1, 11},
+			{{"fantasy_f_pants2", nullptr}, {"fantasy_f_pants2", nullptr}, 1, 31},
+			{{"fantasy_f_pants4", nullptr}, {"fantasy_f_pants4", nullptr}, 1, 40}
 	}};
 
-	constexpr std::array<FemaleClothingOption, 4> kFemaleShoesStyles = {{
-			{{"fantasy_f_boot3", nullptr}, {"fantasy_f_boot3", nullptr}, 1, 16},
+	constexpr std::array<FemaleClothingOption, 7> kFemaleShoesStyles = {{
+			{{"fantasy_f_boot3", nullptr}, {"fantasy_f_boot3", nullptr}, 1, 23},
 			{{"fantasy_f_boot5", nullptr}, {"fantasy_f_boot5", nullptr}, 1, 16},
 			{{"fantasy_f_slipper1", nullptr}, {"fantasy_f_slipper1", nullptr}, 1, 24},
-			{{"fantasy_f_slipper3", nullptr}, {"fantasy_f_slipper3", nullptr}, 1, 21}
+			{{"fantasy_f_slipper3", nullptr}, {"fantasy_f_slipper3", nullptr}, 1, 21},
+			{{"fantasy_f_boot1", nullptr}, {"fantasy_f_boot1", nullptr}, 1, 18},
+			{{"fantasy_f_boot2", nullptr}, {"fantasy_f_boot2", nullptr}, 1, 55},
+			{{"fantasy_f_slipper2", nullptr}, {"fantasy_f_slipper2", nullptr}, 1, 19}
 	}};
 
 	constexpr std::array<FemaleClothingOption, 5> kPoliceFemaleHairStyles = {{
