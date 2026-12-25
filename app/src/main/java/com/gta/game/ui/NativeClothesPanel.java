@@ -170,7 +170,7 @@ public class NativeClothesPanel extends FrameLayout {
     }
 
     private static final class Item {
-        String name, texture;
+        String name, texture, type;
     }
 
     private static final class Group {
@@ -202,7 +202,10 @@ public class NativeClothesPanel extends FrameLayout {
     private LinearLayout panel, left, tabRow, fieldsBox, bodyRow, selection;
     private ScrollView fieldsScroll;
     private GridView grid;
-    private HorizontalScrollView topBar, slotsScroll;
+    private ScrollView topBar;
+    private HorizontalScrollView slotsScroll, typeScroll;
+    private LinearLayout typeRow;
+    private String typeFilter = "";
     private LinearLayout topTabs, slotsRow;
     private final List<View> articleViews = new ArrayList<>();   // parties du panneau droit propres a un article du catalogue
     private TextView removeBtn, removeAllBtn, tabName, leftTitle, statusText, groupName, pieceName, pieceNumber, restoreBtn, creationBanner, cancelBtn, saveBtn;
@@ -377,8 +380,8 @@ public class NativeClothesPanel extends FrameLayout {
         left.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
         left.setPadding(dp(10), dp(10), dp(10), dp(10));
         left.setClickable(true);
-        LayoutParams llp = new LayoutParams(Math.min(dp(250), Math.round(screen * 0.31f)), -1, Gravity.START);
-        llp.setMargins(dp(10), dp(68), 0, dp(10));
+        LayoutParams llp = new LayoutParams(Math.min(dp(340), Math.round(screen * 0.42f)), -1, Gravity.START);
+        llp.setMargins(dp(90), dp(10), 0, dp(10));
         addView(left, llp);
 
         leftTitle = CwUi.text(c, "VÊTEMENTS", 12f, CwUi.TEXT, CwUi.bold(c));
@@ -386,8 +389,14 @@ public class NativeClothesPanel extends FrameLayout {
         leftTitle.setEllipsize(TextUtils.TruncateAt.END);
         left.addView(leftTitle);
 
+        typeRow = new LinearLayout(c);
+        typeScroll = new HorizontalScrollView(c);
+        typeScroll.setHorizontalScrollBarEnabled(false);
+        typeScroll.addView(typeRow, new ViewGroup.LayoutParams(-2, -2));
+        left.addView(typeScroll, marginTop(-1, -2, 6));
+
         grid = new GridView(c);
-        grid.setNumColumns(3);
+        grid.setNumColumns(4);
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         grid.setHorizontalSpacing(dp(6));
         grid.setVerticalSpacing(dp(6));
@@ -398,9 +407,9 @@ public class NativeClothesPanel extends FrameLayout {
         grid.setOnItemClickListener((p, v, pos, id) -> {
             Group g = currentGroup();
             // case 0 = "Retirer" (valeur 0) ; case k = article k
-            if (g == null || pos < 0 || pos > g.items.size()) return;
+            if (g == null || pos < 0 || pos >= gridItems.size()) return;
             focusedKey = g.key;
-            setOption(g.key, pos);
+            setOption(g.key, (Integer) gridItems.get(pos)[1] + 1);
         });
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, 0, 1f);
         gl.topMargin = dp(8);
@@ -422,8 +431,8 @@ public class NativeClothesPanel extends FrameLayout {
         panel.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
         panel.setPadding(dp(12), dp(10), dp(12), dp(10));
         panel.setClickable(true);   // capte le tactile de toute sa surface
-        LayoutParams plp = new LayoutParams(Math.min(dp(270), Math.round(screen * 0.34f)), -1, Gravity.END);
-        plp.setMargins(0, dp(68), dp(10), dp(10));
+        LayoutParams plp = new LayoutParams(Math.min(dp(240), Math.round(screen * 0.27f)), -1, Gravity.END);
+        plp.setMargins(0, dp(10), dp(10), dp(10));
         addView(panel, plp);
 
         ScrollView bodyScrollV = new ScrollView(c);
@@ -445,17 +454,17 @@ public class NativeClothesPanel extends FrameLayout {
 
         // [v2] categories : barre horizontale en haut de l'ecran (Hauts, Bas, Chaussures, Sacs, Tete, Bijoux...)
         topTabs = new LinearLayout(c);
-        topTabs.setOrientation(LinearLayout.HORIZONTAL);
-        topBar = new HorizontalScrollView(c);
-        topBar.setHorizontalScrollBarEnabled(false);
+        topTabs.setOrientation(LinearLayout.VERTICAL);
+        topBar = new ScrollView(c);
+        topBar.setVerticalScrollBarEnabled(false);
         topBar.setOverScrollMode(OVER_SCROLL_NEVER);
         topBar.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
         topBar.setPadding(dp(6), dp(5), dp(6), dp(5));
         topBar.setClipToPadding(false);
         topBar.setClickable(true);
         topBar.addView(topTabs, new ViewGroup.LayoutParams(-2, -2));
-        LayoutParams tlp = new LayoutParams(-2, dp(56), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        tlp.setMargins(dp(10), dp(8), dp(10), 0);
+        LayoutParams tlp = new LayoutParams(dp(74), -1, Gravity.START);
+        tlp.setMargins(dp(10), dp(10), 0, dp(10));
         addView(topBar, tlp);
         tabName = CwUi.text(c, "", 11f, ACC, CwUi.bold(c));
 
@@ -830,7 +839,7 @@ public class NativeClothesPanel extends FrameLayout {
             tabCell.setContentDescription((String) t[1]);
             tabCell.setOnClickListener(v -> { active = tab; focusedKey = ""; render(); focusCamera(); });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(62), dp(44));
-            if (topTabs.getChildCount() > 0) lp.leftMargin = dp(4);
+            if (topTabs.getChildCount() > 0) lp.topMargin = dp(4);
             topTabs.addView(tabCell, lp);
         }
         Object[] current = tabInfo(active);
@@ -877,6 +886,7 @@ public class NativeClothesPanel extends FrameLayout {
         selection.setVisibility(hasSlots ? VISIBLE : GONE);
         for (View av : articleViews) av.setVisibility(catalogue ? VISIBLE : GONE);
         grid.setVisibility(catalogue ? VISIBLE : GONE);
+        typeScroll.setVisibility(catalogue ? VISIBLE : GONE);
         fieldsScroll.setVisibility(catalogue ? GONE : VISIBLE);
 
         Object[] info = tabInfo(active);
@@ -906,9 +916,11 @@ public class NativeClothesPanel extends FrameLayout {
             gridKey = chosen.model + ":" + chosen.key;
             gridItems.clear();
             gridItems.add(new Object[]{chosen, -1});   // 1re case : "Retirer"
-            for (int i = 0; i < n; i++) gridItems.add(new Object[]{chosen, i});
+            renderTypes(c, chosen);
+            for (int i = 0; i < n; i++)
+                if (typeFilter.isEmpty() || typeFilter.equals(chosen.items.get(i).type)) gridItems.add(new Object[]{chosen, i});
             adapter.notifyDataSetChanged();
-            if (changed) grid.setSelection(Math.max(0, sel));
+            if (changed) grid.setSelection(0);
         } else {
             gridKey = "";
             leftTitle.setText((hasSlots ? slotLabel(chosenSlot) : tabTitle).toUpperCase(java.util.Locale.FRANCE));
@@ -923,6 +935,7 @@ public class NativeClothesPanel extends FrameLayout {
         statusText.setVisibility(GONE);
         selection.setVisibility(GONE);
         grid.setVisibility(GONE);
+        typeScroll.setVisibility(GONE);
         fieldsScroll.setVisibility(VISIBLE);
         saveBtn.setEnabled(supported && !fields.isEmpty());
         cancelBtn.setVisibility(VISIBLE);
@@ -940,6 +953,25 @@ public class NativeClothesPanel extends FrameLayout {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(38));
             lp.bottomMargin = dp(6);
             fieldsBox.addView(b, lp);
+        }
+    }
+
+    /** Sous-categories (T-shirts, Sweats...) au-dessus de la grille. */
+    private void renderTypes(Context c, Group g) {
+        List<String> types = new ArrayList<>();
+        for (Item it : g.items)
+            if (it.type != null && !it.type.isEmpty() && !types.contains(it.type)) types.add(it.type);
+        if (!types.contains(typeFilter)) typeFilter = "";
+        types.add(0, "");
+        typeRow.removeAllViews();
+        if (types.size() < 3) return;
+        for (final String t : types) {
+            TextView chip = CwUi.chip(c, t.isEmpty() ? "Tout" : t, t.equals(typeFilter));
+            chip.setPadding(dp(10), 0, dp(10), 0);
+            chip.setOnClickListener(v -> { typeFilter = t; gridKey = ""; render(); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(28));
+            lp.rightMargin = dp(5);
+            typeRow.addView(chip, lp);
         }
     }
 
@@ -1143,6 +1175,7 @@ public class NativeClothesPanel extends FrameLayout {
             cell.setBackground(CwUi.box(c, selected ? ACC_SOFT : 0x14FFFFFF, selected ? ACC : CwUi.LINE));
             num.setText(isNone ? "RETIRER" : "N\u00b0" + (idx + 1) + (shopMode && !creation ? "\n$" + priceOf(g.key, idx + 1) : ""));
             ((ShapeImage) img).key = g.key;
+            img.setScaleType(ImageView.ScaleType.CENTER_CROP);
             img.invalidate();
             num.setTextSize(isNone ? 8.5f : 10f);
             num.setTextColor(selected ? ACC : CwUi.TEXT);
@@ -1153,9 +1186,18 @@ public class NativeClothesPanel extends FrameLayout {
                 img.setImageDrawable(null);
                 return cell;
             }
+            // miniature 3D si elle existe, sinon l'image d'origine
+            String tex = g.items.get(idx).texture;
+            String thumb = "thumbs/" + g.model + "/" + tex.substring(0, tex.lastIndexOf('.')) + ".webp";
+            try (InputStream probe = c.getAssets().open("clothes/" + thumb)) {
+                ((ShapeImage) img).key = "";   // pas de decoupe sur un rendu 3D
+                img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            } catch (java.io.IOException e) {
+                thumb = "south/" + tex;
+            }
             try {
                 Glide.with(c)
-                        .load("file:///android_asset/clothes/south/" + g.items.get(idx).texture)
+                        .load("file:///android_asset/clothes/" + thumb)
                         .override(dp(96))
                         .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
                         .dontAnimate()
@@ -1194,6 +1236,7 @@ public class NativeClothesPanel extends FrameLayout {
                             Item it = new Item();
                             it.name = io.optString("name");
                             it.texture = io.optString("texture");
+                            it.type = io.optString("type");
                             g.items.add(it);
                         }
                     }
