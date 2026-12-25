@@ -29,13 +29,13 @@ namespace
 	const size_t CW_KB_CHIP_CHARS = 26;
 
 	// charte Crestwood (bleu)
-	const ImColor COL_PANEL(10, 11, 14, 228);
-	const ImColor COL_KEY(255, 255, 255, 24);
-	const ImColor COL_KEY_FN(255, 255, 255, 13);
-	const ImColor COL_BLUE(59, 130, 255, 255);
-	const ImColor COL_BLUE_DOWN(30, 79, 168, 255);
-	const ImColor COL_BLUE_HOLD(59, 130, 255, 150);
-	const ImColor COL_BLUE_SOFT(59, 130, 255, 60);
+	const ImColor COL_PANEL(12, 12, 13, 248);
+	const ImColor COL_KEY(68, 68, 71, 255);
+	const ImColor COL_KEY_FN(42, 42, 45, 255);
+	const ImColor COL_BLUE(142, 142, 147, 255);
+	const ImColor COL_BLUE_DOWN(104, 104, 108, 255);
+	const ImColor COL_BLUE_HOLD(142, 142, 147, 170);
+	const ImColor COL_BLUE_SOFT(142, 142, 147, 70);
 	const ImColor COL_RED_SOFT(255, 107, 114, 90);
 	const ImColor COL_TEXT(255, 255, 255, 255);
 	const ImColor COL_TEXT_FN(199, 203, 211, 255);
@@ -881,7 +881,7 @@ void Keyboard::draw(ImGuiRenderer* r)
 			ImColor fg = COL_TEXT;
 			if (k.kind == K_SEND) { bg = pressed ? COL_BLUE_DOWN : COL_BLUE; }
 			else if (pressed) { bg = COL_BLUE_HOLD; }
-			else if (k.kind == K_SHIFT) { bg = (m_shift > 0) ? ImColor(59, 130, 255, 90) : COL_KEY_FN; fg = COL_TEXT_FN; }
+			else if (k.kind == K_SHIFT) { bg = (m_shift > 0) ? ImColor(142, 142, 147, 110) : COL_KEY_FN; fg = COL_TEXT_FN; }
 			else if (k.kind == K_BACKSPACE || k.kind == K_LAYER || k.kind == K_ANDROID) { bg = COL_KEY_FN; fg = COL_TEXT_FN; }
 
 			r->drawRectRounded(k.a, k.b, bg, 4.0f);
@@ -968,7 +968,7 @@ void Keyboard::draw(ImGuiRenderer* r)
 			ImVec2 b(cx + bw * 0.5f, k.a.y - gap);
 			// reste dans l'ecran
 			if (a.x < 2.0f) { b.x += 2.0f - a.x; a.x = 2.0f; }
-			r->drawRectRounded(a, b, ImColor(38, 42, 52, 250), 6.0f);
+			r->drawRectRounded(a, b, ImColor(32, 32, 34, 250), 6.0f);
 			r->drawRectRounded(ImVec2(a.x, b.y - 3.0f), b, COL_BLUE, 2.0f);
 			// apercu de l'accent si l'appui long va le produire
 			std::string shown = k.label;

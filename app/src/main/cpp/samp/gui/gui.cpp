@@ -86,7 +86,7 @@ bool UI::initialize()
         // sous l'ecran, boutons coupes, touches trop grosses). Maintenant : 50 % de la hauteur, colle en bas, centre, largeur bornee.
         const ImVec2 ds = this->size();
         // [fix clavier] pleine largeur de l'ecran (avant : 72 % de la largeur max, centre).
-        const float kbH = ds.y * 0.50f;
+        const float kbH = ds.y * 0.62f;
         const float kbW = ds.x;
         m_keyboard->setFixedSize(ImVec2(kbW, kbH));
         m_keyboard->setPosition(ImVec2(0.0f, ds.y - kbH));

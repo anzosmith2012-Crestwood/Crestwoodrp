@@ -8,6 +8,7 @@
 #include "gui/CharacterCreator.h"
 #include "World.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -481,6 +482,101 @@ namespace
         renderer->drawText(ImVec2(tx, ty + ns.y * 1.04f), ImColor(lr, lg, lb, a), ds, false, df);
     }
 
+    // ---- [v66] les personnages cachent les marqueurs qui sont derriere eux ----
+    struct Box { float x0, y0, x1, y1; };
+
+    void AddPedBoxes(CPlayerPed* ped, float markerDepth, std::vector<Box>& out)
+    {
+        if (!ped || !ped->m_pPed || ped->IsInVehicle()) return;
+        const CVector p = ped->m_pPed->GetPosition();
+        // tete, torse, jambes : bas, haut (m, depuis le centre du corps), demi-largeur (m)
+        const float part[3][3] = { { 0.55f, 0.92f, 0.14f }, { -0.05f, 0.55f, 0.30f }, { -1.0f, -0.05f, 0.21f } };
+        for (const auto& s : part)
+        {
+            ImVec2 lo, hi;
+            float d0, d1;
+            if (!ToScreen(p.x, p.y, p.z + s[0], lo, d0) || !ToScreen(p.x, p.y, p.z + s[1], hi, d1)) continue;
+            if ((d0 + d1) * 0.5f > markerDepth - 0.15f) continue;   // le marqueur est devant le personnage
+            const float ppm = std::fabs(lo.y - hi.y) / (s[1] - s[0]);
+            const float cx = (lo.x + hi.x) * 0.5f, hw = ppm * s[2];
+            out.push_back({ cx - hw, std::fmin(lo.y, hi.y), cx + hw, std::fmax(lo.y, hi.y) });
+        }
+    }
+
+    // Dessine "draw" seulement dans les zones de l'ecran non couvertes par les boites (zones disjointes)
+    template <typename F>
+    void DrawBehindPeds(ImDrawList* dl, float markerDepth, F draw)
+    {
+        std::vector<Box> boxes;
+        if (pGame) AddPedBoxes(pGame->FindPlayerPed(), markerDepth, boxes);
+        CPlayerPool* pool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+        if (pool)
+            for (int id = 0; id < MAX_PLAYERS; id++)
+            {
+                if (!pool->GetSlotState((PLAYERID)id)) continue;
+                CRemotePlayer* rp = pool->GetAt((PLAYERID)id);
+                if (!rp || !rp->IsActive()) continue;
+                CPlayerPed* ped = rp->GetPlayerPed();
+                if (!ped || !ped->m_pPed || !ped->m_pPed->IsAdded()) continue;
+                AddPedBoxes(ped, markerDepth, boxes);
+            }
+        if (boxes.empty()) { draw(); return; }
+
+        const ImVec2 screen = ImGui::GetIO().DisplaySize;
+        std::vector<float> ys = { 0.0f, screen.y };
+        for (const Box& b : boxes)
+        {
+            ys.push_back(std::fmax(0.0f, std::fmin(screen.y, b.y0)));
+            ys.push_back(std::fmax(0.0f, std::fmin(screen.y, b.y1)));
+        }
+        std::sort(ys.begin(), ys.end());
+        auto part = [&](float x0, float y0, float x1, float y1)
+        {
+            if (x1 - x0 < 1.0f) return;
+            dl->PushClipRect(ImVec2(x0, y0), ImVec2(x1, y1), true);
+            draw();
+            dl->PopClipRect();
+        };
+        for (size_t i = 0; i + 1 < ys.size(); i++)
+        {
+            const float y0 = ys[i], y1 = ys[i + 1];
+            if (y1 - y0 < 0.5f) continue;
+            const float mid = (y0 + y1) * 0.5f;
+            std::vector<std::pair<float, float>> cut;
+            for (const Box& b : boxes) if (b.y0 <= mid && b.y1 >= mid) cut.push_back({ b.x0, b.x1 });
+            std::sort(cut.begin(), cut.end());
+            float x = 0.0f;
+            for (const auto& c : cut) { part(x, y0, std::fmin(c.first, screen.x), y1); x = std::fmax(x, c.second); }
+            part(x, y0, screen.x, y1);
+        }
+    }
+
+    // [v66] style blanc : cadre carre + pictogramme blanc + anneau blanc au sol
+    void WhiteGround(ImDrawList* dl, const Marker& m, float ppm, float alpha)
+    {
+        GroundRing(dl, m, 0.8f, Col(255, 255, 255, 0.92f * alpha), std::fmax(2.0f, ppm * 0.07f));
+    }
+
+    void WhiteBadge(ImDrawList* dl, ImGuiRenderer* renderer, int type, ImVec2 c, float r, float alpha, const char* name, float dist)
+    {
+        const float w = r * 1.18f;
+        dl->AddRectFilled(ImVec2(c.x - w, c.y - r), ImVec2(c.x + w, c.y + r), Col(0, 0, 0, 0.22f * alpha), r * 0.08f);
+        dl->AddRect(ImVec2(c.x - w, c.y - r), ImVec2(c.x + w, c.y + r), Col(255, 255, 255, 0.96f * alpha), r * 0.08f, ImDrawCornerFlags_All, std::fmax(2.0f, r * 0.17f));
+        Glyph(dl, renderer, type, c, r * 0.78f, alpha);
+        if (!renderer || !name || !name[0]) return;
+        const float fs = UISettings::fontSize();
+        const float lf = std::fmax(fs * 0.55f, std::fmin(r * 0.70f, fs * 0.78f));
+        char d[64];
+        if (dist >= 0.0f) snprintf(d, sizeof(d), "%s  %d m", name, (int)(dist + 0.5f));
+        else snprintf(d, sizeof(d), "%s", name);
+        const std::string text(d);
+        const ImVec2 ts = renderer->calculateTextSize(text, lf);
+        const ImVec2 at(c.x - ts.x * 0.5f, c.y - r - ts.y - 4.0f);
+        const int a = (int)(255.0f * alpha);
+        renderer->drawText(ImVec2(at.x + 1.0f, at.y + 1.0f), ImColor(0, 0, 0, (int)(a * 0.7f)), text, false, lf);
+        renderer->drawText(at, ImColor(255, 255, 255, a), text, false, lf);
+    }
+
 }
 
 
@@ -814,22 +910,20 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
             // icone 3D : pastille qui flotte a ~1 m du sol + anneau au sol
             const float pulse = 0.5f + 0.5f * std::sin(t * 3.0f);
             // [v51] anneau au sol propre au type (couleur / trait / double / pulse), plus petit
-            const Style stl = StyleOf(m.type);
-            GroundStyle(dl, m, stl, ppm, alpha, pulse);
-            // [v23] location de velos : le rond seulement (tout est sur la carte). Les autres lieux gardent leur pictogramme.
+            // [v66] anneau et icone blancs, caches derriere les personnages
+            DrawBehindPeds(dl, depth, [&] { WhiteGround(dl, m, ppm, alpha); });
             if (m.type == 19) continue;
             ImVec2 c;
             float dc;
             const float bob = std::sin(t * 2.0f) * 0.06f;
-            if (!ToScreen(m.x, m.y, m.z + 0.9f + bob, c, dc)) continue;
-            { const Style sl = StyleOf(m.type); dl->AddLine(base, ImVec2(c.x, c.y + ppm * 0.2f), Col(sl.r, sl.g, sl.b, 0.5f * alpha), std::fmax(1.0f, ppm * 0.016f)); }
+            if (!ToScreen(m.x, m.y, m.z + 1.15f + bob, c, dc)) continue;
             float dist = depth;
             if (onFoot) { const float ex = me.x - m.x, ey = me.y - m.y, ez = me.z - m.z; dist = std::sqrt(ex * ex + ey * ey + ez * ez); }
             const float fsz = UISettings::fontSize();
-            const float br = std::fmax(fsz * 0.55f, std::fmin(ppm * 0.17f, fsz * 0.95f));   // [v51] ~35 % plus petit
+            const float br = std::fmax(fsz * 0.55f, std::fmin(ppm * 0.28f, fsz * 1.6f));
             const bool withName = dist <= kLabelDist && labels < kMaxLabels;
             if (withName) labels++;
-            Badge(dl, renderer, m.type, c, br, alpha, withName ? (m.label[0] ? m.label : TypeName(m.type)) : nullptr, dist);
+            DrawBehindPeds(dl, dc, [&] { WhiteBadge(dl, renderer, m.type, c, br, alpha, withName ? (m.label[0] ? m.label : TypeName(m.type)) : nullptr, dist); });
         }
     }
 
@@ -847,7 +941,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         if (fg)
         {
             if (handM && handM->type == 40) Eye(fg, ImVec2(handX, handY), handR, pressed);
-            else { const Style hs = StyleOf(handM ? handM->type : 0); Hand(fg, ImVec2(handX, handY), handR, 1.0f, pressed, hs.r, hs.g, hs.b); }
+            else WhiteBadge(fg, renderer, handM ? handM->type : 0, ImVec2(handX, handY), pressed ? handR * 0.9f : handR, 1.0f, nullptr, -1.0f);
             // [v22] nom du lieu + "Toucher pour interagir" a droite de la main
             if (renderer && handM)
             {

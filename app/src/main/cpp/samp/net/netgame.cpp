@@ -1117,6 +1117,7 @@ void CNetGame::SendChatMessage(const char* szMsg)
 void CNetGame::SendChatCommand(const char* szCommand)
 {
 	if (GetGameState() != GAMESTATE_CONNECTED) return;
+	if (strcmp(szCommand, "/point") == 0) szCommand = "/points";   // alias
 
 	RakNet::BitStream bsParams;
 	int iStrlen = strlen(szCommand);

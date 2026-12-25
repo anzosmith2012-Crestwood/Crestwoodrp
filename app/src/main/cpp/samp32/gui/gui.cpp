@@ -77,7 +77,7 @@ bool UI::initialize()
 	{
 		// [fix clavier] pleine largeur de l'ecran, colle en bas (comme le client 64 bits).
 		const ImVec2 ds = this->size();
-		const float kbH = ds.y * 0.50f;
+		const float kbH = ds.y * 0.62f;
 		m_keyboard->setFixedSize(ImVec2(ds.x, kbH));
 		m_keyboard->setPosition(ImVec2(0.0f, ds.y - kbH));
 	}

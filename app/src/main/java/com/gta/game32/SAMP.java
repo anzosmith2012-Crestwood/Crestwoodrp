@@ -139,9 +139,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile String pendingJblJson;
     private Runnable jblWatchdog;
     private volatile String lastHotbarJson = null;
-    private volatile boolean mapsReady;
-    private volatile String pendingMapsJson;
-    private Runnable mapsWatchdog;
     private volatile boolean svcReady;
     private volatile String pendingSvcJson;
     private Runnable svcWatchdog;
@@ -1141,7 +1138,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampJobBridge(), "SampJob");
         hudWebView.addJavascriptInterface(new SampUiBridge(), "SampUi");
         hudWebView.addJavascriptInterface(new SampSvcBridge(), "SampSvc");
-        hudWebView.addJavascriptInterface(new SampMapsBridge(), "SampMaps");
         hudWebView.addJavascriptInterface(new SampJblBridge(), "SampJbl");
         hudWebView.addJavascriptInterface(new SampGovBridge(), "SampGov");
         hudWebView.addJavascriptInterface(new SampFactionBridge(), "SampFaction");
@@ -1218,11 +1214,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (govJsonPending != null && url != null && url.endsWith("gov/index.html")) {
             pendingGovJson = null;
             view.evaluateJavascript("window.GovApp && GovApp.openFromNative(" + JSONObject.quote(govJsonPending) + ")", null);
-        }
-        String mapsJsonPending = pendingMapsJson;
-        if (mapsJsonPending != null && url != null && url.endsWith("mapadmin/index.html")) {
-            pendingMapsJson = null;
-            view.evaluateJavascript("window.MapAdmin && MapAdmin.openFromNative(" + JSONObject.quote(mapsJsonPending) + ")", null);
         }
         String svcJsonPending = pendingSvcJson;
         if (svcJsonPending != null && url != null && url.endsWith("svc/index.html")) {
@@ -1398,7 +1389,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     static {
         String[][] b = {
             {"inventory", "SampInv"}, {"admin", "SampAdmin"}, {"police", "SampPolice"}, {"report", "SampReport"},
-            {"shop", "SampShop"}, {"jbl", "SampJbl"}, {"mapadmin", "SampMaps"}, {"svc", "SampSvc"}, {"ui", "SampUi"},
+            {"shop", "SampShop"}, {"jbl", "SampJbl"}, {"svc", "SampSvc"}, {"ui", "SampUi"},
             {"gov", "SampGov"}, {"phone", "SampPhone"}, {"npc", "SampNpc"}, {"spawn", "SampSpawn"}, {"rp", "SampRp"}, {"faction", "SampFaction"},
             {"house", "SampHouse"}, {"fish", "SampFish"}, {"garage", "SampGarage"}, {"gang", "SampGang"},
             {"job", "SampJob"}, {"locker", "SampLocker"}, {"bank", "SampBank"}, {"map", ""}, {"service", ""}
@@ -1837,6 +1828,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         final String json = (js >= 0 && je > js) ? tmp.substring(js, je + 1) : "{}";
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;
+            if (!adminWeb) { showNativeAdmin(dialogId, json); return; }
             if (dialogId == 9542) {            // fermeture demandee par le serveur
                 closeAdminPage(false);
             } else if (dialogId == 9540) {     // ouverture (/adminpanel)
@@ -1845,6 +1837,36 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 hudWebView.evaluateJavascript("window.AdminApp && AdminApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
             }
         });
+    }
+
+    private boolean adminWeb;   // true = l'ancien panneau web a ete demande (onglets pas encore natifs)
+    private com.gta.game.ui.NativeAdminPanel adminPanel;
+
+    private void showNativeAdmin(final int dialogId, final String json) {
+        if (dialogId == 9542) {
+            if (adminPanel != null) adminPanel.dismiss();
+            adminOpen = false;
+            return;
+        }
+        if (authOpen || (dialogId == 9541 && !adminOpen)) return;
+        if (adminPanel == null) adminPanel = new com.gta.game.ui.NativeAdminPanel(this, new com.gta.game.ui.NativeAdminPanel.Listener() {
+            @Override public void command(String action, int id, String arg) {
+                String value = arg.replaceAll("[\\p{Cntrl}\"\\\\%]", " ").trim();
+                if (value.length() > 90) value = value.substring(0, 90);
+                sendHudCommand("/adminact " + action + " " + id + (value.isEmpty() ? "" : " " + value));
+            }
+            @Override public void closed() {
+                adminOpen = false;
+                sendChatInput("/adminact close 0");
+            }
+            @Override public void openWeb() {
+                adminOpen = false;
+                adminWeb = true;
+                sendChatInput("/adminpanel");
+            }
+        });
+        adminOpen = true;
+        adminPanel.show(json);
     }
 
     private void openAdminPage(String json) {
@@ -1880,6 +1902,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         runOnUiThread(() -> {
             if (hudWebView == null) return;
             boolean wasOpen = adminOpen;
+            adminWeb = false;
+            if (adminPanel != null) adminPanel.dismiss();
             if (adminWatchdog != null) { authHandler.removeCallbacks(adminWatchdog); adminWatchdog = null; }
             adminOpen = false;
             adminReady = false;
@@ -2159,7 +2183,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (dialogId == 9643) {                        // panneau admin : liste des reports + conversation
             runOnUiThread(() -> {
-                if (adminOpen && hudWebView != null && !isFinishing()) {
+                if (adminOpen && !adminWeb && adminPanel != null) {
+                    adminPanel.reports(json);
+                } else if (adminOpen && hudWebView != null && !isFinishing()) {
                     hudWebView.evaluateJavascript("window.AdminApp && AdminApp.onReports && AdminApp.onReports(" + JSONObject.quote(json) + ")", null);
                 }
             });
@@ -2483,95 +2509,42 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
     }
 
-    // ---- Panneau admin : mappings, portails, points (page assets/mapadmin/index.html) ----
+    // ---- Panneau admin : mappings, portails, points (vues Android, NativePointsPanel) ----
+    private com.gta.game.ui.NativePointsPanel pointsPanel;
+
     private void handleMapsDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
         runOnUiThread(() -> {
-            if (hudWebView == null || isFinishing()) return;
+            if (isFinishing()) return;
             if (dialogId == 9832) {
                 closeMapsPage(false);
-            } else if (dialogId == 9830) {
-                openMapsPage(json);
-            } else if (mapsOpen) {
-                hudWebView.evaluateJavascript("window.MapAdmin && MapAdmin.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+                return;
             }
+            if (dialogId == 9831 && !mapsOpen) return;
+            if (authOpen || adminOpen) return;
+            if (pointsPanel == null) pointsPanel = new com.gta.game.ui.NativePointsPanel(this, new com.gta.game.ui.NativePointsPanel.Listener() {
+                @Override public void command(String action, String arg) {
+                    String value = arg.replaceAll("[^A-Za-z0-9 ./-]", "").trim();
+                    if (value.length() > 48) value = value.substring(0, 48);
+                    sendHudCommand("/mapact " + action + (value.isEmpty() ? "" : " " + value));
+                }
+                @Override public void closed() {
+                    mapsOpen = false;
+                    sendChatInput("/mapact close");
+                }
+            });
+            mapsOpen = true;
+            pointsPanel.show(json);
         });
-    }
-
-    private void openMapsPage(String json) {
-        if (hudWebView == null || authOpen || adminOpen) return;
-        String curUrl = hudWebView.getUrl();
-        if (mapsOpen && mapsReady && curUrl != null && curUrl.endsWith("mapadmin/index.html")) {
-            hudWebView.evaluateJavascript("window.MapAdmin && MapAdmin.openFromNative(" + JSONObject.quote(json) + ")", null);
-            return;
-        }
-        mapsOpen = true;
-        mapsReady = false;
-        svcOpen = false;
-        uiOpen = false;
-        shopOpen = false;
-        invOpen = false;
-        bankOpen = false;
-        configOpen = true;
-        pendingMapsJson = json;
-        hudWebView.setWheelOpen(false);
-        hudWebView.setPhonePage(false);
-        hudWebView.setFullscreenPage(true);
-        hudWebView.setVisibility(View.VISIBLE);
-        navigate("file:///android_asset/mapadmin/index.html");
-        if (mapsWatchdog != null) authHandler.removeCallbacks(mapsWatchdog);
-        mapsWatchdog = () -> { if (mapsOpen && !mapsReady) closeMapsPage(true); };
-        authHandler.postDelayed(mapsWatchdog, 5000);
     }
 
     private void closeMapsPage(final boolean notifyServer) {
         runOnUiThread(() -> {
-            if (hudWebView == null) return;
             boolean wasOpen = mapsOpen;
-            if (mapsWatchdog != null) { authHandler.removeCallbacks(mapsWatchdog); mapsWatchdog = null; }
             mapsOpen = false;
-            mapsReady = false;
-            configOpen = false;
-            pendingMapsJson = null;
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setPhonePage(false);
-            hudWebView.setVisibility(View.VISIBLE);
-            navigate("file:///android_asset/hud/index.html");
+            if (pointsPanel != null) pointsPanel.dismiss();
             if (notifyServer && wasOpen) sendChatInput("/mapact close");
         });
-    }
-
-    private final class SampMapsBridge {
-        // JS -> serveur : /mapact <action> <arguments>. Le serveur verifie le niveau admin et tout le reste.
-        @JavascriptInterface public void action(String type, String json) {
-            try {
-                String t = type == null ? "" : type.replaceAll("[^a-z]", "");
-                switch (t) {
-                    case "view": case "maptp": case "maparr": case "pnew": case "pout": case "pin": case "ptpout":
-                    case "ptpin": case "pdel": case "ptnew": case "ptdel": case "pttp": case "ipre": case "ipgo": case "ipall":
-                        break;
-                    default:
-                        return;
-                }
-                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
-                String arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9 ./-]", "").trim();
-                if (arg.length() > 48) arg = arg.substring(0, 48);
-                sendHudCommand("/mapact " + t + (arg.isEmpty() ? "" : " " + arg));
-            } catch (Exception e) {
-                Log.e(TAG, "maps action", e);
-            }
-        }
-        @JavascriptInterface public void close() { closeMapsPage(true); }
-        @JavascriptInterface public void showKeyboard() {
-            runOnUiThread(() -> { if (hudWebView != null) hudWebView.showKeyboard(); });
-        }
-        @JavascriptInterface public void hideKeyboard() {
-            runOnUiThread(() -> { if (hudWebView != null) hudWebView.hideKeyboard(); });
-        }
-        @JavascriptInterface public void ready() {
-            mapsReady = true;
-            runOnUiThread(() -> { if (mapsWatchdog != null) { authHandler.removeCallbacks(mapsWatchdog); mapsWatchdog = null; } });
-        }
     }
 
     // ---- Services : station-service, location (page assets/svc/index.html) ----
