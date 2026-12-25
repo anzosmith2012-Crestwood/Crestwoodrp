@@ -217,6 +217,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private boolean clothesPageOpen;
     // [natif] studio de style sans WebView (com.gta.game.ui.NativeClothesPanel)
     private NativeClothesPanel nativeClothes;
+    private volatile int clothesMoney;
+    private volatile boolean clothesShop;   // ouvert depuis un magasin : prix affiches
     // [natif] signature CRESTWOOD en haut de l'ecran (au-dessus du HUD, sous les panneaux)
     private CrestwoodTopBanner cwTopBanner;
     // [natif] GARAGE PRO sans WebView (com.gta.game.ui.NativeGaragePanel)
@@ -599,7 +601,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 int ce = rawCloth.lastIndexOf('}');
                 final String clothPayload = (cs >= 0 && ce > cs) ? rawCloth.substring(cs, ce + 1) : "{}";
                 final int clothId = dialogId;
-                if (clothId == 9551) clothesCreation = clothPayload.replace(" ", "").contains("\"first\":1");
+                if (clothId == 9551) {
+                    clothesCreation = clothPayload.replace(" ", "").contains("\"first\":1");
+                    clothesShop = clothPayload.replace(" ", "").contains("\"shop\":1");
+                    try { clothesMoney = new org.json.JSONObject(clothPayload).optInt("money", 0); } catch (org.json.JSONException ignored) {}
+                }
                 try {
                     onClothesDialog(clothId, clothPayload);
                 } catch (UnsatisfiedLinkError e) {
@@ -4873,6 +4879,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);   // HUD masque : on voit le personnage
         if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
         panel.bringToFront();
+        panel.setShopMode(clothesShop, clothesMoney);
         panel.open(json, clothesCreation);
     }
 

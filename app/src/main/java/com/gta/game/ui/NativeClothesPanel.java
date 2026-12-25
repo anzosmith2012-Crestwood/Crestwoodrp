@@ -222,6 +222,69 @@ public class NativeClothesPanel extends FrameLayout {
     // =====================================================================
     // API appelee par SAMP (thread UI)
     // =====================================================================
+    // ---- prix du magasin (memes valeurs que g_ClothPrice dans le gamemode) ----
+    private boolean shopMode;
+
+    private int money;
+    private TextView cartText;
+
+    public void setShopMode(boolean shop, int cash) { shopMode = shop; money = cash; }
+
+    private static int priceOf(String key, int value) {
+        int base = basePrice(key);
+        if (base == 0) return 0;
+        if (key.endsWith("Color")) return 40 + (value % 5) * 10;
+        return base + ((value * 7) % 5) * (base / 10);
+    }
+
+    private static int basePrice(String key) {
+        if (key.startsWith("police") || key.equals("skinTone") || key.equals("face")) return 0;
+        if (key.startsWith("tattoo")) return 1000;
+        if (key.endsWith("Color")) return 50;
+        switch (key) {
+            case "hairStyle": case "maskStyle": case "southMask": return 150;
+            case "eyebrowStyle": return 60;
+            case "beardStyle": return 80;
+            case "makeupStyle": case "earStyle": case "southEar": return 100;
+            case "topStyle": case "southTop": return 500;
+            case "bottomStyle": case "southBottom": return 400;
+            case "shoesStyle": case "southShoes": return 350;
+            case "hatStyle": return 300;
+            case "glasseStyle": return 200;
+            case "necklaceStyle": return 600;
+            case "clockStyle": case "southClock": return 800;
+            case "backpackStyle": case "southBackpack": return 450;
+            default: return 0;
+        }
+    }
+
+    private int totalPrice() {
+        int total = 0;
+        for (Field f : fields) {
+            Integer before = initial.get(f.key);
+            int def = f.key.endsWith("Color") || f.key.equals("hairStyle") ? 1 : f.key.equals("bottomStyle") ? 3 : 0;
+            if (before != null && f.val != before && f.val != 0 && f.val != def) total += priceOf(f.key, f.val);
+        }
+        return total;
+    }
+
+    private void updateSaveLabel() {
+        int total = shopMode && !creation ? totalPrice() : 0;
+        saveBtn.setText(total > 0 ? "\u2713 PAYER $" + total : "\u2713 CONFIRMER");
+        if (cartText == null) return;
+        cartText.setVisibility(shopMode && !creation ? VISIBLE : GONE);
+        StringBuilder b = new StringBuilder("Ton argent : $" + money + "\nTon panier");
+        for (Field f : fields) {
+            Integer before = initial.get(f.key);
+            int def = f.key.endsWith("Color") || f.key.equals("hairStyle") ? 1 : f.key.equals("bottomStyle") ? 3 : 0;
+            if (before != null && f.val != before && f.val != 0 && f.val != def && basePrice(f.key) > 0)
+                b.append("\n\u2022 ").append(labelOf(f)).append(" n\u00b0").append(f.val).append("  $").append(priceOf(f.key, f.val));
+        }
+        b.append("\nTotal : $").append(total);
+        cartText.setText(b);
+        cartText.setTextColor(total > money ? 0xFFFF5555 : CwUi.TEXT);
+    }
+
     public void open(String json, boolean creationMode) {
         finished = false;
         bodyMigrated = false;
@@ -465,6 +528,8 @@ public class NativeClothesPanel extends FrameLayout {
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, dp(40), 1f);
         cl.leftMargin = dp(6);
         foot.addView(cancelBtn, cl);
+        cartText = CwUi.text(c, "", 10f, CwUi.TEXT, CwUi.bold(c));
+        content.addView(cartText, marginTop(-1, -2, 8));
         panel.addView(foot, marginTop(-1, -2, 8));
         panel.addView(buildCamera(c), marginTop(-1, -2, 6));
     }
@@ -806,6 +871,7 @@ public class NativeClothesPanel extends FrameLayout {
         statusText.setVisibility(empty || !supported ? VISIBLE : GONE);
         statusText.setText(empty ? "Chargement…" : "Personnage non personnalisable. Choisis Homme ou Femme.");
         saveBtn.setEnabled(supported && !empty);
+        updateSaveLabel();
         cancelBtn.setVisibility(creation ? GONE : VISIBLE);
 
         selection.setVisibility(hasSlots ? VISIBLE : GONE);
@@ -1005,6 +1071,34 @@ public class NativeClothesPanel extends FrameLayout {
     // =====================================================================
     // Grille des pieces
     // =====================================================================
+    /** Vignette decoupee a la forme du vetement (haut, bas, chaussures, chapeau). */
+    private static final class ShapeImage extends ImageView {
+        String key = "";
+        private final android.graphics.Path path = new android.graphics.Path();
+        ShapeImage(Context c) { super(c); }
+
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            String k = key.toLowerCase(java.util.Locale.ROOT);
+            float[] p = k.contains("top") ? new float[]{35,5, 65,5, 98,30, 85,50, 74,42, 74,95, 26,95, 26,42, 15,50, 2,30}
+                    : k.contains("bottom") ? new float[]{25,5, 75,5, 82,95, 58,95, 50,35, 42,95, 18,95}
+                    : k.contains("shoes") ? new float[]{10,35, 40,35, 55,55, 92,65, 95,82, 8,82}
+                    : k.contains("hat") ? new float[]{15,65, 20,35, 40,20, 62,22, 75,40, 98,68, 75,75}
+                    : null;
+            int save = canvas.save();
+            if (p != null) {
+                path.reset();
+                for (int i = 0; i < p.length; i += 2) {
+                    float x = p[i] * getWidth() / 100f, y = p[i + 1] * getHeight() / 100f;
+                    if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+                }
+                path.close();
+                canvas.clipPath(path);
+            }
+            super.onDraw(canvas);
+            canvas.restoreToCount(save);
+        }
+    }
+
     private final class ItemAdapter extends BaseAdapter {
         @Override public int getCount() { return gridItems.size(); }
         @Override public Object getItem(int p) { return gridItems.get(p); }
@@ -1023,11 +1117,11 @@ public class NativeClothesPanel extends FrameLayout {
                 none = (TextView) cell.getChildAt(2);
             } else {
                 cell = new FrameLayout(c);
-                cell.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1, dp(76)));
-                img = new ImageView(c);
-                img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                cell.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1, dp(96)));
+                img = new ShapeImage(c);
+                img.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-1, -1);
-                ip.setMargins(dp(4), dp(4), dp(4), dp(15));
+                ip.setMargins(dp(4), dp(4), dp(4), dp(28));
                 cell.addView(img, ip);
                 num = CwUi.text(c, "", 10f, CwUi.TEXT, CwUi.bold(c));
                 num.setGravity(Gravity.CENTER);
@@ -1037,7 +1131,7 @@ public class NativeClothesPanel extends FrameLayout {
                 none = CwUi.text(c, "✕", 24f, CwUi.MUTED, CwUi.bold(c));
                 none.setGravity(Gravity.CENTER);
                 FrameLayout.LayoutParams xp = new FrameLayout.LayoutParams(-1, -1);
-                xp.bottomMargin = dp(13);
+                xp.bottomMargin = dp(26);
                 cell.addView(none, xp);
             }
             Object[] e = gridItems.get(pos);
@@ -1047,7 +1141,9 @@ public class NativeClothesPanel extends FrameLayout {
             boolean isNone = idx < 0;
             boolean selected = f != null && f.val == idx + 1;   // "Retirer" : idx = -1 -> valeur 0
             cell.setBackground(CwUi.box(c, selected ? ACC_SOFT : 0x14FFFFFF, selected ? ACC : CwUi.LINE));
-            num.setText(isNone ? "RETIRER" : String.valueOf(idx + 1));
+            num.setText(isNone ? "RETIRER" : "N\u00b0" + (idx + 1) + (shopMode && !creation ? "\n$" + priceOf(g.key, idx + 1) : ""));
+            ((ShapeImage) img).key = g.key;
+            img.invalidate();
             num.setTextSize(isNone ? 8.5f : 10f);
             num.setTextColor(selected ? ACC : CwUi.TEXT);
             none.setVisibility(isNone ? VISIBLE : GONE);
