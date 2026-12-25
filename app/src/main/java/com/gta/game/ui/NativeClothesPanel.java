@@ -1192,7 +1192,7 @@ public class NativeClothesPanel extends FrameLayout {
             try (InputStream probe = c.getAssets().open("clothes/" + thumb)) {
                 ((ShapeImage) img).key = "";   // pas de decoupe sur un rendu 3D
                 img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            } catch (java.io.IOException e) {
+            } catch (java.io.IOException io) {
                 thumb = "south/" + tex;
             }
             try {
