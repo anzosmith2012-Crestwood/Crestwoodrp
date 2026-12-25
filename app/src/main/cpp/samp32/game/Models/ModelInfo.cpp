@@ -6,7 +6,7 @@
 #include "../vendor/armhook/patch.h"
 #include "log.h"
 
-void Log(const char* fmt, ...);
+void FLog(const char* fmt, ...);
 
 CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
 {
@@ -69,7 +69,7 @@ static void* GetModelInfoRange_hook(const char* name, int first, int last)
     const int maxId = (int)CModelInfo::NUM_MODEL_INFOS - 1;
     if (first < 0 || last > maxId) {
         static int logged = 0;
-        if (logged < 20) { logged++; Log("[modelinfo] plage invalide %d..%d pour '%s' : corrigee", first, last, name ? name : "?"); }
+        if (logged < 20) { logged++; FLog("[modelinfo] plage invalide %d..%d pour '%s' : corrigee", first, last, name ? name : "?"); }
         if (first < 0) first = 0;
         if (last > maxId) last = maxId;
     }
