@@ -785,6 +785,7 @@ namespace {
 			wanted.try_emplace(m, kClearTexture);
 
 		for (int i = 1; i <= 5; ++i) wanted.try_emplace(prefix + "hair" + std::to_string(i), kClearTexture);
+		for (int i = 1; i <= 5; ++i) wanted.try_emplace("body_head" + std::to_string(i), kClearTexture);
 
 		std::vector<const SouthClothes::Item*> selected;
 		for (const auto& group : PoliceClothes::groups) {
@@ -812,6 +813,14 @@ namespace {
 	void CommitWantedTextures(std::unordered_map<std::string, std::string> wanted)
 	{
         ApplySouth(wanted);
+
+        // [fix taches blanches] les tetes et cheveux non choisis gardaient la texture d'origine du modele.
+        if (SouthModel()) {
+            for (int i = 1; i <= 5; ++i) {
+                wanted.try_emplace("body_head" + std::to_string(i), kClearTexture);
+                wanted.try_emplace((SouthModel() == 9 ? "fantasy_f_hair" : "fantasy_m_hair") + std::to_string(i), kClearTexture);
+            }
+        }
 		const bool remote = g_ctxPlayer != 0xFFFF;
 		auto& applied = remote ? g_remoteApplied[g_ctxPlayer] : g_appliedTextures;
 		{

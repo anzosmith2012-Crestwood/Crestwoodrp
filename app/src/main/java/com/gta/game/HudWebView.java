@@ -101,7 +101,7 @@ public class HudWebView extends WebView {
     public interface PhoneListener { void onPhone(boolean open); }
     public static volatile PhoneListener phoneListener;
     private static boolean sPhoneOpen;
-    private static void notifyPhone(boolean open) {
+    public static void notifyPhone(boolean open) {
         if (open == sPhoneOpen) return;
         sPhoneOpen = open;
         PhoneListener l = phoneListener;

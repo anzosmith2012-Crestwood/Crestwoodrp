@@ -185,6 +185,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile boolean rpReady;
     // Telephone (assets/phone/index.html + net.js) : evenements serveur "@phone" 9700, actions /phoneact
     private volatile boolean phoneReady;
+    private com.gta.game.ui.NativePhonePanel nativePhone;   // [natif] telephone
     private volatile String pendingRpJson;
     private Runnable rpWatchdog;
     // Support / reports HTML (assets/report/index.html) : "@report" 9640-9642 (joueur), "@reports" 9643 (panneau admin)
@@ -1332,6 +1333,10 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
      */
     private void navigate(String url) {
         if (hudMain == null || url == null) return;
+        if (nativePhone != null && nativePhone.isOpen()) {
+            nativePhone.close();
+            HudWebView.notifyPhone(false);
+        }
         if (url.equals(HUD_PAGE)) {
             boolean fromPanel = hudWebView != hudMain;
             hudWebView = hudMain;
@@ -1739,15 +1744,19 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     private void openPhonePage() {
         runOnUiThread(() -> {
-            if (hudWebView == null) return;
-            phoneReady = false;
+            if (hudWebView == null || isFinishing()) return;
+            navigate(HUD_PAGE);   // ferme les autres pages ; le HUD reste affiche derriere le telephone
             configOpen = true;
             pharmacyOpen = false;
             hudWebView.setWheelOpen(false);
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setPhonePage(true);
-            hudWebView.setVisibility(View.VISIBLE);
-            navigate("file:///android_asset/phone/index.html");
+            if (nativePhone == null) {
+                nativePhone = new com.gta.game.ui.NativePhonePanel(this,
+                        (type, json) -> new SampPhoneBridge().action(type, json));
+                addContentView(nativePhone, new android.view.ViewGroup.LayoutParams(-1, -1));
+            }
+            nativePhone.open();
+            HudWebView.notifyPhone(true);   // le personnage sort son telephone (/telmain)
+            sendHudCommand("/phoneact sync");
         });
     }
 
@@ -2930,6 +2939,10 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         final String json = extractJson(rawJson);
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;
+            if (nativePhone != null && nativePhone.isOpen()) {
+                nativePhone.onNative(json);
+                return;
+            }
             String url = hudWebView.getUrl();
             if (phoneReady && url != null && url.contains("phone/index.html")) {
                 hudWebView.evaluateJavascript("window.PhoneNet && PhoneNet.onNative(" + JSONObject.quote(json) + ")", null);
