@@ -1008,7 +1008,9 @@ namespace {
 		WantList(wanted, kFemaleFeetMaterials, feet);
 		WantTexture(wanted, kFemaleStableFaceMaterial, head);
 
-		WantFemaleClothing(wanted, kPoliceFemaleHairStyles[g_look.hairStyle - 1], g_look.hairColor);
+		// avec un chapeau les cheveux sont masques ; ils reviennent quand on l'enleve
+		if (g_look.policeHat == 0)
+			WantFemaleClothing(wanted, kPoliceFemaleHairStyles[g_look.hairStyle - 1], g_look.hairColor);
 		ApplyPoliceFemaleFaceAccessories(wanted);
 		WantPoliceUniform(wanted, 272, torso, leg, feet);
 

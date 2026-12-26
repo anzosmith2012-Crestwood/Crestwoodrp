@@ -90,6 +90,11 @@ public final class NativeLockerPanel extends FrameLayout {
             g.addView(choice("Femme", female == 1, () -> female = 1), cell());
             section("Modèle", g);
 
+            JSONArray pieces = data.optJSONArray(female == 1 ? "piecesF" : "pieces");
+            if (pieces != null && pieces.length() == 5) {
+                // chaque piece de la faction se choisit separement
+                pieceSections(pieces);
+            } else {
             int variants = data.optInt(female == 1 ? "variantsF" : "variants", data.optInt("variants"));
             if (variant >= variants) variant = 0;
             if (variants > 0) {
@@ -120,6 +125,7 @@ public final class NativeLockerPanel extends FrameLayout {
             wear.setPadding(d(8), d(12), d(8), d(12));
             wear.setOnClickListener(v -> callback.onAction("wear", female + " " + belt + " " + vest + " " + hat + " " + variant));
             content.addView(wear, spaced());
+            }
         } else {
             // autres factions : liste des tenues envoyee par le serveur [[index, skin], ...]
             JSONArray outfits = data.optJSONArray("outfits");
@@ -159,6 +165,29 @@ public final class NativeLockerPanel extends FrameLayout {
             section("Armurerie", box);
             int stock = data.optInt("stock", -1);
             if (stock >= 0) content.addView(CwUi.text(c, "Munitions de la faction : " + stock, 11f, CwUi.MUTED, CwUi.medium(c)), spaced());
+        }
+    }
+
+    private void pieceSections(JSONArray pieces) {
+        String[] titles = {"Hauts", "Bas", "Chaussures", "Gilets", "Chapeaux"};
+        JSONArray cur = data.optJSONArray("cur");
+        for (int s = 0; s < 5; s++) {
+            JSONArray list = pieces.optJSONArray(s);
+            if (list == null || list.length() == 0) continue;
+            final int slot = s;
+            int worn = female == data.optInt("female") && cur != null && cur.length() == 5 ? cur.optInt(s, -1) : -1;
+            LinearLayout box = column();
+            LinearLayout r = null;
+            // gilet et chapeau peuvent etre retires (0)
+            int extra = s >= 3 ? 1 : 0;
+            for (int i = 0; i < list.length() + extra; i++) {
+                final int num = i < extra ? 0 : list.optInt(i - extra);
+                if (i % 4 == 0) { r = row(); box.addView(r, spaced()); }
+                r.addView(choice(num == 0 ? "Aucun" : "N° " + num, worn == num,
+                        () -> callback.onAction("piece", slot + " " + num + " " + female)), cell());
+            }
+            while (r.getChildCount() < 4) r.addView(new View(getContext()), cell());
+            section(titles[s], box);
         }
     }
 
