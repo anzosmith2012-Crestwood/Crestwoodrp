@@ -141,5 +141,9 @@ static const CwAnimDef g_CwAnims[] = {
     {"render2","PED","handsup",0,0,0},
     {"render3","PED","handsup",0,0,0},
     {"pensar","COP_AMBIENT","Coplook_think",0,0,0},
+    {"comprimentar","GANGS","hndshkaa",0,0,0},
+    {"conversando","GANGS","prtial_gngtlkA",0,1,0},
+    {"conversando2","GANGS","prtial_gngtlkB",0,1,0},
+    {"empurrao","GANGS","shake_cara",0,1,0},
 };
 static const int g_CwAnimCount = sizeof(g_CwAnims)/sizeof(g_CwAnims[0]);

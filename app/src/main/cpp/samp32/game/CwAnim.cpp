@@ -7,6 +7,8 @@
 #include <vector>
 #include <set>
 #include <mutex>
+#include <chrono>
+#include <cmath>
 #include <dlfcn.h>
 #include <strings.h>
 #include <cctype>
@@ -22,6 +24,8 @@
 #include "../vendor/armhook/patch.h"
 #include "CwAnim.h"
 #include "CwAnimTable.h"
+#include "CwPoseTable.h"
+#include "Animation/AnimBlendFrameData.h"
 
 extern CGame* pGame;
 
@@ -143,6 +147,65 @@ void EnsureGameBlock(const char* lib)
     pGame->LoadRequestedModels();
 }
 
+// ---------------------------------------------------------------------------
+// Poses par rotation d os : reappliquees apres chaque animation (sinon le moteur les ecrase).
+// ---------------------------------------------------------------------------
+typedef AnimBlendFrameData* (*FindBone_t)(RpClump*, uint32_t);
+typedef void (*EulerToQuat_t)(float*, float*);
+const CwPoseDef* g_pose = nullptr;   // thread du jeu uniquement
+CPedGTA* g_posePed = nullptr;
+std::chrono::steady_clock::time_point g_poseStart;
+
+void ApplyPose()
+{
+    if (!g_pose || !pGame) return;
+    CPlayerPed* ped = pGame->FindPlayerPed();
+    if (!ped || !ped->m_pPed || ped->m_pPed != g_posePed || ped->IsInVehicle() || ped->IsDead())
+    {
+        if (ped && ped->m_pPed) ped->DeattachObject(CW_PROP_SLOT);
+        g_pose = nullptr;
+        return;
+    }
+    if (!ped->m_pPed->m_pRwClump) return;
+
+    static FindBone_t s_findBone = nullptr;
+    static EulerToQuat_t s_eulerToQuat = nullptr;
+    if (!s_findBone || !s_eulerToQuat)
+    {
+        void* h = CHook::lib ? CHook::lib : dlopen("libGTASA.so", RTLD_NOLOAD | RTLD_NOW);
+        if (h)
+        {
+            s_findBone = (FindBone_t)dlsym(h, "_Z24RpAnimBlendClumpFindBoneP7RpClumpj");
+            s_eulerToQuat = (EulerToQuat_t)dlsym(h, "_ZN10BoneNode_c11EulerToQuatEP5RwV3dP6RtQuat");
+        }
+        if (!s_findBone || !s_eulerToQuat) { CWA_LOG("poses : symboles moteur introuvables"); g_pose = nullptr; return; }
+    }
+
+    // transition de 500 ms, comme le pack d origine
+    float t = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_poseStart).count() / 0.5f;
+    if (t > 1.0f) t = 1.0f;
+
+    for (int i = 0; i < g_pose->count; i++)
+    {
+        const CwBoneRot& b = g_pose->bones[i];
+        AnimBlendFrameData* frame = s_findBone(ped->m_pPed->m_pRwClump, b.bone);
+        if (!frame || !frame->m_pIFrame) continue;
+
+        float angles[3] = { b.yaw, b.roll, b.pitch };   // meme ordre que MTA
+        float target[4];                                // x, y, z, w
+        s_eulerToQuat(angles, target);
+
+        float* q = reinterpret_cast<float*>(&frame->m_pIFrame->orientation);
+        float dot = q[0]*target[0] + q[1]*target[1] + q[2]*target[2] + q[3]*target[3];
+        float sign = dot < 0.0f ? -1.0f : 1.0f;
+        float len = 0.0f;
+        for (int k = 0; k < 4; k++) { q[k] += (target[k] * sign - q[k]) * t; len += q[k] * q[k]; }
+        if (len > 0.0f) { len = sqrtf(len); for (int k = 0; k < 4; k++) q[k] /= len; }
+    }
+    ped->m_pPed->m_bDontUpdateHierarchy = false;
+    ped->m_pPed->UpdateRpHAnim();
+}
+
 void DoPlay(const std::string& key)
 {
     if (!pGame) return;
@@ -153,10 +216,34 @@ void DoPlay(const std::string& key)
     for (int i = 0; i < g_CwAnimCount; i++) if (!strcasecmp(g_CwAnims[i].key, key.c_str())) { def = &g_CwAnims[i]; break; }
     const CwPropDef* prop = nullptr;
     if (!def) for (int i = 0; i < g_CwPropCount; i++) if (!strcasecmp(g_CwProps[i].key, key.c_str())) { prop = &g_CwProps[i]; break; }
-    if (!def && !prop) { CWA_LOG("animation inconnue du client : %s (styles de marche : non geres)", key.c_str()); return; }
+    const CwPoseDef* pose = nullptr;
+    if (!def && !prop) for (int i = 0; i < g_CwPoseCount; i++) if (!strcasecmp(g_CwPoses[i].key, key.c_str())) { pose = &g_CwPoses[i]; break; }
+    if (!def && !prop && !pose) { CWA_LOG("animation inconnue du client : %s (styles de marche : non geres)", key.c_str()); return; }
     if (ped->IsInVehicle()) return;
 
     ped->DeattachObject(CW_PROP_SLOT);          // une nouvelle animation retire l'objet precedent
+    g_pose = nullptr;                           // ... et la pose precedente
+
+    if (pose)
+    {
+        ped->ClearAllTasks();
+        if (pose->model)
+        {
+            ATTACHED_OBJECT_INFO info{};
+            info.dwModelId = pose->model;
+            info.dwBoneId_MP = 6;               // remplace juste apres par l'os du jeu
+            info.vecOffset   = CVector{pose->off[0], pose->off[1], pose->off[2]};
+            info.vecRotation = CVector{pose->rot[0], pose->rot[1], pose->rot[2]};
+            info.vecScale    = CVector{pose->scale, pose->scale, pose->scale};
+            ped->AttachObject(&info, CW_PROP_SLOT);
+            if (CAttachedPlayerObject* obj = ped->GetAttachedObject(CW_PROP_SLOT)) obj->dwBone = pose->objBone;
+        }
+        g_pose = pose;
+        g_posePed = ped->m_pPed;
+        g_poseStart = std::chrono::steady_clock::now();
+        CWA_LOG("joue %s -> pose (%d os)", key.c_str(), pose->count);
+        return;
+    }
 
     if (prop)
     {
@@ -191,6 +278,8 @@ void DoPlay(const std::string& key)
 
 } // namespace
 
+void CwAnim_ProcessPose() { ApplyPose(); }
+
 void CwAnim_SetDir(const char* dir)
 {
     std::lock_guard<std::mutex> l(g_mtx);
@@ -210,6 +299,7 @@ void CwAnim_Stop()
         if (!pGame) return;
         CPlayerPed* ped = pGame->FindPlayerPed();
         if (!ped || !ped->m_pPed) return;
+        g_pose = nullptr;
         ped->DeattachObject(CW_PROP_SLOT);      // retire l'objet (camera, bouquet...)
         if (!ped->IsInVehicle()) ped->ClearAllTasks();
     });

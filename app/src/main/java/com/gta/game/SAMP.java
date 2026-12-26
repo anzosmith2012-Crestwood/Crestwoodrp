@@ -51,8 +51,6 @@ import com.gta.game.ui.NativeClothesPanel;
 import com.gta.game.ui.CrestwoodTopBanner;
 import com.gta.game.ui.NativeGaragePanel;
 import com.gta.game.ui.NativeIdPanel;
-import com.gta.game.ui.NativeNpcPanel;
-import com.gta.game.ui.NativeShopPanel;
 import com.gta.game.ui.NativeJobTablet;
 import com.gta.game.ui.dialog.DialogManager;
 
@@ -2375,45 +2373,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     private void handleShopDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
-        // [natif] plus de WebView pour la boutique (openShopPage n'est plus appele, conserve)
         runOnUiThread(() -> {
-            if (isFinishing()) return;
-            if (dialogId == 9592) closeNativeShop(false);
-            else if (dialogId == 9590 || (nativeShop != null && nativeShop.isOpen())) openNativeShop(json);
+            if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9592) {
+                closeShopPage(false);
+            } else if (dialogId == 9590) {
+                openShopPage(json);
+            } else if (shopOpen) {
+                hudWebView.evaluateJavascript("window.ShopApp && ShopApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            }
         });
-    }
-
-    private NativeShopPanel nativeShop;
-
-    private void openNativeShop(String json) {
-        if (authOpen || adminOpen) { sendChatInput("/shopact close"); return; }
-        if (nativeShop == null) {
-            android.view.ViewGroup parent = hudParent;
-            if (parent == null && hudMain != null && hudMain.getParent() instanceof android.view.ViewGroup) parent = (android.view.ViewGroup) hudMain.getParent();
-            if (parent == null) { sendChatInput("/shopact close"); return; }
-            nativeShop = new NativeShopPanel(this, new NativeShopPanel.Callback() {
-                @Override public void onBuy(String item, int qty, String pay) {
-                    sendHudCommand("/shopact buy " + item + " " + qty + " " + pay);
-                }
-                @Override public void onClose() { closeNativeShop(true); }
-            });
-            parent.addView(nativeShop, fullScreenParams());
-            nativeShop.setElevation(dp(34));
-        }
-        if (!nativeShop.open(json)) { closeNativeShop(false); sendChatInput("/shopact close"); return; }
-        configOpen = true;
-        if (hudMain != null) hudMain.setVisibility(View.GONE);
-        if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
-        nativeShop.bringToFront();
-    }
-
-    private void closeNativeShop(boolean notifyServer) {
-        if (nativeShop == null || !nativeShop.isOpen()) return;
-        nativeShop.close();
-        configOpen = false;
-        if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
-        if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
-        if (notifyServer) sendChatInput("/shopact close");
     }
 
     private void openShopPage(String json) {
@@ -3176,9 +3145,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         final String json = extractJson(rawJson);
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;
-            // [natif] plus de WebView pour les PNJ (openNpcPage n'est plus appele, conserve)
-            if (dialogId == 9712) closeNativeNpc(false);
-            else openNativeNpc(json);
+            if (dialogId == 9712) closeNpcPage(false);
+            else openNpcPage(json);
         });
     }
 
@@ -3859,40 +3827,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             t.open(json);
             t.bringToFront();
         });
-    }
-
-    // ---- Dialogue de PNJ natif ----
-    private NativeNpcPanel nativeNpc;
-
-    private void openNativeNpc(String json) {
-        if (authOpen || adminOpen) { sendHudCommand("/npcact close"); return; }
-        if (nativeNpc == null) {
-            android.view.ViewGroup parent = hudParent;
-            if (parent == null && hudMain != null && hudMain.getParent() instanceof android.view.ViewGroup) parent = (android.view.ViewGroup) hudMain.getParent();
-            if (parent == null) { sendHudCommand("/npcact close"); return; }
-            nativeNpc = new NativeNpcPanel(this, id -> {
-                String c = id.replaceAll("[^a-z0-9_]", "");
-                if (c.isEmpty() || c.length() > 16) c = "cancel";
-                closeNativeNpc(false);
-                sendHudCommand("/npcact " + c);
-            });
-            parent.addView(nativeNpc, fullScreenParams());
-            nativeNpc.setElevation(dp(34));
-        }
-        if (!nativeNpc.open(json)) { closeNativeNpc(false); sendHudCommand("/npcact close"); return; }
-        configOpen = true;
-        if (hudMain != null) hudMain.setVisibility(View.GONE);
-        if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
-        nativeNpc.bringToFront();
-    }
-
-    private void closeNativeNpc(boolean notifyServer) {
-        if (nativeNpc == null || !nativeNpc.isOpen()) return;
-        nativeNpc.close();
-        configOpen = false;
-        if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
-        if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
-        if (notifyServer) sendHudCommand("/npcact close");
     }
 
     // ---- Etat civil : carte nationale d'identite (formulaire natif + signature) ----
@@ -5011,8 +4945,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
         // [v18] panneaux natifs : tablette job, etat civil
         if (nativeTablet != null && nativeTablet.isOpen()) { closeNativeTablet(true); return; }
-        if (nativeShop != null && nativeShop.isOpen()) { closeNativeShop(true); return; }
-        if (nativeNpc != null && nativeNpc.isOpen()) { closeNativeNpc(true); return; }
         if (nativeId != null && nativeId.isOpen()) { closeNativeId(); return; }
         if (adminOpen) {
             closeAdminPage(true);

@@ -51,10 +51,13 @@ void CWorld::Remove(CEntityGTA *entity) {
     ((void (*)(CEntityGTA*))(g_libGTASA + (VER_x32 ? 0x0042330C + 1 : 0x5073A0))) (entity);
 }
 
+#include "CwAnim.h"
 extern CNetGame *pNetGame;
 void CWorld::ProcessPedsAfterPreRender() {
     if (CTimer::bSkipProcessThisFrame)
         return;
+
+    CwAnim_ProcessPose();
 
     if (pNetGame)
     {

@@ -1856,6 +1856,7 @@ void FxEmitterBP_c__Render_hook(uintptr_t* a1, int a2, int a3, float a4, char a5
     FxEmitterBP_c__Render(a1, a2, a3, a4, a5);
 }
 
+#include "CwAnim.h"
 // [v15] apres l'animation des personnages : on place les objets portes sur leurs os
 uint64_t(*CWorld_ProcessPedsAfterPreRender)();
 static void Cw_ProcessAttachOf(CPlayerPed* pPed)
@@ -1867,6 +1868,7 @@ static void Cw_ProcessAttachOf(CPlayerPed* pPed)
 uint64_t CWorld_ProcessPedsAfterPreRender_hook()
 {
     uint64_t res = CWorld_ProcessPedsAfterPreRender();
+    CwAnim_ProcessPose();
     if (pNetGame && pNetGame->GetPlayerPool())
     {
         CPlayerPool* pPool = pNetGame->GetPlayerPool();
