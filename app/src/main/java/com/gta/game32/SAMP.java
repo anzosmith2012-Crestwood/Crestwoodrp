@@ -2649,6 +2649,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     // ---- Interfaces joueur (page assets/ui/index.html) ----
     private void handleUiDialog(final int dialogId, final String rawJson) {
+        // [natif] carte d'identite
+        try {
+            final org.json.JSONObject card = new org.json.JSONObject(extractJson(rawJson));
+            if ("id".equals(card.optString("view"))) {
+                runOnUiThread(() -> com.gta.game.ui.NativeIdCard.show(SAMP.this, command -> sendHudCommand(command), card));
+                return;
+            }
+        } catch (org.json.JSONException ignored) { }
         final String json = extractJson(rawJson);
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;
@@ -5734,6 +5742,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
 
         // ---- Carte d'identité : stockage local (SharedPreferences) ----
+        @JavascriptInterface public void openNativeIdCard(String name, String number, String sex, String date) {
+            sendHudCommand("/papiers");   // le serveur renvoie la carte complete
+        }
+
         @JavascriptInterface public void saveIdentityPhoto(String value) {
             identityPrefs().edit().putString("photo", value == null ? "" : value).apply();
         }

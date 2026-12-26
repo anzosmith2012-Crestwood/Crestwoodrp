@@ -1,6 +1,6 @@
 // [Crestwood] Interaction avec les joueurs ET les vehicules DANS LE MONDE 3D (natif, plus de page HTML)
 //  - deux appuis (courts) sur un autre joueur -> "/interaction3d <id>" au serveur ;
-//    un appui sur un vehicule -> "/interaction3dv <id>" ;
+//    deux appuis sur un vehicule -> "/interaction3dv <id>" ;
 //  - le serveur valide (distance, monde) et renvoie le dialogue 9636 "@inter3d" :
 //        joueur   : "id|Nom RP|police 0/1|gouv 0/1|action:Libelle;action:Libelle..."
 //        vehicule : "V|id|Modele|action:Libelle;..."
@@ -31,6 +31,7 @@
 
 extern CGame* pGame;
 extern CNetGame* pNetGame;
+extern UI* pUI;
 
 namespace
 {
@@ -53,6 +54,7 @@ namespace
     Tap      s_tap;
     bool     s_tapVehicle = false;     // l'appui en cours vise un vehicule
     bool     s_vehicle = false;        // menu ouvert sur un vehicule
+    bool     s_firstTapVehicle = false;
     uint32_t s_lastSendMs = 0;
     int      s_firstTapId = -1;        // premier appui sur un joueur, en attente du second
     uint32_t s_firstTapMs = 0;
@@ -387,14 +389,10 @@ namespace
         else dl->AddCircleFilled(c, 2.4f * u, w, 12);
     }
 
-    // couleur de la pastille d'une action de la roue vehicule
-    ImU32 ActionColor(const std::string& a, int alpha)
+    // pastille des actions de la roue vehicule : une seule teinte neutre (plus de couleurs par bouton)
+    ImU32 ActionColor(const std::string&, int alpha)
     {
-        if (a == "engine" || a == "enter") return IM_COL32(48, 209, 88, alpha);
-        if (a == "lock" || a.compare(0, 5, "eject") == 0) return IM_COL32(255, 69, 58, alpha);
-        if (a == "lights" || a == "belt") return IM_COL32(255, 159, 10, alpha);
-        if (a == "boot" || a == "bonnet" || a == "doors") return IM_COL32(10, 132, 255, alpha);
-        return IM_COL32(120, 120, 128, alpha);
+        return IM_COL32(92, 92, 100, alpha);
     }
 
     int HitButton(float x, float y)
@@ -433,6 +431,15 @@ bool PlayerTap::OnTouch(int type, int finger, int x, int y)
 {
     // type : 2 = appui, 3 = deplacement, 1 = relachement
     const float fx = (float)x, fy = (float)y;
+
+    // clavier ou dialogue ouvert : les appuis ne declenchent jamais d'interaction
+    if (pUI && ((pUI->keyboard() && pUI->keyboard()->visible()) || (pUI->dialog() && pUI->dialog()->visible())))
+    {
+        s_tap = Tap();
+        s_firstTapId = -1;
+        if (s_open) { CloseMenu(); SendCmd("/uiact close"); }
+        return false;
+    }
 
     // ---- menu 3D ouvert : les boutons ont la priorite ----
     if (s_open)
@@ -493,9 +500,10 @@ bool PlayerTap::OnTouch(int type, int finger, int x, int y)
         const bool okTarget = s_tapVehicle ? (VehicleEnt(id) != nullptr) : (RemotePed(id) != nullptr);
         if (near && quick && LocalPed() && okTarget)
         {
-            if (!s_tapVehicle && (s_firstTapId != id || NowMs() - s_firstTapMs > kDoubleTapMs))
+            if (s_firstTapId != id || s_firstTapVehicle != s_tapVehicle || NowMs() - s_firstTapMs > kDoubleTapMs)
             {
                 s_firstTapId = id;
+                s_firstTapVehicle = s_tapVehicle;
                 s_firstTapMs = NowMs();
                 return false;
             }

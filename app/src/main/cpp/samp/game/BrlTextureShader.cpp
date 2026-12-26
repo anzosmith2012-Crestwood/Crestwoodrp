@@ -296,6 +296,7 @@ namespace {
 		if (textureName.rfind("south/", 0) == 0) {
             RwTexture* loaded = LoadSouthTexture(textureName);
             if (!loaded && textureName == "south/clear.png") loaded = MakeTransparentTexture();   // [fix peau blanche]
+            if (!loaded) { static std::unordered_map<std::string, bool> s_failed; if (s_failed.emplace(textureName, true).second) Log("[BrlShader] ECHEC texture '%s' (memoire utilisee %zu octets)", textureName.c_str(), g_southTotal); }
             if (loaded) g_textureCache.put(normalized, loaded);
             return loaded;
         }

@@ -195,6 +195,8 @@ namespace {
         EvictSouthTextures(static_cast<size_t>(w) * h * 4);
         if (static_cast<size_t>(w) * h * 4 > 4096 &&
             g_southTotal + static_cast<size_t>(w) * h * 4 > kSouthCap) {
+            static bool s_capLogged = false;
+            if (!s_capLogged) { s_capLogged = true; Log("[BrlShader] plafond memoire textures atteint (%zu octets) : '%s' non charge, des pieces peuvent apparaitre blanches.", g_southTotal, name.c_str()); }
             env->DeleteLocalRef(bytes); return nullptr;
         }
         RwImage* image = RwImageCreate(w, h, 32);
@@ -241,6 +243,38 @@ namespace {
         return texture;
     }
 
+	// [fix peau blanche] texture transparente 16x16 generee en memoire. Sert quand south/clear.png ne peut pas etre
+	// charge (JNI pas pret, plafond atteint...) : sans elle ClothesCustomization restaure la texture d'origine du
+	// materiau (blanche) au lieu de masquer la piece.
+	RwTexture* MakeTransparentTexture()
+	{
+		if (!RwImageCreate || !RwImageAllocatePixels || !RwImageFindRasterFormat ||
+			!RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate) return nullptr;
+		RwImage* image = RwImageCreate(16, 16, 32);
+		if (!image || !RwImageAllocatePixels(image)) { if (image) RwImageDestroy(image); return nullptr; }
+		for (int y = 0; y < 16; ++y) memset(image->cpPixels + y * image->stride, 0, 16 * 4);
+		int rw = 0, rh = 0, depth = 0, flags = 0;
+		RwRaster* raster = nullptr;
+		if (RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rw, &rh, &depth, &flags) && rw > 0 && rh > 0 && rw <= 64 && rh <= 64) {
+			if (rw != 16 || rh != 16) {
+				RwImage* fit = RwImageCreate(rw, rh, 32);
+				if (!fit || !RwImageAllocatePixels(fit)) { if (fit) RwImageDestroy(fit); RwImageDestroy(image); return nullptr; }
+				for (int y = 0; y < rh; ++y) memset(fit->cpPixels + y * fit->stride, 0, rw * 4);
+				RwImageDestroy(image);
+				image = fit;
+			}
+			raster = RwRasterCreate(rw, rh, depth, flags);
+		}
+		if (raster && !RwRasterSetFromImage(raster, image)) { RwRasterDestroy(raster); raster = nullptr; }
+		RwImageDestroy(image);
+		if (!raster) return nullptr;
+		RwTexture* texture = RwTextureCreate(raster);
+		if (!texture) { RwRasterDestroy(raster); return nullptr; }
+		RwTextureSetFilterMode(texture, rwFILTERLINEAR);
+		RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);
+		return texture;
+	}
+
 	RwTexture* ResolveTexture(const std::string& textureName)
 	{
 		if (textureName.empty()) return nullptr;
@@ -259,6 +293,8 @@ namespace {
 
 		if (textureName.rfind("south/", 0) == 0) {
             RwTexture* loaded = LoadSouthTexture(textureName);
+            if (!loaded && textureName == "south/clear.png") loaded = MakeTransparentTexture();   // [fix peau blanche]
+            if (!loaded) { static std::unordered_map<std::string, bool> s_failed; if (s_failed.emplace(textureName, true).second) Log("[BrlShader] ECHEC texture '%s' (memoire utilisee %zu octets)", textureName.c_str(), g_southTotal); }
             if (loaded) g_textureCache.put(normalized, loaded);
             return loaded;
         }

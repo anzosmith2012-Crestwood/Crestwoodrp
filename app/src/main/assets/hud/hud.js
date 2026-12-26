@@ -1124,6 +1124,10 @@
   }
 
   function showIdentity(requestAssets = true) {
+    if (bridge?.openNativeIdCard) {
+      bridge.openNativeIdCard(normalizeName(state.playerName), state.account > 0 ? String(state.account).padStart(3, "0") : "000", genderLetter(state.gender), formatIdentityDate(state.registered));
+      return;
+    }
     closeSignature();
     closeIdCamera(false);
     setChatComposer(false);
