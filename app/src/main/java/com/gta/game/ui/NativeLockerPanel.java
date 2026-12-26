@@ -90,7 +90,8 @@ public final class NativeLockerPanel extends FrameLayout {
             g.addView(choice("Femme", female == 1, () -> female = 1), cell());
             section("Modèle", g);
 
-            int variants = data.optInt("variants");
+            int variants = data.optInt(female == 1 ? "variantsF" : "variants", data.optInt("variants"));
+            if (variant >= variants) variant = 0;
             if (variants > 0) {
                 LinearLayout r = null;
                 LinearLayout box = column();
