@@ -196,7 +196,7 @@ namespace {
         if (static_cast<size_t>(w) * h * 4 > 4096 &&
             g_southTotal + static_cast<size_t>(w) * h * 4 > kSouthCap) {
             static bool s_capLogged = false;
-            if (!s_capLogged) { s_capLogged = true; Log("[BrlShader] plafond memoire textures atteint (%zu octets) : '%s' non charge, des pieces peuvent apparaitre blanches.", g_southTotal, name.c_str()); }
+            if (!s_capLogged) { s_capLogged = true; FLog("[BrlShader] plafond memoire textures atteint (%zu octets) : '%s' non charge, des pieces peuvent apparaitre blanches.", g_southTotal, name.c_str()); }
             env->DeleteLocalRef(bytes); return nullptr;
         }
         RwImage* image = RwImageCreate(w, h, 32);
@@ -294,7 +294,7 @@ namespace {
 		if (textureName.rfind("south/", 0) == 0) {
             RwTexture* loaded = LoadSouthTexture(textureName);
             if (!loaded && textureName == "south/clear.png") loaded = MakeTransparentTexture();   // [fix peau blanche]
-            if (!loaded) { static std::unordered_map<std::string, bool> s_failed; if (s_failed.emplace(textureName, true).second) Log("[BrlShader] ECHEC texture '%s' (memoire utilisee %zu octets)", textureName.c_str(), g_southTotal); }
+            if (!loaded) { static std::unordered_map<std::string, bool> s_failed; if (s_failed.emplace(textureName, true).second) FLog("[BrlShader] ECHEC texture '%s' (memoire utilisee %zu octets)", textureName.c_str(), g_southTotal); }
             if (loaded) g_textureCache.put(normalized, loaded);
             return loaded;
         }

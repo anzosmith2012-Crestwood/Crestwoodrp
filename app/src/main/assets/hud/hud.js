@@ -2832,6 +2832,11 @@
   }
   cw19Fams.forEach((b) => b.addEventListener("click", (event) => {
     event.stopPropagation();
+    if (b.dataset.fam === "mdt") {               // ouvre le terminal, pas de sous-menu
+      if (b.dataset.cmd) bridge?.menuAction?.(b.dataset.cmd);
+      setRadialMenu(false);
+      return;
+    }
     cw19ShowFamily(cw19Current === b.dataset.fam ? "" : b.dataset.fam);
   }));
   document.querySelector("#cw19Hub")?.addEventListener("click", () => { setRadialMenu(false); });

@@ -586,6 +586,7 @@
         <div class="radial-wheel cw19-wheel" id="cw19Wheel">
           <div class="cw19-dial">
             <button class="cw19-fam" type="button" data-fam="sys" aria-label="Groupe" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Groupe</span></button>
+            <button class="cw19-fam" type="button" data-fam="mdt" aria-label="MDT" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M7.500 19c.3-3.600 2.1-5.500 4.500-5.500s4.200 1.900 4.500 5.500"/><circle cx="4.800" cy="9.500" r="2.200"/><path d="M1.500 18c.2-2.700 1.400-4.200 3.300-4.200.9 0 1.6.3 2.200.9"/><circle cx="19.200" cy="9.500" r="2.200"/><path d="M22.500 18c-.2-2.700-1.400-4.200-3.300-4.200-.9 0-1.6.3-2.2.9"/></svg><span>MDT</span></button>
             <button class="cw19-fam" type="button" data-fam="moi" aria-label="Moi" style="left:50%;top:13%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5c.8-4 3.7-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></svg><span>Moi</span></button>
             <button class="cw19-fam" type="button" data-fam="tel" aria-label="Téléphone" style="left:82%;top:31.5%"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5h3M11 18.5h2"/></svg><span>Téléphone</span></button>
             <button class="cw19-fam" type="button" data-fam="ville" aria-label="Ville" style="left:82%;top:68.5%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.8" r="2.4"/></svg><span>Ville</span></button>
@@ -664,10 +665,17 @@
   const fams=[...document.querySelectorAll('.cw19-fam')], pos=fams.map(b=>[b.style.left,b.style.top]);
   window.cwSys=function(list){
     const ok=(list||'').split(',').filter(Boolean);
-    document.querySelectorAll('[data-fam="sys"] .cw19-item').forEach(b=>b.style.display=ok.includes(b.dataset.slot.slice(5))?'':'none');
-    fams[0].style.display=ok.length?'':'none';
-    fams.forEach((b,i)=>{ if(!ok.length){b.style.left=pos[i][0];b.style.top=pos[i][1];return}
-      const a=-Math.PI/2+i*2*Math.PI/fams.length; b.style.left=(50+37*Math.cos(a))+'%'; b.style.top=(50+37*Math.sin(a))+'%'; });
+    let groupe=false;
+    document.querySelectorAll('[data-fam="sys"] .cw19-item').forEach(b=>{ const v=ok.includes(b.dataset.slot.slice(5)); b.style.display=v?'':'none'; groupe=groupe||v; });
+    // bouton MDT (3 personnes) : ouvre directement le terminal de la faction
+    const term=['mdt','ems','fbi','armee','gouvernement'].find(c=>ok.includes(c));
+    const sys=fams.find(b=>b.dataset.fam==='sys'), mdt=fams.find(b=>b.dataset.fam==='mdt');
+    mdt.dataset.cmd=term?'cmd:/'+term:'';
+    sys.style.display=groupe?'':'none'; mdt.style.display=term?'':'none';
+    const extra=groupe||term, vis=fams.filter(b=>b.style.display!=='none');
+    fams.forEach((b,i)=>{ if(!extra){b.style.left=pos[i][0];b.style.top=pos[i][1];return}
+      const k=vis.indexOf(b); if(k<0)return;
+      const a=-Math.PI/2+k*2*Math.PI/vis.length; b.style.left=(50+37*Math.cos(a))+'%'; b.style.top=(50+37*Math.sin(a))+'%'; });
   };
 })();
 </script>

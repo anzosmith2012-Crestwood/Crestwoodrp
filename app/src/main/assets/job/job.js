@@ -26,9 +26,15 @@
          missions: ["Conduire la benne à ordures de l'entreprise.", "S'arrêter à chaque point de collecte.", "Vider la benne à la décharge de Willowfield."] },
     5: { name: "Livreur de pizzas", company: "Well Stacked Pizza Co.", place: "Idlewood", blip: 139,
          desc: "Livre des pizzas bien chaudes aux habitants de Grove Street et d'Idlewood.",
-         missions: ["Prendre le scooter de la pizzeria.", "Livrer chaque client indiqué par le GPS.", "Revenir à la pizzeria pour la commande suivante."] }
+         missions: ["Prendre le scooter de la pizzeria.", "Livrer chaque client indiqué par le GPS.", "Revenir à la pizzeria pour la commande suivante."] },
+    10: { name: "Électricien", company: "Crestwood Énergie", place: "Siège du métier", blip: 51,
+         desc: "Répare les pannes électriques du secteur.",
+         missions: ["Prendre la camionnette.", "Réparer chaque panne indiquée par le GPS.", "Revenir au siège."] },
+    11: { name: "Agriculteur", company: "Ferme de Crestwood", place: "Siège du métier", blip: 52,
+         desc: "Récolte les champs avec le tracteur.",
+         missions: ["Prendre le tracteur.", "Récolter chaque parcelle indiquée par le GPS.", "Revenir à la ferme."] }
   };
-  const VEHICLES = { 0: "À pied (outils fournis)", 414: "Camion Mule", 431: "Bus", 408: "Benne à ordures", 448: "Scooter Pizzaboy" };
+  const VEHICLES = { 0: "À pied (outils fournis)", 414: "Camion Mule", 431: "Bus", 408: "Benne à ordures", 448: "Scooter Pizzaboy", 552: "Camionnette", 531: "Tracteur" };
 
   const $ = (id) => document.getElementById(id);
   const money = (v) => (Number(v) || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " $";

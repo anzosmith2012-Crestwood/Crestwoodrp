@@ -35,7 +35,7 @@ public final class NativeLockerPanel extends FrameLayout {
         content.setPadding(d(16), d(12), d(16), d(14));
         scroll.addView(content);
         // panneau a droite : le personnage reste visible a gauche
-        int w = Math.round(c.getResources().getDisplayMetrics().widthPixels * 0.55f);
+        int w = Math.round(c.getResources().getDisplayMetrics().widthPixels * 0.40f);
         LayoutParams lp = new LayoutParams(w, -1, Gravity.END);
         lp.setMargins(0, d(12), d(12), d(12));
         addView(scroll, lp);
@@ -106,7 +106,7 @@ public final class NativeLockerPanel extends FrameLayout {
             LinearLayout eq = row();
             eq.addView(choice("Ceinture", belt == 1, () -> belt = 1 - belt), cell());
             eq.addView(choice("Gilet", vest == 1, () -> vest = 1 - vest), cell());
-            eq.addView(choice("Casquette", hat == 1, () -> hat = 1 - hat), cell());
+            eq.addView(choice("Béret / casquette", hat == 1, () -> hat = 1 - hat), cell());
             section("Équipement", eq);
 
             LinearLayout pre = row();

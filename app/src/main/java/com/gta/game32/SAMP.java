@@ -1876,6 +1876,13 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (authOpen || (dialogId == 9541 && !adminOpen)) return;
         if (adminPanel == null) adminPanel = new com.gta.game.ui.NativeAdminPanel(this, new com.gta.game.ui.NativeAdminPanel.Listener() {
             @Override public void command(String action, int id, String arg) {
+                if (action.startsWith("/")) {      // boutons jobs / vehicules : on ferme le panneau puis on envoie
+                    adminOpen = false;
+                    adminPanel.dismiss();
+                    sendChatInput("/adminact close 0");
+                    sendHudCommand(action);
+                    return;
+                }
                 String value = arg.replaceAll("[\\p{Cntrl}\"\\\\%]", " ").trim();
                 if (value.length() > 90) value = value.substring(0, 90);
                 sendHudCommand("/adminact " + action + " " + id + (value.isEmpty() ? "" : " " + value));
@@ -2246,6 +2253,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -2384,6 +2392,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopReady = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -2686,6 +2695,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -2787,6 +2797,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -3015,6 +3026,20 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                         cmd = "wave " + num + " " + amount;
                         break;
                     }
+                    case "pos": case "ig":
+                        cmd = t;
+                        break;
+                    case "gps":
+                        if (!o.has("x") || !o.has("y")) return;
+                        cmd = "gps " + o.optInt("x") + " " + o.optInt("y");
+                        break;
+                    case "uber": {
+                        String sub = o.optString("sub", "").replaceAll("[^a-z]", "");
+                        String arg = o.optString("arg", "").replaceAll("[^A-Za-z0-9_]", "");
+                        if (sub.isEmpty() || sub.length() > 12 || arg.length() > 12) return;
+                        cmd = arg.isEmpty() ? "uber " + sub : "uber " + sub + " " + arg;
+                        break;
+                    }
                     case "camera":
                         openPhoneCamera();
                         return;
@@ -3083,6 +3108,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -3444,6 +3470,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -3569,6 +3596,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -3691,6 +3719,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -3952,6 +3981,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -4110,6 +4140,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         shopOpen = false;
         jobOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -4224,6 +4255,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         jobReady = false;
         shopOpen = false;
         lockerOpen = false;
+        hideLockerPanel();
         policeOpen = false;
         configOpen = true;
         invOpen = false;
@@ -4301,53 +4333,37 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             } else if (dialogId == 9560) {     // ouverture (icone de main "Vestiaire" ou /vestiaire)
                 openLockerPage(json);
             } else if (lockerOpen) {           // 9561 : mise a jour (tenue, message)
-                hudWebView.evaluateJavascript("window.LockerApp && LockerApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+                openLockerPage(json);
             }
         });
     }
 
+    private com.gta.game.ui.NativeLockerPanel lockerPanel;
+
     private void openLockerPage(String json) {
-        if (hudWebView == null || authOpen || adminOpen) return;
-        if (lockerOpen && lockerReady) {
-            hudWebView.evaluateJavascript("window.LockerApp && LockerApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
-            return;
+        if (authOpen || adminOpen) return;
+        if (lockerPanel == null) {
+            lockerPanel = new com.gta.game.ui.NativeLockerPanel(this, new com.gta.game.ui.NativeLockerPanel.Callback() {
+                @Override public void onAction(String type, String arg) {
+                    sendHudCommand("/lockeract " + type + (arg.isEmpty() ? "" : " " + arg));
+                }
+                @Override public void onClose() { closeLockerPage(true); }
+            });
+            addContentView(lockerPanel, new android.view.ViewGroup.LayoutParams(-1, -1));
         }
-        Log.i(TAG, "[locker] ouverture du vestiaire");
-        lockerOpen = true;
-        lockerReady = false;
-        configOpen = true;
-        invOpen = false;
-        bankOpen = false;
-        pharmacyOpen = false;
-        pendingLockerJson = json;
-        hudWebView.setWheelOpen(false);
-        hudWebView.setPhonePage(false);
-        hudWebView.setFullscreenPage(true);
-        hudWebView.setVisibility(View.VISIBLE);
-        navigate("file:///android_asset/locker/index.html");
-        if (lockerWatchdog != null) authHandler.removeCallbacks(lockerWatchdog);
-        lockerWatchdog = () -> {
-            if (lockerOpen && !lockerReady) {
-                Log.e(TAG, "[locker] la page ne s'est pas affichee a temps -> fermeture de secours");
-                closeLockerPage(true);
-            }
-        };
-        authHandler.postDelayed(lockerWatchdog, 5000);
+        lockerOpen = lockerPanel.open(json);
+        if (lockerOpen) lockerPanel.bringToFront();
+    }
+
+    private void hideLockerPanel() {
+        if (lockerPanel != null) lockerPanel.close();
     }
 
     private void closeLockerPage(final boolean notifyServer) {
         runOnUiThread(() -> {
-            if (hudWebView == null) return;
             boolean wasOpen = lockerOpen;
-            if (lockerWatchdog != null) { authHandler.removeCallbacks(lockerWatchdog); lockerWatchdog = null; }
             lockerOpen = false;
-            lockerReady = false;
-            configOpen = false;
-            pendingLockerJson = null;
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setPhonePage(false);
-            hudWebView.setVisibility(View.VISIBLE);
-            navigate("file:///android_asset/hud/index.html");
+            hideLockerPanel();
             if (notifyServer && wasOpen) sendChatInput("/lockeract close");
         });
     }
@@ -4899,6 +4915,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             invOpen = false;
             adminOpen = false;
             lockerOpen = false;
+            hideLockerPanel();
             policeOpen = false;
             shopOpen = false;
             jobOpen = false;

@@ -44,6 +44,8 @@ public final class NativeAdminPanel {
     };
     // action, libelle, niveau, question, valeur
     private static final String[][] SERVER = {
+        {"/creerjob","Créer un job","4","",""}, {"/supprjob","Supprimer un job","4","",""},
+        {"/sauverveh","Sauvegarder véhicule","4","",""}, {"/supprveh","Supprimer véhicule","4","",""},
         {"announce","Annonce dans le chat","2","Message",""}, {"screen","Texte à l'écran","2","Message",""},
         {"clearchat","Effacer le chat","2","",""}, {"healall","Soigner tout le monde","4","",""},
         {"freezeall","Geler tout le monde","5","Confirmer ?",""}, {"unfreezeall","Dégeler tout le monde","5","",""},
