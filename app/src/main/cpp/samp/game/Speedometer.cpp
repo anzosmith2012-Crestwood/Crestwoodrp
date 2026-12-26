@@ -29,12 +29,12 @@ namespace
     constexpr int   kTicks    = 30;
     constexpr float kCenterY  = 0.855f;   // centre des chiffres (fraction de la hauteur)
     constexpr float kBtnY     = 0.915f;
-    constexpr float kBtnR     = 0.040f;
+    constexpr float kBtnR     = 0.030f;
 
     enum Btn { B_EXIT, B_LOCK, B_LIGHTS, B_HORN, B_BELT, B_COUNT };
     // x hauteur, depuis le centre. Le bouton portiere (B_EXIT) est retire (le jeu a deja son bouton natif) :
     // la ceinture prend sa place a gauche du compteur.
-    constexpr float kBtnOffX[B_COUNT] = { -0.300f, -0.195f, 0.190f, 0.285f, -0.300f };
+    constexpr float kBtnOffX[B_COUNT] = { -0.250f, -0.180f, 0.180f, 0.250f, -0.250f };
 
     std::mutex s_mutex;
     std::atomic<int> s_fuel{100};
@@ -156,31 +156,16 @@ namespace
         return nullptr;
     }
 
+    // [HUD v51] boutons plats : carre arrondi sombre et filet fin ; actif = fond blanc, pictogramme noir.
     void DrawBtn(ImDrawList* dl, int id, float x, float y, float r, bool on, bool locked)
     {
         const float pa = s_press[id];
-        const float rr = r * (1.0f - 0.09f * pa);
-        // teinte appliquee a la planche Crestwood : le disque sombre reste sombre, le pictogramme prend la couleur
-        ImU32 tint = Col(255, 255, 255, 1.0f - 0.12f * pa);
-        if (on)
-        {
-            if (id == B_LOCK) tint = Col(255, 105, 105, 1.0f);
-            else if (id == B_LIGHTS) tint = Col(255, 214, 90, 1.0f);
-            else tint = Col(120, 255, 160, 1.0f);
-        }
-        RwTexture* tex = Crestwood_LoadApkTexture(BtnTex(id, locked));
-        if (tex && tex->raster)
-        {
-            dl->AddImage((ImTextureID)tex->raster, ImVec2(x - rr * 1.04f, y - rr * 1.04f), ImVec2(x + rr * 1.04f, y + rr * 1.04f), ImVec2(0, 0), ImVec2(1, 1), tint);
-            return;
-        }
-        // texture pas encore chargee : version dessinee
-        ImU32 ring = Col(255, 255, 255, 0.20f), ico = Col(255, 255, 255, 0.92f);
-        if (on) { ico = tint; ring = (tint & 0x00FFFFFF) | 0x8C000000; }
-        if (pa > 0.05f) ring = Col(255, 210, 63, 0.9f);
-        dl->AddCircleFilled(ImVec2(x, y), rr, Col(18, 20, 26, 0.64f), 36);
-        dl->AddCircle(ImVec2(x, y), rr, ring, 36, std::fmax(1.4f, rr * 0.05f));
-        const float s = rr * 0.92f, t = std::fmax(1.6f, rr * 0.075f);
+        const float rr = r * (1.0f - 0.07f * pa);
+        const ImVec2 a(x - rr, y - rr), b(x + rr, y + rr);
+        dl->AddRectFilled(a, b, on ? Col(244, 245, 247, 0.96f) : Col(16, 18, 22, 0.62f + 0.25f * pa), rr * 0.42f);
+        if (!on) dl->AddRect(a, b, Col(255, 255, 255, 0.16f + 0.50f * pa), rr * 0.42f, 15, std::fmax(1.0f, rr * 0.045f));
+        const ImU32 ico = on ? Col(16, 18, 22, 1.0f) : Col(255, 255, 255, 0.94f);
+        const float s = rr * 0.98f, t = std::fmax(1.5f, rr * 0.085f);
         switch (id)
         {
             case B_EXIT:   IcoExit(dl, x, y, s, ico, t); break;
@@ -188,6 +173,29 @@ namespace
             case B_LIGHTS: IcoLights(dl, x, y, s, ico, t); break;
             case B_HORN:   IcoHorn(dl, x, y, s, ico, t); break;
             case B_BELT:   IcoBelt(dl, x, y, s, ico, t); break;
+        }
+    }
+
+    // [HUD v51] chiffres du compteur : traits droits a pans coupes, legerement penches (grille 4 x 7).
+    void DrawDigit(ImDrawList* d, int n, float x, float y, float h, ImU32 c, float t)
+    {
+        static const char* kGlyph[10] = {
+            "10 30 41 46 37 17 06 01 10", "02 20 27", "01 10 30 41 42 07 47", "01 10 30 41 42 33 13|33 44 46 37 17 06",
+            "30 04 05 45|30 37", "40 00 03 33 44 46 37 17 06", "40 10 01 06 17 37 46 44 33 03", "00 40 41 17",
+            "10 30 41 42 33 13 02 01 10|13 04 06 17 37 46 44 33", "44 14 03 01 10 30 41 46 37 07"
+        };
+        const float u = h / 7.0f;
+        for (const char* p = kGlyph[n]; ; p += 2)
+        {
+            if (*p == ' ') ++p;
+            if (*p == 0 || *p == '|')
+            {
+                d->PathStroke(c, false, t);
+                if (*p == 0) break;
+                ++p;
+            }
+            const float gx = (float)(p[0] - '0'), gy = (float)(p[1] - '0');
+            d->PathLineTo(ImVec2(x + gx * u + (7.0f - gy) * u * 0.16f, y + gy * u));
         }
     }
 }
@@ -248,24 +256,20 @@ void Speedometer::Render(ImGuiRenderer* renderer)
     int sp = (int)(s_kmh + 0.5f);
     if (sp > 999) sp = 999;
     char buf[8]; snprintf(buf, sizeof buf, "%03d", sp);
-    const float fs = H * 0.112f;
-    const ImVec2 dsz = font->CalcTextSizeA(fs, FLT_MAX, 0.0f, "0");
-    const float cw = dsz.x * 1.02f;
-    const float tx = s_cx - cw * 1.5f, ty = s_cy - dsz.y * 0.52f;
+    const float dh = H * 0.070f, dw = dh * 4.0f / 7.0f, step = dw * 1.42f, th = std::fmax(3.0f, dh * 0.135f);
+    const float tx = s_cx - (step * 2.0f + dw) * 0.5f - dh * 0.08f, ty = s_cy - dh * 0.55f;
     bool lead = true;
     for (int i = 0; i < 3; ++i)
     {
         if (lead && buf[i] != '0') lead = false;
         const bool dim = lead && i < 2;
-        char one[2] = { buf[i], 0 };
-        const ImVec2 p(tx + i * cw, ty);
-        dl->AddText(font, fs, ImVec2(p.x + 2.0f, p.y + 2.0f), Col(0, 0, 0, 0.55f), one);
-        dl->AddText(font, fs, p, dim ? Col(255, 255, 255, 0.28f) : Col(255, 255, 255, 1.0f), one);
+        DrawDigit(dl, buf[i] - '0', tx + i * step + 2.0f, ty + 2.0f, dh, Col(0, 0, 0, 0.45f), th);
+        DrawDigit(dl, buf[i] - '0', tx + i * step, ty, dh, Col(255, 255, 255, dim ? 0.22f : 1.0f), th);
     }
     {
         const float ks = H * 0.028f;
         const ImVec2 ksz = font->CalcTextSizeA(ks, FLT_MAX, 0.0f, "KM/H");
-        dl->AddText(font, ks, ImVec2(s_cx - ksz.x * 0.5f, s_cy + dsz.y * 0.50f), Col(255, 255, 255, 0.62f), "KM/H");
+        dl->AddText(font, ks, ImVec2(s_cx - ksz.x * 0.5f, s_cy + dh * 0.66f), Col(255, 255, 255, 0.62f), "KM/H");
     }
 
     // ---- rangee d'etat ----

@@ -1,0 +1,45 @@
+/* [HUD v51] boutons tactiles : plus petits, plats, filet fin. Charge en dernier. */
+.hud-root { --tc-size: clamp(42px, 10.8vh, 70px); --tc-s: clamp(36px, 10vh, 60px); }
+
+.hud-root .tc-btn.tc-round, .hud-root .tc-btn.tc-square {
+  background: rgba(16, 18, 22, .56);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: none;
+}
+.hud-root .tc-btn.tc-round { border-radius: 50%; }
+.hud-root .tc-btn.tc-square { border-radius: 14px; }
+.hud-root .tc-btn.tc-round svg, .hud-root .tc-btn.tc-square svg { width: 52%; height: 52%; filter: none; }
+.hud-root .tc-btn.tc-round.tc-down, .hud-root .tc-btn.tc-square.tc-down,
+.hud-root .tc-btn.tc-round.tc-on { background: #f4f5f7; border-color: #f4f5f7; }
+.hud-root .tc-btn.tc-down svg, .hud-root .tc-btn.tc-round.tc-on svg { stroke: #101216; filter: none; }
+.hud-root .tc-btn.tc-down svg .fill, .hud-root .tc-btn.tc-round.tc-on svg .fill { fill: #101216; }
+
+/* bouton de demarrage : poussoir rond "START" */
+.hud-root .engine-toggle-button {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(16, 18, 22, .78);
+  border: 2px solid rgba(255, 255, 255, .82);
+  outline: 4px solid rgba(16, 18, 22, .45);
+  box-shadow: none; animation: none;
+}
+.hud-root .engine-toggle-button img, .hud-root .engine-toggle-button .engine-bolt { display: none; }
+.hud-root .engine-toggle-button::before { display: none; }
+.hud-root .engine-toggle-button::after {
+  content: "START"; position: static; display: block; background: none; border: 0;
+  color: #fff; font: 800 11px/1 "Montserrat", system-ui, sans-serif; letter-spacing: .08em; animation: none;
+}
+.hud-root .vehicle-lock-button {
+  width: 46px; height: 46px; border-radius: 13px;
+  background: rgba(16, 18, 22, .62); border: 1px solid rgba(255, 255, 255, .18); box-shadow: none;
+}
+.hud-root .vehicle-lock-button img { width: 24px; height: 24px; }
+
+/* pedales : meme matiere que le reste */
+.hud-root .tc-btn.tc-pedal { background: rgba(16, 18, 22, .56); border: 1px solid rgba(255, 255, 255, .18); border-radius: 14px; box-shadow: none; }
+.hud-root .tc-pedal::before { display: none; }
+.hud-root .tc-pedal-grip { opacity: .4; }
+.hud-root .tc-btn.tc-pedal.tc-down { background: rgba(244, 245, 247, .28); border-color: #f4f5f7; }
+
+.hud-root .engine-toggle-button { display: grid; place-items: center; padding: 0; border-color: rgba(255,255,255,.82) !important; }
+.hud-root .engine-toggle-button[hidden] { display: none; }
+.hud-root .engine-toggle-button::after { margin: 0; position: static !important; inset: auto; transform: none; width: auto; height: auto; }

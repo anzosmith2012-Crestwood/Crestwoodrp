@@ -722,6 +722,10 @@ namespace {
             for (auto m : kTopFam) wanted[m] = kClearTexture;
             for (auto m : kBotFam) wanted[m] = kClearTexture;
             for (auto m : kShoeFam) wanted[m] = kClearTexture;
+            // [sous-vetement] nouveau joueur / rien de choisi : slip (homme), haut + bas (femme).
+            // Un vetement choisi le masque ensuite via sa liste "remove".
+            for (auto m : { "fantasy_m_underwear", "fantasy_f_bikinitop", "fantasy_f_bikinibotton" })
+                wanted[m] = "south/underwear.png";
         }
         std::unordered_map<std::string, std::string> body;
         const bool female = SouthModel() == 9;
