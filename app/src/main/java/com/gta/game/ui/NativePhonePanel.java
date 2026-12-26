@@ -27,7 +27,11 @@ import java.util.Map;
 
 /** Telephone natif (remplace assets/phone/index.html). Partage par les clients 64 et 32 bits. */
 public final class NativePhonePanel extends View implements PhoneScreen.G, PhoneScreen.Host {
-    public interface Callback { void onAction(String type, String json); }
+    public interface Callback {
+        void onAction(String type, String json);
+        /** Capture de la zone du jeu (pixels de la vue). Le resultat revient par onPhoto. */
+        void onCapture(int left, int top, int width, int height, int viewWidth, int viewHeight);
+    }
 
     private final Callback callback;
     private final PhoneScreen screen;
@@ -41,6 +45,12 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
     private float scale = 1, left, top, downX, downY, lastY;
     private boolean dragging;
     private AlertDialog dialog;
+    private java.util.List<String> photoList;
+    private Runnable held;
+    private boolean wantCamera;
+    private final Runnable repeat = new Runnable() {
+        @Override public void run() { if (held != null && isOpen()) { held.run(); postDelayed(this, 220); } }
+    };
 
     /** Sans reponse du serveur en 4 s, le telephone se referme (comme l'ancienne page). */
     private final Runnable noAnswer = () -> { if (isOpen() && !ready()) action("close", new HashMap<>()); };
@@ -62,7 +72,11 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
 
     public void open() {
         screen.reset();
+        wantCamera = false;
         setVisibility(VISIBLE);
+        // le telephone glisse depuis la droite
+        setTranslationX(320 * getResources().getDisplayMetrics().density);
+        animate().translationX(0).setDuration(260).start();
         bringToFront();
         removeCallbacks(noAnswer);
         removeCallbacks(tick);
@@ -73,6 +87,10 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
     public void close() {
         removeCallbacks(noAnswer);
         removeCallbacks(tick);
+        removeCallbacks(repeat);
+        held = null;
+        screen.leaveCamera();
+        animate().cancel();
         if (dialog != null) { dialog.dismiss(); dialog = null; }
         setVisibility(GONE);
         images.clear();
@@ -88,6 +106,7 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
                     if (d.has("own") && d.optInt("own") == 0) { action("close", new HashMap<>()); return; }
                     removeCallbacks(noAnswer);
                     screen.ready = true;
+                    if (wantCamera) { wantCamera = false; screen.openCamera(); }
                     screen.num = num;
                     screen.has = d.optInt("has") != 0;
                     screen.unread = d.optInt("unread");
@@ -191,6 +210,62 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
         return m;
     }
 
+    /** Ouvre directement l'appareil photo (des que le serveur a confirme le telephone). */
+    public void showCamera() {
+        if (screen.ready) screen.openCamera(); else wantCamera = true;
+        invalidate();
+    }
+
+    // ---- photos (fichiers prives de l'application) ----
+    private java.io.File photoDir() {
+        java.io.File d = new java.io.File(getContext().getFilesDir(), "cw_photos");
+        d.mkdirs();
+        return d;
+    }
+    @Override public java.util.List<String> photos() {
+        if (photoList != null) return photoList;
+        photoList = new java.util.ArrayList<>();
+        String[] names = photoDir().list();
+        if (names == null) return photoList;
+        java.util.Arrays.sort(names, java.util.Collections.reverseOrder());
+        for (String n : names) photoList.add("file:" + n);
+        return photoList;
+    }
+    @Override public void deletePhoto(String path) {
+        new java.io.File(photoDir(), path.substring(5)).delete();
+        images.remove(path);
+        photoList = null;
+    }
+    @Override public void shoot(float x, float y, float w, float h) {
+        callback.onCapture(Math.round(left + x * scale), Math.round(top + y * scale),
+                Math.round(w * scale), Math.round(h * scale), getWidth(), getHeight());
+    }
+    /** Reponse de la capture : "capturing", "captured" (url data:...;base64) ou "error". */
+    public void onPhoto(String status, String url, String message) {
+        post(() -> {
+            if ("capturing".equals(status)) return;
+            boolean ok = false;
+            if ("captured".equals(status)) {
+                try (java.io.OutputStream out = new java.io.FileOutputStream(
+                        new java.io.File(photoDir(), System.currentTimeMillis() + ".jpg"))) {
+                    out.write(android.util.Base64.decode(url.substring(url.indexOf(',') + 1), android.util.Base64.DEFAULT));
+                    ok = true;
+                } catch (Exception e) {
+                    android.util.Log.e("CwPhone", "photo", e);
+                }
+                photoList = null;
+                java.util.List<String> all = photos();
+                while (all.size() > 24) deletePhotoAndRefresh(all.get(all.size() - 1), all);
+            }
+            screen.photoDone(ok, message.isEmpty() ? "Impossible d'enregistrer la photo." : message);
+        });
+    }
+    private void deletePhotoAndRefresh(String path, java.util.List<String> all) {
+        new java.io.File(photoDir(), path.substring(5)).delete();
+        images.remove(path);
+        all.remove(path);
+    }
+
     // ---- PhoneScreen.Host ----
     @Override public void action(String type, Map<String, String> args) {
         callback.onAction(type, new JSONObject(args).toString());
@@ -217,9 +292,9 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
     // ---- dessin ----
     @Override protected void onDraw(Canvas c) {
         float h = getHeight(), w = getWidth(), d = getResources().getDisplayMetrics().density;
-        scale = Math.min((h - 12 * d) / 517f, (w - 80 * d) / 250f);
-        left = (w - 250 * scale) / 2;
-        top = (h - 517 * scale) / 2;
+        scale = Math.min(h * 0.76f / 517f, w * 0.36f / 250f);
+        left = w - 250 * scale - 16 * d;   // en bas a droite de l'ecran
+        top = h - 517 * scale - 8 * d;
         if (!screen.ready) return;   // visible seulement si le serveur confirme le telephone
         canvas = c;
         c.save();
@@ -247,9 +322,11 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
     private Bitmap load(String name) {
         if (images.containsKey(name)) return images.get(name);
         Bitmap b = null;
-        try (InputStream in = getContext().getAssets().open("phone/" + name)) {
+        try (InputStream in = name.startsWith("file:")
+                ? new java.io.FileInputStream(new java.io.File(photoDir(), name.substring(5)))
+                : getContext().getAssets().open("phone/" + name)) {
             BitmapFactory.Options o = new BitmapFactory.Options();
-            if (name.startsWith("wall/")) o.inSampleSize = 2;
+            if (name.startsWith("wall/") || name.startsWith("file:")) o.inSampleSize = 2;
             b = BitmapFactory.decodeStream(in, null, o);
         } catch (Exception e) {
             android.util.Log.w("CwPhone", "image absente : " + name);
@@ -284,6 +361,11 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
         font(size, weight);
         return paint.measureText(s);
     }
+    @SuppressWarnings("deprecation")
+    @Override public void hole(float x, float y, float w, float h) {
+        box.set(x, y, x + w, y + h);
+        canvas.clipRect(box, android.graphics.Region.Op.DIFFERENCE);
+    }
     @Override public void save() { canvas.save(); }
     @Override public void restore() { canvas.restore(); }
     @Override public void clip(float x, float y, float w, float h, float r) {
@@ -298,17 +380,28 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
         float x = (e.getX() - left) / scale, y = (e.getY() - top) / scale;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                if (!screen.ready || x < 0 || x > 290 || y < 0 || y > 517 || (x > 250 && y > 44)) return false;
+                boolean onPhone = x >= -3 && x <= 253 && y >= 0 && y <= 517;
+                boolean onClose = x >= -42 && x < -3 && y >= 0 && y <= 44;
+                if (!screen.ready || (!onPhone && !onClose) || screen.passThrough(x, y)) return false;
                 downX = e.getX(); downY = lastY = e.getY();
                 dragging = false;
+                removeCallbacks(repeat);
+                held = screen.repeatAt(x, y);
+                if (held != null) post(repeat);
                 return true;
             case MotionEvent.ACTION_MOVE:
+                if (held != null) return true;
                 if (!dragging && Math.hypot(e.getX() - downX, e.getY() - downY) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) dragging = true;
                 if (dragging) screen.scrollBy((lastY - e.getY()) / scale);
                 lastY = e.getY();
                 return true;
             case MotionEvent.ACTION_UP:
+                if (held != null) { held = null; removeCallbacks(repeat); return true; }
                 if (!dragging) { screen.tap(x, y); performClick(); }
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                held = null;
+                removeCallbacks(repeat);
                 return true;
             default:
                 return true;

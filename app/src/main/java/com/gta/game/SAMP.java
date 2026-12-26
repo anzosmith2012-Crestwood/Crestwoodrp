@@ -314,6 +314,14 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         final String content = decodeSamp(bArr2);
         final String leftBtnText = decodeSamp(bArr3);
         final String rightBtnText = decodeSamp(bArr4);
+        // Proposition d'un autre joueur (fenetre Accepter / Refuser) : carte vert / rouge en bas de l'ecran
+        if (dialogTypeId == 0 && isOffer(caption, leftBtnText, rightBtnText)) {
+            final int offerId = dialogId;
+            showOffer(plain(caption), plain(content), 60,
+                    () -> mDialog.sendDialogResponse(1, offerId, -1, new byte[0]),
+                    () -> mDialog.sendDialogResponse(0, offerId, -1, new byte[0]));
+            return;
+        }
         // Interaction tactile : le serveur signale qu'un point d'interaction est proche (id 9510, titre
         // "@interact", contenu JSON {"show":1,"id":"bank","label":"Banque"} ou {"show":0}).
         // Rien n'est affiche en dialogue : l'icone de main du HUD apparait ou disparait.
@@ -1750,8 +1758,10 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             pharmacyOpen = false;
             hudWebView.setWheelOpen(false);
             if (nativePhone == null) {
-                nativePhone = new com.gta.game.ui.NativePhonePanel(this,
-                        (type, json) -> new SampPhoneBridge().action(type, json));
+                nativePhone = new com.gta.game.ui.NativePhonePanel(this, new com.gta.game.ui.NativePhonePanel.Callback() {
+                    @Override public void onAction(String type, String json) { new SampPhoneBridge().action(type, json); }
+                    @Override public void onCapture(int l, int t, int w, int h, int vw, int vh) { captureGameRegion(l, t, w, h, vw, vh); }
+                });
                 addContentView(nativePhone, new android.view.ViewGroup.LayoutParams(-1, -1));
             }
             nativePhone.open();
@@ -2934,6 +2944,43 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
     }
 
+    // ---- Propositions (serrer la main, facture, mariage, invitation...) ----
+    private com.gta.game.ui.NativeConfirmPanel confirmPanel;
+
+    private static String plain(String s) {
+        return s == null ? "" : s.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").replaceAll("~[a-z]~", "").trim();
+    }
+
+    private static boolean isOffer(String caption, String left, String right) {
+        String l = plain(left).toLowerCase(java.util.Locale.ROOT), r = plain(right).toLowerCase(java.util.Locale.ROOT);
+        return !plain(caption).startsWith("@") && (r.equals("refuser") || r.equals("non"))
+                && (l.equals("accepter") || l.equals("acheter") || l.equals("oui"));
+    }
+
+    /** Message du serveur (sans pseudo) qui demande /accepter, /accepterdemande ou /oui. */
+    private void offerFromChat(byte[] nickBytes, byte[] textBytes) {
+        if ((nickBytes != null && nickBytes.length > 0) || textBytes == null) return;
+        String text = plain(decodeSamp(textBytes));
+        final String[] cmd = com.gta.game.ui.NativeConfirmPanel.commandsIn(text);
+        if (cmd == null) return;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\((\\d{1,3}) ?s\\)").matcher(text);
+        int seconds = m.find() ? Integer.parseInt(m.group(1)) : 30;
+        String shown = text.replaceAll("(?i)[.,:]?\\s*(tape[sz]? )?/(accepter(demande)?|oui)\\b.*$", "").trim();
+        showOffer("Proposition", shown.isEmpty() ? text : shown, seconds,
+                () -> sendChatInput(cmd[0]), () -> sendChatInput(cmd[1]));
+    }
+
+    private void showOffer(String title, String text, int seconds, Runnable yes, Runnable no) {
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (confirmPanel == null) {
+                confirmPanel = new com.gta.game.ui.NativeConfirmPanel(this);
+                addContentView(confirmPanel, new android.view.ViewGroup.LayoutParams(-1, -1));
+            }
+            confirmPanel.show(title, text, seconds, yes, no);
+        });
+    }
+
     // ---- Telephone : evenements du serveur (dialogue 9700 "@phone") ----
     private void handlePhoneDialog(final String rawJson) {
         final String json = extractJson(rawJson);
@@ -3047,6 +3094,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                     case "camera":
                         openPhoneCamera();
                         return;
+                    case "cam": {
+                        String m = o.optString("m", "").replaceAll("[^a-z]", "");
+                        if (m.isEmpty() || m.length() > 7) return;
+                        cmd = "cam " + m;
+                        break;
+                    }
                     case "close":
                         closeConfig();
                         return;
@@ -5334,16 +5387,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     // ------------------------------------------------------------------
     private void openPhoneCamera() {
         runOnUiThread(() -> {
-            if (hudWebView == null) return;
-            configOpen = true;
-            pharmacyOpen = false;
-            cameraOpen = true;
-            hudWebView.setWheelOpen(false);
-            hudWebView.setPhonePage(false);
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setCameraPage(true); // viseur transparent : le tactile passe au jeu (glisser pour regarder)
-            hudWebView.setVisibility(View.VISIBLE);
-            navigate("file:///android_asset/hud/index.html?camera=phone");
+            // l'appareil photo est une application du telephone : aucune autre page n'est chargee
+            if (nativePhone == null || !nativePhone.isOpen()) openPhonePage();
+            if (nativePhone != null) nativePhone.showCamera();
         });
     }
 
@@ -5358,6 +5404,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     /** Appele par le moteur (Chat::addMessage) : message du chat vers le chat HTML du HUD. */
     public void hudChatMessage(final byte[] nickBytes, final byte[] textBytes, final int rgb) {
+        offerFromChat(nickBytes, textBytes);
         try {
             final String nick = nickBytes == null ? "" : new String(nickBytes, java.nio.charset.StandardCharsets.UTF_8);
             final String text = textBytes == null ? "" : new String(textBytes, java.nio.charset.StandardCharsets.UTF_8);
@@ -5454,6 +5501,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     private void cameraStatus(String status, String url, String message) {
+        if (nativePhone != null && nativePhone.isOpen()) { nativePhone.onPhoto(status, url == null ? "" : url, message == null ? "" : message); return; }
         hudJs("window.HudApp && HudApp.rgCameraNativeStatus("
                 + JSONObject.quote(status) + "," + JSONObject.quote(url == null ? "" : url) + ","
                 + JSONObject.quote(message == null ? "" : message) + ")");

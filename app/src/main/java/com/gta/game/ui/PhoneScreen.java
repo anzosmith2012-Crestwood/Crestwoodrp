@@ -21,9 +21,16 @@ public final class PhoneScreen {
         void save();
         void clip(float x, float y, float w, float h, float r);
         void restore();
+        /** Tout ce qui est dessine ensuite (jusqu'a restore) evite ce rectangle : le jeu reste visible. */
+        void hole(float x, float y, float w, float h);
     }
 
     public interface Host {
+        /** Photo de la zone du jeu visible dans le viseur (coordonnees telephone). */
+        void shoot(float x, float y, float w, float h);
+        /** Photos enregistrees, la plus recente en premier (chemins utilisables par G.image). */
+        List<String> photos();
+        void deletePhoto(String path);
         void action(String type, Map<String, String> args);
         void prompt(String id, String hint, String current, boolean numeric, int max);
         void saveWall(String wall);
@@ -46,22 +53,27 @@ public final class PhoneScreen {
 
     public static final String[] WALLS = {"aurore.jpg", "ocean.jpg", "sable.jpg", "nuit.jpg", "foret.jpg", "corail.jpg",
             "p1.png", "p2.png", "p3.png", "p4.png", "p5.png", "p6.png", "p7.png", "p10.png"};
-    private static final String[][] APPS = {{"tel", "Téléphone", "telefone"}, {"contacts", "Contacts", "contacts"},
-            {"msgs", "Messages", "gozap"}, {"bank", "Banque", "gobank"}, {"camera", "Appareil", "camera"},
-            {"calc", "Calculatrice", "calculadora"}, {"taxi", "Taxi", "detran"}, {"config", "Réglages", "config"}};
-    private static final int WHITE = 0xFFFFFFFF, GREY = 0xFF8C8C8C, BLUE = 0xFF0A84FF, FIELD = 0xFF1F1F1F,
-            CARD = 0xFF1C1C1E, KEY = 0xFF2B2B2B, DARK = 0xFF0D0D0D, RED = 0xFFFF453A;
+    private static final String[][] APPS = {{"contacts", "Contacts"}, {"bank", "Banque"}, {"photos", "Photos"},
+            {"calc", "Calculette"}, {"taxi", "Taxi"}};
+    private static final String[][] DOCK = {{"tel", "Téléphone"}, {"msgs", "Messages"}, {"camera", "Appareil"}, {"config", "Réglages"}};
+    /** Viseur de l'appareil photo. */
+    private static final float VX = 10, VY = 84, VW = 230, VH = 300;
+    private static final int WHITE = 0xFFFFFFFF, GREY = 0xFF8C8C8C, BLUE = 0xFF0A84FF, FIELD = 0xFF2C2C2E,
+            CARD = 0xFF1C1C1E, KEY = 0xFF2B2B2B, DARK = 0xFF0D0D0D, RED = 0xFFFF453A, YELLOW = 0xFFFFD60A, BLACK = 0xFF000000;
     private static final float SX = 10, SY = 9, SW = 230, SH = 500, L = SX + 14, W = 202;
 
     private final Host host;
     private String page = "home", arg = "", tab = "clavier", dial = "", calc = "", toast = "", wall = WALLS[0];
     private long toastUntil;
     private float scroll, maxScroll, y;
-    private boolean toBottom;
+    private boolean toBottom, shooting;
+    private String camMode = "photo";
+    private long flashUntil;
     private final Map<String, String> fields = new HashMap<>();
 
     private static final class Zone {
-        final float x, y, w, h; final Runnable run;
+        final float x, y, w, h; final Runnable run; boolean repeat;
+        boolean has(float px, float py) { return px >= x && px <= x + w && py >= y && py <= y + h; }
         Zone(float x, float y, float w, float h, Runnable run) { this.x = x; this.y = y; this.w = w; this.h = h; this.run = run; }
     }
     private final List<Zone> zones = new ArrayList<>();
@@ -75,10 +87,41 @@ public final class PhoneScreen {
 
     public void reset() {
         page = "home"; arg = ""; tab = "clavier"; dial = ""; calc = ""; toast = ""; scroll = 0;
-        ready = false; call = null; fields.clear();
+        ready = false; call = null; fields.clear(); camMode = "photo"; shooting = false;
+    }
+
+    /** Remet la camera du jeu derriere le joueur quand on quitte l'appareil photo. */
+    public void leaveCamera() {
+        if (!camMode.equals("photo")) send("cam", "m", "off");
+        camMode = "photo"; shooting = false;
+    }
+    private void setCamMode(String m) {
+        if (m.equals(camMode)) return;
+        camMode = m;
+        send("cam", "m", m.equals("photo") ? "back" : m);
+    }
+    /** Fin de capture : ok = photo enregistree. */
+    public void photoDone(boolean ok, String message) {
+        shooting = false;
+        if (ok) flashUntil = System.currentTimeMillis() + 150;
+        else toast(message);
+        host.changed();
+    }
+    /** Le doigt pose dans le viseur doit aller au jeu (tourner la vue). */
+    public boolean passThrough(float px, float py) {
+        if (!page.equals("camera") || call != null) return false;
+        if (px < VX || px > VX + VW || py < VY || py > VY + VH) return false;
+        for (Zone z : zones) if (z.repeat && z.has(px, py)) return false;
+        return true;
+    }
+    /** Bouton a maintenir (deplacement de la camera) sous le doigt. */
+    public Runnable repeatAt(float px, float py) {
+        for (Zone z : zones) if (z.repeat && z.has(px, py)) return z.run;
+        return null;
     }
 
     public void open(String p, String a) {
+        if (page.equals("camera") && !p.equals("camera")) leaveCamera();
         page = p; arg = a == null ? "" : a; scroll = 0; toBottom = p.equals("chat"); fields.clear();
         if (p.equals("tel")) send("recents");
         if (p.equals("msgs")) send("convs");
@@ -95,7 +138,7 @@ public final class PhoneScreen {
     public boolean tap(float px, float py) {
         for (int i = zones.size() - 1; i >= 0; i--) {
             Zone z = zones.get(i);
-            if (px >= z.x && px <= z.x + z.w && py >= z.y && py <= z.y + z.h) {
+            if (z.has(px, py)) {
                 if (z.run != null) z.run.run();
                 host.changed();
                 return true;
@@ -161,20 +204,21 @@ public final class PhoneScreen {
 
     // ---- briques ----
     private void head(G g, String title, String back) {
-        y += 12;
-        g.image("img/arrow.png", L + 4, y + 2, 16, 16, 0);
-        zone(L - 6, y - 8, 40, 36, () -> open(back, ""));
-        g.text(ellipsize(g, title, 17, 2, W - 36), L + 28, y + 16, 17, WHITE, 2, 0);
+        y += 4;
+        g.text(back.equals("home") ? "‹ Accueil" : "‹ Retour", L - 4, y + 14, 12, BLUE, 1, 0);
+        zone(L - 8, y - 4, 78, 28, () -> open(back, ""));
+        y += 24;
+        g.text(ellipsize(g, title, 24, 2, W), L, y + 23, 24, WHITE, 2, 0);
         y += 32;
     }
     private void button(G g, float x, float by, float w, String label, int fill, Runnable r) {
-        g.rect(x, by, w, 31, 9, fill);
+        g.rect(x, by, w, 31, 15.5f, fill);
         g.text(label, x + w / 2, by + 20, 12, WHITE, 2, 1);
         zone(x, by, w, 31, r);
     }
     private void btn(G g, String label, Runnable r) { y += 5; button(g, L, y, W, label, BLUE, r); y += 36; }
     private void inputAt(G g, float x, float iy, float w, String id, String hint, boolean numeric, int max) {
-        g.rect(x, iy, w, 33, 9, FIELD);
+        g.rect(x, iy, w, 33, 12, FIELD);
         String v = field(id);
         g.text(ellipsize(g, v.isEmpty() ? hint : v, 13, 1, w - 18), x + 9, iy + 21, 13, v.isEmpty() ? GREY : WHITE, 1, 0);
         zone(x, iy, w, 33, () -> host.prompt(id, hint, v, numeric, max));
@@ -198,15 +242,16 @@ public final class PhoneScreen {
         y += 47;
     }
     private void keys(G g, String[] ks, int cols, float pad, java.util.function.Consumer<String> r) {
-        float w = (W - pad * 2 - 8 * (cols - 1)) / cols;
+        float d = cols == 3 ? 46 : 44, gap = (W - pad * 2 - d * cols) / (cols - 1);
         for (int i = 0; i < ks.length; i++) {
-            float kx = L + pad + (i % cols) * (w + 8), ky = y + (i / cols) * 54;
-            g.rect(kx, ky, w, 46, 23, KEY);
-            g.text(ks[i], kx + w / 2, ky + 29, 17, WHITE, 1, 1);
+            float kx = L + pad + (i % cols) * (d + gap), ky = y + (i / cols) * 53;
             final String k = ks[i];
-            zone(kx, ky, w, 46, () -> r.accept(k));
+            boolean op = cols == 4 && (i % 4 == 3);
+            g.rect(kx, ky, d, d, d / 2, op ? 0xFFFF9F0A : 0xFF333336);
+            g.text(k, kx + d / 2, ky + d / 2 + 7, 19, WHITE, 1, 1);
+            zone(kx, ky, d, d, () -> r.accept(k));
         }
-        y += ((ks.length + cols - 1) / cols) * 54 - 8;
+        y += ((ks.length + cols - 1) / cols) * 53 - 7;
     }
 
     // ---- pages ----
@@ -227,29 +272,113 @@ public final class PhoneScreen {
                 btn(g, "Annuler", () -> send("soscancel"));
                 break;
             case "config": config(g); break;
+            case "photos": photosPage(g); break;
+            case "photo": photoPage(g); break;
             default: break;
         }
     }
 
+    private void icon(G g, String id, float x, float iy, float size) {
+        g.image("img/ios/" + id + ".png", x, iy, size, size, size * 0.23f);
+    }
+    private void app(G g, String id, String label, float x, float ay) {
+        icon(g, id, x, ay, 42);
+        if (label != null) g.text(label, x + 21, ay + 54, 9, WHITE, 1, 1);
+        if (id.equals("msgs") && unread > 0) {
+            g.rect(x + 31, ay - 5, 16, 16, 8, 0xFFFF3B30);
+            g.text(String.valueOf(unread), x + 39, ay + 7, 9, WHITE, 2, 1);
+        }
+        zone(x - 4, ay - 4, 50, label == null ? 50 : 62, () -> {
+            if (id.equals("camera")) openCamera(); else open(id, "");
+        });
+    }
+    public void openCamera() { open("camera", ""); }
+
     private void home(G g) {
         long now = System.currentTimeMillis();
-        y += 14;
-        g.text(date(now, "HH:mm"), SX + SW / 2, y + 43, 46, WHITE, 0, 1);
-        g.text(date(now, "EEEE d MMMM"), SX + SW / 2, y + 66, 11, WHITE, 1, 1);
-        y += 88;
-        float cw = (W - 24) / 4;
-        for (int i = 0; i < APPS.length; i++) {
-            final String id = APPS[i][0];
-            float x = L + (i % 4) * (cw + 8), ay = y + (i / 4) * 67, ix = x + (cw - 39) / 2;
-            g.image("img/apps/" + APPS[i][2] + ".png", ix, ay, 39, 39, 0);
-            g.text(APPS[i][1], x + cw / 2, ay + 50, 9, WHITE, 1, 1);
-            if (id.equals("msgs") && unread > 0) {
-                g.rect(ix + 28, ay - 4, 16, 15, 8, 0xFFFF3B30);
-                g.text(String.valueOf(unread), ix + 36, ay + 7, 9, WHITE, 2, 1);
+        y += 6;
+        g.rect(SX + 16, y, SW - 32, 92, 22, 0x59000000);
+        g.text(date(now, "EEEE d MMMM"), SX + SW / 2, y + 22, 11, 0xFFE5E5EA, 2, 1);
+        g.text(date(now, "HH:mm"), SX + SW / 2, y + 74, 50, WHITE, 0, 1);
+        y += 112;
+        float gap = (SW - 32 - 4 * 42) / 3;
+        for (int i = 0; i < APPS.length; i++)
+            app(g, APPS[i][0], APPS[i][1], SX + 16 + (i % 4) * (42 + gap), y + (i / 4) * 68);
+        // dock
+        float dy = SY + SH - 90;
+        g.rect(SX + 8, dy, SW - 16, 62, 24, 0x52FFFFFF);
+        for (int i = 0; i < DOCK.length; i++) app(g, DOCK[i][0], null, SX + 16 + i * (42 + gap), dy + 10);
+    }
+
+    // ---- appareil photo : le jeu est visible dans le viseur ----
+    private void camBtn(G g, String label, float x, float by, String mode) {
+        g.rect(x, by, 30, 30, 15, 0x99000000);
+        g.text(label, x + 15, by + 20, 14, WHITE, 2, 1);
+        zone(x, by, 30, 30, () -> send("cam", "m", mode));
+        if (!zones.isEmpty()) zones.get(zones.size() - 1).repeat = !mode.equals("land");
+    }
+    private void camera(G g) {
+        g.text("‹ Accueil", SX + 14, SY + 58, 12, WHITE, 1, 0);
+        zone(SX, SY + 40, 90, 30, () -> open("home", ""));
+        g.stroke(VX + VW / 3, VY, 0.01f, VH, 0, 0.5f, 0x40FFFFFF);
+        g.stroke(VX + 2 * VW / 3, VY, 0.01f, VH, 0, 0.5f, 0x40FFFFFF);
+        g.stroke(VX, VY + VH / 3, VW, 0.01f, 0, 0.5f, 0x40FFFFFF);
+        g.stroke(VX, VY + 2 * VH / 3, VW, 0.01f, 0, 0.5f, 0x40FFFFFF);
+        if (!camMode.equals("photo")) {
+            float by = VY + VH - 38, x = VX + 12;
+            camBtn(g, "‹", x, by, "left");
+            camBtn(g, "›", x + 36, by, "right");
+            camBtn(g, "+", VX + VW - 78, by, "in");
+            camBtn(g, "−", VX + VW - 42, by, "out");
+            if (camMode.equals("drone")) {
+                camBtn(g, "▲", VX + VW - 42, by - 72, "up");
+                camBtn(g, "▼", VX + VW - 42, by - 36, "down");
             }
-            zone(x, ay, cw, 55, () -> { if (id.equals("camera")) send("camera"); else open(id, ""); });
         }
-        y += 120;
+        String[][] modes = {{"photo", "PHOTO"}, {"selfie", "SELFIE"}, {"drone", "DRONE"}};
+        for (int i = 0; i < 3; i++) {
+            final String m = modes[i][0];
+            float cx = SX + SW / 2 + (i - 1) * 60;
+            g.text(modes[i][1], cx, VY + VH + 22, 10, camMode.equals(m) ? YELLOW : WHITE, 2, 1);
+            zone(cx - 30, VY + VH + 6, 60, 26, () -> setCamMode(m));
+        }
+        float cx = SX + SW / 2, by = VY + VH + 40;
+        g.stroke(cx - 29, by, 58, 58, 29, 3, WHITE);
+        g.rect(cx - 23, by + 6, 46, 46, 23, shooting ? GREY : WHITE);
+        zone(cx - 32, by - 3, 64, 64, () -> {
+            if (shooting) return;
+            shooting = true;
+            host.shoot(VX, VY, VW, VH);
+        });
+        List<String> ph = host.photos();
+        if (ph.isEmpty()) g.rect(SX + 22, by + 10, 38, 38, 9, FIELD);
+        else g.image(ph.get(0), SX + 22, by + 10, 38, 38, 9);
+        zone(SX + 18, by + 6, 46, 46, () -> open("photos", ""));
+        g.rect(SX + SW - 60, by + 10, 38, 38, 19, FIELD);
+        g.text("⟲", SX + SW - 41, by + 36, 20, WHITE, 1, 1);
+        zone(SX + SW - 64, by + 6, 46, 46, () -> setCamMode(camMode.equals("selfie") ? "photo" : "selfie"));
+        if (System.currentTimeMillis() < flashUntil) { g.rect(VX, VY, VW, VH, 0, 0xCCFFFFFF); host.changed(); }
+    }
+
+    // ---- galerie ----
+    private void photosPage(G g) {
+        head(g, "Photos", "home");
+        List<String> ph = host.photos();
+        if (ph.isEmpty()) card(g, "Aucune photo pour le moment", null);
+        float w = (W - 8) / 3;
+        for (int i = 0; i < ph.size(); i++) {
+            final String p = ph.get(i);
+            float x = L + (i % 3) * (w + 4), iy = y + (i / 3) * (w + 4);
+            g.image(p, x, iy, w, w, 6);
+            zone(x, iy, w, w, () -> open("photo", p));
+        }
+        y += ((ph.size() + 2) / 3) * (w + 4);
+    }
+    private void photoPage(G g) {
+        head(g, "Photo", "photos");
+        g.image(arg, L, y, W, W * VH / VW, 14);
+        y += W * VH / VW + 4;
+        btn(g, "Supprimer", () -> { host.deletePhoto(arg); open("photos", ""); });
     }
 
     private void tel(G g) {
@@ -282,10 +411,11 @@ public final class PhoneScreen {
             keys(g, new String[]{"1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"}, 3, 14,
                     k -> { if (dial.length() < 9) dial += k; });
             y += 12;
-            g.image("img/call.png", SX + SW / 2 - 25, y, 50, 50, 0);
-            zone(SX + SW / 2 - 25, y, 50, 50, () -> call(dial));
-            y += 57;
-            btn(g, "Effacer", () -> { if (!dial.isEmpty()) dial = dial.substring(0, dial.length() - 1); });
+            g.image("img/call.png", SX + SW / 2 - 25, y - 4, 50, 50, 0);
+            zone(SX + SW / 2 - 25, y - 4, 50, 50, () -> call(dial));
+            g.text("⌫", SX + SW / 2 + 62, y + 28, 22, WHITE, 1, 1);
+            zone(SX + SW / 2 + 40, y - 4, 44, 50, () -> { if (!dial.isEmpty()) dial = dial.substring(0, dial.length() - 1); });
+            y += 46;
         }
     }
     private void call(String n) { String d = digits(n); if (!d.isEmpty()) send("call", "num", d); }
@@ -353,7 +483,7 @@ public final class PhoneScreen {
         }
     }
     private void sendBar(G g) {
-        float by = SY + SH - 26 - 40;
+        float by = SY + SH - 26 - 40;   // au-dessus de la barre d'accueil
         g.rect(SX, by - 2, SW, 68, 0, DARK);
         clipBottom = SY + SH;
         inputAt(g, L, by + 3, W - 32, "sms", "Message", false, 96);
@@ -411,7 +541,7 @@ public final class PhoneScreen {
     }
 
     private void callOverlay(G g) {
-        g.rect(SX, SY, SW, SH, 0, 0xF20D0D0D);
+        g.rect(SX, SY, SW, SH, 0, 0xF2101014);
         zone(SX, SY, SW, SH, null);   // bloque les touches en dessous
         float cx = SX + SW / 2;
         g.image("img/user.png", cx - 28, SY + 90, 56, 56, 0);
@@ -434,17 +564,35 @@ public final class PhoneScreen {
         zones.clear();
         clipTop = 0; clipBottom = SY + SH + 8;
 
-        // bouton fermer (hors du telephone)
-        g.rect(254, 8, 28, 28, 14, 0x99000000);
-        g.text("×", 268, 28, 18, WHITE, 1, 1);
-        zone(250, 4, 36, 36, () -> send("close"));
+        boolean cam = page.equals("camera");
 
-        g.image("img/native/frame.png", 0, 0, 250, 517, 0);
+        // bouton fermer (a gauche du telephone)
+        g.rect(-38, 8, 28, 28, 14, 0x99000000);
+        g.text("×", -24, 28, 18, WHITE, 1, 1);
+        zone(-42, 4, 36, 36, () -> { leaveCamera(); send("close"); });
+
         g.save();
-        g.clip(SX, SY, SW, SH, 30);
+        if (cam && call == null) g.hole(VX, VY, VW, VH);
+        // boutons lateraux puis cadre titane
+        g.rect(-2.5f, 92, 5, 24, 2, 0xFF6E6A66);
+        g.rect(-2.5f, 132, 5, 44, 2, 0xFF6E6A66);
+        g.rect(-2.5f, 184, 5, 44, 2, 0xFF6E6A66);
+        g.rect(247.5f, 148, 5, 66, 2, 0xFF6E6A66);
+        g.rect(247.5f, 312, 5, 42, 2, 0xFF57534F);
+        g.rect(0, 0, 250, 517, 44, 0xFF8A8682);
+        g.rect(1.5f, 1.5f, 247, 514, 42.5f, 0xFF4A4744);
+        g.rect(3.5f, 3.5f, 243, 510, 41, BLACK);
+        g.clip(SX, SY, SW, SH, 36);
         if (page.equals("home")) g.image("wall/" + wall, SX, SY, SW, SH, 0);
-        else g.rect(SX, SY, SW, SH, 0, DARK);
+        else g.rect(SX, SY, SW, SH, 0, cam ? BLACK : DARK);
+        g.restore();
 
+        g.save();
+        g.clip(SX, SY, SW, SH, 36);
+        if (cam) {
+            clipTop = 0; clipBottom = SY + SH;
+            camera(g);
+        } else {
         boolean chat = page.equals("chat");
         float top = SY + 46, bottom = SY + SH - 26 - (chat ? 42 : 0);
         g.save();
@@ -467,24 +615,29 @@ public final class PhoneScreen {
         if (toBottom && (!chat || convNum.equals(arg))) toBottom = false;
         clipTop = 0; clipBottom = SY + SH;
         if (chat) sendBar(g);
+        }
 
         if (call != null) callOverlay(g);
         clipTop = 0; clipBottom = SY + SH;
 
         if (System.currentTimeMillis() < toastUntil) {
             List<String> lines = wrap(g, toast, 11, SW - 38);
-            g.rect(SX + 10, SY + 40, SW - 20, lines.size() * 14 + 17, 11, 0xF7282828);
+            g.rect(SX + 10, SY + 38, SW - 20, lines.size() * 14 + 17, 16, 0xF72C2C2E);
             for (int i = 0; i < lines.size(); i++) g.text(lines.get(i), SX + 19, SY + 56 + i * 14, 11, WHITE, 1, 0);
         }
 
-        // barre d'etat + barre d'accueil
-        g.text(date(System.currentTimeMillis(), "HH:mm"), SX + 25, SY + 25, 11, WHITE, 2, 0);
-        g.image("img/native/status.png", SX + SW - 20 - 51, SY + 17, 51, 8, 0);
-        g.rect(SX + 60, SY + SH - 14, SW - 120, 4, 2, WHITE);
+        // barre d'etat, ilot et barre d'accueil
+        g.text(date(System.currentTimeMillis(), "HH:mm"), SX + 34, SY + 25, 11, WHITE, 2, 1);
+        for (int i = 0; i < 4; i++) g.rect(174 + i * 5, SY + 24 - i * 2.5f, 3, 3 + i * 2.5f, 1, WHITE);
+        g.text("5G", 204, SY + 27, 9, WHITE, 2, 1);
+        g.stroke(214, SY + 17, 19, 10, 3, 1, 0x99FFFFFF);
+        g.rect(216, SY + 19, 14, 6, 1.5f, WHITE);
+        g.rect(234.5f, SY + 20, 1.5f, 4, 1, 0x99FFFFFF);
+        g.rect(88, SY + 10, 74, 22, 11, BLACK);
+        g.rect(146, SY + 17, 8, 8, 4, 0xFF15151C);
+        g.rect(SX + 70, SY + SH - 11, SW - 140, 4, 2, WHITE);
         zone(SX + 60, SY + SH - 22, SW - 120, 24, () -> { if (call == null) open("home", ""); });
         g.restore();
-
-        g.image("img/native/notch.png", 90, 19, 70, 24, 0);
     }
 
     private static String duration(long ms) {
