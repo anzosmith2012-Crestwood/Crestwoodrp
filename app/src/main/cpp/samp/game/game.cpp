@@ -879,6 +879,18 @@ void CGame::Process() {
 
     //	CCutsceneMgr::Update();
 
+    // [Crestwood] carte / menu pause GTA SA interdits en partie : tout ecran ouvert est referme aussitot
+    if (pNetGame)
+    {
+        uint8_t* menu = (uint8_t*)(g_libGTASA + 0xD0DB20);
+        if (*(uint32_t*)(menu + 0x24) != 0)   // nombre d'ecrans du menu natif
+        {
+            *(uint32_t*)(menu + 0x24) = 0;
+            *(void**)(menu + 0x30) = nullptr;     // ecran en attente
+            CTimer::EndUserPause();
+        }
+    }
+
     if ( !(CTimer::m_CodePause << 0x18) )
     {
         auto gMobileMenu = (uintptr_t *) (g_libGTASA + 0xD0DB20);
