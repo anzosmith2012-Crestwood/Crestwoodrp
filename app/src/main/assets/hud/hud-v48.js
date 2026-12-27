@@ -14,7 +14,22 @@
     { slot: "map", label: "Carte", svg: '<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/>' },
     { slot: "jobs", label: "Travail", svg: '<rect x="3.5" y="7" width="17" height="12.5" rx="1.5"/><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7M3.5 12.5h17"/>' }
   ];
-  const STEP = 360 / ENTRIES.length;
+  let STEP = 360 / ENTRIES.length;
+  // [Crestwood] entree MDT : seulement si le serveur donne un terminal de faction (liste envoyee a cwSys)
+  let term = "";
+  const sysOrig = window.cwSys;
+  window.cwSys = function (list) {
+    if (sysOrig) sysOrig(list);
+    const ok = String(list || "").split(",");
+    const t = ["mdt", "ems", "fbi", "armee", "gouvernement"].find((c) => ok.includes(c)) || "";
+    if (t === term) return;
+    term = t;
+    const i = ENTRIES.findIndex((e) => e.label === "MDT");
+    if (i >= 0) ENTRIES.splice(i, 1);
+    if (term) ENTRIES.splice(1, 0, { slot: "cmd:/" + term, label: "MDT", svg: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M12 6.8l3 1.2v2c0 1.8-1.2 2.9-3 3.4-1.8-.5-3-1.6-3-3.4V8Z"/>' });
+    STEP = 360 / ENTRIES.length;
+    if (root) { close(); root.remove(); root = null; items = []; }
+  };
   let root = null, ring = null, hub = null, items = [];
   let rot = 0, dragging = false, moved = false, startAng = 0, startRot = 0;
 

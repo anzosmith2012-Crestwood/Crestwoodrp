@@ -48,7 +48,7 @@ public class QuickButtonsView extends View {
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
         float u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
         btn = 76 * u * .85f;
-        gap = 10 * u;
+        gap = 3 * u;
         radius = 18 * u * .85f;
         icon = 38 * u * .85f;
         stroke.setStyle(Paint.Style.STROKE);

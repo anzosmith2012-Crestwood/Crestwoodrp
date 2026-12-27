@@ -21,7 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * [Crestwood natif] Fil du chat NATIF (remplace #cwChat du HUD HTML) : pastilles grises arrondies,
+ * [Crestwood natif] Fil du chat NATIF (remplace #cwChat du HUD HTML) : lignes sur un voile transparent,
  * pseudo colore + texte, codes couleur SA-MP {RRGGBB}. Les messages les plus recents sont en bas,
  * les plus anciens sont coupes en haut (comme le fil HTML). Toucher une pastille = ouvrir la saisie
  * (clavier Android), voir Listener. Les toucher qui tombent a cote des pastilles passent au jeu.
@@ -58,14 +58,15 @@ public class ChatFeedView extends View {
         u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
         maxW = 440 * u;   // ne passe plus sous le logo
         maxH = 228 * u;
-        padX = 16 * u;
-        padY = 9 * u;
-        gap = 6 * u;
+        padX = 9 * u;
+        padY = 3 * u;
+        gap = 3 * u;
         radius = 14 * u;
         slop = ViewConfiguration.get(c).getScaledTouchSlop();
-        textPaint.setTextSize(24 * u);
+        textPaint.setTextSize(21 * u);
         textPaint.setTypeface(Fonts.medium(c));
         textPaint.setColor(0xFFFFFFFF);
+        textPaint.setShadowLayer(3 * u, 0, 1.2f * u, 0xE6000000);   // lisible sur fond clair
         setWillNotDraw(false);
     }
 
@@ -151,10 +152,8 @@ public class ChatFeedView extends View {
         for (Line l : lines) {
             if (y + l.h > 0 && y < h) {
                 rect.set(0, y, l.w, y + l.h);
-                bg.setColor(typing ? 0xE60F1626 : 0xB30F1626);   // bleu nuit
-                canvas.drawRoundRect(rect, radius / 2f, radius / 2f, bg);
-                bg.setColor(0xFF2F80ED);   // barre bleue a gauche
-                canvas.drawRect(0, y + radius / 2f, padX / 3f, y + l.h - radius / 2f, bg);
+                bg.setColor(typing ? 0x8C000000 : 0x38000000);   // voile leger
+                canvas.drawRoundRect(rect, radius, radius, bg);
                 canvas.save();
                 canvas.translate(padX, y + padY);
                 l.layout.draw(canvas);

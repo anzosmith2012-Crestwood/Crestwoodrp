@@ -234,7 +234,7 @@ public final class NativeHud {
             // [Crestwood] meme place au repos et en saisie : en haut, A COTE de la minimap et des boutons (x 396u, y 28u).
             // Avant : au repos sous la minimap (x 28u, y 296u), le fil tombait au milieu de l'ecran a gauche.
             float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.34f, Math.max(dm.widthPixels, dm.heightPixels) * 0.16f);
-            lp.leftMargin = left + Math.round(map + (2 + 65 + 10) * u);   // juste apres les 3 boutons
+            lp.leftMargin = left + Math.round(map + (2 + 65 + 6) * u);   // juste apres les 3 boutons
             lp.topMargin = top + Math.round(28 * u);
             lp.bottomMargin = 0;
             chat.setLayoutParams(lp);
