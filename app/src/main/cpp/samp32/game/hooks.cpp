@@ -475,6 +475,14 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 	// Appui long (5 s) sur un joueur -> menu d'interaction (/interaction <id> <x> <y>)
 	// [Crestwood] main d'interaction 3D (magasins de vetements) et boutons natifs VISER / TIRER :
 	// la touche leur est reservee (elle ne va ni au jeu ni a ImGui).
+    // [Crestwood] clavier ouvert : ni le jeu ni les boutons ne recoivent la touche
+    if (pUI && pUI->keyboard() && pUI->keyboard()->visible())
+    {
+        pUI->touchEvent(ImVec2(posX, posY), type == 2 ? TouchType::push : type == 3 ? TouchType::move : TouchType::pop);
+        AND_TouchEvent(1, 0, 0, 0);
+        return;
+    }
+
 	if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
 	if (CombatButtons::OnTouch(type, num, posX, posY)) return;
 

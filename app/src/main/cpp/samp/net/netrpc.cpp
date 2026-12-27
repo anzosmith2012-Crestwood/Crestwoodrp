@@ -1,6 +1,7 @@
 #ifndef CW_CHAT_BUBBLES
 #define CW_CHAT_BUBBLES 0
 #endif
+#include "../game/CwAnim.h"
 #include "../main.h"
 #include "../game/game.h"
 #include "netgame.h"
@@ -338,6 +339,7 @@ void ClientMessage(RPCParameters *rpcParams)
 		bsData.Read(szMsg, dwStrLen);
 		szMsg[dwStrLen] = '\0';
 		Log::addParameter("szMsg", szMsg);
+		if (CwAnim_OnServerMessage(szMsg)) return;
 		if (pUI) pUI->chat()->addClientMessage(Encoding::cp2utf(szMsg), UI::fixcolor(dwColor));
 	}
 }

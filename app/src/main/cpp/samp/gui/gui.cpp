@@ -194,6 +194,7 @@ void UI::touchEvent(const ImVec2& pos, TouchType type)
         return;
     }
 
+    if (m_keyboard->visible()) return;   // rien ne passe sous / a cote du clavier
     Widget::touchEvent(pos, type);
 }
 

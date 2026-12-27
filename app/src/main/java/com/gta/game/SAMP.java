@@ -749,8 +749,21 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     // [Crestwood] ferme le clavier natif (le HUD referme le chat)
     private native void closeChatInput();
 
+    // [Crestwood] clavier ouvert : les boutons Android du HUD ne recoivent plus les touches
+    private volatile boolean cwKbOpen = false;
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (cwKbOpen) {
+            if (getView() != null) return getView().onTouchEvent(ev);
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+
     /** [Crestwood] appele par le natif quand le clavier de jeu s'ouvre / se ferme : le HUD HTML suit. */
     private void nativeKeyboardState(final boolean open) {
+        cwKbOpen = open;
         final com.crestwood.ui.NativeHud nh = nativeHud;
         if (nh != null) nh.setChatTyping(open);   // [natif] le fil du chat se colle au-dessus du champ de saisie
         final String js = "window.CwHudChat&&CwHudChat.nativeState&&CwHudChat.nativeState(" + open + ")";

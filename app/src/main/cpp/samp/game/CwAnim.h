@@ -7,4 +7,5 @@
 void CwAnim_SetDir(const char* dir);   // dossier des .ifp (files/animifps)
 void CwAnim_Request(const char* key);  // thread quelconque : l'animation est jouee sur le thread du jeu
 void CwAnim_ProcessPose();               // thread du jeu, apres les animations des personnages
+bool CwAnim_OnServerMessage(const char* msg);  // message cache "@cwa|id|cle"
 void CwAnim_Stop();                    // thread quelconque

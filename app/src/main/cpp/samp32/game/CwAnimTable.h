@@ -2,6 +2,16 @@
 // ifp=1 : le bloc est le fichier assets/animifps/<lib>.ifp ; ifp=0 : animation du jeu.
 struct CwAnimDef { const char* key; const char* lib; const char* anim; unsigned char ifp, loop, upd; };
 static const CwAnimDef g_CwAnims[] = {
+    {"gb1","goiaba","d1",1,1,0},
+    {"gb2","goiaba","d2",1,1,0},
+    {"gb3","goiaba","d3",1,1,0},
+    {"gb4","goiaba","d4",1,1,0},
+    {"gb5","goiaba","d6",1,1,0},
+    {"gb6","goiaba","creu2",1,1,0},
+    {"gb7","goiaba","dance18",1,1,0},
+    {"gb8","goiaba","dance14",1,1,0},
+    {"gb9","goiaba","strip",1,1,0},
+    {"gb10","goiaba","dance10",1,1,0},
     {"gtav1","gtav","DAN_Left_A",1,1,0},
     {"gtav2","gtav","DAN_Right_A",1,1,0},
     {"gtav3","gtav","DAN_Down_A",1,1,0},

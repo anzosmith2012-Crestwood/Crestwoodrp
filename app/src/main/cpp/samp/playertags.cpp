@@ -91,107 +91,35 @@ void CPlayerTags::Draw(ImGuiRenderer* renderer, CVector* vec, const char* szNick
 
 	if (vecOut.z < 1.0f) return;
 
-	ImVec2 pos = ImVec2(vecOut.x, vecOut.y);
-	pos.x -= renderer->calculateTextSize(szNick, UISettings::fontSize() / 2).x / 2;
-	renderer->drawText(pos, __builtin_bswap32(dwColor | (0x000000FF)), std::string(szNick), true, UISettings::fontSize() / 2);
+	// [Crestwood] pseudo + barre de vie rouge + barre de gilet (ImGui natif)
+	const float fs = UISettings::fontSize() / 2;
+	const ImVec2 ts = renderer->calculateTextSize(szNick, fs);
+	const float cx = (float)(int)vecOut.x, top = (float)(int)vecOut.y;
+	const float barW = UISettings::nametagBarSize().x, barH = UISettings::nametagBarSize().y * 0.6f;
+	const float pad = fs * 0.35f, gap = fs * 0.15f;
+	const float w = (ts.x > barW ? ts.x : barW) + pad * 2;
 
-	if (fHealth < 0.0f) return;
-	vecOut.x = (float)((int)vecOut.x);
-	vecOut.y = (float)((int)vecOut.y);
+	ImDrawList* dl = ImGui::GetBackgroundDrawList();
+	const ImVec2 a(cx - w / 2, top);
+	const ImU32 accent = __builtin_bswap32(dwColor | 0x000000FF);
+	renderer->drawText(ImVec2(cx - ts.x / 2, top + pad), accent, std::string(szNick), true, fs);
 
-	ImColor HealthBarBDRColor = ImColor(0x00, 0x00, 0x00, 0xFF);
-	ImColor HealthBarColor = ImColor(0xB9, 0x22, 0x28, 0xFF);
-	ImColor HealthBarBGColor = ImColor(0x4B, 0x0B, 0x14, 0xFF);
+	float y = top + pad + ts.y + gap;
+	auto bar = [&](float v, ImU32 col) {
+		if (v > 100.0f) v = 100.0f;
+		const float x = cx - barW / 2;
+		dl->AddRectFilled(ImVec2(x, y), ImVec2(x + barW, y + barH), IM_COL32(0, 0, 0, 160), barH / 2);
+		if (v > 0.0f) dl->AddRectFilled(ImVec2(x, y), ImVec2(x + barW * v / 100.0f, y + barH), col, barH / 2);
+		y += barH + gap;
+	};
+	if (fArmour > 0.0f) bar(fArmour, IM_COL32(220, 225, 235, 255));
+	if (fHealth >= 0.0f) bar(fHealth, IM_COL32(235, 72, 84, 255));
 
-	float fWidth = UISettings::nametagBarSize().x;
-	float fHeight = UISettings::nametagBarSize().y;
-	float fOutline = UISettings::outlineSize();
+	const ImVec2 ia(a.x - fs * 1.4f, top), ib(ia.x + fs * 1.2f, top + fs * 1.2f);
+	if (bMicro && m_pMicroIconTexture && m_pMicroIconTexture->raster) dl->AddImage((ImTextureID)m_pMicroIconTexture->raster, ia, ib);
+	if (bAfk && m_pAFKIconTexture && m_pAFKIconTexture->raster) dl->AddImage((ImTextureID)m_pAFKIconTexture->raster, ia, ib);
 
-	ImVec2 HealthBarBDR1;
-	ImVec2 HealthBarBDR2;
-	ImVec2 HealthBarBG1;
-	ImVec2 HealthBarBG2;
-	ImVec2 HealthBar1;
-	ImVec2 HealthBar2;
-
-	HealthBarBDR1.x = vecOut.x - ((fWidth / 2) + fOutline);
-	HealthBarBDR1.y = vecOut.y + ((UISettings::fontSize() / 2) * 1.2f);
-
-	HealthBarBDR2.x = vecOut.x + ((fWidth / 2) + fOutline);
-	HealthBarBDR2.y = vecOut.y + ((UISettings::fontSize() / 2) * 1.2f) + fHeight;
-
-	HealthBarBG1.x = HealthBarBDR1.x + fOutline;
-	HealthBarBG1.y = HealthBarBDR1.y + fOutline;
-
-	HealthBarBG2.x = HealthBarBDR2.x - fOutline;
-	HealthBarBG2.y = HealthBarBDR2.y - fOutline;
-
-	HealthBar1.x = HealthBarBG1.x;
-	HealthBar1.y = HealthBarBG1.y;
-
-	HealthBar2.y = HealthBarBG2.y;
-
-	if (fHealth > 100.0f)
-		fHealth = 100.0f;
-
-	fHealth *= fWidth / 100.0f;
-	fHealth -= (fWidth / 2);
-	HealthBar2.x = vecOut.x + fHealth;
-
-	float offsetY = 13.0f;
-
-	if (fArmour > 0.0f)
-	{
-		HealthBarBDR1.y += offsetY;
-		HealthBarBDR2.y += offsetY;
-		HealthBarBG1.y += offsetY;
-		HealthBarBG2.y += offsetY;
-		HealthBar1.y += offsetY;
-		HealthBar2.y += offsetY;
-	}
-
-	ImGui::GetBackgroundDrawList()->AddRectFilled(HealthBarBDR1, HealthBarBDR2, HealthBarBDRColor);
-	ImGui::GetBackgroundDrawList()->AddRectFilled(HealthBarBG1, HealthBarBG2, HealthBarBGColor);
-	ImGui::GetBackgroundDrawList()->AddRectFilled(HealthBar1, HealthBar2, HealthBarColor);
-
-	if (fArmour > 0.0f)
-	{
-		HealthBarBDR1.y -= offsetY;
-		HealthBarBDR2.y -= offsetY;
-		HealthBarBG1.y -= offsetY;
-		HealthBarBG2.y -= offsetY;
-		HealthBar1.y -= offsetY;
-		HealthBar2.y -= offsetY;
-
-		HealthBarColor = ImColor(200, 200, 200, 255);
-		HealthBarBGColor = ImColor(40, 40, 40, 255);
-
-		if (fArmour > 100.0f)
-			fArmour = 100.0f;
-
-		fArmour *= fWidth / 100.0f;
-		fArmour -= (fWidth / 2);
-		HealthBar2.x = vecOut.x + fArmour;
-
-		ImGui::GetBackgroundDrawList()->AddRectFilled(HealthBarBDR1, HealthBarBDR2, HealthBarBDRColor);
-		ImGui::GetBackgroundDrawList()->AddRectFilled(HealthBarBG1, HealthBarBG2, HealthBarBGColor);
-		ImGui::GetBackgroundDrawList()->AddRectFilled(HealthBar1, HealthBar2, HealthBarColor);
-	}
-
-	ImVec2 a = ImVec2(HealthBarBDR1.x - ((UISettings::fontSize() / 2) * 1.4f), HealthBarBDR1.y);
-	ImVec2 b = ImVec2(a.x + ((UISettings::fontSize() / 2) * 1.3f), a.y + ((UISettings::fontSize() / 2) * 1.3f));
-
-	if (bMicro && m_pMicroIconTexture && m_pMicroIconTexture->raster)
-	{
-		ImGui::GetBackgroundDrawList()->AddImage((ImTextureID)m_pMicroIconTexture->raster, a, b);
-	}
-
-	if (bAfk && m_pAFKIconTexture && m_pAFKIconTexture->raster)
-	{
-		ImVec2 a = ImVec2(HealthBarBDR1.x - ((UISettings::fontSize() / 2) * 1.4f), HealthBarBDR1.y);
-		ImVec2 b = ImVec2(a.x + ((UISettings::fontSize() / 2) * 1.3f), a.y + ((UISettings::fontSize() / 2) * 1.3f));
-		ImGui::GetBackgroundDrawList()->AddImage((ImTextureID)m_pAFKIconTexture->raster, a, b);
-	}
+	const ImVec2 pos(a.x, top + pad);
 
 	CPedGTA* pPlayer = nullptr;
 	if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer())
