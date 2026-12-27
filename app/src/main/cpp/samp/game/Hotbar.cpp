@@ -18,6 +18,7 @@
 
 extern CGame* pGame;
 extern CNetGame* pNetGame;
+extern CJavaWrapper* pJavaWrapper;
 extern UI* pUI;
 RwTexture* Crestwood_LoadApkTexture(const char* path);   // game/BrlTextureShader.cpp
 
@@ -126,12 +127,12 @@ void Hotbar::Set(const char* json) { Parse(json); }
 
 static void OpenPhone()
 {
-    if (!g_pJavaWrapper || !g_pJavaWrapper->activity) return;
-    JNIEnv* env = g_pJavaWrapper->GetEnv();
+    if (!pJavaWrapper || !pJavaWrapper->activity) return;
+    JNIEnv* env = pJavaWrapper->GetEnv();
     if (!env) return;
-    jclass cls = env->GetObjectClass(g_pJavaWrapper->activity);
+    jclass cls = env->GetObjectClass(pJavaWrapper->activity);
     jmethodID mid = env->GetMethodID(cls, "openPhoneFromHotbar", "()V");
-    if (mid) env->CallVoidMethod(g_pJavaWrapper->activity, mid);
+    if (mid) env->CallVoidMethod(pJavaWrapper->activity, mid);
     if (env->ExceptionCheck()) env->ExceptionClear();
     env->DeleteLocalRef(cls);
 }

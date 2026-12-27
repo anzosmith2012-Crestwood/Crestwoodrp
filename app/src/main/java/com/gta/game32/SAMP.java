@@ -339,7 +339,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         // [v15] joueurs a cacher (admins invisibles) : id 9517, titre "@hide", contenu "3,7" (vide = personne)
         // [v23y] controle de version : le serveur envoie 9523 ; cette appli (V23) repond, sinon elle serait expulsee
         if (dialogId == 9523) {
-            runOnUiThread(() -> { try { sendChatInput("/cwver 23"); } catch (Throwable t) { Log.w(TAG, "cwver", t); } });
+            runOnUiThread(() -> { try { sendChatInput("/cwver 23"); sendChatInput("/cwa ?"); } catch (Throwable t) { Log.w(TAG, "cwver", t); } });
             return;
         }
         if (dialogId == 9517) {
@@ -5514,7 +5514,36 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
+    /** Copie chaque photo prise en jeu dans la galerie du telephone (Pictures/Crestwood). */
+    private void saveShotToGallery(final String dataUrl) {
+        new Thread(() -> {
+            try {
+                byte[] jpg = android.util.Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), android.util.Base64.DEFAULT);
+                String name = "Crestwood_" + System.currentTimeMillis() + ".jpg";
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+                    v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/Crestwood");
+                    android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                    if (uri == null) throw new java.io.IOException("MediaStore indisponible");
+                    try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) { out.write(jpg); }
+                } else {
+                    java.io.File dir = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(
+                            android.os.Environment.DIRECTORY_PICTURES), "Crestwood");
+                    dir.mkdirs();
+                    java.io.File f = new java.io.File(dir, name);
+                    try (java.io.OutputStream out = new java.io.FileOutputStream(f)) { out.write(jpg); }
+                    android.media.MediaScannerConnection.scanFile(this, new String[]{f.getAbsolutePath()}, new String[]{"image/jpeg"}, null);
+                }
+            } catch (Throwable t) {
+                Log.e(TAG, "photo non copiee dans la galerie", t);
+            }
+        }, "cw-gallery").start();
+    }
+
     private void cameraStatus(String status, String url, String message) {
+        if ("captured".equals(status) && url != null && url.startsWith("data:")) saveShotToGallery(url);
         if (nativePhone != null && nativePhone.isOpen()) { nativePhone.onPhoto(status, url == null ? "" : url, message == null ? "" : message); return; }
         hudJs("window.HudApp && HudApp.rgCameraNativeStatus("
                 + JSONObject.quote(status) + "," + JSONObject.quote(url == null ? "" : url) + ","
