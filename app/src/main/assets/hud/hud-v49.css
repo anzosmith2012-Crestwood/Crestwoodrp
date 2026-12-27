@@ -243,3 +243,7 @@ html body #cwRadial .cwr-hub{
   font:700 calc(30 * var(--u))/1.15 Montserrat,"Inter",system-ui,sans-serif!important;
 }
 html body #cwRadial .cwr-hub small{font:500 calc(18 * var(--u))/1.2 Montserrat,"Inter",system-ui,sans-serif!important;color:var(--muted49)!important;margin-top:calc(8 * var(--u))!important}
+
+/* bouton animations agrandi (+30 %) */
+html body main.hud-root.hud-root.hud-root.hud-root .animations-toggle-button{width:calc(83 * var(--u) * var(--btn49))!important;height:calc(83 * var(--u) * var(--btn49))!important}
+html body main.hud-root.hud-root.hud-root.hud-root .animations-toggle-button img{width:calc(44 * var(--u) * var(--btn49))!important;height:calc(44 * var(--u) * var(--btn49))!important}

@@ -94,6 +94,13 @@ public final class NativeLockerPanel extends FrameLayout {
             if (pieces != null && pieces.length() == 5) {
                 // chaque piece de la faction se choisit separement
                 pieceSections(pieces);
+                if (female == 0) {
+                    LinearLayout b = row();
+                    int on = uniform && data.optInt("female") == 0 ? data.optInt("belt") : -1;
+                    b.addView(choice("Aucune", on == 0, () -> callback.onAction("piece", "5 0 0")), cell());
+                    b.addView(choice("Ceinture", on == 1, () -> callback.onAction("piece", "5 1 0")), cell());
+                    section("Ceinture", b);
+                }
             } else {
             int variants = data.optInt(female == 1 ? "variantsF" : "variants", data.optInt("variants"));
             if (variant >= variants) variant = 0;

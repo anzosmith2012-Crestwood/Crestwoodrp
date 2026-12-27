@@ -137,7 +137,7 @@ namespace {
     size_t& g_southTotal = *new size_t(0);
     // [fix articles invisibles] date du dernier affichage de chaque texture chargee depuis l'APK.
     auto& g_southLastUse = *new std::unordered_map<std::string, std::chrono::steady_clock::time_point>;
-    constexpr size_t kSouthCap = 128u * 1024u * 1024u;
+    constexpr size_t kSouthCap = 256u * 1024u * 1024u;
 
     // Libere les textures les moins recemment affichees. Les regles ne gardent que des NOMS et une texture
     // affichee est re-resolue a chaque rendu : une texture inutilisee depuis 10 s n'est plus sur aucun

@@ -211,7 +211,9 @@ public final class NativeHud {
             if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft() / 2; top = wi.getDisplayCutout().getSafeInsetTop(); }
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) quick.getLayoutParams();
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
-            lp.leftMargin = left + Math.round(300 * u);   // hud-v49/v50 : left 300u
+            // colle au bord droit de la minimap (meme calcul que MinimapView.mapDiameter)
+            float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.34f, Math.max(dm.widthPixels, dm.heightPixels) * 0.16f);
+            lp.leftMargin = left + Math.round(map + 2 * u);
             lp.topMargin = top + Math.round(28 * u);
             quick.setLayoutParams(lp);
         } catch (Throwable t) {
@@ -231,7 +233,8 @@ public final class NativeHud {
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
             // [Crestwood] meme place au repos et en saisie : en haut, A COTE de la minimap et des boutons (x 396u, y 28u).
             // Avant : au repos sous la minimap (x 28u, y 296u), le fil tombait au milieu de l'ecran a gauche.
-            lp.leftMargin = left + Math.round(396 * u);
+            float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.34f, Math.max(dm.widthPixels, dm.heightPixels) * 0.16f);
+            lp.leftMargin = left + Math.round(map + (2 + 65 + 10) * u);   // juste apres les 3 boutons
             lp.topMargin = top + Math.round(28 * u);
             lp.bottomMargin = 0;
             chat.setLayoutParams(lp);

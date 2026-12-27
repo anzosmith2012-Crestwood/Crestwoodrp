@@ -146,13 +146,15 @@ public class ChatFeedView extends View {
         if (lines.isEmpty()) return;
         float h = getHeight();
         float y = startY(total());
-        bg.setColor(typing ? 0xD116171A : 0x9916171A);   // rgba(22,23,26, .82 / .6)
-        canvas.save();
+                canvas.save();
         canvas.clipRect(0, 0, getWidth(), h);
         for (Line l : lines) {
             if (y + l.h > 0 && y < h) {
                 rect.set(0, y, l.w, y + l.h);
-                canvas.drawRoundRect(rect, radius, radius, bg);
+                bg.setColor(typing ? 0xE60F1626 : 0xB30F1626);   // bleu nuit
+                canvas.drawRoundRect(rect, radius / 2f, radius / 2f, bg);
+                bg.setColor(0xFF2F80ED);   // barre bleue a gauche
+                canvas.drawRect(0, y + radius / 2f, padX / 3f, y + l.h - radius / 2f, bg);
                 canvas.save();
                 canvas.translate(padX, y + padY);
                 l.layout.draw(canvas);

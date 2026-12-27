@@ -83,8 +83,14 @@ public class QuickButtonsView extends View {
         for (int i = 0; i < 3; i++) {
             float top = i * (btn + gap);
             rect.set(0, top, btn, top + btn);
-            bg.setColor(pressed == i ? 0xFF303238 : 0xFF16171A);
-            cv.drawRoundRect(rect, radius, radius, bg);
+            bg.setStyle(Paint.Style.FILL);
+            bg.setColor(pressed == i ? 0xFF1D6FE0 : 0xE60F1626);
+            cv.drawRoundRect(rect, btn / 2f, btn / 2f, bg);
+            bg.setStyle(Paint.Style.STROKE);   // lisere bleu Crestwood
+            bg.setStrokeWidth(btn * .04f);
+            bg.setColor(0xFF2F80ED);
+            rect.inset(btn * .02f, btn * .02f);
+            cv.drawRoundRect(rect, btn / 2f, btn / 2f, bg);
             cv.save();
             cv.translate((btn - icon) / 2f, top + (btn - icon) / 2f);
             cv.scale(scale, scale);
