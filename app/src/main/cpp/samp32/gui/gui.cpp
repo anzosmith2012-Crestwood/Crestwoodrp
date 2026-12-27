@@ -56,8 +56,11 @@ bool UI::initialize()
 
 	m_voiceButton = new VoiceButton();
 	this->addChild(m_voiceButton);
-	m_voiceButton->setFixedSize(UISettings::buttonVoiceSize());
-	m_voiceButton->setPosition(UISettings::buttonVoicePos());
+	// [Crestwood] micro seul a droite, sous l'argent
+    const ImVec2 cwDs = ImGui::GetIO().DisplaySize;
+    const float cwMic = cwDs.y * 0.09f;
+    m_voiceButton->setFixedSize(ImVec2(cwMic, cwMic));
+	m_voiceButton->setPosition(ImVec2(cwDs.x * 0.956f - cwMic * 0.5f, cwDs.y * 0.236f - cwMic * 0.5f));
 	m_voiceButton->setVisible(false);
 
 	m_spawn = new Spawn();
@@ -102,11 +105,6 @@ bool UI::initialize()
     pUI->addChild(label4);
 
 	// mem
-	Label* d_label1;
-
-	d_label1 = new Label(cryptor::create("SA:MP Mobile 2.10 x64").decrypt(), ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 3);
-	this->addChild(d_label1);
-	d_label1->setPosition(ImVec2(3.0, 3.0));
 
 
     // ==== version ==== //

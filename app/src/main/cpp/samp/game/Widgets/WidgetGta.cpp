@@ -187,6 +187,8 @@ static int Crestwood_WidgetId(const void* pWidget)
 
 bool Crestwood_IsReplacedWidget(const void* pWidget)
 {
+    // frein a main retire de l'ecran
+    if (pWidget && pNetGame && Crestwood_WidgetId(pWidget) == WIDGET_HANDBRAKE) return true;
     if (!pWidget || !g_HudCustomControls.load() || !pNetGame) return false;
     switch (Crestwood_WidgetId(pWidget)) {
         // a pied
@@ -271,15 +273,31 @@ void Crestwood_SkinWidget(void* pWidget)
     const char* icon = Crestwood_ButtonIcon(id);
     if (!icon) return;
     CWidgetGta* w = (CWidgetGta*)pWidget;
-    if (!g_cwCustomButtons.load() && id != WIDGET_HANDBRAKE) {
-        if (s_cwOrigSaved[id]) { w->m_Sprite.m_pTexture = s_cwOrigTex[id]; s_cwOrigSaved[id] = false; }
-        return;
-    }
     RwTexture* tex = Crestwood_LoadApkTexture(icon);
     if (!tex) return;
     if (w->m_Sprite.m_pTexture == tex) return;
     if (!s_cwOrigSaved[id]) { s_cwOrigTex[id] = w->m_Sprite.m_pTexture; s_cwOrigSaved[id] = true; }
     w->m_Sprite.m_pTexture = tex;
+}
+
+// [Crestwood] rangement des boutons de conduite (fractions de l'ecran : centre x, centre y, cote / hauteur)
+static void Crestwood_LayoutWidget(void* pWidget)
+{
+    float fx, fy, fs;
+    switch (Crestwood_WidgetId(pWidget)) {
+        case WIDGET_ACCELERATE: fx = 0.935f; fy = 0.840f; fs = 0.150f; break;
+        case WIDGET_BRAKE:      fx = 0.845f; fy = 0.855f; fs = 0.130f; break;
+        case WIDGET_HORN:       fx = 0.845f; fy = 0.670f; fs = 0.110f; break;
+        default: return;
+    }
+    const ImVec2 ds = ImGui::GetIO().DisplaySize;
+    if (!pNetGame || ds.x <= 1.0f || ds.y <= 1.0f) return;
+    CRect& r = ((CWidgetGta*)pWidget)->m_RectScreen;
+    const float cx = ds.x * fx, cy = ds.y * fy;
+    const float hw = (r.right >= r.left ? 0.5f : -0.5f) * ds.y * fs;
+    const float hh = (r.bottom >= r.top ? 0.5f : -0.5f) * ds.y * fs;
+    r.left = cx - hw; r.right = cx + hw;
+    r.top = cy - hh;  r.bottom = cy + hh;
 }
 
 void (*CWidgetRegion__Draw)(void* thiz);
@@ -293,6 +311,7 @@ void (*CWidgetButton__Draw64)(void* thiz);
 void CWidgetButton__Draw64_hook(void* thiz)
 {
     if (Crestwood_IsReplacedWidget(thiz)) return;
+    Crestwood_LayoutWidget(thiz);
     Crestwood_SkinWidget(thiz);
     // [v23v] boutons d'action a pied plus petits (dessin seulement, la zone tactile ne change pas)
     CWidgetGta* w = (CWidgetGta*)thiz;
@@ -391,6 +410,7 @@ void CWidgetButton__Update_hook(CWidgetButton* thiz) {
         }
     }
     CWidgetButton__Update(thiz);
+    Crestwood_LayoutWidget(thiz);
     Crestwood_SkinWidget(thiz);   // [v15] icones Crestwood
 }
 

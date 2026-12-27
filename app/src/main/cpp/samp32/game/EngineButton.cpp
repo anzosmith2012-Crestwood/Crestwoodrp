@@ -19,7 +19,7 @@ RwTexture* Crestwood_LoadApkTexture(const char* path);   // game/BrlTextureShade
 
 namespace
 {
-    constexpr float kRadiusH = 0.074f;      // rayon = 7,4 % de la hauteur d'ecran (taille des pedales natives)
+    constexpr float kRadiusH = 0.060f;      // rayon = 7,4 % de la hauteur d'ecran (taille des pedales natives)
     constexpr float kHoldMove = 0.6f;       // appui long -> deplacer
 
     std::mutex s_mutex;
@@ -39,7 +39,7 @@ namespace
         return (float)(duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count() % 3600000) / 1000.0f;
     }
 
-    void PosFile(char* out, size_t n) { snprintf(out, n, "%screstwood_engine_btn.txt", g_pszStorage ? g_pszStorage : ""); }
+    void PosFile(char* out, size_t n) { snprintf(out, n, "%screstwood_engine_btn_v2.txt", g_pszStorage ? g_pszStorage : ""); }
 
     void LoadPos()
     {
@@ -83,7 +83,7 @@ namespace
     {
         x = ds.x * 0.80f; y = ds.y * 0.56f;
         if (!CTouchInterface::m_pWidgets) return;
-        CWidgetGta* b = CTouchInterface::m_pWidgets[WIDGET_BRAKE];
+        CWidgetGta* b = CTouchInterface::m_pWidgets[WIDGET_ACCELERATE];
         if (!b) return;
         const float l = std::fmin(b->m_RectScreen.left, b->m_RectScreen.right);
         const float rr = std::fmax(b->m_RectScreen.left, b->m_RectScreen.right);

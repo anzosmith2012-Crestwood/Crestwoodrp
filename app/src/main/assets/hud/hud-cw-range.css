@@ -1,0 +1,23 @@
+/* [Crestwood] rangement + style : charge en dernier */
+/* besoins : faim, soif, vie, gilet (seulement s'il est porte) ; plus d'energie */
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.hunger { order: 1; }
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.thirst { order: 2; }
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.health { order: 3; }
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.armour { order: 4; }
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.energy,
+html body main.hud-root.hud-root.hud-root.hud-root .literal-status-bars .literal-life-box.armour[data-level="empty"] { display: none !important; }
+/* taches : collees a gauche */
+html body main.hud-root.hud-root.hud-root .obj-tracker { left: 10px !important; }
+/* START et micro : meme style que les boutons (bleu nuit, filet bleu) */
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root .engine-toggle-button:not([hidden]),
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"] {
+  position: fixed !important; right: auto !important; bottom: auto !important; margin: 0 !important;
+  transform: translate(-50%, -50%) !important; border-radius: 50% !important;
+  background: rgba(15, 22, 38, .85) !important; border: 2px solid #2f80ed !important; outline: none !important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root .engine-toggle-button:not([hidden]) {
+  left: 93.5vw !important; top: 67.8vh !important; width: 12vh !important; height: 12vh !important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"] {
+  left: 95.6vw !important; top: 23.6vh !important; width: 9vh !important; height: 9vh !important;
+}

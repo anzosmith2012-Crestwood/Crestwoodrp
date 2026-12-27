@@ -56,7 +56,7 @@ public class ChatFeedView extends View {
         super(c, a);
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
         u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
-        maxW = 560 * u;
+        maxW = 440 * u;   // ne passe plus sous le logo
         maxH = 228 * u;
         padX = 16 * u;
         padY = 9 * u;
