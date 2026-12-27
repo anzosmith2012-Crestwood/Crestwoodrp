@@ -193,7 +193,9 @@ namespace {
         // materiau de personnage (plantage dans la table des textures). A la place, plafond de memoire : au-dela,
         // la nouvelle texture n'est simplement pas chargee (le vetement ne s'affiche pas) ; ClearAll() remet a zero.
         EvictSouthTextures(static_cast<size_t>(w) * h * 4);
-        if (static_cast<size_t>(w) * h * 4 > 4096 &&
+        // [taches blanches] la peau et le sous-vetement ne sont JAMAIS refuses : sans eux le corps devient blanc.
+        const bool vital = name.find("skin/") != std::string::npos || name == "south/underwear.png";
+        if (!vital && static_cast<size_t>(w) * h * 4 > 4096 &&
             g_southTotal + static_cast<size_t>(w) * h * 4 > kSouthCap) {
             static bool s_capLogged = false;
             if (!s_capLogged) { s_capLogged = true; FLog("[BrlShader] plafond memoire textures atteint (%zu octets) : '%s' non charge, des pieces peuvent apparaitre blanches.", g_southTotal, name.c_str()); }

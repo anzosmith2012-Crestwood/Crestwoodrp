@@ -483,6 +483,16 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             hudJs("window.CwBus && CwBus(" + JSONObject.quote(extractJson(content)) + ")");
             return;
         }
+        // Son du taser : id 9861, titre "@taser" (jamais affiche comme dialogue).
+        if (dialogId == 9861) {
+            runOnUiThread(() -> {
+                android.media.MediaPlayer mp = android.media.MediaPlayer.create(this, getResources().getIdentifier("taser", "raw", getPackageName()));
+                if (mp == null) return;
+                mp.setOnCompletionListener(android.media.MediaPlayer::release);
+                mp.start();
+            });
+            return;
+        }
         if (dialogId == 9840) {
             final String hot = extractJson(content);
             lastHotbarJson = hot;
@@ -4899,8 +4909,13 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                     if (big != bitmap) bitmap.recycle();
                     bitmap = big; w = bitmap.getWidth(); h = bitmap.getHeight();
                 }
-                if (w > 512 || h > 512) {
-                    float scale = 512f / Math.max(w, h);
+                // [taches blanches] telephones < 4 Go : textures du corps et des habits en 256 px (4x moins de memoire),
+                // sinon le plafond est atteint, les textures suivantes sont refusees et la peau reste blanche.
+                android.app.ActivityManager.MemoryInfo ram = new android.app.ActivityManager.MemoryInfo();
+                ((android.app.ActivityManager) getSystemService(android.content.Context.ACTIVITY_SERVICE)).getMemoryInfo(ram);
+                int maxSide = (path.startsWith("south/") && ram.totalMem < 4L * 1024 * 1024 * 1024) ? 256 : 512;
+                if (w > maxSide || h > maxSide) {
+                    float scale = (float) maxSide / Math.max(w, h);
                     Bitmap resized = Bitmap.createScaledBitmap(bitmap, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
                     if (resized != bitmap) bitmap.recycle();
                     bitmap = resized; w = bitmap.getWidth(); h = bitmap.getHeight();

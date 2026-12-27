@@ -9,7 +9,6 @@
   const bridge = window.SampInv || null;
   const CELLS = 30;
   const CATALOG = {
-    taser:    { name: "Taser",            tag: "Police", w: 400, use: "Sortir",   desc: "Pistolet à impulsion électrique." },
     menottes: { name: "Menottes",         tag: "Police", w: 300, use: "Menotter", desc: "Menotte la personne la plus proche." },
     cles:     { name: "Clés de menottes", tag: "Police", w: 100, use: "Libérer",  desc: "Retire les menottes de la personne la plus proche." },
     iphone_orange:  { name: "iPhone Orange",      tag: "Téléphone",  w: 220,  use: "",          desc: "Smartphone haut de gamme, finition orange cuivré. Ouvre ton téléphone depuis le HUD." },
@@ -20,6 +19,17 @@
     liasse_billets: { name: "Liasse de billets",  tag: "Argent",     w: 120,  use: "Encaisser", desc: "Une liasse de billets : +1 000 $ en liquide." },
     gilet_tactique: { name: "Gilet tactique",     tag: "Équipement", w: 3500, use: "Équiper",   desc: "Gilet pare-balles : armure à 100." },
     vody:           { name: "Vody Vodka Energy",  tag: "Boisson",    w: 400,  use: "Boire",     desc: "Canette de vodka énergisante (18 %). À consommer avec modération." },
+    pistolet:       { name: "Pistolet", tag: "Arme", w: 900, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    desert_eagle:   { name: "Desert Eagle", tag: "Arme", w: 1900, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    fusil_a_pompe:  { name: "Fusil à pompe", tag: "Arme", w: 3200, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    tec9:           { name: "Tec-9", tag: "Arme", w: 1400, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    mp5:            { name: "MP5", tag: "Arme", w: 2500, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    ak47:           { name: "AK-47", tag: "Arme", w: 3900, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    m4:             { name: "M4", tag: "Arme", w: 3400, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    sniper:         { name: "Sniper", tag: "Arme", w: 4500, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    couteau:        { name: "Couteau", tag: "Arme", w: 300, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    matraque:       { name: "Matraque", tag: "Arme", w: 600, use: "Prendre / ranger", desc: "À placer dans la barre rapide pour la prendre en main." },
+    taser:          { name: "Taser", tag: "Police", w: 500, use: "Prendre / ranger", desc: "Pistolet à impulsion : met le suspect à terre 15 s (police / FBI)." },
     eau_kirene:     { name: "Eau Kirène",         tag: "Boisson",    w: 600,  use: "Boire",     desc: "Eau minérale naturelle : +10 de santé." },
     hamburger:      { name: "Hamburger",          tag: "Nourriture", w: 350,  use: "Manger",    desc: "Un bon burger bien chaud : +25 de santé." },
     frites:         { name: "Frites",             tag: "Nourriture", w: 250,  use: "Manger",    desc: "Une barquette de frites : +20 faim, +15 de santé." },

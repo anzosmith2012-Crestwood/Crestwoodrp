@@ -195,7 +195,9 @@ namespace {
         // [fix peau blanche] les toutes petites textures (ex. clear.png) ne sont jamais refusees : sans elles la piece
         // du corps retombe sur la texture d'origine du modele (blanche). Le refus est journalise une fois.
         EvictSouthTextures(static_cast<size_t>(w) * h * 4);
-        if (static_cast<size_t>(w) * h * 4 > 4096 &&
+        // [taches blanches] la peau et le sous-vetement ne sont JAMAIS refuses : sans eux le corps devient blanc.
+        const bool vital = name.find("skin/") != std::string::npos || name == "south/underwear.png";
+        if (!vital && static_cast<size_t>(w) * h * 4 > 4096 &&
             g_southTotal + static_cast<size_t>(w) * h * 4 > kSouthCap) {
             static bool s_capLogged = false;
             if (!s_capLogged) { s_capLogged = true; Log("[BrlShader] plafond memoire textures atteint (%zu octets) : '%s' non charge, des pieces peuvent apparaitre blanches.", g_southTotal, name.c_str()); }
