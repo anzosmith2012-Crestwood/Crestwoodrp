@@ -980,6 +980,16 @@ public class NativeClothesPanel extends FrameLayout {
         return false;
     }
 
+    /** Apercu 3D de l'article s'il existe, sinon sa texture. */
+    private static String previewUrl(Context c, int model, String texture) {
+        String thumb = "thumbs/" + model + "/" + texture.substring(0, texture.lastIndexOf('.')) + ".webp";
+        try (InputStream probe = c.getAssets().open("clothes/" + thumb)) {
+            return "file:///android_asset/clothes/" + thumb;
+        } catch (java.io.IOException e) {
+            return "file:///android_asset/clothes/south/" + texture;
+        }
+    }
+
     /** Emplacements de la categorie : une case par sous-categorie, miniature de l'article porte et croix pour le retirer. */
     private void renderSlots(Context c, List<Slot> list, final Slot chosenSlot) {
         slotsRow.removeAllViews();
@@ -1002,7 +1012,7 @@ public class NativeClothesPanel extends FrameLayout {
             slot.addView(si, ip);
             if (worn) {
                 try {
-                    Glide.with(c).load("file:///android_asset/clothes/south/" + sg.items.get(sv - 1).texture)
+                    Glide.with(c).load(previewUrl(c, sg.model, sg.items.get(sv - 1).texture))
                             .override(dp(96)).diskCacheStrategy(DiskCacheStrategy.RESOURCE).dontAnimate().into(si);
                 } catch (Throwable t) { si.setImageDrawable(null); }
             } else {
