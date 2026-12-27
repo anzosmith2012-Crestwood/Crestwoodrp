@@ -293,9 +293,12 @@ static void Crestwood_LayoutWidget(void* pWidget)
 {
     float fx, fy, fs;
     switch (Crestwood_WidgetId(pWidget)) {
-        case WIDGET_ACCELERATE: fx = 0.935f; fy = 0.840f; fs = 0.115f; break;
-        case WIDGET_BRAKE:      fx = 0.845f; fy = 0.855f; fs = 0.100f; break;
-        case WIDGET_HORN:       fx = 0.845f; fy = 0.670f; fs = 0.085f; break;
+        // conduite : direction a gauche (au-dessus des jauges), pedales a droite
+        case WIDGET_VEHICLE_STEER_LEFT:  fx = 0.085f; fy = 0.720f; fs = 0.130f; break;
+        case WIDGET_VEHICLE_STEER_RIGHT: fx = 0.180f; fy = 0.720f; fs = 0.130f; break;
+        case WIDGET_ACCELERATE: fx = 0.930f; fy = 0.820f; fs = 0.140f; break;
+        case WIDGET_BRAKE:      fx = 0.840f; fy = 0.840f; fs = 0.120f; break;
+        case WIDGET_HORN:       fx = 0.840f; fy = 0.660f; fs = 0.090f; break;
         // a pied
         case WIDGET_SPRINT:
         case WIDGET_BUTTON_SPRINT:
@@ -327,6 +330,12 @@ void CWidgetButton__Draw64_hook(void* thiz)
     if (Crestwood_IsReplacedWidget(thiz)) return;
     Crestwood_LayoutWidget(thiz);
     Crestwood_SkinWidget(thiz);
+    // icone pas encore chargee : ne rien dessiner plutot que le sprite blanc d'origine
+    {
+        const int iid = Crestwood_WidgetId(thiz);
+        const char* icon = (pNetGame && iid >= 0 && iid < NUM_WIDGETS) ? Crestwood_ButtonIcon(iid) : nullptr;
+        if (icon && !Crestwood_LoadApkTexture(icon)) return;
+    }
     // a pied : seuls les boutons qui ont une icone Crestwood sont dessines (plus de carre blanc)
     if (pNetGame) {
         const int hid = Crestwood_WidgetId(thiz);

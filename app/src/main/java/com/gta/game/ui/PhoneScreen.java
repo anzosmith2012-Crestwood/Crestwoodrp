@@ -259,6 +259,7 @@ public final class PhoneScreen {
         switch (page) {
             case "home": home(g); break;
             case "tel": tel(g); break;
+            case "urgence": urgence(g); break;
             case "contacts": contactsPage(g); break;
             case "contact": contact(g); break;
             case "msgs": msgsPage(g); break;
@@ -418,7 +419,15 @@ public final class PhoneScreen {
             y += 46;
         }
     }
-    private void call(String n) { String d = digits(n); if (!d.isEmpty()) send("call", "num", d); }
+    private void call(String n) { String d = digits(n); if (d.equals("911")) open("urgence", ""); else if (!d.isEmpty()) send("call", "num", d); }
+    private void urgence(G g) {
+        head(g, "Urgences 911", "tel");
+        input(g, "sosText", "Explique la situation", false, 64);
+        btn(g, "Police", () -> sos("police"));
+        btn(g, "EMS (ambulance)", () -> sos("medic"));
+        btn(g, "Pompiers", () -> sos("fire"));
+        btn(g, "Annuler ma demande", () -> { send("soscancel"); toast("Demande annulée"); });
+    }
     private void sos(String svc) {
         String t = field("sosText");
         send("sos", "svc", svc, "text", t.isEmpty() ? "Besoin d'aide" : t);

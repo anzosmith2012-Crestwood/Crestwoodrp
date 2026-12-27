@@ -354,6 +354,8 @@
     }, "*");
     const wasDriving = root?.classList.contains("vehicle-hud-active");
     root?.classList.toggle("vehicle-hud-active", state.inVehicle);
+    const hotbarEl = document.getElementById("cwHotbar");
+    if (hotbarEl) hotbarEl.style.display = state.inVehicle ? "none" : "";
     // Les boutons de conduite apparaissent/disparaissent : on met à jour les zones tactiles.
     if (wasDriving !== state.inVehicle) syncTouchBounds();
   }

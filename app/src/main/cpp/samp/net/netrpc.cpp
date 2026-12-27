@@ -7,7 +7,6 @@
 #include "../gui/gui.h"
 #include "../vendor/encoding/encoding.h"
 #include "../settings.h"
-#include "../game/CwAnim.h"
 
 extern UI* pUI;
 extern CGame *pGame;
@@ -339,13 +338,6 @@ void ClientMessage(RPCParameters *rpcParams)
 		bsData.Read(szMsg, dwStrLen);
 		szMsg[dwStrLen] = '\0';
 		Log::addParameter("szMsg", szMsg);
-		// animation d'un autre joueur : "@cwa|id|cle", jamais affiche dans le chat
-		if (!strncmp(szMsg, "@cwa|", 5))
-		{
-			char* sep = strchr(szMsg + 5, '|');
-			if (sep) CwAnim_RequestFor(atoi(szMsg + 5), sep + 1);
-			return;
-		}
 		if (pUI) pUI->chat()->addClientMessage(Encoding::cp2utf(szMsg), UI::fixcolor(dwColor));
 	}
 }

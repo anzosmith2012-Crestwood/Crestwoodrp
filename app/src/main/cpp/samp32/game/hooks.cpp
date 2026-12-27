@@ -2150,8 +2150,12 @@ static void CPed__Render_hook(uintptr_t thiz)
     BrlTextureShader::EndPedRender();
 }
 
+// Contournement : plantage (crestwood_log.txt) pendant le rendu des reflets des miroirs
+static void CMirrors__RenderReflections_off() {}
+
 void InstallHooks()
 {
+    CHook::Redirect("_ZN8CMirrors17RenderReflectionsEv", &CMirrors__RenderReflections_off);
     CHook::InlineHook("_ZN4CPed6RenderEv", &CPed__Render_hook, &CPed__Render);
     CHook::Redirect("_Z13Render2dStuffv", &Render2dStuff);
     CHook::Redirect("_Z13RenderEffectsv", &RenderEffects);

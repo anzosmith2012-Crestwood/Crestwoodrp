@@ -40,7 +40,7 @@ html body main.hud-root.hud-root.hud-root.hud-root .quick-actions > button:not([
 /* ------------------------------------------------------------ chat : toujours la, un peu transparent, on touche dessus pour ecrire */
 html body main.hud-root.hud-root.hud-root.hud-root .cw-chat{
   left:calc(396 * var(--u) + env(safe-area-inset-left))!important;top:calc(28 * var(--u) + env(safe-area-inset-top))!important;
-  width:calc(560 * var(--u))!important;max-height:calc(228 * var(--u))!important;overflow:hidden!important;
+  width:calc(560 * var(--u))!important;max-height:calc(194 * var(--u))!important;overflow:hidden!important;
   gap:calc(6 * var(--u))!important;font:500 calc(24 * var(--u))/1.25 Montserrat,"Inter",system-ui,sans-serif!important;pointer-events:none!important;
 }
 html body main.hud-root.hud-root.hud-root.hud-root .cw-chat .cw-chat-line{

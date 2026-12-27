@@ -885,7 +885,9 @@ namespace {
 					break;
 				}
 			}
-			if (!hide && !replacement && IsSouthBodyModel(ctx->modelId) && IsPlaceholder(material->texture)) {
+			// vetement / tatouage sans regle = non porte : on le masque meme si sa texture n'est pas vue comme un 1x1
+			if (!hide && !replacement && IsSouthBodyModel(ctx->modelId) && (IsPlaceholder(material->texture) ||
+				(!done && material->texture && MaterialKey(material->texture->name).rfind("fantasy_", 0) == 0))) {
 				std::string name;
 				if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) name = it->second;
 				else if (material->texture) name = material->texture->name;

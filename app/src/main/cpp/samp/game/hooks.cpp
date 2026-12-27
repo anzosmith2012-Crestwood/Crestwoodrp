@@ -2551,8 +2551,12 @@ RwFrame* CClumpModelInfo_FillFrameArrayCB_hook(RwFrame* frame, void* data)
     return frame;
 }
 
+// Contournement : plantage (crestwood_log.txt) pendant le rendu des reflets des miroirs
+static void CMirrors__RenderReflections_off() {}
+
 void InstallHooks()
 {
+    CHook::Redirect("_ZN8CMirrors17RenderReflectionsEv", &CMirrors__RenderReflections_off);
     CHook::InlineHook("_ZN4CPed6RenderEv", &CPed__Render_hook, &CPed__Render);
     static bool s_attachHook = false;
     if (!s_attachHook)   // une seule fois, sinon la fonction d'origine serait perdue

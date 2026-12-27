@@ -19,8 +19,6 @@
 #include "game.h"
 #include "playerped.h"
 #include "scripting.h"
-#include "../net/netgame.h"
-#include <map>
 #include "RW/rwcore.h"
 #include "RW/stream.h"
 #include "../vendor/armhook/patch.h"
@@ -30,7 +28,6 @@
 #include "Animation/AnimBlendFrameData.h"
 
 extern CGame* pGame;
-extern CNetGame* pNetGame;
 
 #define CWA_TAG "CwAnim"
 #define CWA_LOG(...) __android_log_print(ANDROID_LOG_INFO, CWA_TAG, __VA_ARGS__)
@@ -155,26 +152,21 @@ void EnsureGameBlock(const char* lib)
 // ---------------------------------------------------------------------------
 typedef AnimBlendFrameData* (*FindBone_t)(RpClump*, uint32_t);
 typedef void (*EulerToQuat_t)(float*, float*);
-struct PoseState { const CwPoseDef* def; CPedGTA* ped; std::chrono::steady_clock::time_point start; };
-std::map<int, PoseState> g_poses;   // cle : -1 = joueur local, sinon id SA-MP ; thread du jeu uniquement
+const CwPoseDef* g_pose = nullptr;   // thread du jeu uniquement
+CPedGTA* g_posePed = nullptr;
+std::chrono::steady_clock::time_point g_poseStart;
 
-CPlayerPed* GetPed(int who)
+void ApplyPose()
 {
-    if (who < 0) return pGame ? pGame->FindPlayerPed() : nullptr;
-    if (!pNetGame || !pNetGame->GetPlayerPool()) return nullptr;
-    CRemotePlayer* r = pNetGame->GetPlayerPool()->GetAt(who);
-    return r ? r->GetPlayerPed() : nullptr;
-}
-
-bool ApplyOnePose(int who, const PoseState& st)
-{
-    CPlayerPed* ped = GetPed(who);
-    if (!ped || !ped->m_pPed || ped->m_pPed != st.ped || ped->IsInVehicle() || ped->IsDead())
+    if (!g_pose || !pGame) return;
+    CPlayerPed* ped = pGame->FindPlayerPed();
+    if (!ped || !ped->m_pPed || ped->m_pPed != g_posePed || ped->IsInVehicle() || ped->IsDead())
     {
         if (ped && ped->m_pPed) ped->DeattachObject(CW_PROP_SLOT);
-        return false;
+        g_pose = nullptr;
+        return;
     }
-    if (!ped->m_pPed->m_pRwClump) return true;
+    if (!ped->m_pPed->m_pRwClump) return;
 
     static FindBone_t s_findBone = nullptr;
     static EulerToQuat_t s_eulerToQuat = nullptr;
@@ -186,16 +178,16 @@ bool ApplyOnePose(int who, const PoseState& st)
             s_findBone = (FindBone_t)dlsym(h, "_Z24RpAnimBlendClumpFindBoneP7RpClumpj");
             s_eulerToQuat = (EulerToQuat_t)dlsym(h, "_ZN10BoneNode_c11EulerToQuatEP5RwV3dP6RtQuat");
         }
-        if (!s_findBone || !s_eulerToQuat) { CWA_LOG("poses : symboles moteur introuvables"); return false; }
+        if (!s_findBone || !s_eulerToQuat) { CWA_LOG("poses : symboles moteur introuvables"); g_pose = nullptr; return; }
     }
 
     // transition de 500 ms, comme le pack d origine
-    float t = std::chrono::duration<float>(std::chrono::steady_clock::now() - st.start).count() / 0.5f;
+    float t = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_poseStart).count() / 0.5f;
     if (t > 1.0f) t = 1.0f;
 
-    for (int i = 0; i < st.def->count; i++)
+    for (int i = 0; i < g_pose->count; i++)
     {
-        const CwBoneRot& b = st.def->bones[i];
+        const CwBoneRot& b = g_pose->bones[i];
         AnimBlendFrameData* frame = s_findBone(ped->m_pPed->m_pRwClump, b.bone);
         if (!frame || !frame->m_pIFrame) continue;
 
@@ -212,28 +204,12 @@ bool ApplyOnePose(int who, const PoseState& st)
     }
     ped->m_pPed->m_bDontUpdateHierarchy = false;
     ped->m_pPed->UpdateRpHAnim();
-    return true;
 }
 
-void ApplyPose()
-{
-    for (auto it = g_poses.begin(); it != g_poses.end();)
-    {
-        if (ApplyOnePose(it->first, it->second)) ++it;
-        else it = g_poses.erase(it);
-    }
-}
-
-// previent le serveur, qui relaie aux joueurs proches (include CwAnimSync.inc)
-void SendSync(const std::string& key)
-{
-    if (pNetGame) pNetGame->SendChatCommand(("/cwa " + key).c_str());
-}
-
-void DoPlay(int who, const std::string& key)
+void DoPlay(const std::string& key)
 {
     if (!pGame) return;
-    CPlayerPed* ped = GetPed(who);
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (!ped || !ped->m_pPed) return;
 
     const CwAnimDef* def = nullptr;
@@ -246,8 +222,7 @@ void DoPlay(int who, const std::string& key)
     if (ped->IsInVehicle()) return;
 
     ped->DeattachObject(CW_PROP_SLOT);          // une nouvelle animation retire l'objet precedent
-    g_poses.erase(who);                         // ... et la pose precedente
-    if (who < 0) SendSync(key);
+    g_pose = nullptr;                           // ... et la pose precedente
 
     if (pose)
     {
@@ -263,7 +238,9 @@ void DoPlay(int who, const std::string& key)
             ped->AttachObject(&info, CW_PROP_SLOT);
             if (CAttachedPlayerObject* obj = ped->GetAttachedObject(CW_PROP_SLOT)) obj->dwBone = pose->objBone;
         }
-        g_poses[who] = PoseState{pose, ped->m_pPed, std::chrono::steady_clock::now()};
+        g_pose = pose;
+        g_posePed = ped->m_pPed;
+        g_poseStart = std::chrono::steady_clock::now();
         CWA_LOG("joue %s -> pose (%d os)", key.c_str(), pose->count);
         return;
     }
@@ -309,30 +286,21 @@ void CwAnim_SetDir(const char* dir)
     g_dir = dir ? dir : "";
 }
 
-static void DoStop(int who)
-{
-    g_poses.erase(who);
-    CPlayerPed* ped = GetPed(who);
-    if (!ped || !ped->m_pPed) return;
-    ped->DeattachObject(CW_PROP_SLOT);      // retire l'objet (camera, bouquet...)
-    if (!ped->IsInVehicle()) ped->ClearAllTasks();
-}
-
 void CwAnim_Request(const char* key)
 {
     if (!key || !key[0]) return;
     std::string k(key);
-    CGame::PostToMainThread([k]() { DoPlay(-1, k); });
-}
-
-void CwAnim_RequestFor(int playerId, const char* key)
-{
-    if (playerId < 0 || playerId >= MAX_PLAYERS || !key || !key[0]) return;
-    std::string k(key);
-    CGame::PostToMainThread([playerId, k]() { if (k == "-") DoStop(playerId); else DoPlay(playerId, k); });
+    CGame::PostToMainThread([k]() { DoPlay(k); });
 }
 
 void CwAnim_Stop()
 {
-    CGame::PostToMainThread([]() { if (!pGame) return; DoStop(-1); SendSync("-"); });
+    CGame::PostToMainThread([]() {
+        if (!pGame) return;
+        CPlayerPed* ped = pGame->FindPlayerPed();
+        if (!ped || !ped->m_pPed) return;
+        g_pose = nullptr;
+        ped->DeattachObject(CW_PROP_SLOT);      // retire l'objet (camera, bouquet...)
+        if (!ped->IsInVehicle()) ped->ClearAllTasks();
+    });
 }

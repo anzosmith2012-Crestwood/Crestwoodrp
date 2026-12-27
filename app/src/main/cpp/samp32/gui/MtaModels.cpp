@@ -449,8 +449,6 @@ void MtaModels_Tick() {
     // prochain modele : le plus proche du joueur, dans son rayon
     MtaModel* best = nullptr;
     float bestD = 1e12f;
-    // objets tenus en main ("ANIM-...") : aucune position, charges en premier
-    for (auto& m : s_list) if (m.state == 0 && m.name.rfind("ANIM-", 0) == 0) { best = &m; bestD = -1.f; break; }
     for (auto& m : s_list) {
         if (m.state != 0 || m.pos.empty()) continue;
         float r = m.dist > 250.f ? m.dist + 150.f : 400.f;
