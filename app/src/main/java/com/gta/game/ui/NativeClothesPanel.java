@@ -380,8 +380,8 @@ public class NativeClothesPanel extends FrameLayout {
         left.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
         left.setPadding(dp(10), dp(10), dp(10), dp(10));
         left.setClickable(true);
-        LayoutParams llp = new LayoutParams(Math.min(dp(340), Math.round(screen * 0.42f)), -1, Gravity.START);
-        llp.setMargins(dp(90), dp(10), 0, dp(10));
+        LayoutParams llp = new LayoutParams(Math.min(dp(250), Math.round(screen * 0.30f)), -1, Gravity.START);
+        llp.setMargins(dp(74), dp(10), 0, dp(10));
         addView(left, llp);
 
         leftTitle = CwUi.text(c, "VÊTEMENTS", 12f, CwUi.TEXT, CwUi.bold(c));
@@ -396,7 +396,7 @@ public class NativeClothesPanel extends FrameLayout {
         left.addView(typeScroll, marginTop(-1, -2, 6));
 
         grid = new GridView(c);
-        grid.setNumColumns(4);
+        grid.setNumColumns(3);
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         grid.setHorizontalSpacing(dp(6));
         grid.setVerticalSpacing(dp(6));
@@ -431,7 +431,7 @@ public class NativeClothesPanel extends FrameLayout {
         panel.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
         panel.setPadding(dp(12), dp(10), dp(12), dp(10));
         panel.setClickable(true);   // capte le tactile de toute sa surface
-        LayoutParams plp = new LayoutParams(Math.min(dp(240), Math.round(screen * 0.27f)), -1, Gravity.END);
+        LayoutParams plp = new LayoutParams(Math.min(dp(200), Math.round(screen * 0.23f)), -1, Gravity.END);
         plp.setMargins(0, dp(10), dp(10), dp(10));
         addView(panel, plp);
 
@@ -463,7 +463,7 @@ public class NativeClothesPanel extends FrameLayout {
         topBar.setClipToPadding(false);
         topBar.setClickable(true);
         topBar.addView(topTabs, new ViewGroup.LayoutParams(-2, -2));
-        LayoutParams tlp = new LayoutParams(dp(74), -1, Gravity.START);
+        LayoutParams tlp = new LayoutParams(dp(58), -1, Gravity.START);
         tlp.setMargins(dp(10), dp(10), 0, dp(10));
         addView(topBar, tlp);
         tabName = CwUi.text(c, "", 11f, ACC, CwUi.bold(c));
@@ -838,7 +838,7 @@ public class NativeClothesPanel extends FrameLayout {
             tabCell.setClickable(true);
             tabCell.setContentDescription((String) t[1]);
             tabCell.setOnClickListener(v -> { active = tab; focusedKey = ""; render(); focusCamera(); });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(62), dp(44));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(50), dp(44));
             if (topTabs.getChildCount() > 0) lp.topMargin = dp(4);
             topTabs.addView(tabCell, lp);
         }
