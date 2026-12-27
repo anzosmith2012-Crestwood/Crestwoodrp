@@ -1987,14 +1987,36 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         final String json = (js >= 0 && je > js) ? tmp.substring(js, je + 1) : "{}";
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;
+            if (dialogId == 9572 && policeDialog != null) { policeDialog.dismiss(); policeDialog = null; }
             if (dialogId == 9572) {            // fermeture demandee par le serveur (cible perdue, menotte...)
                 closePolicePage(false);
             } else if (dialogId == 9570) {     // ouverture
-                openPolicePage(json);
+                showPoliceActions(json);
             } else if (policeOpen) {           // 9571 : mise a jour (etat de la cible, vue, message)
                 hudWebView.evaluateJavascript("window.PoliceApp && PoliceApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
             }
         });
+    }
+
+    private android.app.AlertDialog policeDialog;
+
+    /** Actions sur le joueur vise (petite main) dans une fenetre Android native. */
+    private void showPoliceActions(final String json) {
+        if (policeDialog != null) policeDialog.dismiss();
+        final String[] labels = {"Menotter", "Retirer les menottes", "Escorter", "Arr\u00eater l'escorte", "Identit\u00e9, papiers, fouille..."};
+        final String[] cmds = {"cuff", "uncuff", "drag", "undrag"};
+        policeDialog = new android.app.AlertDialog.Builder(this)
+                .setTitle("Actions")
+                .setItems(labels, (d, i) -> {
+                    if (i < cmds.length) {
+                        sendChatInput("/policeact " + cmds[i]);
+                        sendChatInput("/policeact close");
+                    } else {
+                        openPolicePage(json);
+                    }
+                })
+                .setOnCancelListener(d -> sendChatInput("/policeact close"))
+                .show();
     }
 
     private void openPolicePage(String json) {

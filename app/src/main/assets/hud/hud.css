@@ -4321,3 +4321,6 @@ body.phone-camera-mode .id-camera-frame span { display: none; }
 .wheel-slot.s7 { left: 18.8%; top: 68.0%; }
 .wheel-slot.s8 { left: 14.5%; top: 43.7%; }
 .wheel-slot.s9 { left: 26.9%; top: 22.4%; }
+
+/* petite main un peu transparente */
+.interact-tap-button { opacity: .6 !important; }

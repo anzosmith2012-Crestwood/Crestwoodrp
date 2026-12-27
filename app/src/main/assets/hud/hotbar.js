@@ -33,7 +33,7 @@
   }
   // [v22] hotbar Crestwood : onglet "+N" a droite, les 5 emplacements sortent vers la gauche
   let openT = 0;
-  bar.classList.add("cw22-hb");
+  bar.classList.add("cw22-hb", "open");
   const tab = document.createElement("button");
   tab.type = "button";
   tab.className = "cw22-hb-tab";
@@ -48,7 +48,7 @@
     if (on) openT = window.setTimeout(() => setOpen(false), 6500);
     window.setTimeout(sync, 230);
   }
-  tab.addEventListener("click", () => setOpen(!bar.classList.contains("open")));
+  
   function set(raw) {
     let d = raw;
     if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } }
@@ -58,27 +58,27 @@
     last = key;
     slots.replaceChildren();
     let any = false, total = 0;
-    d.slots.forEach((s, i) => {
+    d.slots.slice(0, 5).forEach((s, i) => {
       const id = String((s && s[0]) || ""), qty = Number((s && s[1]) || 0);
       const b = document.createElement("button");
       b.type = "button";
       b.className = "cw-hot-slot" + (id ? "" : " empty") + (id && qty <= 0 ? " none" : "") + (id === "enceinte_jbl" && Number(d.jbl) > 0 ? " active" : "");
       const k = document.createElement("span"); k.className = "cw-hot-key"; k.textContent = String(i + 1); b.appendChild(k);
       if (id) {
-        any = true;
+        if (qty > 0) any = true;
         if (qty > 0) total += id === "enceinte_jbl" ? 1 : qty;
         b.appendChild(icon(id));
         const q = document.createElement("span"); q.className = "cw-hot-qty"; q.textContent = id === "enceinte_jbl" ? "" : "x" + qty; b.appendChild(q);
         const n = document.createElement("span"); n.className = "cw-hot-name"; n.textContent = NAMES[id] || id; b.appendChild(n);
         b.setAttribute("aria-label", (NAMES[id] || id) + " (" + qty + ")");
-        b.addEventListener("click", () => { use(i + 1, b); setOpen(true); });
+        b.addEventListener("click", () => { use(i + 1, b); });
       } else {
         b.disabled = true;
       }
       slots.appendChild(b);
     });
     tab.querySelector("b").textContent = "+" + (total > 99 ? "99" : total);
-    if (!tab.isConnected) { bar.replaceChildren(slots, tab); }
+    if (!slots.isConnected) { bar.replaceChildren(slots); }
     bar.hidden = !(any && Number(d.show) !== 0);
     sync();
   }

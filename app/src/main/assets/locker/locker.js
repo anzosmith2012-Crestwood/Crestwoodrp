@@ -109,6 +109,11 @@
       b.type = "button";
       b.innerHTML = "<b></b><small></small>";
       b.querySelector("b").textContent = label;
+      if (["taser", "menottes", "cles"].includes(key)) {
+        const im = el("img"); im.src = "../inventory/items/" + key + ".png"; im.alt = "";
+        im.style.cssText = "width:48px;height:48px;object-fit:contain";
+        b.prepend(im);
+      }
       b.querySelector("small").textContent = info || "";
       b.addEventListener("click", () => send("gear", key));
       box.appendChild(b);

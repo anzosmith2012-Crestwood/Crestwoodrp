@@ -9,6 +9,9 @@
   const bridge = window.SampInv || null;
   const CELLS = 30;
   const CATALOG = {
+    taser:    { name: "Taser",            tag: "Police", w: 400, use: "Sortir",   desc: "Pistolet à impulsion électrique." },
+    menottes: { name: "Menottes",         tag: "Police", w: 300, use: "Menotter", desc: "Menotte la personne la plus proche." },
+    cles:     { name: "Clés de menottes", tag: "Police", w: 100, use: "Libérer",  desc: "Retire les menottes de la personne la plus proche." },
     iphone_orange:  { name: "iPhone Orange",      tag: "Téléphone",  w: 220,  use: "",          desc: "Smartphone haut de gamme, finition orange cuivré. Ouvre ton téléphone depuis le HUD." },
     iphone_noir:    { name: "iPhone Titane Noir", tag: "Téléphone",  w: 220,  use: "",          desc: "Smartphone haut de gamme, finition titane noir. Ouvre ton téléphone depuis le HUD." },
     enceinte_jbl:   { name: "Enceinte JBL",       tag: "Accessoire", w: 900,  use: "",          desc: "Enceinte Bluetooth portable et étanche." },
@@ -66,7 +69,7 @@
   ];
   function renderSlots() {
     ["ivSlotsL", "ivSlotsR"].forEach((id, side) => {
-      const c = $(id); if (c.childElementCount) return;
+      const c = $(id); if (!c || c.childElementCount) return;
       for (let k = 0; k < 5; k++) {
         const d = document.createElement("div"); d.className = "sl";
         d.innerHTML = '<svg viewBox="0 0 24 24">' + SLOT_ICONS[side * 5 + k] + "</svg>";
@@ -83,8 +86,8 @@
     $("ivW").textContent = kg(S.w);
     $("ivWmax").textContent = "/" + Math.round(S.wmax / 1000) + " kg";
     const pct = Math.min(100, (S.w / Math.max(1, S.wmax)) * 100);
-    $("ivBar").style.width = pct + "%";
-    $("ivBar").parentElement.classList.toggle("heavy", pct > 90);
+    $("ivRing").style.setProperty("--p", pct);
+    $("ivRing").classList.toggle("heavy", pct > 90);
   }
   function renderPockets() {
     const q = $("ivQuick"); q.textContent = "";
@@ -104,7 +107,7 @@
   }
   function fillGrid(el, list, bag) {
     el.textContent = "";
-    for (let i = 0; i < Math.max(bag ? 24 : 20, list.length); i++) {
+    for (let i = 0; i < Math.max(bag ? 25 : 10, list.length); i++) {
       const it = list[i];
       const c = document.createElement("button"); c.type = "button"; c.className = "cell";
       if (it) {
@@ -191,6 +194,7 @@
     if (d.msg) toast(d.msg, Number(d.ok) === 1);
   }
 
+  $("ivTrash").addEventListener("click", () => $("ivSol").classList.toggle("open"));
   $("ivClose").addEventListener("click", () => { if (bridge && typeof bridge.close === "function") { try { bridge.close(); } catch (_) {} } });
 
   window.InvApp = { openFromNative(raw) { S.tab = "bag"; S.sel = null; apply(parse(raw)); }, onUpdateFromNative(raw) { apply(parse(raw)); } };
