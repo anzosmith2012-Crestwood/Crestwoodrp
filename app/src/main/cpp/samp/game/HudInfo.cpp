@@ -18,8 +18,6 @@
 
 extern CGame* pGame;
 extern CNetGame* pNetGame;
-void HudPad_SetControl(int control, bool pressed);        // game/pad.cpp (13 = arme suivante, 14 = precedente)
-
 namespace
 {
     // ---------------------------------------------------------------- donnees
@@ -28,15 +26,6 @@ namespace
     std::atomic<int> s_account{0};
     std::atomic<int> s_coins{0};
     std::atomic<int> s_wanted{0};
-
-    // ---------------------------------------------------------------- geometrie (relue par OnTouch)
-    struct Rect { float x0 = 0, y0 = 0, x1 = 0, y1 = 0; bool In(float x, float y) const { return x >= x0 && x <= x1 && y >= y0 && y <= y1; } };
-    Rect  s_weaponRect;
-    bool  s_weaponShown = false;
-    bool  s_weaponDown = false;
-    int   s_finger = -1;
-    float s_downAt = 0.0f;
-    float s_press = 0.0f;
 
     // animation de l'argent (defilement + petit "pop")
     int   s_money = 0, s_moneyFrom = 0;
@@ -118,7 +107,6 @@ namespace
     {
         bool ok = false;
         int  money = 0;
-        int  weapon = 0, clip = 0, reserve = 0;
     };
 
     bool Read(Live& lv)
@@ -130,33 +118,8 @@ namespace
         if (!ped || !ped->m_pPed) return false;
         lv.ok = true;
         lv.money = pGame->GetLocalMoney();
-        if (CWeapon* w = ped->GetCurrentWeaponSlot())
-        {
-            lv.weapon = (int)w->dwType;
-            lv.clip = (int)w->dwAmmoInClip;
-            const int total = (int)w->dwAmmo;
-            lv.reserve = total > lv.clip ? total - lv.clip : 0;
-        }
         return true;
     }
-
-    // nom affiche a la place du logo (ASCII : pas de souci de glyphes dans la police ImGui)
-    const char* WeaponName(int id)
-    {
-        switch (id)
-        {
-            case 16: return "Grenade";        case 17: return "Gaz lacrymo";   case 18: return "Molotov";
-            case 22: return "Colt 45";        case 23: return "Silencieux";    case 24: return "Desert Eagle";
-            case 25: return "Fusil a pompe";  case 26: return "Sawed-off";     case 27: return "SPAS-12";
-            case 28: return "Micro SMG";      case 29: return "MP5";           case 30: return "AK-47";
-            case 31: return "M4";             case 32: return "Tec-9";         case 33: return "Fusil de chasse";
-            case 34: return "Sniper";         case 35: return "RPG";           case 36: return "Lance-missiles";
-            case 37: return "Lance-flammes";  case 38: return "Minigun";       case 39: return "C4";
-            case 41: return "Bombe aerosol";  case 42: return "Extincteur";    case 43: return "Appareil photo";
-        }
-        return nullptr;
-    }
-    bool Melee(int id) { return id <= 15 || id == 40 || id == 44 || id == 45 || id == 46; }
 
     // ---------------------------------------------------------------- pastille
     struct Seg { int kind; std::string text; float w; };   // kind : 0 pin, 1 horloge, 2 coin
@@ -189,7 +152,7 @@ void HudInfo::Render(ImGuiRenderer* renderer)
     (void)renderer;
     Live lv;
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
-    if (!Read(lv) || ds.x < 2.0f || ds.y < 2.0f) { s_weaponShown = false; s_weaponDown = false; return; }
+    if (!Read(lv) || ds.x < 2.0f || ds.y < 2.0f) return;
 
     ImDrawList* dl = ImGui::GetForegroundDrawList();
     ImFont* font = ImGui::GetFont();
@@ -274,35 +237,12 @@ void HudInfo::Render(ImGuiRenderer* renderer)
         Text(dl, font, fs2, right - w2 + pad * 0.8f + badge + gap * 1.4f, cy2, white, mfull);
     }
 
-    // ================= ligne 3 : ID + arme, sur la meme ligne =================
+    // ================= ligne 3 : ID =================
     const float y3 = y2 + h2 + ph * 0.20f;
     const float h3 = ph * 0.80f;
     const float cy3 = y3 + h3 * 0.5f;
     const float fs3 = h3 * 0.46f;
-    float edge = right;
-
-    const char* wname = Melee(lv.weapon) ? nullptr : WeaponName(lv.weapon);
-    const bool armed = wname != nullptr;
-    s_weaponShown = armed;
-    s_press += (((s_weaponDown ? 1.0f : 0.0f)) - s_press) * 0.35f;
-    if (armed)
-    {
-        // [v43b] le NOM de l'arme remplace le logo : "AK-47   30 / 120"
-        char ab[40];
-        snprintf(ab, sizeof ab, "%d / %d", lv.clip, lv.reserve);
-        const float nw = TextW(font, fs3, wname), aw = TextW(font, fs3, ab);
-        const float ww = pad * 0.8f + nw + pad * 0.7f + 1.0f + pad * 0.7f + aw + pad * 0.8f;
-        const float x0 = edge - ww;
-        s_weaponRect = { x0, y3, edge, y3 + h3 };
-        dl->AddRectFilled(ImVec2(x0, y3), ImVec2(edge, y3 + h3), s_weaponDown ? Col(40, 40, 46, 0.95f) : bg, h3 * 0.5f);
-        float x = x0 + pad * 0.8f;
-        Text(dl, font, fs3, x, cy3, white, wname);                  x += nw + pad * 0.7f;
-        dl->AddRectFilled(ImVec2(x, y3 + h3 * 0.26f), ImVec2(x + 1.0f, y3 + h3 * 0.74f), Col(255, 255, 255, 0.25f));
-        x += 1.0f + pad * 0.7f;
-        Text(dl, font, fs3, x, cy3, Col(255, 209, 102, 1.0f), ab);
-        edge = x0 - pad * 0.6f;
-    }
-    else s_weaponDown = false;
+    const float edge = right;
 
     const int account = s_account.load();
     if (account > 0)
@@ -330,26 +270,8 @@ void HudInfo::Render(ImGuiRenderer* renderer)
     }
 }
 
-bool HudInfo::OnTouch(int type, int finger, int x, int y)
+// plus de bouton d'arme ici : les armes se prennent dans la hotbar
+bool HudInfo::OnTouch(int, int, int, int)
 {
-    const float fx = (float)x, fy = (float)y;
-    // type : 2 = appui, 3 = deplacement, 1 = relachement
-    if (type == 2)
-    {
-        if (s_weaponDown || !s_weaponShown || !s_weaponRect.In(fx, fy)) return false;
-        s_weaponDown = true; s_finger = finger; s_downAt = NowSec();
-        return true;
-    }
-    if (!s_weaponDown) return false;
-    if (finger != s_finger && type != 1) return false;
-    if (type == 3) return true;
-    if (type == 1)
-    {
-        const bool inside = s_weaponRect.In(fx, fy);
-        const bool longPress = (NowSec() - s_downAt) > 0.5f;
-        s_weaponDown = false; s_finger = -1;
-        if (inside) HudPad_SetControl(longPress ? 14 : 13, true);   // appui long = arme precedente
-        return true;
-    }
-    return true;
+    return false;
 }

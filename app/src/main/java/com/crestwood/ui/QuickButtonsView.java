@@ -84,11 +84,11 @@ public class QuickButtonsView extends View {
             float top = i * (btn + gap);
             rect.set(0, top, btn, top + btn);
             bg.setStyle(Paint.Style.FILL);
-            bg.setColor(pressed == i ? 0xFF1D6FE0 : 0xE60F1626);
+            bg.setColor(pressed == i ? 0xFF303238 : 0xE6131316);
             cv.drawRoundRect(rect, btn / 2f, btn / 2f, bg);
-            bg.setStyle(Paint.Style.STROKE);   // lisere bleu Crestwood
+            bg.setStyle(Paint.Style.STROKE);   // lisere noir
             bg.setStrokeWidth(btn * .04f);
-            bg.setColor(0xFF2F80ED);
+            bg.setColor(0xFF000000);
             rect.inset(btn * .02f, btn * .02f);
             cv.drawRoundRect(rect, btn / 2f, btn / 2f, bg);
             cv.save();
