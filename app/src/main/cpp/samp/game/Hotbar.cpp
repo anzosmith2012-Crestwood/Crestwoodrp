@@ -5,6 +5,7 @@
 #include "gui/gui.h"
 #include "Hotbar.h"
 #include "gui/CharacterCreator.h"
+#include "java/jniutil.h"
 
 #include <atomic>
 #include <chrono>
@@ -123,6 +124,18 @@ namespace
 
 void Hotbar::Set(const char* json) { Parse(json); }
 
+static void OpenPhone()
+{
+    if (!g_pJavaWrapper || !g_pJavaWrapper->activity) return;
+    JNIEnv* env = g_pJavaWrapper->GetEnv();
+    if (!env) return;
+    jclass cls = env->GetObjectClass(g_pJavaWrapper->activity);
+    jmethodID mid = env->GetMethodID(cls, "openPhoneFromHotbar", "()V");
+    if (mid) env->CallVoidMethod(g_pJavaWrapper->activity, mid);
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->DeleteLocalRef(cls);
+}
+
 void Hotbar::Render(ImGuiRenderer* renderer)
 {
     (void)renderer;
@@ -130,8 +143,19 @@ void Hotbar::Render(ImGuiRenderer* renderer)
     const int send = s_sendSlot.exchange(0);
     if (send > 0 && pNetGame)
     {
-        char cmd[24]; snprintf(cmd, sizeof cmd, "/hotbar %d", send);
-        pNetGame->SendChatCommand(cmd);
+        std::string id;
+        {
+            std::lock_guard<std::mutex> lock(s_mutex);
+            if (send <= kSlots) id = s_slots[send - 1].id;
+        }
+        // talkie et telephone : ouverture directe au lieu de "/hotbar n"
+        if (id == "talkie") pNetGame->SendChatCommand("/talkie");
+        else if (id.rfind("iphone", 0) == 0) OpenPhone();
+        else
+        {
+            char cmd[24]; snprintf(cmd, sizeof cmd, "/hotbar %d", send);
+            pNetGame->SendChatCommand(cmd);
+        }
     }
 
     bool inVeh = false;

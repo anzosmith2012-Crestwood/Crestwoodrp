@@ -11,6 +11,8 @@
 #include <cmath>
 #include <mutex>
 
+RwTexture* Crestwood_LoadApkTexture(const char* path);   // game/BrlTextureShader.cpp
+
 extern CGame* pGame;
 extern CNetGame* pNetGame;
 void HudPad_SetControl(int control, bool pressed);   // game/pad.cpp
@@ -34,7 +36,7 @@ namespace
     };
 
     std::mutex s_mutex;
-    Btn  s_aim, s_fire;
+    Btn  s_aim, s_fire, s_pass;
     bool s_aimOn = false;                    // visee permanente active
     std::atomic<bool> s_wantDriveBy{false};  // passager : demande d'entree en drive-by
     std::atomic<bool> s_fireHeld{false};
@@ -50,6 +52,20 @@ namespace
         if (a < 0.0f) a = 0.0f;
         if (a > 1.0f) a = 1.0f;
         return IM_COL32(r, g, b, (int)(a * 255.0f));
+    }
+
+    // a pied, a moins de 8 m d'un vehicule
+    bool CanEnterAsPassenger()
+    {
+        if (!pGame || !pNetGame || CharacterCreator::IsVisible()) return false;
+        CPlayerPed* ped = pGame->FindPlayerPed();
+        if (!ped || !ped->m_pPed || ped->IsInVehicle()) return false;
+        CVehiclePool* pool = pNetGame->GetVehiclePool();
+        if (!pool) return false;
+        const VEHICLEID id = pool->FindNearestToLocalPlayerPed();
+        if (id == INVALID_VEHICLE_ID) return false;
+        CVehicle* veh = pool->GetAt(id);
+        return veh && veh->m_pVehicle && veh->m_pVehicle->GetDistanceFromLocalPlayerPed() < 8.0f;
     }
 
     bool IsFirearm(int w) { return w >= 22 && w <= 38; }
@@ -134,11 +150,22 @@ void CombatButtons::Render(ImGuiRenderer* renderer)
     s_fire.visible = (mode == Mode::PassengerFire) && ds.x > 1.0f;
     s_fire.x = ds.x * kFireX; s_fire.y = ds.y * kFireY; s_fire.r = r;
 
-    if (!s_aim.visible && !s_fire.visible) return;
+    s_pass.visible = CanEnterAsPassenger() && ds.x > 1.0f;
+    s_pass.x = ds.x * 0.935f; s_pass.y = ds.y * 0.42f; s_pass.r = ds.y * 0.042f;
+    if (!s_pass.visible) s_pass.down = false;
+
+    if (!s_aim.visible && !s_fire.visible && !s_pass.visible) return;
     ImDrawList* dl = ImGui::GetForegroundDrawList();
     if (!dl) return;
     if (s_aim.visible) DrawButton(renderer, dl, s_aim, s_aimOn ? "VISEE ON" : "VISER", s_aimOn, false);
     if (s_fire.visible) DrawButton(renderer, dl, s_fire, "TIRER", s_fireHeld.load(), true);
+    if (s_pass.visible && renderer)
+    {
+        RwTexture* tex = Crestwood_LoadApkTexture("models/buttons/seats.webp");
+        const float rr = s_pass.down ? s_pass.r * 0.93f : s_pass.r;
+        if (tex && tex->raster)
+            renderer->drawImage(ImVec2(s_pass.x - rr, s_pass.y - rr), ImVec2(s_pass.x + rr, s_pass.y + rr), tex->raster);
+    }
 }
 
 bool CombatButtons::OnTouch(int type, int finger, int x, int y)
@@ -148,6 +175,12 @@ bool CombatButtons::OnTouch(int type, int finger, int x, int y)
     // type : 2 = appui, 3 = deplacement, 1 = relachement
     if (type == 2)
     {
+        if (!s_pass.down && Hit(s_pass, fx, fy, 1.15f))
+        {
+            s_pass.down = true; s_pass.finger = finger; s_pass.downX = fx; s_pass.downY = fy;
+            HudPad_SetControl(15, true);   // monter en passager
+            return true;
+        }
         if (!s_aim.down && Hit(s_aim, fx, fy, 1.15f))
         {
             s_aim.down = true; s_aim.finger = finger; s_aim.downX = fx; s_aim.downY = fy;
@@ -166,6 +199,11 @@ bool CombatButtons::OnTouch(int type, int finger, int x, int y)
     if (mine(s_aim))
     {
         if (type == 1) s_aim.down = false;
+        return true;
+    }
+    if (mine(s_pass))
+    {
+        if (type == 1) s_pass.down = false;
         return true;
     }
     if (mine(s_fire))

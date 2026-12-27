@@ -1766,6 +1766,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         });
     }
 
+    /** Appele par Hotbar.cpp : toucher le telephone dans la barre l'ouvre. */
+    public void openPhoneFromHotbar() {
+        openPhonePage();
+    }
+
     private void openPhonePage() {
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;

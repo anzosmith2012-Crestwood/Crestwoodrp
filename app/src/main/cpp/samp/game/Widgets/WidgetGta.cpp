@@ -187,6 +187,11 @@ static int Crestwood_WidgetId(const void* pWidget)
 
 bool Crestwood_IsReplacedWidget(const void* pWidget)
 {
+    // saut et accroupi retires (double appui sur course / joystick)
+    if (pWidget && pNetGame) {
+        const int hid = Crestwood_WidgetId(pWidget);
+        if (hid == WIDGET_BUTTON_CROUCH || hid == WIDGET_BUTTON_DIVE) return true;
+    }
     // frein a main retire de l'ecran
     if (pWidget && pNetGame && Crestwood_WidgetId(pWidget) == WIDGET_HANDBRAKE) return true;
     if (!pWidget || !g_HudCustomControls.load() || !pNetGame) return false;
@@ -242,7 +247,10 @@ static const char* Crestwood_ButtonIcon(int id)
 {
     // [v42] nouvelle planche de boutons Crestwood (assets/models/buttons/*.webp, 256x256, fond transparent)
     switch (id) {
-        case WIDGET_ENTER_CAR: return "models/buttons/car.webp";
+        case WIDGET_ENTER_CAR: {
+            CPlayerPed* p = pGame ? pGame->FindPlayerPed() : nullptr;
+            return (p && p->IsInVehicle()) ? "models/buttons/car_exit.webp" : "models/buttons/car.webp";
+        }
         case WIDGET_ATTACK: {
             CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
             const int w = ped ? (int)ped->GetCurrentWeapon() : 0;
@@ -285,9 +293,15 @@ static void Crestwood_LayoutWidget(void* pWidget)
 {
     float fx, fy, fs;
     switch (Crestwood_WidgetId(pWidget)) {
-        case WIDGET_ACCELERATE: fx = 0.935f; fy = 0.840f; fs = 0.150f; break;
-        case WIDGET_BRAKE:      fx = 0.845f; fy = 0.855f; fs = 0.130f; break;
-        case WIDGET_HORN:       fx = 0.845f; fy = 0.670f; fs = 0.110f; break;
+        case WIDGET_ACCELERATE: fx = 0.935f; fy = 0.840f; fs = 0.115f; break;
+        case WIDGET_BRAKE:      fx = 0.845f; fy = 0.855f; fs = 0.100f; break;
+        case WIDGET_HORN:       fx = 0.845f; fy = 0.670f; fs = 0.085f; break;
+        // a pied
+        case WIDGET_SPRINT:
+        case WIDGET_BUTTON_SPRINT:
+        case WIDGET_BUTTON_SWIM:   fx = 0.935f; fy = 0.840f; fs = 0.150f; break;
+        case WIDGET_ENTER_CAR:     fx = 0.935f; fy = 0.600f; fs = 0.135f; break;
+        case WIDGET_ATTACK:        fx = 0.845f; fy = 0.620f; fs = 0.135f; break;
         default: return;
     }
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
@@ -313,6 +327,16 @@ void CWidgetButton__Draw64_hook(void* thiz)
     if (Crestwood_IsReplacedWidget(thiz)) return;
     Crestwood_LayoutWidget(thiz);
     Crestwood_SkinWidget(thiz);
+    // a pied : seuls les boutons qui ont une icone Crestwood sont dessines (plus de carre blanc)
+    if (pNetGame) {
+        const int hid = Crestwood_WidgetId(thiz);
+        CPlayerPed* p = pGame ? pGame->FindPlayerPed() : nullptr;
+        if (p && !p->IsInVehicle() && (hid < 0 || !Crestwood_ButtonIcon(hid))) {
+            static bool s_logged[NUM_WIDGETS];
+            if (hid >= 0 && hid < NUM_WIDGETS && !s_logged[hid]) { s_logged[hid] = true; Log("CWBTN masque : id=%d", hid); }
+            return;
+        }
+    }
     // [v23v] boutons d'action a pied plus petits (dessin seulement, la zone tactile ne change pas)
     CWidgetGta* w = (CWidgetGta*)thiz;
     bool shrunk = false;

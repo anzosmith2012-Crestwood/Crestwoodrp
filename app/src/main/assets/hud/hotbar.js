@@ -29,7 +29,11 @@
     lock = now + 600;   // pas de double utilisation par erreur
     el.classList.add("tap");
     setTimeout(() => el.classList.remove("tap"), 180);
-    try { bridge?.sendChatMessage?.("/hotbar " + n); } catch (_) {}
+    const id = el.dataset.item || "";
+    try {
+      if (id.startsWith("iphone")) window.AndroidHUD?.onHudAction?.("phone:open", "");
+      else bridge?.sendChatMessage?.(id === "talkie" ? "/talkie" : "/hotbar " + n);
+    } catch (_) {}
   }
   // [v22] hotbar Crestwood : onglet "+N" a droite, les 5 emplacements sortent vers la gauche
   let openT = 0;
@@ -63,6 +67,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "cw-hot-slot" + (id ? "" : " empty") + (id && qty <= 0 ? " none" : "") + (id === "enceinte_jbl" && Number(d.jbl) > 0 ? " active" : "");
+      b.dataset.item = id;
       const k = document.createElement("span"); k.className = "cw-hot-key"; k.textContent = String(i + 1); b.appendChild(k);
       if (id) {
         if (qty > 0) any = true;
