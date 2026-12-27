@@ -7,6 +7,7 @@
 #include "WorldMarkers.h"
 #include "gui/CharacterCreator.h"
 #include "World.h"
+#include "Camera.h"
 
 #include <algorithm>
 #include <chrono>
@@ -54,6 +55,15 @@ namespace
         out = ImVec2(scr.x, scr.y);
         depth = scr.z;
         return true;
+    }
+
+    // Vrai si aucun batiment ni objet ne cache le point (plus de marqueurs a travers les murs)
+    bool Visible(float x, float y, float z)
+    {
+        static CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
+        CVector p;
+        p.x = x; p.y = y; p.z = z;
+        return CWorld::GetIsLineOfSightClear(p, TheCamera.GetPosition(), true, false, false, true, false, false, false);
     }
 
     ImU32 Col(int r, int g, int b, float a)
@@ -304,6 +314,13 @@ namespace
             dl->AddLine(P(4.4f, 0.0f), P(4.4f, 2.4f), w, th * 1.1f);
             dl->AddLine(P(2.4f, 0.0f), P(2.4f, 1.8f), w, th * 1.1f);
             break;
+        case 20: // armurerie : viseur
+            dl->AddCircle(P(0.0f, 0.0f), 4.2f * u, w, 24, th);
+            dl->AddLine(P(0.0f, -6.2f), P(0.0f, -2.0f), w, th);
+            dl->AddLine(P(0.0f, 2.0f), P(0.0f, 6.2f), w, th);
+            dl->AddLine(P(-6.2f, 0.0f), P(-2.0f, 0.0f), w, th);
+            dl->AddLine(P(2.0f, 0.0f), P(6.2f, 0.0f), w, th);
+            break;
         case 19: // [v25] location de velo : velo
             dl->AddCircle(P(-3.8f, 2.0f), 2.6f * u, w, 20, th);
             dl->AddCircle(P(3.8f, 2.0f), 2.6f * u, w, 20, th);
@@ -334,6 +351,7 @@ namespace
             case 11: return "Maison";        case 12: return "Braquage";     case 13: return "Accessoires";
             case 14: return "Barbier";       case 15: return "Tatouage";     case 16: return "Station-service";
             case 40: return "Passeport";     case 17: return "Location";      case 18: return "PNJ";           case 19: return "Location de vélo";
+            case 20: return "Armurerie";
         }
         return "Point d'intérêt";
     }
@@ -366,6 +384,7 @@ namespace
             case 15: return { 244,  63,  94, Shape::Shield,   Ring::Solid,  0.42f };   // tatouage : framboise
             case 16: return { 132, 204,  22, Shape::Hex,      Ring::Pulse,  0.60f };   // station-service : lime
             case 17: return {  45, 212, 191, Shape::Squircle, Ring::Dots,   0.50f };   // location : menthe
+            case 20: return { 229,  72,  77, Shape::Shield,   Ring::Solid,  0.55f };   // armurerie : rouge
             case 19: return {  74, 222, 128, Shape::Circle,   Ring::Pulse,  0.44f };   // velo : vert clair
         }
         return { 59, 130, 255, Shape::Circle, Ring::Solid, 0.45f };
@@ -855,7 +874,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
             const float dx = me.x - m.x, dy = me.y - m.y;
             const float d2 = std::sqrt(dx * dx + dy * dy);
             const float lim = (m.type == 18 || m.type == 40) ? 2.4f : kHandDist2D;   // PNJ derriere un comptoir
-            if (d2 < lim && std::fabs(me.z - m.z) < kHandDistZ && d2 < bestD)
+            if (d2 < lim && std::fabs(me.z - m.z) < kHandDistZ && d2 < bestD && Visible(m.x, m.y, m.z + 1.15f))
             {
                 ImVec2 hc, hb, hu;
                 float dh, db, du;
@@ -880,6 +899,7 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
         float depth;
         if (!ToScreen(m.x, m.y, m.z, base, depth)) continue;
         if (depth > kMaxDist) continue;
+        if (!Visible(m.x, m.y, m.z + 1.15f)) continue;
         float alpha = depth <= kFadeFrom ? 1.0f : 1.0f - (depth - kFadeFrom) / (kMaxDist - kFadeFrom);
 
         // pixels par metre a cette distance (projection d'un point 1 m plus haut)

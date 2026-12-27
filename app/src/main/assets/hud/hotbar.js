@@ -12,7 +12,7 @@
   const NAMES = {
     eau_kirene: "Eau", vody: "Vody", hamburger: "Burger", bandage: "Bandage", gilet_tactique: "Gilet", tablette_job: "Tablette",
     liasse_billets: "Billets", enceinte_jbl: "JBL", carte_sim: "Puce", iphone_orange: "iPhone", iphone_noir: "iPhone",
-    apple_watch: "Montre", pistolet: "Pistolet", desert_eagle: "Desert Eagle", fusil_a_pompe: "Fusil à pompe", tec9: "Tec-9", mp5: "MP5", ak47: "AK-47", m4: "M4", sniper: "Sniper", couteau: "Couteau", matraque: "Matraque", taser: "Taser", frites: "Frites", pizza: "Pizza", soda: "Soda"
+    apple_watch: "Montre", pistolet: "Pistolet", desert_eagle: "Desert Eagle", fusil_a_pompe: "Fusil à pompe", tec9: "Tec-9", mp5: "MP5", ak47: "AK-47", m4: "M4", sniper: "Sniper", couteau: "Couteau", matraque: "Matraque", poing_americain: "Poing américain", ammo_9mm: "Balles 9 mm", ammo_762: "Balles 7.62", ammo_50: "Balles .50", ammo_12: "Cartouches cal. 12", taser: "Taser", frites: "Frites", pizza: "Pizza", soda: "Soda"
   };
   let last = "";
   let lock = 0;

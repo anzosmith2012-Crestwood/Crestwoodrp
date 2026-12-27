@@ -702,6 +702,20 @@ function renderFactions() {
       }
     }));
 
+    box.appendChild(serverCard("Armurerie", 8, (c) => {
+      c.appendChild(el("p", "adm-hint", "Placer ou retirer une armurerie et fixer les prix des armes (niveau 8 et plus)."));
+      [["Placer une armurerie ici", "gunplace", "adm-btn primary"], ["Retirer l'armurerie la plus proche", "gundel", "adm-btn"]].forEach(([label, action, cls]) => {
+        const b = el("button", cls, label);
+        b.type = "button";
+        b.addEventListener("click", () => send(action, 0, ""));
+        c.appendChild(b);
+      });
+      const add = el("button", "adm-btn", "Gérer les prix");
+      add.type = "button";
+      add.addEventListener("click", () => send("gunpanel", 0, ""));
+      c.appendChild(add);
+    }));
+
     box.appendChild(serverCard("Arsenaux de faction", 4, (c) => {
       c.appendChild(el("p", "adm-hint", "Place-toi à pied à l'endroit voulu. Seuls les membres de la faction choisie pourront l'utiliser."));
       const add = el("button", "adm-btn primary", "Placer un arsenal ici");
@@ -880,7 +894,7 @@ function renderFactions() {
   const GRANK_SEL = [["1", "1 · Recrue"], ["2", "2 · Soldat"], ["3", "3 · Lieutenant"], ["4", "4 · Chef"]];
   const HOUSE_SEL = [["1", "1 · Studio"], ["2", "2 · Appartement"], ["3", "3 · Maison"], ["4", "4 · Grande maison"], ["5", "5 · Villa"]];
   const ITEM_SEL = [["all", "Tous les objets"], ["iphone_orange", "iPhone orange"], ["iphone_noir", "iPhone noir"], ["enceinte_jbl", "Enceinte JBL"], ["apple_watch", "Apple Watch"],
-    ["liasse_billets", "Liasse de billets"], ["gilet_tactique", "Gilet tactique"], ["tablette_job", "Tablette job"], ["vody", "Vody"], ["eau_kirene", "Eau Kirène"], ["pistolet", "Pistolet"], ["desert_eagle", "Desert Eagle"], ["fusil_a_pompe", "Fusil à pompe"], ["tec9", "Tec-9"], ["mp5", "MP5"], ["ak47", "AK-47"], ["m4", "M4"], ["sniper", "Sniper"], ["couteau", "Couteau"], ["matraque", "Matraque"], ["taser", "Taser"]];
+    ["liasse_billets", "Liasse de billets"], ["gilet_tactique", "Gilet tactique"], ["tablette_job", "Tablette job"], ["vody", "Vody"], ["eau_kirene", "Eau Kirène"], ["pistolet", "Pistolet"], ["desert_eagle", "Desert Eagle"], ["fusil_a_pompe", "Fusil à pompe"], ["tec9", "Tec-9"], ["mp5", "MP5"], ["ak47", "AK-47"], ["m4", "M4"], ["sniper", "Sniper"], ["couteau", "Couteau"], ["matraque", "Matraque"], ["poing_americain", "Poing américain"], ["ammo_9mm", "Balles 9 mm"], ["ammo_762", "Balles 7.62"], ["ammo_50", "Balles .50"], ["ammo_12", "Cartouches cal. 12"], ["taser", "Taser"]];
   const FTYPE_SEL = FAC_TYPES.map((t, i) => [t, FAC_TYPE_FR[i]]);
   const FEDIT_SEL = [["name", "Nom"], ["shortname", "Sigle"], ["type", "Type"], ["color", "Couleur (RRGGBB)"], ["rankcount", "Nombre de grades"],
     ["rankname", "Nom d'un grade (grade nom)"], ["skin", "Skin (emplacement skin)"], ["paycheck", "Salaire (grade montant)"], ["leader", "Chef (pseudo)"]];

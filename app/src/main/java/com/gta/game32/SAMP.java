@@ -356,6 +356,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 return;
             }
         }
+        // Armurerie native : 9940 (ouvrir), 9941 (mise a jour), 9942 (fermer)
+        if (dialogId >= 9940 && dialogId <= 9942) {
+            handleGunShopDialog(dialogId, content);
+            return;
+        }
         // Boutique : ids 9590 (ouvrir), 9591 (mise a jour), 9592 (fermer), titre "@shop", contenu JSON.
         if (dialogId >= 9590 && dialogId <= 9592) {
             final String capShop = caption.replace("\u0000", "").replaceAll("\\{[0-9A-Fa-f]{6}\\}", "").trim();
@@ -2390,6 +2395,34 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             });
             Log.i(TAG, "[report] page affichee");
         }
+    }
+
+    // ---- Armurerie (vue native com.crestwood.ui.GunShopView) ----
+    private com.crestwood.ui.GunShopView gunShop;
+
+    private void handleGunShopDialog(final int dialogId, final String rawJson) {
+        final String json = extractJson(rawJson);
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (dialogId == 9942) { closeGunShop(false); return; }
+            if (dialogId == 9941) { if (gunShop != null) gunShop.update(json); return; }
+            if (authOpen) return;
+            if (adminOpen) closeAdminPage(true);
+            if (gunShop == null) {
+                gunShop = new com.crestwood.ui.GunShopView(this, new com.crestwood.ui.GunShopView.Callback() {
+                    @Override public void onAction(String command) { sendHudCommand("/gunact " + command); }
+                    @Override public void onClose() { closeGunShop(true); }
+                });
+                addContentView(gunShop, new android.view.ViewGroup.LayoutParams(-1, -1));
+            }
+            gunShop.open(json);
+        });
+    }
+
+    private void closeGunShop(boolean notifyServer) {
+        if (gunShop == null || !gunShop.isOpen()) return;
+        gunShop.close();
+        if (notifyServer) sendHudCommand("/gunact close");
     }
 
     // ---- Boutique 24/7 (page assets/shop/index.html) ----
@@ -4990,6 +5023,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         // [v18] panneaux natifs : tablette job, etat civil
         if (nativeTablet != null && nativeTablet.isOpen()) { closeNativeTablet(true); return; }
         if (nativeId != null && nativeId.isOpen()) { closeNativeId(); return; }
+        if (gunShop != null && gunShop.isOpen()) { closeGunShop(true); return; }
         if (adminOpen) {
             closeAdminPage(true);
             return;
