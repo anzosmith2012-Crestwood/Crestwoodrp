@@ -1290,7 +1290,7 @@ void Crestwood_StreamWatch()
     else if ((now - s_lastBlockLoad) > 10000) {              // filet de securite, aussi en mouvement
         s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now; s_lastBlockLoad = now;
         pGame->RefreshStreamingAt(pos.x, pos.y);
-        pGame->LoadRequestedModels();
+        // pas de chargement bloquant ici (saccades)
     }
     else if (moved > 40.0f && (now - s_lastRefresh) > 1000) {   // le joueur avance
         s_lastX = pos.x; s_lastY = pos.y; s_lastRefresh = now;

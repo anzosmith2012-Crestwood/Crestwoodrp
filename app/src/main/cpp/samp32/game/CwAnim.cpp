@@ -17,8 +17,8 @@
 
 #include <map>
 #include "../main.h"
-#include "../net/netgame.h"
 #include "game.h"
+#include "../net/netgame.h"
 #include "playerped.h"
 #include "scripting.h"
 #include "RW/rwcore.h"
