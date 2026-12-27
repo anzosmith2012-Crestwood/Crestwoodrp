@@ -22,6 +22,7 @@
     apple_watch:    { name: "Apple Watch",        cat: "Accessoires", desc: "Montre connectée avec bracelet noir." },
     carte_sim:      { name: "Carte SIM",          cat: "Téléphonie",  desc: "La puce qui donne un numéro à ton téléphone. Sans elle : pas de numéro." },
     gilet_tactique: { name: "Gilet tactique",     cat: "Équipement",  desc: "Gilet pare-balles avec porte-chargeurs. Donne 100 d'armure." },
+    talkie:         { name: "Talkie-walkie",     cat: "Accessoires", desc: "Pour parler sur une fréquence radio." },
     tablette_job:   { name: "Tablette Job",       cat: "Accessoires", desc: "Trouve un emploi, prends ton service et suis tes missions où que tu sois (inventaire ou roue)." },
     liasse_billets: { name: "Liasse de billets",  cat: "Divers",      desc: "Une liasse de billets." }
   };

@@ -41,6 +41,7 @@
     pizza:          { name: "Pizza",              tag: "Nourriture", w: 450,  use: "Manger",    desc: "Une part de pizza : +40 faim, +30 de santé." },
     soda:           { name: "Soda",               tag: "Boisson",    w: 400,  use: "Boire",     desc: "Un soda bien frais : +30 soif, +8 de santé." },
     bandage:        { name: "Bandage",            tag: "Soins",      w: 60,   use: "Soigner",   desc: "Pansement de premiers secours : +35 de santé." },
+    talkie:         { name: "Talkie-walkie",     tag: "Radio",      w: 350,  use: "Utiliser",  desc: "Mets-le dans la barre rapide, puis touche-le pour le prendre en main." },
     tablette_job:   { name: "Tablette Job",       tag: "Travail",    w: 650,  use: "Ouvrir",    desc: "Ta tablette d'emploi : métiers, emplois Crestwood, prise de service, GPS et quêtes. S'ouvre aussi depuis la roue." }
   };
   const info = (id) => CATALOG[id] || { name: id, tag: "Objet", w: 0, use: "", desc: "" };

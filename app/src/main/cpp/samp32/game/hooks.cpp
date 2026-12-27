@@ -1155,7 +1155,31 @@ int CCustomBuildingDNPipeline__CustomPipeRenderCB_hook(RwResEntry* resEntry, uin
     if(!resEntry || !flags)
         return 0;
 
-	return CCustomBuildingDNPipeline__CustomPipeRenderCB(resEntry, object, type, flags);
+    // [crash] le jeu lit texture->raster sans verifier : une texture sans raster = SIGSEGV (adresse 0x40).
+    // On retire ces textures le temps du dessin, puis on les remet.
+    constexpr int kMax = 64;
+    uint8_t* base = reinterpret_cast<uint8_t*>(resEntry);
+    void** slot[kMax];
+    void* saved[kMax];
+    int n = 0;
+    uint16_t meshes = 0;
+    memcpy(&meshes, base + 0x1A, sizeof meshes);
+    for(int m = 0; m < meshes && n < kMax; m++)
+    {
+        uint8_t* material = nullptr;
+        memcpy(&material, base + 0x4C + m * 0x38, sizeof material);
+        if(!material) continue;
+        void** texture = *reinterpret_cast<void***>(material);   // RpMaterial::texture
+        if(!texture || *texture) continue;                       // *texture = raster
+        slot[n] = reinterpret_cast<void**>(material);
+        saved[n] = texture;
+        *slot[n] = nullptr;
+        n++;
+    }
+
+    const int result = CCustomBuildingDNPipeline__CustomPipeRenderCB(resEntry, object, type, flags);
+    while(n > 0) { n--; *slot[n] = saved[n]; }
+    return result;
 }
 
 int (*EmuShader_Select)(uintptr_t *result);

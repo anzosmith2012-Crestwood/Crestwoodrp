@@ -37,6 +37,7 @@ public final class NativeShopPanel extends FrameLayout {
         {"carte_sim", "Carte SIM", "Téléphonie", "Donne un numéro à ton téléphone."},
         {"enceinte_jbl", "Enceinte JBL", "Accessoires", "Enceinte Bluetooth portable."},
         {"apple_watch", "Apple Watch", "Accessoires", "Montre connectée, bracelet noir."},
+        {"talkie", "Talkie-walkie", "Accessoires", "Parler sur une fréquence radio."},
         {"tablette_job", "Tablette Job", "Accessoires", "Emplois, service et missions."},
         {"gilet_tactique", "Gilet tactique", "Équipement", "Donne 100 d'armure."},
         {"liasse_billets", "Liasse de billets", "Divers", "Une liasse de billets."},

@@ -350,7 +350,7 @@ function renderServer() {
     // [v22] prix de la boutique 24/7 : modifiables en direct (niveau 6), sauvegardes cote serveur
     box.appendChild(serverCard("Prix de la boutique", 2, (c) => {
       const NAMES = { eau_kirene: "Eau", hamburger: "Hamburger", vody: "Vody", apple_watch: "Montre connectée", iphone_orange: "iPhone (orange)",
-        iphone_noir: "iPhone (noir)", carte_sim: "Carte SIM", gilet_tactique: "Gilet tactique", tablette_job: "Tablette job", bandage: "Bandage" };
+        iphone_noir: "iPhone (noir)", carte_sim: "Carte SIM", gilet_tactique: "Gilet tactique", tablette_job: "Tablette job", bandage: "Bandage", talkie: "Talkie-walkie" };
       c.appendChild(el("p", "adm-hint", "Change le prix d'un article : il s'applique tout de suite dans toutes les boutiques 24/7 et reste après un redémarrage."));
       const list = el("div", "adm-lockers");
       if (!state.prices.length) list.appendChild(el("div", "adm-empty", "Chargement des prix…"));
@@ -894,7 +894,7 @@ function renderFactions() {
   const GRANK_SEL = [["1", "1 · Recrue"], ["2", "2 · Soldat"], ["3", "3 · Lieutenant"], ["4", "4 · Chef"]];
   const HOUSE_SEL = [["1", "1 · Studio"], ["2", "2 · Appartement"], ["3", "3 · Maison"], ["4", "4 · Grande maison"], ["5", "5 · Villa"]];
   const ITEM_SEL = [["all", "Tous les objets"], ["iphone_orange", "iPhone orange"], ["iphone_noir", "iPhone noir"], ["enceinte_jbl", "Enceinte JBL"], ["apple_watch", "Apple Watch"],
-    ["liasse_billets", "Liasse de billets"], ["gilet_tactique", "Gilet tactique"], ["tablette_job", "Tablette job"], ["vody", "Vody"], ["eau_kirene", "Eau Kirène"], ["pistolet", "Pistolet"], ["desert_eagle", "Desert Eagle"], ["fusil_a_pompe", "Fusil à pompe"], ["tec9", "Tec-9"], ["mp5", "MP5"], ["ak47", "AK-47"], ["m4", "M4"], ["sniper", "Sniper"], ["couteau", "Couteau"], ["matraque", "Matraque"], ["poing_americain", "Poing américain"], ["ammo_9mm", "Balles 9 mm"], ["ammo_762", "Balles 7.62"], ["ammo_50", "Balles .50"], ["ammo_12", "Cartouches cal. 12"], ["taser", "Taser"]];
+    ["liasse_billets", "Liasse de billets"], ["gilet_tactique", "Gilet tactique"], ["tablette_job", "Tablette job"], ["talkie", "Talkie-walkie"], ["vody", "Vody"], ["eau_kirene", "Eau Kirène"], ["pistolet", "Pistolet"], ["desert_eagle", "Desert Eagle"], ["fusil_a_pompe", "Fusil à pompe"], ["tec9", "Tec-9"], ["mp5", "MP5"], ["ak47", "AK-47"], ["m4", "M4"], ["sniper", "Sniper"], ["couteau", "Couteau"], ["matraque", "Matraque"], ["poing_americain", "Poing américain"], ["ammo_9mm", "Balles 9 mm"], ["ammo_762", "Balles 7.62"], ["ammo_50", "Balles .50"], ["ammo_12", "Cartouches cal. 12"], ["taser", "Taser"]];
   const FTYPE_SEL = FAC_TYPES.map((t, i) => [t, FAC_TYPE_FR[i]]);
   const FEDIT_SEL = [["name", "Nom"], ["shortname", "Sigle"], ["type", "Type"], ["color", "Couleur (RRGGBB)"], ["rankcount", "Nombre de grades"],
     ["rankname", "Nom d'un grade (grade nom)"], ["skin", "Skin (emplacement skin)"], ["paycheck", "Salaire (grade montant)"], ["leader", "Chef (pseudo)"]];

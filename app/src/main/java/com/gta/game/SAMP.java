@@ -4913,7 +4913,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     public byte[] loadClothesTexture(String path) {
-        if (path == null || !(path.startsWith("south/") || path.startsWith("models/"))
+        if (path == null || !(path.startsWith("south/") || path.startsWith("models/") || path.startsWith("inventory/items/"))
                 || path.contains("..") || path.contains("\\") || path.startsWith("/")) return null;
         // South : recherche prioritaire dans /storage/emulated/0/data/clothes/south/.
         // Les modeles d'objets models/ restent dans les assets APK.
@@ -4929,7 +4929,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 }
             }
             if (source == null) {
-                source = getAssets().open(path.startsWith("models/") ? path : "clothes/" + path);
+                source = getAssets().open(path.startsWith("south/") ? "clothes/" + path : path);
             }
             try (java.io.InputStream input = source) {
                 android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();

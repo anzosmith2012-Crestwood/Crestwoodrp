@@ -1164,10 +1164,34 @@ int rxOpenGLDefaultAllInOneRenderCB_hook(RwResEntry* resEntry, uintptr_t object,
 int (*CCustomBuildingDNPipeline__CustomPipeRenderCB)(RwResEntry* resEntry, uintptr_t object, uint8_t type, uint32_t flags);
 int CCustomBuildingDNPipeline__CustomPipeRenderCB_hook(RwResEntry* resEntry, uintptr_t object, uint8_t type, uint32_t flags)
 {
-    if(!resEntry || !flags)
+    if(!resEntry)
         return 0;
 
-    return CCustomBuildingDNPipeline__CustomPipeRenderCB(resEntry, object, type, flags);
+    // [crash] le jeu lit texture->raster sans verifier : une texture sans raster = SIGSEGV (adresse 0x40).
+    // On retire ces textures le temps du dessin, puis on les remet.
+    constexpr int kMax = 64;
+    uint8_t* base = reinterpret_cast<uint8_t*>(resEntry);
+    void** slot[kMax];
+    void* saved[kMax];
+    int n = 0;
+    uint16_t meshes = 0;
+    memcpy(&meshes, base + 0x32, sizeof meshes);
+    for(int m = 0; m < meshes && n < kMax; m++)
+    {
+        uint8_t* material = nullptr;
+        memcpy(&material, base + 0x7C + m * 0x58, sizeof material);
+        if(!material) continue;
+        void** texture = *reinterpret_cast<void***>(material);   // RpMaterial::texture
+        if(!texture || *texture) continue;                       // *texture = raster
+        slot[n] = reinterpret_cast<void**>(material);
+        saved[n] = texture;
+        *slot[n] = nullptr;
+        n++;
+    }
+
+    const int result = CCustomBuildingDNPipeline__CustomPipeRenderCB(resEntry, object, type, flags);
+    while(n > 0) { n--; *slot[n] = saved[n]; }
+    return result;
 }
 
 
@@ -2370,7 +2394,7 @@ void InstallSpecialHooks()
     // CHook::InlineHook("_Z11OS_FileReadPvS_i", &OS_FileRead_hook, &OS_FileRead);
 
     //CHook::InlineHook("_Z32_rxOpenGLDefaultAllInOneRenderCBP10RwResEntryPvhj", &rxOpenGLDefaultAllInOneRenderCB_hook, &rxOpenGLDefaultAllInOneRenderCB);
-    //CHook::InlineHook("_ZN25CCustomBuildingDNPipeline18CustomPipeRenderCBEP10RwResEntryPvhj", &CCustomBuildingDNPipeline__CustomPipeRenderCB_hook, &CCustomBuildingDNPipeline__CustomPipeRenderCB);
+    CHook::InlineHook("_ZN25CCustomBuildingDNPipeline18CustomPipeRenderCBEP10RwResEntryPvhj", &CCustomBuildingDNPipeline__CustomPipeRenderCB_hook, &CCustomBuildingDNPipeline__CustomPipeRenderCB);
 
     CHook::InlineHook("_Z27AtomicDefaultRenderCallBackP8RpAtomic", &AtomicDefaultRenderCallBack_hook, &AtomicDefaultRenderCallBack_orig);
     CHook::InlineHook("_ZN18CVisibilityPlugins12RenderEntityEPvf", &CVisibilityPlugins_RenderEntity_hook, &CVisibilityPlugins_RenderEntity_orig);
