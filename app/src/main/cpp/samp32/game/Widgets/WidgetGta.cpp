@@ -262,7 +262,7 @@ static void Crestwood_LayoutWidget(void* pWidget)
         case WIDGET_SPRINT:
         case WIDGET_BUTTON_SPRINT:
         case WIDGET_BUTTON_SWIM:   fx = 0.935f; fy = 0.840f; fs = 0.095f; break;
-        case WIDGET_ENTER_CAR:     fx = 0.935f; fy = 0.600f; fs = 0.086f; break;
+        case WIDGET_ENTER_CAR:     fx = 0.935f; fy = 0.600f; fs = (pGame && pGame->FindPlayerPed() && pGame->FindPlayerPed()->IsInVehicle()) ? 0.115f : 0.086f; break;
         case WIDGET_ATTACK:        fx = 0.845f; fy = 0.620f; fs = 0.086f; break;
         default: return;
     }

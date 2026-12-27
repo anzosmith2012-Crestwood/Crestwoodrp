@@ -23,7 +23,7 @@ public:
 
     static inline CStore<CAtomicModelInfo, 20000> ms_atomicModelInfoStore;
 
-    static constexpr int32 NUM_VEHICLE_MODEL_INFOS = 270;
+    static constexpr int32 NUM_VEHICLE_MODEL_INFOS = 1000;   // 270 debordait en ajoutant des vehicules
     static inline CStore<CVehicleModelInfo, NUM_VEHICLE_MODEL_INFOS> ms_vehicleModelInfoStore;
 
     static CPedModelInfo *AddPedModel(int index);

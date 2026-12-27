@@ -25,3 +25,22 @@ html body main.hud-root.hud-root.hud-root.hud-root.hud-root .voice-talk-button[d
 /* armes : elles se prennent dans la hotbar, plus de panneau d'arme */
 html body main.hud-root.hud-root.hud-root.hud-root .weapon-panel,
 html body main.hud-root.hud-root.hud-root.hud-root .ammo-row { display: none !important; }
+
+/* bouton moteur : meme style que les boutons natifs, logo moteur, place au-dessus de la sortie vehicule */
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root.hud-root .engine-toggle-button:not([hidden]) {
+  left: 93.5vw !important; top: 45vh !important; width: 10vh !important; height: 10vh !important;
+  display: grid !important; place-items: center !important; box-shadow: none !important;
+  background: rgb(79, 85, 101) !important; border: 2px solid rgba(255, 255, 255, .5) !important;
+}
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root.hud-root .engine-toggle-button::after { content: none !important; }
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root.hud-root .engine-toggle-button::before {
+  content: "" !important; display: block !important; position: static !important; filter: none !important;
+  width: 62% !important; height: 62% !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f1f2f4'%3E%3Cpath d='M7 4h8v2h-3v2h3l2 3h2V9h3v10h-3v-2h-2l-2 3H9l-3-3H4v-3H3v3H1V9h2v3h1V9h3l2-1V6H7z'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+
+/* transparence : moteur et micro comme les autres boutons */
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root.hud-root .engine-toggle-button:not([hidden]),
+html body main.hud-root.hud-root.hud-root.hud-root.hud-root.hud-root .voice-talk-button[data-hud-key="voice"] {
+  background: rgba(19, 21, 27, .5) !important; border: 2px solid rgba(255, 255, 255, .32) !important;
+}

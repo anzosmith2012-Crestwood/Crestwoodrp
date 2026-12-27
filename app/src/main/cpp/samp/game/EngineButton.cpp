@@ -96,8 +96,26 @@ namespace
     }
 }
 
+extern CRect g_cwAttackRect;
+extern std::atomic<uint32_t> g_cwAttackSeen;
+const char* Crestwood_AttackIcon();
+
+static void CwDrawAttackButton()
+{
+    const uint32_t seen = g_cwAttackSeen.load();
+    if (!seen || GetTickCount() - seen > 150) return;   // widget masque : rien a dessiner
+    RwTexture* tex = Crestwood_LoadApkTexture(Crestwood_AttackIcon());
+    ImDrawList* dl = ImGui::GetForegroundDrawList();
+    if (!tex || !tex->raster || !dl) return;
+    const CRect r = g_cwAttackRect;
+    const ImVec2 a(std::fmin(r.left, r.right), std::fmin(r.top, r.bottom));
+    const ImVec2 b(std::fmax(r.left, r.right), std::fmax(r.top, r.bottom));
+    dl->AddImage((ImTextureID)tex->raster, a, b);
+}
+
 void EngineButton::Render(ImGuiRenderer* renderer)
 {
+    CwDrawAttackButton();
     (void)renderer;
     // l'appui a ete vu par OnTouch (fil tactile) : la commande part sur le fil du jeu
     if (s_sendToggle.exchange(false) && pNetGame) pNetGame->SendChatCommand("/moteur");

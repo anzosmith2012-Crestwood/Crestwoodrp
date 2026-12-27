@@ -2153,8 +2153,39 @@ static void CPed__Render_hook(uintptr_t thiz)
 // Contournement : plantage (crestwood_log.txt) pendant le rendu des reflets des miroirs
 static void CMirrors__RenderReflections_off() {}
 
+// [fix pieces des vehicules] Le moteur cache les pieces "tournees a l'oppose" de la camera et les details
+// eloignes. Avec des vehicules moddes, des portieres et des panneaux entiers disparaissent. On recalcule
+// ses distances apres lui (il les reecrit a chaque fois, donc pas de cumul).
+static float* cwCullComps;
+static float* cwCullBigComps;
+static float* cwLod0;
+static float* cwLod1;
+static float* cwBigLod0;
+static void (*CwSetRwCamera_orig)(RwCamera* camera);
+static void CwSetRwCamera_hook(RwCamera* camera)
+{
+    CwSetRwCamera_orig(camera);
+    if (cwCullComps) *cwCullComps = 1.0e12f;        // plus de piece masquee selon l'angle
+    if (cwCullBigComps) *cwCullBigComps = 1.0e12f;
+    if (cwLod0) *cwLod0 *= 4.0f;                    // distances au carre : modele detaille 2x plus loin
+    if (cwLod1) *cwLod1 *= 4.0f;
+    if (cwBigLod0) *cwBigLod0 *= 4.0f;
+}
+static void InstallVehiclePartsFix()
+{
+    void* h = dlopen("libGTASA.so", RTLD_NOW | RTLD_NOLOAD);
+    if (!h) return;
+    cwCullComps = (float*)dlsym(h, "_ZN18CVisibilityPlugins16ms_cullCompsDistE");
+    cwCullBigComps = (float*)dlsym(h, "_ZN18CVisibilityPlugins19ms_cullBigCompsDistE");
+    cwLod0 = (float*)dlsym(h, "_ZN18CVisibilityPlugins18ms_vehicleLod0DistE");
+    cwLod1 = (float*)dlsym(h, "_ZN18CVisibilityPlugins18ms_vehicleLod1DistE");
+    cwBigLod0 = (float*)dlsym(h, "_ZN18CVisibilityPlugins21ms_bigVehicleLod0DistE");
+    CHook::InlineHook("_ZN18CVisibilityPlugins19SetRenderWareCameraEP8RwCamera", &CwSetRwCamera_hook, &CwSetRwCamera_orig);
+}
+
 void InstallHooks()
 {
+    InstallVehiclePartsFix();
     CHook::Redirect("_ZN8CMirrors17RenderReflectionsEv", &CMirrors__RenderReflections_off);
     CHook::InlineHook("_ZN4CPed6RenderEv", &CPed__Render_hook, &CPed__Render);
     CHook::Redirect("_Z13Render2dStuffv", &Render2dStuff);

@@ -103,7 +103,7 @@ public final class NativeNotify {
                 Math.min(dp(270), Math.round(screenW * 0.34f)), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.END);
         lp.topMargin = Math.round(screenH * 0.19f);
-        lp.rightMargin = Math.round(screenW * 0.016f);
+        lp.rightMargin = Math.round(screenW * 0.075f);   // laisse le micro libre
         root.addView(card, lp);
         card.setVisibility(View.GONE);
     }

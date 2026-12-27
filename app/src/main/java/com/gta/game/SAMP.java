@@ -1082,7 +1082,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             if (nativeHud == null) return;
             nativeHud.setMinimapListener(new com.crestwood.ui.MinimapView.Listener() {
                 @Override public void onMinimapTap() {
-                    // [Crestwood] grande carte supprimee pour les joueurs
+                    openInteractionPage("map/index.html");   // grande carte Crestwood (glisser, pincer, GPS)
                 }
                 @Override public void onGpsRoute(String data) {
                     String d = data == null ? "" : data;

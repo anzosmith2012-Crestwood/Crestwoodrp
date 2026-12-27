@@ -570,6 +570,37 @@ extern "C" {
 	}
 }
 
+// [fix vehicules charges, 32 bits] Ajoute des places aux listes des pieces transparentes (comme en 64 bits).
+namespace {
+    struct CwAlphaLink { void* obj; void* cb; float z; CwAlphaLink* prev; CwAlphaLink* next; };
+
+    bool CwGrowList(void* lib, const char* symbol, int extra) {
+        auto* lnk = static_cast<CwAlphaLink*>(dlsym(lib, symbol));
+        if (!lnk) return true;
+        CwAlphaLink* freeHead = lnk + 2;             // usedHead, usedTail, freeHead, freeTail
+        if (!freeHead->next) return false;           // liste pas encore initialisee
+        CwAlphaLink* pool = new CwAlphaLink[extra]();
+        for (int i = 0; i < extra; ++i) {
+            CwAlphaLink* n = &pool[i];
+            n->next = freeHead->next;
+            n->next->prev = n;
+            n->prev = freeHead;
+            freeHead->next = n;
+        }
+        return true;
+    }
+
+    void CwGrowAlphaLists() {
+        static bool s_atomic = false, s_boat = false, s_entity = false;
+        if (s_atomic && s_boat && s_entity) return;
+        static void* lib = dlopen("libGTASA.so", RTLD_NOW | RTLD_NOLOAD);
+        if (!lib) return;
+        if (!s_atomic) s_atomic = CwGrowList(lib, "_ZN18CVisibilityPlugins11m_alphaListE", 1480);
+        if (!s_boat)   s_boat   = CwGrowList(lib, "_ZN18CVisibilityPlugins21m_alphaBoatAtomicListE", 180);
+        if (!s_entity) s_entity = CwGrowList(lib, "_ZN18CVisibilityPlugins17m_alphaEntityListE", 800);
+    }
+}
+
 void MainLoop()
 {
 	if (pGame->bIsGameExiting) return;
@@ -594,6 +625,7 @@ void MainLoop()
 	}
 
 	if (pNetGame) {
+		CwGrowAlphaLists();
 		pNetGame->Process();
 	}
 

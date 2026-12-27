@@ -317,6 +317,11 @@ static void Crestwood_LayoutWidget(void* pWidget)
     r.top = cy - hh;  r.bottom = cy + hh;
 }
 
+// [fix carre blanc] le bouton d'attaque d'origine se dessine en blanc : on dessine nous-memes son icone (EngineButton.cpp).
+CRect g_cwAttackRect;
+std::atomic<uint32_t> g_cwAttackSeen{0};
+const char* Crestwood_AttackIcon() { return Crestwood_ButtonIcon(WIDGET_ATTACK); }
+
 void (*CWidgetRegion__Draw)(void* thiz);
 void CWidgetRegion__Draw_hook(void* thiz)
 {
@@ -361,7 +366,9 @@ void CWidgetButton__Draw64_hook(void* thiz)
             case WIDGET_ENTER_CAR:
             case WIDGET_SWAP_WEAPONS: {
                 saved = w->m_RectScreen;
-                const float k = 0.62f;
+                // bouton "sortir du vehicule" plus grand que les boutons a pied
+                CPlayerPed* cwPed = pGame ? pGame->FindPlayerPed() : nullptr;
+                const float k = (Crestwood_WidgetId(thiz) == WIDGET_ENTER_CAR && cwPed && cwPed->IsInVehicle()) ? 0.85f : 0.62f;
                 float cx = (saved.left + saved.right) * 0.5f, cy = (saved.top + saved.bottom) * 0.5f;
                 float hw = (saved.right - saved.left) * 0.5f * k, hh = (saved.bottom - saved.top) * 0.5f * k;
                 w->m_RectScreen.left = cx - hw; w->m_RectScreen.right = cx + hw;
@@ -372,7 +379,12 @@ void CWidgetButton__Draw64_hook(void* thiz)
             default: break;
         }
     }
-    CWidgetButton__Draw64(thiz);
+    if (shrunk && Crestwood_WidgetId(thiz) == WIDGET_ATTACK) {
+        g_cwAttackRect = w->m_RectScreen;
+        g_cwAttackSeen.store(GetTickCount());
+    } else {
+        CWidgetButton__Draw64(thiz);
+    }
     if (shrunk) w->m_RectScreen = saved;
 }
 
