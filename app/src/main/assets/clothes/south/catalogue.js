@@ -1708,6 +1708,78 @@ window.SouthCatalogue = [
         "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
         "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
         "type": "T-shirts"
+      },
+      {
+        "name": "maillot_rouge_or",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/maillot_rouge_or.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_vagues_rouges",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/maillot_vagues_rouges.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_vert_jaune_rouge",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/maillot_vert_jaune_rouge.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_bleu_diagonales",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/maillot_bleu_diagonales.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_damier",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/maillot_damier.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_ciel_blanc",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/maillot_ciel_blanc.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_grenat_bleu",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/maillot_grenat_bleu.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_nuit_violet",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/maillot_nuit_violet.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "haut_traditionnel_kente",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/haut_traditionnel_kente.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Traditionnel"
       }
     ]
   },
@@ -3548,6 +3620,14 @@ window.SouthCatalogue = [
         "apply": "body_legleft5,body_legright5",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
         "type": "Pantalons"
+      },
+      {
+        "name": "pagne_kente",
+        "material": "fantasy_m_pants2",
+        "texture": "7/crestwood/pagne_kente.png",
+        "apply": "body_legleft5,body_legright5",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4",
+        "type": "Traditionnel"
       }
     ]
   },
@@ -8059,6 +8139,78 @@ window.SouthCatalogue = [
         "apply": "fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright",
         "type": "Sweats"
+      },
+      {
+        "name": "maillot_rouge_or",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/maillot_rouge_or.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_vagues_rouges",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/maillot_vagues_rouges.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_vert_jaune_rouge",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/maillot_vert_jaune_rouge.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_bleu_diagonales",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/maillot_bleu_diagonales.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_damier",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/maillot_damier.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_ciel_blanc",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/maillot_ciel_blanc.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_grenat_bleu",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/maillot_grenat_bleu.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "maillot_nuit_violet",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/maillot_nuit_violet.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Maillots Crestwood"
+      },
+      {
+        "name": "haut_traditionnel_kente",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/haut_traditionnel_kente.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Traditionnel"
       }
     ]
   },
@@ -9059,6 +9211,14 @@ window.SouthCatalogue = [
         "apply": "",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright4,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6",
         "type": "Pantalons"
+      },
+      {
+        "name": "pagne_kente",
+        "material": "fantasy_f_pants4",
+        "texture": "9/crestwood/pagne_kente.png",
+        "apply": "body_legleft4,body_legright4",
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6",
+        "type": "Traditionnel"
       }
     ]
   },

@@ -2108,6 +2108,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     return;
                 }
                 if (hudWebView == null || authOpen || !p.matches("cw_mdt|ems|fbi|armee|gouv|gfaction|arsenal|talkie")) return;
+                if (p.equals("talkie")) { openTalkie(); return; }
                 cwPageOpen = true;
                 configOpen = true;
                 hudWebView.setWheelOpen(false);
@@ -2126,6 +2127,33 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     /** Entrees "Groupe" de la roue, selon la faction / le gang envoyes par le serveur. */
     private void applyWheel() {
         if (hudMain != null) hudMain.evaluateJavascript("window.cwSys && cwSys('" + cwWheel + "')", null);
+    }
+
+    private com.gta.game.ui.NativeTalkie talkie;
+
+    /** Talkie en bas de l'ecran : le reste du jeu reste visible et jouable. */
+    private void openTalkie() {
+        if (talkie != null) return;
+        requestMicPermission();
+        talkie = new com.gta.game.ui.NativeTalkie(this, new com.gta.game.ui.NativeTalkie.Callback() {
+            public void onPtt(boolean down) {
+                if (down && !hasMicPermission()) { requestMicPermission(); return; }
+                sendHudCommand(down ? "/cwsys talkie ptt " : "/cwsys talkie stop ");
+                try { setVoiceTalk(down); } catch (Throwable e) { Log.e(TAG, "vocal talkie", e); }
+            }
+            public void onFreq(int f10) { sendHudCommand("/cwsys talkie freq " + f10); }
+            public void onSos() { sendHudCommand("/cwsys talkie sos "); }
+            public void onClose() { closeTalkie(); }
+        });
+        addContentView(talkie, talkie.bottomParams());
+        talkie.sendFreq();
+    }
+
+    private void closeTalkie() {
+        if (talkie == null) return;
+        talkie.stop();
+        ((android.view.ViewGroup) talkie.getParent()).removeView(talkie);
+        talkie = null;
     }
 
     private void closeCwPage() {
