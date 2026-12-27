@@ -86,36 +86,14 @@ textarea{resize:none;height:calc(var(--u)*100)}
 </main>
 <script>
 // ===== Données d'exemple (remplacées par MDT.definir(...)) =====
-let db={
- agent:{nom:'Agent Martin',matricule:'CW-214',grade:'Sergent'},
- citoyens:[
-  {id:1,nom:'Jason Miller',naissance:'14/03/1998',tel:'555-0147',adresse:'12 Grove Street',metier:'Mécanicien',permis:true,arme:false,casier:[{date:'02/12',type:'Amende',motif:'Excès de vitesse',montant:500,prison:0}],notes:''},
-  {id:2,nom:'Tony Vargas',naissance:'27/09/1991',tel:'555-0199',adresse:'4 Idlewood Ave',metier:'Sans emploi',permis:false,arme:false,casier:[{date:'28/11',type:'Arrestation',motif:'Vol de véhicule',montant:2000,prison:15},{date:'05/12',type:'Amende',motif:'Conduite sans permis',montant:1500,prison:0}],notes:'Peut tenter de fuir.'},
-  {id:3,nom:'Sarah Coleman',naissance:'08/06/2000',tel:'555-0112',adresse:'31 Vinewood Hills',metier:'Infirmière',permis:true,arme:true,casier:[],notes:''},
-  {id:4,nom:'Marcus Reed',naissance:'19/01/1987',tel:'555-0183',adresse:'7 Willowfield',metier:'Taxi',permis:true,arme:false,casier:[],notes:''}
- ],
- vehicules:[
-  {plaque:'CW-4821',modele:'Sultan',couleur:'Noir',proprio:2,statut:'Volé'},
-  {plaque:'CW-1093',modele:'Infernus',couleur:'Rouge',proprio:1,statut:'En règle'},
-  {plaque:'CW-7754',modele:'Premier',couleur:'Blanc',proprio:3,statut:'En règle'},
-  {plaque:'CW-3310',modele:'Taxi',couleur:'Jaune',proprio:4,statut:'En règle'}
- ],
- appels:[
-  {id:1,code:'10-31',titre:'Braquage en cours',lieu:'Superette d’Idlewood',heure:'23:41',priorite:'Haute',unite:null},
-  {id:2,code:'10-50',titre:'Accident de la route',lieu:'Autoroute nord',heure:'23:36',priorite:'Moyenne',unite:'Adam-12'},
-  {id:3,code:'10-15',titre:'Bagarre signalée',lieu:'Ten Green Bottles',heure:'23:30',priorite:'Basse',unite:null}
- ],
- mandats:[{id:1,cible:2,motif:'Vol de véhicule, délit de fuite',danger:'Élevé',date:'21/12'}],
- rapports:[{id:1,titre:'Contrôle routier sur Grove Street',auteur:'Agent Martin',date:'20/12',texte:'Véhicule contrôlé, papiers en règle. Rien à signaler.'}],
- preuves:[{id:1,ref:'P-001',objet:'Pied-de-biche',dossier:'Vol de véhicule',lieu:'Casier A3',date:'28/11'}],
- effectif:[
-  {nom:'Commandant Brooks',matricule:'CW-001',grade:'Commandant',unite:'QG',statut:'En service'},
-  {nom:'Agent Martin',matricule:'CW-214',grade:'Sergent',unite:'Adam-12',statut:'En service'},
-  {nom:'Agent Diaz',matricule:'CW-230',grade:'Officier',unite:'Adam-12',statut:'En intervention'},
-  {nom:'Agent Price',matricule:'CW-251',grade:'Cadet',unite:'Lincoln-3',statut:'En pause'}
- ],
- journal:[]
-};
+// Donnees reelles envoyees par le gamemode : agent|id,nom,etoiles,impaye,motif;...|id,nom;...
+let db={agent:{nom:'Agent',matricule:'',grade:'Police'},citoyens:[],vehicules:[],appels:[],mandats:[],rapports:[],preuves:[],effectif:[],journal:[]};
+(function(){const [moi,cits,ags]=(new URLSearchParams(location.search).get('moi')||'').split('|');
+ db.agent.nom=moi||'Agent';
+ (cits||'').split(';').filter(Boolean).forEach(l=>{const [id,nom,w,du,motif]=l.split(',');db.citoyens.push({id:+id,nom,impaye:+du||0,casier:[],notes:''});
+  if(+w>0)db.mandats.push({id:+id,cible:+id,motif:motif||'Recherché',danger:+w>4?'Élevé':+w>2?'Moyen':'Faible',date:'en cours'})});
+ (ags||'').split(';').filter(Boolean).forEach(l=>{const [id,nom]=l.split(',');db.effectif.push({nom,matricule:'ID '+id,grade:'Police',unite:'Patrouille',statut:'En service'})});
+})();
 const CODE=[
  ['Route','Excès de vitesse',500,0],['Route','Feu rouge grillé',300,0],['Route','Conduite sans permis',1500,0],['Route','Conduite dangereuse',1200,0],['Route','Délit de fuite',3000,10],
  ['Biens','Vol à l’étalage',800,5],['Biens','Vol de véhicule',2000,15],['Biens','Cambriolage',3500,20],['Biens','Braquage',8000,30],
@@ -139,7 +117,7 @@ const vide=t=>`<div class="ligne gris">${t}</div>`;
 const act=(a,id,label,cl='')=>`<button class="btn ${cl}" data-a="${a}" data-id="${e(id)}">${label}</button>`;
 // ===== Pages =====
 let page='accueil',choix={citoyen:1,vehicule:'CW-4821',rapport:1},q='';
-const MENU=[['accueil','Tableau de bord'],['appels','Dispatch 911'],['citoyens','Citoyens'],['vehicules','Véhicules'],['mandats','Mandats'],['rapports','Rapports'],['preuves','Preuves'],['effectif','Effectif'],['code','Code pénal'],['journal','Journal']];
+const MENU=[['accueil','Tableau de bord'],['citoyens','Citoyens'],['mandats','Mandats'],['effectif','Effectif'],['code','Code pénal'],['journal','Journal']];
 const ligneAppel=a=>`<div class="ligne"><span>${e(a.code)} · ${e(a.titre)}<small>${e(a.lieu)} · ${e(a.heure)}${a.unite?' · '+e(a.unite):''}</small></span>${puce(a.priorite,coul[a.priorite])}${a.unite?act('clore',a.id,'Terminer','vert'):act('prendre',a.id,'Répondre','bleu')}</div>`;
 const ligneMandat=m=>`<div class="ligne"><span>${e(cit(m.cible).nom)}<small>${e(m.motif)} · émis le ${e(m.date)}</small></span>${puce(m.danger,coul[m.danger])}${act('voir',m.cible,'Fiche')}${act('lever',m.id,'Lever','rouge')}</div>`;
 const tuile=(n,t,c)=>`<div class="tuile" style="--c:${c}"><b data-n="${n}">0</b>${t}</div>`;
@@ -147,10 +125,9 @@ const barre=(t,ph,bouton='')=>`<div class="barre"><h2>${t}</h2>${ph?`<input id="
 const ok=(...v)=>v.join(' ').toLowerCase().includes(q.toLowerCase());
 
 const PAGES={
- accueil:()=>`<div class="tuiles">${tuile(db.appels.length,'Appels actifs','var(--ambre)')}${tuile(db.mandats.length,'Personnes recherchées','var(--rouge)')}${tuile(db.effectif.filter(o=>o.statut!=='Hors service').length,'Agents connectés','var(--vert)')}${tuile(db.vehicules.filter(v=>v.statut!=='En règle').length,'Véhicules signalés','var(--bleu)')}</div>
-  <div class="cols egal"><div class="bloc"><h3>Appels en cours</h3><div class="liste">${db.appels.map(ligneAppel).join('')||vide('Aucun appel')}</div></div><div class="bloc"><h3>Avis de recherche</h3><div class="liste">${db.mandats.map(ligneMandat).join('')||vide('Personne n’est recherché')}</div></div></div>`,
+ accueil:()=>`<div class="tuiles">${tuile(db.mandats.length,'Personnes recherchées','var(--rouge)')}${tuile(db.effectif.length,'Agents connectés','var(--vert)')}${tuile(db.citoyens.length,'Citoyens en ville','var(--ambre)')}</div><div class="bloc"><h3>Avis de recherche</h3><div class="liste">${db.mandats.map(ligneMandat).join('')||vide('Aucun avis de recherche')}</div></div>`,
  appels:()=>barre('Dispatch 911','',act('nappel','','+ Nouvel appel','bleu'))+`<div class="liste">${db.appels.map(ligneAppel).join('')||vide('Aucun appel en attente')}</div>`,
- citoyens:()=>barre('Citoyens','Nom ou numéro de téléphone',act('ncitoyen','','+ Enregistrer','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
+ citoyens:()=>barre('Citoyens','Nom ou ID','')+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
  vehicules:()=>barre('Véhicules','Plaque, modèle ou propriétaire',act('nvehicule','','+ Immatriculer','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
  mandats:()=>barre('Mandats et avis de recherche','',act('nmandat','','+ Nouveau mandat','rouge'))+`<div class="liste">${db.mandats.map(ligneMandat).join('')||vide('Aucun mandat actif')}</div>`,
  rapports:()=>barre('Rapports','Titre ou auteur',act('nrapport','','+ Rédiger','bleu'))+`<div class="cols"><div class="liste" id="res"></div><div class="bloc" id="det"></div></div>`,
@@ -162,12 +139,11 @@ const PAGES={
 // parties filtrées par la recherche (le champ garde le focus)
 function resultats(){const r=$('res');if(!r)return;let h='',d='';
  const item=(id,sel,html)=>`<button class="ligne${sel?' sel':''}" data-a="choisir" data-id="${e(id)}">${html}</button>`;
- if(page==='citoyens'){h=db.citoyens.filter(c=>ok(c.nom,c.tel)).map(c=>item(c.id,c.id===choix.citoyen,`<span>${e(c.nom)}<small>${e(c.tel)}</small></span>${recherche(c.id)?puce('Recherché','r'):''}`)).join('');
+ if(page==='citoyens'){h=db.citoyens.filter(c=>ok(c.nom,c.id)).map(c=>item(c.id,c.id===choix.citoyen,`<span>${e(c.nom)}<small>ID ${c.id}</small></span>${recherche(c.id)?puce('Recherché','r'):''}`)).join('');
   const c=db.citoyens.find(c=>c.id===choix.citoyen);if(c){const vs=db.vehicules.filter(v=>v.proprio===c.id);
-  d=`<h2>${e(c.nom)} ${recherche(c.id)?puce('Recherché','r'):''}</h2><div class="fiche">${[['Naissance',c.naissance],['Téléphone',c.tel],['Métier',c.metier],['Adresse',c.adresse]].map(x=>`<div><small class="gris">${x[0]}</small>${e(x[1])}</div>`).join('')}<div><small class="gris">Permis de conduire</small>${puce(c.permis?'Valide':'Aucun',c.permis?'v':'r')}</div><div><small class="gris">Port d’arme</small>${puce(c.arme?'Autorisé':'Non autorisé',c.arme?'v':'a')}</div></div>
-  <div class="btns">${act('amende',c.id,'Amende','bleu')}${act('arrestation',c.id,'Arrestation','rouge')}${act('mandatC',c.id,'Mandat')}${act('permis',c.id,c.permis?'Retirer le permis':'Rendre le permis')}${act('arme',c.id,c.arme?'Retirer le port d’arme':'Autoriser le port d’arme')}${act('note',c.id,'Note')}</div>
-  ${c.notes?`<p class="a">⚠ ${e(c.notes)}</p>`:''}<h3 style="margin-top:8px">Casier (${c.casier.length})</h3><div class="liste">${c.casier.map(k=>`<div class="ligne"><span>${e(k.motif)}<small>${e(k.date)} · ${e(k.type)}</small></span><span>${argent(k.montant)}${k.prison?' · '+k.prison+' min':''}</span></div>`).join('')||vide('Casier vierge')}</div>
-  <h3 style="margin-top:12px">Véhicules</h3><div class="liste">${vs.map(v=>`<div class="ligne"><span>${e(v.modele)}<small>${e(v.plaque)}</small></span>${puce(v.statut,coul[v.statut])}</div>`).join('')||vide('Aucun véhicule')}</div>`}}
+  d=`<h2>${e(c.nom)} ${recherche(c.id)?puce('Recherché','r'):''}</h2><div class="fiche"><div><small class="gris">ID en ville</small>${c.id}</div><div><small class="gris">Amendes impayées</small>${argent(c.impaye)}</div></div>
+  <div class="btns">${act('amende',c.id,'Amende','bleu')}${act('mandatC',c.id,'Avis de recherche','rouge')}${act('note',c.id,'Note au casier')}</div>
+  <h3 style="margin-top:8px">Envoyé depuis ce terminal</h3><div class="liste">${c.casier.map(k=>`<div class="ligne"><span>${e(k.motif)}<small>${e(k.date)} · ${e(k.type)}</small></span><span>${argent(k.montant)}</span></div>`).join('')||vide('Rien pour le moment')}</div>`}}
  if(page==='vehicules'){h=db.vehicules.filter(v=>ok(v.plaque,v.modele,cit(v.proprio).nom)).map(v=>item(v.plaque,v.plaque===choix.vehicule,`<span>${e(v.plaque)}<small>${e(v.modele)}</small></span>${puce(v.statut,coul[v.statut])}`)).join('');
   const v=db.vehicules.find(v=>v.plaque===choix.vehicule);if(v)d=`<h2>${e(v.plaque)} ${puce(v.statut,coul[v.statut])}</h2><div class="fiche"><div><small class="gris">Modèle</small>${e(v.modele)}</div><div><small class="gris">Couleur</small>${e(v.couleur)}</div><div><small class="gris">Propriétaire</small>${e(cit(v.proprio).nom)}</div></div><div class="btns">${act('vole',v.plaque,'Signaler volé','rouge')}${act('fourriere',v.plaque,'Mettre en fourrière','bleu')}${act('regle',v.plaque,'Remettre en règle','vert')}${act('voir',v.proprio,'Fiche du propriétaire')}</div>`}
  if(page==='rapports'){h=db.rapports.filter(x=>ok(x.titre,x.auteur)).map(x=>item(x.id,x.id===choix.rapport,`<span>${e(x.titre)}<small>${e(x.auteur)} · ${e(x.date)}</small></span>`)).join('');
@@ -246,6 +222,11 @@ function cadrer(){if(document.activeElement?.matches('input:not([type=checkbox])
  document.documentElement.style.setProperty('--u',Math.min(w/1280,h/600)+'px');menu()}
 window.MDT={ouvrir,fermer,definir(d){Object.assign(db,d);ouvrir()}};
 addEventListener('resize',cadrer);cadrer();ouvrir();
-</script><script>const Q=new URLSearchParams(location.search),MOI=Q.get('moi')||'';
-const S=(a,d)=>window.Android&&Android.action('cw_mdt',a,typeof d==='string'?d:Object.values(d||{}).filter(v=>typeof v!=='object').join(' '));
-addEventListener('mdt',e=>S(e.detail.action,e.detail.donnees));MDT.ouvrir();</script></body></html>
+</script><script>
+// pont vers le gamemode : /cwsys cw_mdt <action> <arguments>
+addEventListener('mdt',ev=>{if(!window.Android)return;const {action:a,donnees:d}=ev.detail;
+ const x={amende:()=>d.citoyen+' '+d.montant+' '+d.motif,mandat:()=>d.cible+' '+({'Faible':2,'Moyen':4}[d.danger]||6)+' '+d.motif,
+  mandat_leve:()=>d.cible,note:()=>d.citoyen+' '+d.note,statut:()=>d,panique:()=>'',panique_fin:()=>'',fermer:()=>''}[a];
+ if(x)Android.action('cw_mdt',a,String(x()).slice(0,80))});
+MDT.ouvrir();
+</script></body></html>

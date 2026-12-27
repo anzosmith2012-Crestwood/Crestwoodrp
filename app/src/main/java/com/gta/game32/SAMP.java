@@ -375,7 +375,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
         }
         // Lieu d'apparition : id 9777, titre "@spawn" (page assets/spawn/index.html, image a 4 vignettes).
-        if (dialogId == 9873) {
+        // Le gamemode envoie "@cwpage" avec l'id 9861 (CWS_DIALOG), partage avec "@taser".
+        if (dialogId == 9873 || (dialogId == 9861 && caption.contains("@cwpage"))) {
             openCwPage(content);
             return;
         }
@@ -468,7 +469,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             return;
         }
         // Son du taser : id 9861, titre "@taser" (jamais affiche comme dialogue).
-        if (dialogId == 9861) {
+        if (dialogId == 9861 && caption.contains("@taser")) {
             runOnUiThread(() -> {
                 android.media.MediaPlayer mp = android.media.MediaPlayer.create(this, getResources().getIdentifier("taser", "raw", getPackageName()));
                 if (mp == null) return;
