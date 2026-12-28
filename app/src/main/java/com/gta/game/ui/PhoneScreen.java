@@ -35,6 +35,7 @@ public final class PhoneScreen {
         void prompt(String id, String hint, String current, boolean numeric, int max);
         void saveWall(String wall);
         void changed();
+        void talk(boolean on);
     }
 
     public static final class Call { public String name = "", st = ""; public long since; }
@@ -549,6 +550,16 @@ public final class PhoneScreen {
         y += ((WALLS.length + 2) / 3) * 119;
     }
 
+    private boolean micOn;
+
+    /** Ouvre ou coupe le micro pendant un appel. */
+    public void setMic(boolean on) {
+        if (micOn == on) return;
+        micOn = on;
+        host.talk(on);
+        host.changed();
+    }
+
     private void callOverlay(G g) {
         g.rect(SX, SY, SW, SH, 0, 0xF2101014);
         zone(SX, SY, SW, SH, null);   // bloque les touches en dessous
@@ -559,13 +570,14 @@ public final class PhoneScreen {
         g.text(sub, cx, SY + 198, 12, 0xFF999999, 1, 1);
         boolean in = call.st.equals("incoming");
         float by = SY + SH - 110;
+        if (call.st.equals("incall")) button(g, L, by - 46, W, micOn ? "Micro activé (couper)" : "Activer le micro", BLUE, () -> setMic(!micOn));
         if (in) {
             g.image("img/call.png", cx - 62, by, 50, 50, 0);
             zone(cx - 62, by, 50, 50, () -> send("accept"));
         }
         float hx = in ? cx + 12 : cx - 25;
         g.image("img/finishCall.png", hx, by, 50, 50, 0);
-        zone(hx, by, 50, 50, () -> { send(in ? "decline" : "hangup"); call = null; });
+        zone(hx, by, 50, 50, () -> { setMic(false); send(in ? "decline" : "hangup"); call = null; });
     }
 
     // ---- dessin complet ----

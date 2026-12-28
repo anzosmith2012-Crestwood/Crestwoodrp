@@ -1734,6 +1734,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 nativePhone = new com.gta.game.ui.NativePhonePanel(this, new com.gta.game.ui.NativePhonePanel.Callback() {
                     @Override public void onAction(String type, String json) { new SampPhoneBridge().action(type, json); }
                     @Override public void onCapture(int l, int t, int w, int h, int vw, int vh) { captureGameRegion(l, t, w, h, vw, vh); }
+                    @Override public void onTalk(boolean on) {
+                        if (on) requestMicPermission();
+                        try { setVoiceTalk(on); } catch (Throwable e) { Log.e(TAG, "vocal appel", e); }
+                    }
                 });
                 addContentView(nativePhone, new android.view.ViewGroup.LayoutParams(-1, -1));
             }

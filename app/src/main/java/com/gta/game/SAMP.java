@@ -1810,6 +1810,10 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 nativePhone = new com.gta.game.ui.NativePhonePanel(this, new com.gta.game.ui.NativePhonePanel.Callback() {
                     @Override public void onAction(String type, String json) { new SampPhoneBridge().action(type, json); }
                     @Override public void onCapture(int l, int t, int w, int h, int vw, int vh) { captureGameRegion(l, t, w, h, vw, vh); }
+                    @Override public void onTalk(boolean on) {
+                        if (on) requestMicPermission();
+                        try { setVoiceTalk(on); } catch (Throwable e) { Log.e(TAG, "vocal appel", e); }
+                    }
                 });
                 addContentView(nativePhone, new android.view.ViewGroup.LayoutParams(-1, -1));
             }
@@ -1974,6 +1978,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         final String json = (js >= 0 && je > js) ? tmp.substring(js, je + 1) : "{}";
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;
+            if (!adminWeb) { showNativeAdmin(dialogId, json); return; }
             if (dialogId == 9542) {            // fermeture demandee par le serveur
                 closeAdminPage(false);
             } else if (dialogId == 9540) {     // ouverture (/adminpanel)
@@ -1982,6 +1987,43 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 hudWebView.evaluateJavascript("window.AdminApp && AdminApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
             }
         });
+    }
+
+    private boolean adminWeb;   // true = l'ancien panneau web a ete demande (onglets pas encore natifs)
+    private com.gta.game.ui.NativeAdminPanel adminPanel;
+
+    private void showNativeAdmin(final int dialogId, final String json) {
+        if (dialogId == 9542) {
+            if (adminPanel != null) adminPanel.dismiss();
+            adminOpen = false;
+            return;
+        }
+        if (authOpen || (dialogId == 9541 && !adminOpen)) return;
+        if (adminPanel == null) adminPanel = new com.gta.game.ui.NativeAdminPanel(this, new com.gta.game.ui.NativeAdminPanel.Listener() {
+            @Override public void command(String action, int id, String arg) {
+                if (action.startsWith("/")) {      // boutons jobs / vehicules : on ferme le panneau puis on envoie
+                    adminOpen = false;
+                    adminPanel.dismiss();
+                    sendChatInput("/adminact close 0");
+                    sendHudCommand(action);
+                    return;
+                }
+                String value = arg.replaceAll("[\\p{Cntrl}\"\\\\%]", " ").trim();
+                if (value.length() > 90) value = value.substring(0, 90);
+                sendHudCommand("/adminact " + action + " " + id + (value.isEmpty() ? "" : " " + value));
+            }
+            @Override public void closed() {
+                adminOpen = false;
+                sendChatInput("/adminact close 0");
+            }
+            @Override public void openWeb() {
+                adminOpen = false;
+                adminWeb = true;
+                sendChatInput("/adminpanel");
+            }
+        });
+        adminOpen = true;
+        adminPanel.show(json);
     }
 
     private void openAdminPage(String json) {
@@ -2017,6 +2059,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         runOnUiThread(() -> {
             if (hudWebView == null) return;
             boolean wasOpen = adminOpen;
+            adminWeb = false;   // la prochaine ouverture repasse en natif
+            if (adminPanel != null) adminPanel.dismiss();
             if (adminWatchdog != null) { authHandler.removeCallbacks(adminWatchdog); adminWatchdog = null; }
             adminOpen = false;
             adminReady = false;

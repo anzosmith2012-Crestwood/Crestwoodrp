@@ -31,6 +31,8 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
         void onAction(String type, String json);
         /** Capture de la zone du jeu (pixels de la vue). Le resultat revient par onPhoto. */
         void onCapture(int left, int top, int width, int height, int viewWidth, int viewHeight);
+        /** Micro pendant un appel. */
+        void onTalk(boolean on);
     }
 
     private final Callback callback;
@@ -89,6 +91,7 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
         removeCallbacks(tick);
         removeCallbacks(repeat);
         held = null;
+        screen.setMic(false);
         screen.leaveCamera();
         animate().cancel();
         if (dialog != null) { dialog.dismiss(); dialog = null; }
@@ -186,6 +189,7 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
                     break;
                 default: break;
             }
+            if (screen.call == null || !"incall".equals(screen.call.st)) screen.setMic(false);
             invalidate();
         } catch (Exception e) {
             android.util.Log.e("CwPhone", "evenement", e);
@@ -272,6 +276,7 @@ public final class NativePhonePanel extends View implements PhoneScreen.G, Phone
     }
     @Override public void saveWall(String wall) { prefs.edit().putString("wall", wall).apply(); }
     @Override public void changed() { invalidate(); }
+    @Override public void talk(boolean on) { callback.onTalk(on); }
 
     @Override public void prompt(String id, String hint, String current, boolean numeric, int max) {
         EditText e = new EditText(getContext());
