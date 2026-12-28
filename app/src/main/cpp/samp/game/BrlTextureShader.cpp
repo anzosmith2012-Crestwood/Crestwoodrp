@@ -88,6 +88,10 @@ namespace {
 		void clear() { v.clear(); }
 	};
 	TexCache& g_textureCache = *new TexCache;
+	// [fix plantage rendu] textures posees durablement sur un materiau (vehicules / objets) :
+	// elles ne doivent jamais etre liberees par EvictSouthTextures, sinon le materiau pointe
+	// sur une memoire liberee. Protege par g_texCacheMutex.
+	auto& g_pinnedTextures = *new std::set<RwTexture*>;
 	auto& g_originalMaterialTextures = *new std::unordered_map<RpMaterial*, RwTexture*>;
 	auto& g_originalMaterialNames = *new std::unordered_map<RpMaterial*, std::string>;
 
@@ -149,6 +153,9 @@ namespace {
             auto oldestTime = limit;
             for (const auto& [name, bytes] : g_southBytes) {
                 if (bytes <= 4096) continue;
+                std::string lower = name;
+                std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+                if (g_pinnedTextures.contains(g_textureCache.get(lower))) continue;
                 const auto it = g_southLastUse.find(name);
                 if (it != g_southLastUse.end() && it->second < oldestTime) { oldest = name; oldestTime = it->second; }
             }
@@ -348,6 +355,10 @@ namespace {
 			if (!g_originalMaterialTextures.contains(material)) {
 				g_originalMaterialTextures[material] = material->texture;
 				g_originalMaterialNames[material] = material->texture ? material->texture->name : rule->sourceTexture;
+			}
+			{
+				std::lock_guard<std::recursive_mutex> pinLock(g_texCacheMutex);
+				g_pinnedTextures.insert(replacement);
 			}
 			material->texture = replacement;
 		}
@@ -703,6 +714,7 @@ void BrlTextureShader::ClearAll()
     }
     g_southBytes.clear(); g_southTotal = 0; g_southLastUse.clear();
 	g_textureCache.clear();
+	g_pinnedTextures.clear();
 	g_originalMaterialTextures.clear();
 	g_originalMaterialNames.clear();
 }
