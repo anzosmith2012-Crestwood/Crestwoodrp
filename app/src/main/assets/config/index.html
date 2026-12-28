@@ -140,6 +140,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
         d: "Flèches gauche / droite, ou joystick analogique à gauche de l'écran." },
       { k: "_hudedit", n: "Éditeur de HUD", t: "btn", label: "Ouvrir",
         d: "Déplace les éléments du HUD Crestwood. Les pédales et boutons d'origine du jeu ne sont pas déplaçables ici." },
+      { k: "_btnedit", n: "Éditeur de boutons", t: "btn", label: "Ouvrir",
+        d: "Déplace et redimensionne les boutons du jeu (à pied et en véhicule)." },
       { k: "voice_btn", n: "Bouton micro (VOCAL)", t: "list", o: [["Masqué", 0], ["Affiché", 1]],
         d: "Maintiens le bouton VOCAL pour parler aux joueurs proches (et dans un appel téléphonique)." },
       { k: "_lang", n: "Langue · Language · Idioma", t: "list", o: [["Français", "fr"], ["English", "en"], ["Português", "pt"]],
@@ -183,6 +185,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
       if (v !== Number(V[r.k])) apply(r.k, v);
     } else if (r.k === "_hudedit") {
       send("settings:hudedit", {});
+      return;
+    } else if (r.k === "_btnedit") {
+      send("settings:buttonedit", {});
       return;
     } else if (r.t === "btn") {
       send("settings:reset", {});

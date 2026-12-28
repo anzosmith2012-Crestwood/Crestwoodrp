@@ -194,7 +194,8 @@ namespace {
         // la nouvelle texture n'est simplement pas chargee (le vetement ne s'affiche pas) ; ClearAll() remet a zero.
         EvictSouthTextures(static_cast<size_t>(w) * h * 4);
         // [taches blanches] la peau et le sous-vetement ne sont JAMAIS refuses : sans eux le corps devient blanc.
-        const bool vital = name.find("skin/") != std::string::npos || name == "south/underwear.png";
+        const bool vital = name.find("skin/") != std::string::npos || name == "south/underwear.png"
+            || name.find("models/buttons/") != std::string::npos;   // boutons : jamais refuses
         if (!vital && static_cast<size_t>(w) * h * 4 > 4096 &&
             g_southTotal + static_cast<size_t>(w) * h * 4 > kSouthCap) {
             static bool s_capLogged = false;

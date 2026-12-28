@@ -5559,6 +5559,19 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             if ("settings:hudedit".equals(action)) {
                 cwOpenHudEditor = true;
                 closeConfig();
+                // Le HUD reste charge : onPageFinished ne repasse pas, on ouvre l'editeur tout de suite.
+                runOnUiThread(() -> {
+                    if (cwOpenHudEditor && hudMain != null && hudMain.pageFinished) {
+                        cwOpenHudEditor = false;
+                        hudMain.evaluateLocal("window.HudApp&&HudApp.openHudEditorFromNative()");
+                    }
+                });
+                return;
+            }
+            if ("settings:buttonedit".equals(action)) {
+                closeConfig();
+                // meme traitement que la commande locale, sans rien taper
+                runOnUiThread(() -> sendChatInput("/boutons"));
                 return;
             }
             if ("settings:close".equals(action)) {
