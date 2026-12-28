@@ -2107,7 +2107,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     applyWheel();
                     return;
                 }
-                if (hudWebView == null || authOpen || !p.matches("cw_mdt|ems|fbi|armee|gouv|gfaction|arsenal|talkie")) return;
+                if (hudWebView == null || authOpen || !p.matches("cw_mdt|ems|fbi|armee|gouv|gfaction|arsenal|talkie|routiere")) return;
                 if (p.equals("talkie")) { openTalkie(); return; }
                 cwPageOpen = true;
                 configOpen = true;
@@ -2473,18 +2473,49 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         return (js >= 0 && je > js) ? tmp.substring(js, je + 1) : "{}";
     }
 
+    private com.gta.game.ui.NativeShopPanel nativeShop;
+    private com.gta.game.ui.NativeFuelPanel nativeFuel;
+
     private void handleShopDialog(final int dialogId, final String rawJson) {
         final String json = extractJson(rawJson);
         runOnUiThread(() -> {
-            if (hudWebView == null || isFinishing()) return;
+            if (isFinishing() || authOpen || adminOpen) return;
             if (dialogId == 9592) {
-                closeShopPage(false);
-            } else if (dialogId == 9590) {
-                openShopPage(json);
-            } else if (shopOpen) {
-                hudWebView.evaluateJavascript("window.ShopApp && ShopApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+                if (nativeShop != null) nativeShop.close();
+                return;
             }
+            if (nativeShop == null) {
+                nativeShop = new com.gta.game.ui.NativeShopPanel(this, new com.gta.game.ui.NativeShopPanel.Callback() {
+                    public void onBuy(String item, int qty, String pay) { sendHudCommand("/shopact buy " + item + " " + qty + " " + pay); }
+                    public void onClose() { nativeShop.close(); sendHudCommand("/shopact close "); }
+                });
+                addContentView(nativeShop, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            }
+            if (dialogId == 9590 || nativeShop.isOpen()) nativeShop.open(json);
         });
+    }
+
+    /** Vue "fuel" : page native. Retourne false pour la location, qui reste sur la page web. */
+    private boolean handleFuel(int dialogId, String json) {
+        if (dialogId == 9812) {
+            if (nativeFuel != null) nativeFuel.close();
+            return false;
+        }
+        if (!"fuel".equals(safeView(json))) return false;
+        if (authOpen || adminOpen) return true;
+        if (nativeFuel == null) {
+            nativeFuel = new com.gta.game.ui.NativeFuelPanel(this, new com.gta.game.ui.NativeFuelPanel.Callback() {
+                public void onFill(int percent, String pay) { sendHudCommand("/svcact fill " + percent + " " + pay); }
+                public void onClose() { nativeFuel.close(); sendHudCommand("/svcact close "); }
+            });
+            addContentView(nativeFuel, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        }
+        if (dialogId == 9810 || nativeFuel.isOpen()) nativeFuel.open(json);
+        return true;
+    }
+
+    private static String safeView(String json) {
+        try { return new org.json.JSONObject(json).optString("view"); } catch (Exception e) { return ""; }
     }
 
     private void openShopPage(String json) {
@@ -2692,6 +2723,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         final String json = extractJson(rawJson);
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;
+            if (handleFuel(dialogId, json)) return;
             if (dialogId == 9812) {
                 closeSvcPage(false);
             } else if (dialogId == 9810) {

@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Crestwood – police routière</title><style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:transparent;font-family:Roboto,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+.ov{height:100%;display:grid;place-items:center;background:rgba(0,0,0,.45)}
+.p{width:min(94vw,760px);max-height:94vh;overflow:auto;background:#111821;border:1px solid #2b3848;border-radius:14px}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#16314f;border-bottom:3px solid #f5c518}
+h1{flex:1;font-size:17px}h1 small{display:block;font-size:11px;color:#b9c8da;font-weight:400}
+h2{font-size:11px;letter-spacing:.1em;color:#f5c518;margin:12px 16px 6px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+button{font:inherit;color:inherit;border:1px solid #2b3848;border-radius:10px;background:#1b2532;padding:11px 8px;text-align:left}
+button:active{background:#2a3a50}button b{display:block;font-size:13px}button small{font-size:10px;color:#93a4b8}
+.x{width:34px;height:34px;padding:0;text-align:center;border-radius:50%}.red{border-color:#a33}
+footer{height:14px}
+</style></head><body><main class="ov"><section class="p">
+<header><h1>POLICE ROUTIÈRE<small id="moi"></small></h1><button class="x" data-a="fermer">✕</button></header>
+<h2>CONTRÔLE</h2><div class="g"><button data-a="radar" class=""><b>Radar</b><small>Véhicules proches</small></button><button data-a="recherches" class=""><b>Recherchés</b><small>Liste des personnes</small></button><button data-a="effectifs" class=""><b>Effectifs</b><small>Agents en ligne</small></button><button data-a="mdt" class=""><b>MDT police</b><small>Fiches et amendes</small></button></div><h2>BALISAGE</h2><div class="g"><button data-a="herse" class=""><b>Herse</b><small>Devant toi</small></button><button data-a="barriere" class=""><b>Barrière</b><small>Devant toi</small></button><button data-a="cone" class=""><b>Cône</b><small>Devant toi</small></button><button data-a="retirer" class=""><b>Retirer</b><small>Le plus proche</small></button></div><h2>SERVICE</h2><div class="g"><button data-a="toutretirer" class=""><b>Tout retirer</b><small>Mes objets</small></button><button data-a="renfort" class="red"><b>Renfort</b><small>Alerter les collègues</small></button></div><footer></footer></section></main><script>
+document.getElementById("moi").textContent=(new URLSearchParams(location.search).get("moi")||"").replace(/_/g," ");
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(!window.Android)return;
+Android.action("routiere",a,"");if(a!=="fermer")Android.action("routiere","fermer","");});
+</script></body></html>
