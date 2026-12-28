@@ -17,6 +17,9 @@ extern CGame* pGame;
 extern CNetGame* pNetGame;
 RwTexture* Crestwood_LoadApkTexture(const char* path);   // game/BrlTextureShader.cpp
 
+#include "ButtonLayout.h"
+#include "game/Widgets/TouchInterface.h"
+
 namespace
 {
     constexpr float kRadiusH = 0.060f;      // rayon = 7,4 % de la hauteur d'ecran (taille des pedales natives)
@@ -100,8 +103,9 @@ extern CRect g_cwAttackRect;
 extern std::atomic<uint32_t> g_cwAttackSeen;
 const char* Crestwood_AttackIcon();
 
-static void CwDrawAttackButton()
+void CwDrawAttackButton()
 {
+    if (ButtonLayout::Editing()) return;
     const uint32_t seen = g_cwAttackSeen.load();
     if (!seen || GetTickCount() - seen > 150) return;   // widget masque : rien a dessiner
     RwTexture* tex = Crestwood_LoadApkTexture(Crestwood_AttackIcon());
@@ -110,7 +114,9 @@ static void CwDrawAttackButton()
     const CRect r = g_cwAttackRect;
     const ImVec2 a(std::fmin(r.left, r.right), std::fmin(r.top, r.bottom));
     const ImVec2 b(std::fmax(r.left, r.right), std::fmax(r.top, r.bottom));
-    dl->AddImage((ImTextureID)tex->raster, a, b);
+    float x, y, rad, alpha = 1.0f;
+    ButtonLayout::Get(WIDGET_ATTACK, false, x, y, rad, alpha);
+    dl->AddImage((ImTextureID)tex->raster, a, b, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(alpha * 255)));
 }
 
 void EngineButton::Render(ImGuiRenderer* renderer)

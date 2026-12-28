@@ -4,6 +4,7 @@
 #include "net/netgame.h"
 #include "gui/gui.h"
 #include "CombatButtons.h"
+#include "ButtonLayout.h"
 #include "gui/CharacterCreator.h"
 
 #include <atomic>
@@ -151,7 +152,8 @@ void CombatButtons::Render(ImGuiRenderer* renderer)
     s_fire.x = ds.x * kFireX; s_fire.y = ds.y * kFireY; s_fire.r = r;
 
     s_pass.visible = CanEnterAsPassenger() && ds.x > 1.0f;
-    s_pass.x = ds.x * 0.935f; s_pass.y = ds.y * 0.42f; s_pass.r = ds.y * 0.042f;
+    float passAlpha = 1.0f;
+    if (!ButtonLayout::GetPassenger(s_pass.x, s_pass.y, s_pass.r, passAlpha) || ButtonLayout::Editing()) s_pass.visible = false;
     if (!s_pass.visible) s_pass.down = false;
 
     if (!s_aim.visible && !s_fire.visible && !s_pass.visible) return;
@@ -164,7 +166,8 @@ void CombatButtons::Render(ImGuiRenderer* renderer)
         RwTexture* tex = Crestwood_LoadApkTexture("models/buttons/seats.webp");
         const float rr = s_pass.down ? s_pass.r * 0.93f : s_pass.r;
         if (tex && tex->raster)
-            renderer->drawImage(ImVec2(s_pass.x - rr, s_pass.y - rr), ImVec2(s_pass.x + rr, s_pass.y + rr), tex->raster);
+            dl->AddImage((ImTextureID)tex->raster, ImVec2(s_pass.x - rr, s_pass.y - rr), ImVec2(s_pass.x + rr, s_pass.y + rr),
+                         ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(passAlpha * 255)));
     }
 }
 

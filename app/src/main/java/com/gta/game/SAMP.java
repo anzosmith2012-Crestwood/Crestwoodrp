@@ -709,6 +709,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     public void onCreate(Bundle savedInstanceState) {
         Log.i(TAG, "**** onCreate");
         super.onCreate(savedInstanceState);
+        // [Crestwood] resolution appliquee AVANT la creation de la surface : le HUD natif prend ses dimensions au lancement.
+        cwStartScale = getSharedPreferences("display_settings", MODE_PRIVATE).getInt("cw_res_scale", 100);
+        if (cwStartScale < 100) applyResolutionScale(String.valueOf(cwStartScale));
         requestMaxRefreshRate();   // [v28] ecran 90/120 Hz : sans ca Android garde le jeu a 60 Hz
         startThermalGuard();       // [v30] le telephone chauffe -> 60 FPS + distance reduite
         // Vocal de proximite : on demande le micro des le lancement du jeu (sinon SampVoice ne peut pas enregistrer)
@@ -1193,6 +1196,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                     final String hideJs = com.crestwood.ui.NativeHud.hideHtmlJs(NATIVE_SPEEDO_INFO);
                     if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(hideJs);
                     else view.evaluateJavascript(hideJs, null);
+                }
+                if (cwOpenHudEditor && url != null && url.contains("/hud/index.html")) {
+                    cwOpenHudEditor = false;
+                    final String editJs = "window.HudApp&&HudApp.openHudEditorFromNative()";
+                    if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(editJs);
+                    else view.evaluateJavascript(editJs, null);
                 }
                 deliverPendingPanelJson(view, url);
             }
@@ -1706,6 +1715,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         params.topToTop = ConstraintLayout.LayoutParams.PARENT_ID;
         params.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID;
         game.setLayoutParams(params);
+        if (game instanceof android.view.SurfaceView) ((android.view.SurfaceView) game).getHolder().setFixedSize(bufferWidth, bufferHeight);
         GameThread.INSTANCE.setFixedSurfaceSize(bufferWidth, bufferHeight);
     }
 
@@ -5421,6 +5431,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
         /** [Crestwood] joystick du HUD (appel direct, sans JSON : jusqu'a 60 fois / seconde). */
         @JavascriptInterface
+        public int getSteerAnalog() {
+            return getSharedPreferences("display_settings", MODE_PRIVATE).getInt("cw_steer_analog", 0);
+        }
+
+        @JavascriptInterface
         public void padStick(int x, int y, boolean active) {
             if (hudStickUnavailable) return;
             try {
@@ -5491,6 +5506,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 lastGpsJson = null;
                 return;
             }
+            if ("settings:hudedit".equals(action)) {
+                cwOpenHudEditor = true;
+                closeConfig();
+                return;
+            }
             if ("settings:close".equals(action)) {
                 closeConfig();
                 return;
@@ -5536,7 +5556,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             }
             if ("settings:reset".equals(action)) {
                 android.util.DisplayMetrics resetMetrics = getResources().getDisplayMetrics();
-                applyGameSurfaceLayout(Math.max(640, resetMetrics.widthPixels), Math.max(360, resetMetrics.heightPixels));
+                if (cwStartScale >= 100) applyGameSurfaceLayout(Math.max(640, resetMetrics.widthPixels), Math.max(360, resetMetrics.heightPixels));
                 getSharedPreferences("display_settings", MODE_PRIVATE).edit().clear().apply();
                 for (String k : GAME_SETTING_KEYS) applyGameSettingPref(k, String.valueOf(gameSettingDefault(k)), false);
                 return;
@@ -5589,7 +5609,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     // [v15] Parametres du jeu (page assets/config) : enregistres dans "display_settings" et appliques
     // au moteur (game/CwSettings.cpp) a chaque changement et au demarrage de la partie.
     // ------------------------------------------------------------------
-    private static final String[] GAME_SETTING_KEYS = {"fps_counter", "fps_limit", "draw_dist", "post_fx", "voice_btn", "cw_buttons", "res_scale", "gfx_preset", "hud_scale", "shadows", "fog", "adaptive"};
+    private static final String[] GAME_SETTING_KEYS = {"fps_counter", "fps_limit", "draw_dist", "post_fx", "voice_btn", "cw_buttons", "res_scale", "gfx_preset", "hud_scale", "shadows", "fog", "adaptive", "steer_analog"};
+
+    /** [Crestwood] ouvrir l'editeur de HUD au prochain chargement de la page HUD. */
+    private volatile boolean cwOpenHudEditor;
+    /** [Crestwood] echelle de resolution utilisee depuis le lancement. */
+    private int cwStartScale = 100;
 
     private int gameSettingDefault(String key) {
         switch (key) {
@@ -5637,7 +5662,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 case "shadows": applyGameSetting(7, value); break;   // [v28]
                 case "fog": applyGameSetting(8, value); break;       // [v28]
                 case "adaptive": applyGameSetting(9, value); break;  // [v30] qualite automatique (moniteur FPS)
-                case "res_scale": { final String v = String.valueOf(value); runOnUiThread(() -> applyResolutionScale(v)); break; }
+                case "steer_analog": applyGameSetting(10, value); break;
+                case "res_scale": break;   // appliquee au prochain lancement (voir onCreate) : en direct, le HUD natif se decalait
                 case "hud_scale": hudJs("window.HudApp && HudApp.setHudScale && HudApp.setHudScale(" + value + ")"); break;
                 default: break;
             }

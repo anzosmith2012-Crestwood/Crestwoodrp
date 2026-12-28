@@ -1,3 +1,4 @@
+#include "../game/ButtonLayout.h"
 #include "../main.h"
 #include "../game/game.h"
 #include "netgame.h"
@@ -1116,6 +1117,8 @@ void CNetGame::SendChatMessage(const char* szMsg)
 
 void CNetGame::SendChatCommand(const char* szCommand)
 {
+	// commande locale : editeur de disposition des boutons
+	if (strcmp(szCommand, "/boutons") == 0) { ButtonLayout::ToggleEditor(); return; }
 	if (GetGameState() != GAMESTATE_CONNECTED) return;
 	if (strcmp(szCommand, "/point") == 0) szCommand = "/points";   // alias
 

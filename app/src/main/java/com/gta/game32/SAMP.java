@@ -1142,6 +1142,12 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(hideJs);
                     else view.evaluateJavascript(hideJs, null);
                 }
+                if (cwOpenHudEditor && url != null && url.contains("/hud/index.html")) {
+                    cwOpenHudEditor = false;
+                    final String editJs = "window.HudApp&&HudApp.openHudEditorFromNative()";
+                    if (view instanceof HudWebView) ((HudWebView) view).evaluateLocal(editJs);
+                    else view.evaluateJavascript(editJs, null);
+                }
                 deliverPendingPanelJson(view, url);
             }
         });
@@ -5339,6 +5345,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         /** [Crestwood] joystick du HUD (appel direct, sans JSON : jusqu'a 60 fois / seconde). */
         @JavascriptInterface
+        public int getSteerAnalog() {
+            return getSharedPreferences("display_settings", MODE_PRIVATE).getInt("cw_steer_analog", 0);
+        }
+
+        @JavascriptInterface
         public void padStick(int x, int y, boolean active) {
             if (hudStickUnavailable) return;
             try {
@@ -5407,6 +5418,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             if ("gps:arrived".equals(action)) {
                 lastGpsJson = null;
+                return;
+            }
+            if ("settings:hudedit".equals(action)) {
+                cwOpenHudEditor = true;
+                closeConfig();
                 return;
             }
             if ("settings:close".equals(action)) {
@@ -5507,7 +5523,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     // [v15] Parametres du jeu (page assets/config) : enregistres dans "display_settings" et appliques
     // au moteur (game/CwSettings.cpp) a chaque changement et au demarrage de la partie.
     // ------------------------------------------------------------------
-    private static final String[] GAME_SETTING_KEYS = {"fps_counter", "fps_limit", "draw_dist", "post_fx", "voice_btn", "cw_buttons", "res_scale", "gfx_preset", "hud_scale", "shadows", "fog", "adaptive"};
+    private static final String[] GAME_SETTING_KEYS = {"fps_counter", "fps_limit", "draw_dist", "post_fx", "voice_btn", "cw_buttons", "res_scale", "gfx_preset", "hud_scale", "shadows", "fog", "adaptive", "steer_analog"};
+
+    /** [Crestwood] ouvrir l'editeur de HUD au prochain chargement de la page HUD. */
+    private volatile boolean cwOpenHudEditor;
 
     private int gameSettingDefault(String key) {
         switch (key) {
@@ -5555,6 +5574,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 case "shadows": applyGameSetting(7, value); break;   // [v28]
                 case "fog": applyGameSetting(8, value); break;       // [v28]
                 case "adaptive": applyGameSetting(9, value); break;  // [v30] qualite automatique (moniteur FPS)
+                case "steer_analog": applyGameSetting(10, value); break;
                 case "res_scale": { final String v = String.valueOf(value); runOnUiThread(() -> applyResolutionScale(v)); break; }
                 case "hud_scale": hudJs("window.HudApp && HudApp.setHudScale && HudApp.setHudScale(" + value + ")"); break;
                 default: break;

@@ -22,6 +22,7 @@
 extern CNetGame* pNetGame;
 extern CSettings* pSettings;
 extern std::atomic<bool> g_cwCustomButtons;   // game/Widgets/WidgetGta.cpp
+extern std::atomic<bool> g_cwSteerAnalog;     // game/Widgets/WidgetGta.cpp
 void ApplyFPSPatch(uint8_t fps);              // game/patches.cpp
 
 std::atomic<bool> g_cwVoiceButton{true};
@@ -73,6 +74,9 @@ void Crestwood_ApplyGameSetting(int key, int value)
 			break;
 		case 6:
 			g_cwCustomButtons.store(value != 0);
+			break;
+		case 10:
+			g_cwSteerAnalog.store(value != 0);
 			break;
 		case 7: {   // [v28] ombres (indicateur de rendu des ombres du moteur)
 			bool* sh = (bool*)Cw_GameSym("_ZN10COcclusion14bRenderShadowsE");

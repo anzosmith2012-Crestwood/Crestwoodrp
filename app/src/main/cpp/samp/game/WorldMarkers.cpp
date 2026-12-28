@@ -932,7 +932,6 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
             // [v51] anneau au sol propre au type (couleur / trait / double / pulse), plus petit
             // [v66] anneau et icone blancs, caches derriere les personnages
             DrawBehindPeds(dl, depth, [&] { WhiteGround(dl, m, ppm, alpha); });
-            if (m.type == 19) continue;
             ImVec2 c;
             float dc;
             const float bob = std::sin(t * 2.0f) * 0.06f;

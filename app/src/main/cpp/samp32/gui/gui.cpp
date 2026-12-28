@@ -8,6 +8,7 @@
 #include "../game/PlayerTap.h"
 #include "../game/WorldMarkers.h"
 #include "../game/CombatButtons.h"
+#include "../game/ButtonLayout.h"
 #include "vendor/str_obfuscator/str_obfuscator.hpp"
 // voice
 #include "../voice_new/Plugin.h"
@@ -159,6 +160,8 @@ void UI::drawList()
 	draw(renderer());
 
 	// [Crestwood] creation de personnage / vetements (panneau ImGui de secours)
+	ButtonLayout::Render(renderer());
+
 	CharacterCreator::Render();
 }
 

@@ -7,6 +7,9 @@
 #include "../game/PlayerTap.h"
 #include "../game/WorldMarkers.h"
 #include "../game/CombatButtons.h"
+#include "../game/ButtonLayout.h"
+
+void CwDrawAttackButton();   // game/EngineButton.cpp
 #include "../game/Hotbar.h"
 #include "../game/Speedometer.h"
 #include "../game/HudInfo.h"
@@ -171,11 +174,15 @@ void UI::drawList()
     WorldMarkers::Render(renderer());
     // boutons natifs VISER (visee permanente) / TIRER (drive-by passager)
     CombatButtons::Render(renderer());
+    // bouton de tir : son dessin natif est saute (WidgetGta.cpp), il faut le dessiner ici
+    CwDrawAttackButton();
     Speedometer::Render(renderer());
     Hotbar::Render(renderer());
     HudInfo::Render(renderer());
 
     draw(renderer());
+
+    ButtonLayout::Render(renderer());
 
     CharacterCreator::Render();
 }

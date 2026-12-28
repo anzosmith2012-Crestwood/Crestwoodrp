@@ -11,6 +11,7 @@
 #include "WidgetRegionLook.h"
 #include "TouchInterface.h"
 #include "WidgetButton.h"
+#include "game/Entity/CVehicleGTA.h"
 
 #include "../../gui/gui.h"
 extern UI* pUI;
@@ -185,8 +186,32 @@ static int Crestwood_WidgetId(const void* pWidget)
     return -1;
 }
 
+// [Crestwood] direction choisie dans les parametres : false = fleches natives, true = joystick du HUD
+std::atomic<bool> g_cwSteerAnalog{false};
+
+// Le bouton nitro n'est montre que si le vehicule conduit a un nitro (composants 1008 a 1010).
+static bool Crestwood_VehicleHasNitro()
+{
+    CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
+    if (!ped || !ped->IsInVehicle()) return false;
+    auto* veh = ped->GetGtaVehicle();
+    if (!veh) return false;
+    if (veh->m_nNitroBoosts > 0) return true;
+    for (int i = 0; i < 15; i++) {
+        const int up = veh->m_anUpgrades[i];
+        if (up >= 1008 && up <= 1010) return true;
+    }
+    return false;
+}
+
 bool Crestwood_IsReplacedWidget(const void* pWidget)
 {
+    if (pWidget && pNetGame) {
+        const int cid = Crestwood_WidgetId(pWidget);
+        if (cid == WIDGET_NITRO && !Crestwood_VehicleHasNitro()) return true;
+        if (g_cwSteerAnalog.load() &&
+            (cid == WIDGET_VEHICLE_STEER_LEFT || cid == WIDGET_VEHICLE_STEER_RIGHT || cid == WIDGET_VEHICLE_STEER_ANALOG)) return true;
+    }
     // saut et accroupi retires (double appui sur course / joystick)
     if (pWidget && pNetGame) {
         const int hid = Crestwood_WidgetId(pWidget);

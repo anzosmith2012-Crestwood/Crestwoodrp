@@ -13,6 +13,7 @@
 #include "PlayerTap.h"
 #include "WorldMarkers.h"
 #include "CombatButtons.h"
+#include "ButtonLayout.h"
 #include "Hotbar.h"
 #include "Speedometer.h"
 #include "HudInfo.h"
@@ -477,6 +478,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
         return;
     }
 
+    if (ButtonLayout::OnTouch(type, num, posX, posY)) return;   // editeur /boutons
     if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
     if (CombatButtons::OnTouch(type, num, posX, posY)) return;
     if (Speedometer::OnTouch(type, num, posX, posY)) return;

@@ -98,7 +98,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     try { if (window.AndroidHUD && window.AndroidHUD.onHudAction) window.AndroidHUD.onHudAction(action, JSON.stringify(payload || {})); }
     catch (e) { console.log(e); }
   }
-  var V = { fps_counter: 0, fps_limit: 120, draw_dist: 100, post_fx: 1, voice_btn: 1, cw_buttons: 1, res_scale: 100, gfx_preset: 2, shadows: 1, fog: 1, aspect: "16:9", screen: "" };
+  var V = { fps_counter: 0, fps_limit: 120, draw_dist: 100, post_fx: 1, voice_btn: 1, cw_buttons: 1, steer_analog: 0, res_scale: 100, gfx_preset: 2, shadows: 1, fog: 1, aspect: "16:9", screen: "" };
   try {
     var q = new URLSearchParams(location.search).get("s");
     if (q) { var o = JSON.parse(q); for (var k in o) V[k] = o[k]; }
@@ -114,9 +114,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
   var CATS = [
     { id: "gfx", n: "Graphismes", rows: [
       { k: "gfx_preset", n: "Qualité graphique", t: "list", o: PRESETS.map(function (p, i) { return [p.n, i]; }),
-        d: "Règle d'un coup la résolution et les effets (la distance d'affichage est la même pour tous). « Bas » pour les petits téléphones." },
+        d: "Règle d'un coup la résolution (au prochain lancement) et les effets (la distance d'affichage est la même pour tous). « Bas » pour les petits téléphones." },
       { k: "res_scale", n: "Échelle de résolution", t: "bar", min: 50, max: 100, step: 5, u: " %",
-        d: "Moins de pixels = plus de FPS. 100 % = la résolution de ton écran." },
+        d: "Moins de pixels = plus de FPS. 100 % = la résolution de ton écran. Appliquée au prochain lancement du jeu." },
       { k: "post_fx", n: "Effets visuels", t: "list", o: ONOFF,
         d: "Filtres de couleur et effets d'image du jeu. Les couper donne quelques FPS en plus." },
       { k: "fps_limit", n: "Limite d'images (FPS)", t: "list", o: [["30", 30], ["45", 45], ["60", 60], ["90", 90], ["120", 120]],
@@ -136,6 +136,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
       { k: "screen", n: "Résolution de l'écran", t: "info", d: "Résolution native de ton téléphone." }
     ] },
     { id: "ctrl", n: "Commandes & HUD", rows: [
+      { k: "steer_analog", n: "Direction au volant", t: "list", o: [["Flèches", 0], ["Analogique", 1]],
+        d: "Flèches gauche / droite, ou joystick analogique à gauche de l'écran." },
+      { k: "_hudedit", n: "Éditeur de HUD", t: "btn", label: "Ouvrir",
+        d: "Déplace les éléments du HUD Crestwood. Les pédales et boutons d'origine du jeu ne sont pas déplaçables ici." },
       { k: "voice_btn", n: "Bouton micro (VOCAL)", t: "list", o: [["Masqué", 0], ["Affiché", 1]],
         d: "Maintiens le bouton VOCAL pour parler aux joueurs proches (et dans un appel téléphonique)." },
       { k: "_lang", n: "Langue · Language · Idioma", t: "list", o: [["Français", "fr"], ["English", "en"], ["Português", "pt"]],
@@ -163,7 +167,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     }
     if (key === "aspect") send("settings:aspect", { key: "aspect", value: String(value) });
     else send("settings:set", { key: key, value: String(value) });
-    if (!silent) toast("Paramètre appliqué");
+    if (!silent) toast(key === "res_scale" ? "Résolution : au prochain lancement" : "Paramètre appliqué");
   }
   function change(r, dir) {
     if (r.t === "list") {
@@ -172,14 +176,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
       if (r.k === "gfx_preset") {
         var p = PRESETS[r.o[i][1]];
         apply("res_scale", p.res_scale, true); apply("post_fx", p.post_fx, true);
-        toast("Qualité « " + p.n + " » appliquée");
+        toast("Qualité « " + p.n + " » : résolution au prochain lancement");
       }
     } else if (r.t === "bar") {
       var v = Math.max(r.min, Math.min(r.max, Number(V[r.k]) + dir * r.step));
       if (v !== Number(V[r.k])) apply(r.k, v);
+    } else if (r.k === "_hudedit") {
+      send("settings:hudedit", {});
+      return;
     } else if (r.t === "btn") {
       send("settings:reset", {});
-      V = Object.assign(V, { fps_counter: 0, fps_limit: 120, draw_dist: 100, post_fx: 1, voice_btn: 1, cw_buttons: 1, res_scale: 100, gfx_preset: 2, shadows: 1, fog: 1, aspect: "16:9" });
+      V = Object.assign(V, { fps_counter: 0, fps_limit: 120, draw_dist: 100, post_fx: 1, voice_btn: 1, cw_buttons: 1, steer_analog: 0, res_scale: 100, gfx_preset: 2, shadows: 1, fog: 1, aspect: "16:9" });
       toast("Paramètres réinitialisés");
     }
     render();
