@@ -1,20 +1,105 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Crestwood – police routière</title><style>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crestwood – police routière</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,500;0,600;0,800;1,900&display=swap" rel="stylesheet">
+<style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:transparent;font-family:Roboto,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
-.ov{height:100%;display:grid;place-items:center;background:rgba(0,0,0,.45)}
-.p{width:min(94vw,760px);max-height:94vh;overflow:auto;background:#111821;border:1px solid #2b3848;border-radius:14px}
-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#16314f;border-bottom:3px solid #f5c518}
-h1{flex:1;font-size:17px}h1 small{display:block;font-size:11px;color:#b9c8da;font-weight:400}
-h2{font-size:11px;letter-spacing:.1em;color:#f5c518;margin:12px 16px 6px}
-.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
-button{font:inherit;color:inherit;border:1px solid #2b3848;border-radius:10px;background:#1b2532;padding:11px 8px;text-align:left}
-button:active{background:#2a3a50}button b{display:block;font-size:13px}button small{font-size:10px;color:#93a4b8}
-.x{width:34px;height:34px;padding:0;text-align:center;border-radius:50%}.red{border-color:#a33}
-footer{height:14px}
-</style></head><body><main class="ov"><section class="p">
-<header><h1>POLICE ROUTIÈRE<small id="moi"></small></h1><button class="x" data-a="fermer">✕</button></header>
-<h2>CONTRÔLE</h2><div class="g"><button data-a="radar" class=""><b>Radar</b><small>Véhicules proches</small></button><button data-a="recherches" class=""><b>Recherchés</b><small>Liste des personnes</small></button><button data-a="effectifs" class=""><b>Effectifs</b><small>Agents en ligne</small></button><button data-a="mdt" class=""><b>MDT police</b><small>Fiches et amendes</small></button></div><h2>BALISAGE</h2><div class="g"><button data-a="herse" class=""><b>Herse</b><small>Devant toi</small></button><button data-a="barriere" class=""><b>Barrière</b><small>Devant toi</small></button><button data-a="cone" class=""><b>Cône</b><small>Devant toi</small></button><button data-a="retirer" class=""><b>Retirer</b><small>Le plus proche</small></button></div><h2>SERVICE</h2><div class="g"><button data-a="toutretirer" class=""><b>Tout retirer</b><small>Mes objets</small></button><button data-a="renfort" class="red"><b>Renfort</b><small>Alerter les collègues</small></button></div><footer></footer></section></main><script>
-document.getElementById("moi").textContent=(new URLSearchParams(location.search).get("moi")||"").replace(/_/g," ");
-document.querySelectorAll("button").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(!window.Android)return;
-Android.action("routiere",a,"");if(a!=="fermer")Android.action("routiere","fermer","");});
+:root{--u:.6px;--fond:#f3f4f2;--carte:#fff;--carte2:#f0f1ee;--bord:#1b1f1d1c;--gris:#667069;--bleu:#1d4f91;--jaune:#f5b800;--rouge:#e5383b;--expo:cubic-bezier(.16,1,.3,1)}
+html,body{height:100%;overflow:hidden;background:transparent;color:#17201b;font:600 calc(var(--u)*17) Exo,system-ui,sans-serif;color-scheme:light;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+#app{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+#mdt{position:absolute;left:50%;top:50%;width:calc(var(--u)*1250);height:calc(var(--u)*580);transform:translate(-50%,-50%);padding:calc(var(--u)*12);border-radius:calc(var(--u)*26);background:linear-gradient(150deg,#3b4049,#0a0b0d 16%,#0a0b0d 84%,#2b2f36);box-shadow:0 calc(var(--u)*20) calc(var(--u)*50) #000b,inset 0 0 0 2px #535a66;animation:ouvre .55s var(--expo)}
+@keyframes ouvre{from{opacity:0;transform:translate(-50%,-30%) scale(.92)}}
+#ecran{height:100%;display:grid;grid-template-columns:calc(var(--u)*220) 1fr;grid-template-rows:calc(var(--u)*62) 1fr;overflow:hidden;border-radius:calc(var(--u)*16);background:var(--fond)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:calc(var(--u)*14);padding:0 calc(var(--u)*16);border-bottom:1px solid var(--bord);background:#fff}
+h1{font-size:calc(var(--u)*24);font-style:italic;font-weight:900}h1 b{color:var(--bleu)}
+.gyro{display:flex;gap:3px}.gyro i{width:calc(var(--u)*16);height:calc(var(--u)*7);border-radius:9px;background:var(--bleu);animation:gyro 1s steps(1) infinite}.gyro i+i{background:var(--jaune);animation-delay:-.5s}
+@keyframes gyro{50%{opacity:.2}}
+#agent{margin-left:auto;color:var(--gris)}
+#renfort{background:var(--rouge);color:#fff;padding:calc(var(--u)*10) calc(var(--u)*18);border-radius:calc(var(--u)*8);font-weight:900;font-style:italic}
+#x{font-size:calc(var(--u)*26);width:calc(var(--u)*44);height:calc(var(--u)*44);text-align:center}
+nav{position:relative;display:flex;flex-direction:column;gap:calc(var(--u)*4);padding:calc(var(--u)*10);border-right:1px solid var(--bord)}
+nav button{position:relative;z-index:1;padding:calc(var(--u)*16) calc(var(--u)*14);color:var(--gris);font-size:calc(var(--u)*20);font-weight:800;transition:color .2s}
+nav button[aria-current=page]{color:var(--bleu)}
+#curseur{position:absolute;left:calc(var(--u)*10);right:calc(var(--u)*10);top:0;height:0;border-radius:calc(var(--u)*8);background:#1d4f9118;box-shadow:inset calc(var(--u)*4) 0 0 var(--bleu);transition:transform .45s var(--expo),height .45s var(--expo)}
+main{min-width:0;min-height:0;padding:calc(var(--u)*20)}
+section{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*14)}
+section[hidden]{display:none}
+section>*{animation:entre .5s var(--expo) backwards}section>:nth-child(2){animation-delay:60ms}section>:nth-child(3){animation-delay:120ms}
+@keyframes entre{from{opacity:0;transform:translateY(calc(var(--u)*24))}}
+h2{font-size:calc(var(--u)*26);font-style:italic;font-weight:900}
+h2 small,.carte small{display:block;font-style:normal;color:var(--gris);font-size:calc(var(--u)*15);font-weight:500}
+.grille{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:calc(var(--u)*14)}
+.grille.trois{grid-template-columns:repeat(3,1fr)}
+.carte{display:flex;align-items:center;gap:calc(var(--u)*18);padding:calc(var(--u)*20);background:var(--carte);border:1px solid var(--bord);border-radius:calc(var(--u)*14);font-size:calc(var(--u)*23);font-weight:800;transition:transform .15s,border-color .2s}
+.trois .carte{flex-direction:column;justify-content:center;text-align:center}
+.carte:hover{border-color:var(--bleu)}.carte:active,.btn:active,#renfort:active{transform:scale(.96)}
+.carte svg{flex-shrink:0;width:calc(var(--u)*64);height:calc(var(--u)*64);padding:calc(var(--u)*13);border-radius:calc(var(--u)*14);background:#1d4f9114;color:var(--bleu);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trois .carte svg{width:calc(var(--u)*118);height:calc(var(--u)*118);background:#fff3c9;color:#6b5200}
+.pied.seul{grid-template-columns:1fr}.pied.trois{grid-template-columns:repeat(3,1fr)}
+#intervention .carte{padding:calc(var(--u)*12) calc(var(--u)*20)}
+.carte .pan circle{stroke:var(--rouge);stroke-width:2.6;fill:#fff}.carte .pan text{fill:#17201b;stroke:none;font:900 7px Exo,sans-serif;text-anchor:middle}
+.trois .carte .pan{background:none;padding:0}
+.pied{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*14)}
+.btn{padding:calc(var(--u)*14);text-align:center;border-radius:calc(var(--u)*10);background:var(--carte);border:1px solid var(--bord);font-weight:900;font-style:italic;font-size:calc(var(--u)*20)}
+.btn.rouge{background:var(--rouge);color:#fff}
+:focus-visible{outline:2px solid var(--bleu);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"><div id="mdt"><div id="ecran">
+<header><span class="gyro"><i></i><i></i></span><h1>POLICE <b>ROUTIÈRE</b></h1><span id="agent"></span><button id="renfort" data-a="renfort">Demander du renfort</button><button id="x" data-a="fermer" aria-label="Fermer">✕</button></header>
+<nav><span id="curseur"></span><button data-page="controle" aria-current="page">Contrôle</button><button data-page="vitesse">Vitesse</button><button data-page="intervention">Intervention</button><button data-page="balisage">Balisage</button></nav>
+<main>
+<section id="controle">
+ <h2>Contrôle routier</h2>
+ <div class="grille">
+  <button class="carte" data-a="radar"><svg viewBox="0 0 24 24"><path d="M12 12l6-6M20.5 9a9 9 0 1 1-5.5-5.5M16 12a4 4 0 1 1-4-4"/></svg><span>Radar<small>Véhicules proches</small></span></button>
+  <button class="carte" data-a="recherches"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 14c1-3 5-3 6 0"/><circle cx="11" cy="9" r="1.6"/></svg><span>Recherchés<small>Personnes signalées</small></span></button>
+  <button class="carte" data-a="effectifs"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-7 12-7 12 0M16 5a3.5 3.5 0 0 1 0 6.5M18 15c2 1 3 2.5 3 5"/></svg><span>Effectifs<small>Agents en ligne</small></span></button>
+  <button class="carte" data-a="mdt"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 10h8M8 14h8M8 17h5"/></svg><span>MDT police<small>Fiches et amendes</small></span></button>
+ </div>
+</section>
+<section id="vitesse" hidden>
+ <h2>Radar automatique<small>Amende prélevée toute seule. Dans un véhicule à l’arrêt, le radar embarqué (90) s’active sans rien toucher.</small></h2>
+ <div class="grille trois">
+  <button class="carte" data-a="flash60"><svg class="pan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><text x="12" y="15">60</text></svg><span>Ville<small>60 km/h</small></span></button>
+  <button class="carte" data-a="flash90"><svg class="pan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><text x="12" y="15">90</text></svg><span>Route<small>90 km/h</small></span></button>
+  <button class="carte" data-a="flash120"><svg class="pan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><text x="12" y="15">120</text></svg><span>Voie rapide<small>120 km/h</small></span></button>
+ </div>
+ <div class="pied seul"><button class="btn" data-a="flashoff">Retirer mon radar</button></div>
+</section>
+<section id="intervention" hidden>
+ <h2>Intervention<small>Sur le conducteur ou le véhicule le plus proche.</small></h2>
+ <div class="grille">
+  <button class="carte" data-a="controle"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 13l3 3 5-7"/></svg><span>Contrôler<small>Permis, amendes, plaque</small></span></button>
+  <button class="carte" data-a="sommation"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l9 5V5l-9 5zM19 9v6M7 14l2 6"/></svg><span>Sommation<small>Ordonner l’arrêt</small></span></button>
+  <button class="carte" data-a="amende"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Amende<small>Choisir un motif</small></span></button>
+  <button class="carte" data-a="immobiliser"><svg viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z"/></svg><span>Immobiliser<small>Bloquer ou libérer</small></span></button>
+ </div>
+ <div class="pied trois"><button class="btn" data-a="restituer">Rendre le permis</button><button class="btn" data-a="suspendre" data-confirmer>Suspendre le permis</button><button class="btn rouge" data-a="fourriere" data-confirmer>Mise en fourrière</button></div>
+</section>
+<section id="balisage" hidden>
+ <h2>Balisage<small>L’objet est posé devant toi, à pied.</small></h2>
+ <div class="grille trois">
+  <button class="carte" data-a="herse"><svg viewBox="0 0 24 24"><path d="M2 17h20M3 17l2-8 2 8 2-8 2 8 2-8 2 8 2-8 2 8 2-8 1 8"/></svg><span>Herse<small>Crève les pneus</small></span></button>
+  <button class="carte" data-a="barriere"><svg viewBox="0 0 24 24"><path d="M3 7h18v7H3zM6 14v6M18 14v6M7 7l-3 7M13 7l-3 7M19 7l-3 7"/></svg><span>Barrière<small>Bloque la voie</small></span></button>
+  <button class="carte" data-a="cone"><svg viewBox="0 0 24 24"><path d="M10 3h4l4 16H6zM4 21h16M8.6 9h6.8M7.4 14h9.2"/></svg><span>Cône<small>Signale un danger</small></span></button>
+ </div>
+ <div class="pied"><button class="btn" data-a="retirer">Retirer le plus proche</button><button class="btn rouge" data-a="toutretirer">Retirer tous mes objets</button></div>
+</section>
+</main>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+$('agent').textContent=(new URLSearchParams(location.search).get('moi')||'').replace(/_/g,' ');
+function curseur(){const b=document.querySelector('nav [aria-current]'),c=$('curseur');c.style.height=b.offsetHeight+'px';c.style.transform=`translateY(${b.offsetTop}px)`}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
+ document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.page);curseur()});
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+ if('confirmer' in b.dataset&&!b.dataset.pret){const t=b.textContent;b.dataset.pret=1;b.textContent='Touche encore pour confirmer';setTimeout(()=>{delete b.dataset.pret;b.textContent=t},3000);return}
+ if(!window.Android)return;
+ Android.action('routiere',a,'');if(a!=='fermer')Android.action('routiere','fermer','')});
+function cadrer(){const tourne=innerHeight>innerWidth,w=tourne?innerHeight:innerWidth,h=tourne?innerWidth:innerHeight,a=$('app');
+ a.style.width=w+'px';a.style.height=h+'px';a.style.transform=`translate(-50%,-50%)${tourne?' rotate(90deg)':''}`;
+ document.documentElement.style.setProperty('--u',Math.min(w/1280,h/600)+'px');curseur()}
+addEventListener('resize',cadrer);document.fonts&&document.fonts.ready.then(curseur);cadrer();
 </script></body></html>
