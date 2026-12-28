@@ -54,8 +54,8 @@ public final class DataInstaller {
      * Vide, ou API injoignable : repli automatique sur le zip statique archive.org (STATIC_DOWNLOAD_URL).
      */
     private static final String DATA_API_URL = "";
-    private static final String STATIC_DOWNLOAD_URL = "https://huggingface.co/datasets/Superman125/Crestwood-data/resolve/main/data.zip";
-    private static final String STATIC_VERSION = "static-archive-data-20261027";
+    private static final String STATIC_DOWNLOAD_URL = "https://github.com/anzosmith2012-Crestwood/Data/releases/download/data-v2/data.zip";
+    private static final String STATIC_VERSION = "static-archive-data-20261228";
     /**
      * [Crestwood] Tous les telephones doivent avoir EXACTEMENT la meme data (memes modeles d'objets = memes mappings).
      * true : une data installee avec une autre version (ancien modpack, data copiee depuis un autre launcher,
