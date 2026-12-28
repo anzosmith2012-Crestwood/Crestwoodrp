@@ -46,7 +46,7 @@
   };
   const info = (id) => CATALOG[id] || { name: id, tag: "Objet", w: 0, use: "", desc: "" };
   const $ = (id) => document.getElementById(id);
-  const S = { items: [], slots: ["", "", "", "", ""], ground: [], near: [], w: 0, wmax: 50000, cash: 0, id: 0, name: "", tab: "bag", sel: null, amount: 1, giving: false };
+  const S = { items: [], slots: ["", "", "", "", ""], ground: [], near: [], clothes: [], w: 0, wmax: 50000, cash: 0, id: 0, name: "", tab: "bag", sel: null, amount: 1, giving: false };
 
   function parse(raw) { if (raw && typeof raw === "object") return raw; try { return JSON.parse(raw || "{}") || {}; } catch (_) { return {}; } }
   function send(type, o) {
@@ -137,8 +137,46 @@
       el.appendChild(c);
     }
   }
+  /* ---------- garde-robe : [slot, numero, sexe, porte] ---------- */
+  const CKEYS = ["southTop", "southBottom", "southShoes", "southBackpack", "southMask", "southEar", "southClock"];
+  const CNAMES = ["Haut", "Bas", "Chaussures", "Sac", "Masque", "Boucles", "Montre"];
+  const ckey = (c) => "c" + c[0] + "_" + c[1] + "_" + c[2];
+  function clothImg(c) {
+    const model = c[2] ? 9 : 7, key = CKEYS[c[0] - 39];
+    const g = (window.SouthCatalogue || []).find((x) => x.model === model && x.key === key);
+    const it = g && g.items[c[1] - 1];
+    const i = document.createElement("img"); i.alt = ""; i.loading = "lazy";
+    if (it) {
+      i.src = "../clothes/thumbs/" + model + "/" + it.texture.replace(/\.[^.]+$/, "") + ".webp";
+      i.onerror = () => { i.onerror = null; i.src = "../clothes/south/" + it.texture; };
+    }
+    return i;
+  }
+  function addClothes(el) {
+    el.querySelectorAll(".cell:disabled").forEach((e, k) => { if (k < S.clothes.length) e.remove(); });
+    const first = el.querySelector(".cell:disabled");
+    S.clothes.forEach((c) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "cell filled";
+      if (S.sel === ckey(c)) b.classList.add("sel");
+      b.appendChild(clothImg(c));
+      if (c[3]) { const q = document.createElement("span"); q.className = "q"; q.textContent = "✓"; b.appendChild(q); }
+      b.addEventListener("click", () => { S.tab = "bag"; S.sel = ckey(c); S.giving = false; render(); });
+      el.insertBefore(b, first);
+    });
+  }
+  function popCloth(p, c) {
+    p.hidden = false;
+    const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "✕"; x.addEventListener("click", closePop); p.appendChild(x);
+    const big = clothImg(c); big.style.cssText = "display:block;width:100%;height:120px;object-fit:contain;clear:both"; p.appendChild(big);
+    const d = document.createElement("div"); d.className = "pd";
+    d.textContent = CNAMES[c[0] - 39] + " n°" + c[1] + " · " + (c[2] ? "Femme" : "Homme"); p.appendChild(d);
+    const b = document.createElement("button"); b.type = "button"; b.className = "act main"; b.textContent = c[3] ? "Retirer" : "Porter";
+    b.addEventListener("click", () => { b.disabled = true; send("wear", { slot: c[0], num: c[1] }); }); p.appendChild(b);
+  }
   function renderPop() {
     const p = $("ivPop"); p.textContent = "";
+    const cloth = S.clothes.find((c) => ckey(c) === S.sel);
+    if (cloth) { popCloth(p, cloth); return; }
     const ground = S.sel && S.sel[0] === "g" && S.ground.some((x) => "g" + x[0] === S.sel);
     const bagIt = !ground && S.sel && qtyOf(S.sel) > 0;
     if (!ground && !bagIt) { p.hidden = true; if (S.sel) S.sel = null; return; }
@@ -190,6 +228,7 @@
   function render() {
     renderSlots(); renderTop(); renderPockets();
     fillGrid($("ivGrid"), S.items.map((x) => ({ id: x.id, qty: x.qty, key: x.id })), true);
+    addClothes($("ivGrid"));
     fillGrid($("ivGround"), S.ground.map((x) => ({ id: x[1], qty: x[2], key: "g" + x[0] })), false);
     $("ivNote").textContent = S.ground.length ? "Objets posés autour de toi (10 min)." : "Rien au sol autour de toi.";
     renderPop();
@@ -200,6 +239,7 @@
     if (Array.isArray(d.slots)) S.slots = [0, 1, 2, 3, 4].map((k) => String(d.slots[k] || ""));
     if (Array.isArray(d.ground)) S.ground = d.ground;
     if (Array.isArray(d.near)) S.near = d.near;
+    if (Array.isArray(d.clothes)) S.clothes = d.clothes;
     if (d.w !== undefined) S.w = Number(d.w) || 0;
     if (d.wmax) S.wmax = Number(d.wmax) || 50000;
     if (d.cash !== undefined) S.cash = Number(d.cash) || 0;

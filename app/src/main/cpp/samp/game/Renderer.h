@@ -9,7 +9,7 @@
 
 struct CEntityGTA;
 constexpr auto MAX_INVISIBLE_ENTITY_PTRS = 150u;
-constexpr auto MAX_VISIBLE_ENTITY_PTRS   = 1000u;
+constexpr auto MAX_VISIBLE_ENTITY_PTRS   = 4000u;
 constexpr auto MAX_VISIBLE_LOD_PTRS      = 1000u;
 constexpr auto MAX_VISIBLE_SUPERLOD_PTRS = 50u;
 

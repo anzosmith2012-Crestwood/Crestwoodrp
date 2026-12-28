@@ -1780,6 +1780,30 @@ window.SouthCatalogue = [
         "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
         "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
         "type": "Traditionnel"
+      },
+      {
+        "name": "uniforme_admin",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/uniforme_admin.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Uniformes"
+      },
+      {
+        "name": "uniforme_uber",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/uniforme_uber.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Uniformes"
+      },
+      {
+        "name": "uniforme_delivery",
+        "material": "fantasy_m_torso2",
+        "texture": "7/crestwood/uniforme_delivery.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "type": "Uniformes"
       }
     ]
   },
@@ -8211,6 +8235,30 @@ window.SouthCatalogue = [
         "apply": "body_armleft,body_armright",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
         "type": "Traditionnel"
+      },
+      {
+        "name": "uniforme_admin",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/uniforme_admin.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Uniformes"
+      },
+      {
+        "name": "uniforme_uber",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/uniforme_uber.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Uniformes"
+      },
+      {
+        "name": "uniforme_delivery",
+        "material": "fantasy_f_torso4",
+        "texture": "9/crestwood/uniforme_delivery.png",
+        "apply": "body_armleft,body_armright",
+        "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2",
+        "type": "Uniformes"
       }
     ]
   },

@@ -226,6 +226,9 @@ inline const Item items0[] = {
     {"maillot_grenat_bleu","fantasy_m_torso2","7/crestwood/maillot_grenat_bleu.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
     {"maillot_nuit_violet","fantasy_m_torso2","7/crestwood/maillot_nuit_violet.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
     {"haut_traditionnel_kente","fantasy_m_torso2","7/crestwood/haut_traditionnel_kente.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"uniforme_admin","fantasy_m_torso2","7/crestwood/uniforme_admin.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"uniforme_uber","fantasy_m_torso2","7/crestwood/uniforme_uber.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"uniforme_delivery","fantasy_m_torso2","7/crestwood/uniforme_delivery.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"}
 };
 inline const Item items1[] = {
     {"shorts_40","fantasy_m_short2","7/pants/6/6.png","body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4","body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"},
@@ -1056,6 +1059,9 @@ inline const Item items7[] = {
     {"maillot_grenat_bleu","fantasy_f_torso4","9/crestwood/maillot_grenat_bleu.png","body_armleft,body_armright","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"},
     {"maillot_nuit_violet","fantasy_f_torso4","9/crestwood/maillot_nuit_violet.png","body_armleft,body_armright","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"},
     {"haut_traditionnel_kente","fantasy_f_torso4","9/crestwood/haut_traditionnel_kente.png","body_armleft,body_armright","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"},
+    {"uniforme_admin","fantasy_f_torso4","9/crestwood/uniforme_admin.png","body_armleft,body_armright","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"},
+    {"uniforme_uber","fantasy_f_torso4","9/crestwood/uniforme_uber.png","body_armleft,body_armright","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"},
+    {"uniforme_delivery","fantasy_f_torso4","9/crestwood/uniforme_delivery.png","body_armleft,body_armright","body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_front1,fantasy_tatto_torso_front2,fantasy_tatto_torso_front3,fantasy_tatto_torso_back,fantasy_tatto_torso_back1,fantasy_tatto_torso_back2"}
 };
 inline const Item items8[] = {
     {"cargopants_7","fantasy_f_pants4","9/pants/4/7.png","body_legleft4,body_legright4","body_legleft1,body_legleft2,body_legleft3,body_legleft6,body_legright1,body_legright2,body_legright3,body_legright6,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_l_5,fantasy_tatto_leg_l_6,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4,fantasy_tatto_leg_r_5,fantasy_tatto_leg_r_6"},
@@ -1535,14 +1541,14 @@ inline const Item items13[] = {
     {"clock_9","fantasy_f_clock2","7/clock/2/5.png","",""},
 };
 inline const Group groups[] = {
-    {7,"southTop","Camisas","haut",items0,222},
+    {7,"southTop","Camisas","haut",items0,225},
     {7,"southBottom","Calças","bas",items1,230},
     {7,"southShoes","Calçados","chaussures",items2,210},
     {7,"southBackpack","Mochilas","sacs",items3,73},
     {7,"southMask","Máscaras","tete",items4,55},
     {7,"southEar","Brincos","bijoux",items5,15},
     {7,"southClock","Relógios","bijoux",items6,10},
-    {9,"southTop","Camisas","haut",items7,223},
+    {9,"southTop","Camisas","haut",items7,226},
     {9,"southBottom","Calças","bas",items8,125},
     {9,"southShoes","Calçados","chaussures",items9,195},
     {9,"southBackpack","Mochilas","sacs",items10,69},

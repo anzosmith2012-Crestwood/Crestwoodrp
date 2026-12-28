@@ -50,8 +50,6 @@ public class NativeClothesPanel extends FrameLayout {
         void onCamera(String action, int value);
         void onSave();
         void onCancel();
-        /** Essai d'une tenue de faction : 0 = civil, 1 = police homme, 2 = police femme, sinon id du skin. */
-        void onFaction(int code);
     }
 
     private static final String TAG = "CwClothes";
@@ -75,7 +73,6 @@ public class NativeClothesPanel extends FrameLayout {
             {"visage", "Visage", 97, 140},
             {"tatouages", "Tatouages", 70, 260},
             {"police", "Uniforme", 70, 260},
-            {"faction", "Faction", 70, 260},
     };
 
     // icones originales des categories (grille 24x24) ; 1er nombre : 0 = ligne brisee, 1 = cercle
@@ -90,7 +87,6 @@ public class NativeClothesPanel extends FrameLayout {
         ICONS.put("cheveux", new float[][]{{0f, 5f, 20f, 4f, 12f, 6f, 7f, 10f, 4f, 15f, 4f, 19f, 8f, 20f, 13f, 19f, 20f}, {0f, 8f, 18f, 8f, 11f, 12f, 10f, 16f, 8f, 16f, 18f}});
         ICONS.put("visage", new float[][]{{1f, 12f, 12f, 8.5f}, {1f, 9f, 10f, 0.7f}, {1f, 15f, 10f, 0.7f}, {0f, 8.5f, 15f, 10.5f, 16.5f, 13.5f, 16.5f, 15.5f, 15f}});
         ICONS.put("tatouages", new float[][]{{0f, 12f, 3f, 14.5f, 9f, 21f, 9.5f, 16f, 14f, 17.5f, 20.5f, 12f, 17f, 6.5f, 20.5f, 8f, 14f, 3f, 9.5f, 9.5f, 9f, 12f, 3f}});
-        ICONS.put("faction", new float[][]{{1f, 12f, 8f, 3.5f}, {0f, 5f, 21f, 6f, 16f, 9f, 13.5f, 15f, 13.5f, 18f, 16f, 19f, 21f}});
         ICONS.put("police", new float[][]{{0f, 12f, 3f, 20f, 6f, 19f, 14f, 16f, 18f, 12f, 21f, 8f, 18f, 5f, 14f, 4f, 6f, 12f, 3f}, {1f, 12f, 11f, 3f}});
     }
 
@@ -151,17 +147,6 @@ public class NativeClothesPanel extends FrameLayout {
         for (String[] p : l) LABELS.put(p[0], p[1]);
     }
 
-    // tenues de faction a l'essai : {code envoye au serveur, libelle}
-    private static final Object[][] FACTION_OUTFITS = {
-            {1, "Police · homme"},
-            {2, "Police · femme"},
-            {250, "EMS · SAMU 1"},
-            {275, "EMS · SAMU 2"},
-            {286, "FBI"},
-            {287, "Armée"},
-            {147, "Gouvernement"},
-            {0, "Revenir en civil"},
-    };
 
     // ---- donnees ----
     private static final class Field {
@@ -231,7 +216,21 @@ public class NativeClothesPanel extends FrameLayout {
     private int money;
     private TextView cartText;
 
-    public void setShopMode(boolean shop, int cash) { shopMode = shop; money = cash; }
+    private final java.util.Set<String> owned = new java.util.HashSet<>();   // "sexe.slot.numero"
+
+    public void setShopMode(boolean shop, int cash, String own) {
+        shopMode = shop;
+        money = cash;
+        owned.clear();
+        if (own != null) java.util.Collections.addAll(owned, own.split(";"));
+    }
+
+    private boolean isOwned(String key, int value) {
+        final String[] south = {"southTop", "southBottom", "southShoes", "southBackpack", "southMask", "southEar", "southClock"};
+        for (int i = 0; i < south.length; i++)
+            if (south[i].equals(key)) return owned.contains((gender == 3 ? 1 : 0) + "." + (39 + i) + "." + value);
+        return false;
+    }
 
     private static int priceOf(String key, int value) {
         int base = basePrice(key);
@@ -245,18 +244,18 @@ public class NativeClothesPanel extends FrameLayout {
         if (key.startsWith("tattoo")) return 1000;
         if (key.endsWith("Color")) return 50;
         switch (key) {
-            case "hairStyle": case "maskStyle": case "southMask": return 150;
+            case "hairStyle": return 150;
             case "eyebrowStyle": return 60;
             case "beardStyle": return 80;
-            case "makeupStyle": case "earStyle": case "southEar": return 100;
-            case "topStyle": case "southTop": return 500;
-            case "bottomStyle": case "southBottom": return 400;
-            case "shoesStyle": case "southShoes": return 350;
-            case "hatStyle": return 300;
-            case "glasseStyle": return 200;
-            case "necklaceStyle": return 600;
-            case "clockStyle": case "southClock": return 800;
-            case "backpackStyle": case "southBackpack": return 450;
+            case "makeupStyle": return 100;
+            case "shoesStyle": case "southShoes": case "hatStyle": case "maskStyle": case "southMask": return 20000;
+            case "glasseStyle": return 22000;
+            case "bottomStyle": case "southBottom": return 25000;
+            case "topStyle": case "southTop": return 30000;
+            case "backpackStyle": case "southBackpack": return 35000;
+            case "earStyle": case "southEar": return 40000;
+            case "necklaceStyle": return 50000;
+            case "clockStyle": case "southClock": return 60000;
             default: return 0;
         }
     }
@@ -266,7 +265,7 @@ public class NativeClothesPanel extends FrameLayout {
         for (Field f : fields) {
             Integer before = initial.get(f.key);
             int def = f.key.endsWith("Color") || f.key.equals("hairStyle") ? 1 : f.key.equals("bottomStyle") ? 3 : 0;
-            if (before != null && f.val != before && f.val != 0 && f.val != def) total += priceOf(f.key, f.val);
+            if (before != null && f.val != before && f.val != 0 && f.val != def && !isOwned(f.key, f.val)) total += priceOf(f.key, f.val);
         }
         return total;
     }
@@ -280,7 +279,7 @@ public class NativeClothesPanel extends FrameLayout {
         for (Field f : fields) {
             Integer before = initial.get(f.key);
             int def = f.key.endsWith("Color") || f.key.equals("hairStyle") ? 1 : f.key.equals("bottomStyle") ? 3 : 0;
-            if (before != null && f.val != before && f.val != 0 && f.val != def && basePrice(f.key) > 0)
+            if (before != null && f.val != before && f.val != 0 && f.val != def && basePrice(f.key) > 0 && !isOwned(f.key, f.val))
                 b.append("\n\u2022 ").append(labelOf(f)).append(" n\u00b0").append(f.val).append("  $").append(priceOf(f.key, f.val));
         }
         b.append("\nTotal : $").append(total);
@@ -809,13 +808,13 @@ public class NativeClothesPanel extends FrameLayout {
 
     private void render() {
         Context c = getContext();
-        if (!fields.isEmpty() && !"faction".equals(active) && !hasTab(active)) active = fields.get(0).tab;
+        if (!fields.isEmpty() && !hasTab(active)) active = fields.get(0).tab;
 
         // categories : barre du haut, pastille doree si un article est porte dans l'onglet
         topTabs.removeAllViews();
         for (Object[] t : TABS) {
             final String tab = (String) t[0];
-            if (!hasTab(tab) && !("faction".equals(tab) && !creation)) continue;
+            if (!hasTab(tab)) continue;
             boolean on = tab.equals(active);
             FrameLayout tabCell = new FrameLayout(c);
             tabCell.setBackground(on ? CwUi.button(c, ACC, ACC_DARK, 0) : CwUi.button(c, 0x00000000, CwUi.BG_CARD_ON, 0));
@@ -867,7 +866,6 @@ public class NativeClothesPanel extends FrameLayout {
             bodyRow.addView(chip, lp);
         }
 
-        if ("faction".equals(active)) { renderFaction(c); return; }
 
         // [fusion] un seul mode : articles du catalogue et reglages dans la meme rangee d'emplacements
         List<Slot> ss = slots();
@@ -929,34 +927,6 @@ public class NativeClothesPanel extends FrameLayout {
         }
     }
 
-    /** Categorie "Faction" : un bouton par tenue. Le choix ferme le magasin et le serveur habille le joueur. */
-    private void renderFaction(Context c) {
-        gridKey = "";
-        statusText.setVisibility(GONE);
-        selection.setVisibility(GONE);
-        grid.setVisibility(GONE);
-        typeScroll.setVisibility(GONE);
-        fieldsScroll.setVisibility(VISIBLE);
-        saveBtn.setEnabled(supported && !fields.isEmpty());
-        cancelBtn.setVisibility(VISIBLE);
-        leftTitle.setText("VÊTEMENTS DE FACTION");
-        fieldsBox.removeAllViews();
-        for (Object[] outfit : FACTION_OUTFITS) {
-            final int code = (Integer) outfit[0];
-            TextView b = CwUi.ghostButton(c, (String) outfit[1]);
-            b.setTextSize(11f);
-            b.setOnClickListener(v -> {
-                if (finished || cb == null) return;
-                finished = true;
-                cb.onFaction(code);
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(38));
-            lp.bottomMargin = dp(6);
-            fieldsBox.addView(b, lp);
-        }
-    }
-
-    /** Sous-categories (T-shirts, Sweats...) au-dessus de la grille. */
     private void renderTypes(Context c, Group g) {
         List<String> types = new ArrayList<>();
         for (Item it : g.items)
@@ -1183,7 +1153,7 @@ public class NativeClothesPanel extends FrameLayout {
             boolean isNone = idx < 0;
             boolean selected = f != null && f.val == idx + 1;   // "Retirer" : idx = -1 -> valeur 0
             cell.setBackground(CwUi.box(c, selected ? ACC_SOFT : 0x14FFFFFF, selected ? ACC : CwUi.LINE));
-            num.setText(isNone ? "RETIRER" : "N\u00b0" + (idx + 1) + (shopMode && !creation ? "\n$" + priceOf(g.key, idx + 1) : ""));
+            num.setText(isNone ? "RETIRER" : "N\u00b0" + (idx + 1) + (shopMode && !creation ? (isOwned(g.key, idx + 1) ? "\nAcheté" : "\n$" + priceOf(g.key, idx + 1)) : ""));
             ((ShapeImage) img).key = g.key;
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
             img.invalidate();

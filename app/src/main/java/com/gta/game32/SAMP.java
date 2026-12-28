@@ -221,6 +221,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     // [natif] studio de style sans WebView (com.gta.game.ui.NativeClothesPanel)
     private NativeClothesPanel nativeClothes;
     private volatile int clothesMoney;
+    private volatile String clothesOwned = "";
     private volatile boolean clothesShop;   // ouvert depuis un magasin : prix affiches
     // [natif] signature CRESTWOOD en haut de l'ecran (au-dessus du HUD, sous les panneaux)
     private CrestwoodTopBanner cwTopBanner;
@@ -613,7 +614,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 if (clothId == 9551) {
                     clothesCreation = clothPayload.replace(" ", "").contains("\"first\":1");
                     clothesShop = clothPayload.replace(" ", "").contains("\"shop\":1");
-                    try { clothesMoney = new org.json.JSONObject(clothPayload).optInt("money", 0); } catch (org.json.JSONException ignored) {}
+                    try {
+                        org.json.JSONObject shopData = new org.json.JSONObject(clothPayload);
+                        clothesMoney = shopData.optInt("money", 0);
+                        clothesOwned = shopData.optString("own", "");
+                    } catch (org.json.JSONException ignored) {}
                 }
                 try {
                     onClothesDialog(clothId, clothPayload);
@@ -1855,6 +1860,12 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                         long to = Math.max(0L, Math.min(999L, o.optLong("to", -1)));
                         if (item.isEmpty()) return;
                         sendHudCommand("/invact give " + item + " " + qty + " " + to);
+                        return;
+                    }
+                    case "wear": {    // vetement de la garde-robe
+                        long slot = Math.max(39L, Math.min(45L, o.optLong("slot", 39)));
+                        long num = Math.max(1L, Math.min(255L, o.optLong("num", 1)));
+                        sendHudCommand("/invact wear " + slot + " " + num);
                         return;
                     }
                     case "use": case "drop":
@@ -5005,11 +5016,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             @Override public void onSave() { sendClothesCommand(2, "", 0); closeClothesPage(); }
             @Override public void onCancel() { sendClothesCommand(3, "", 0); closeClothesPage(); }
-            @Override public void onFaction(int code) {
-                sendClothesCommand(3, "", 0);   // annule l'essayage en cours avant de changer de tenue
-                closeClothesPage();
-                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> sendHudCommand("/essaifaction " + code), 600);
-            }
         });
         parent.addView(nativeClothes, fullScreenParams());
         nativeClothes.setElevation(dp(30));
@@ -5033,7 +5039,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);   // HUD masque : on voit le personnage
         if (cwTopBanner != null) cwTopBanner.setVisibility(View.GONE);
         panel.bringToFront();
-        panel.setShopMode(clothesShop, clothesMoney);
+        panel.setShopMode(clothesShop, clothesMoney, clothesOwned);
         panel.open(json, clothesCreation);
     }
 
