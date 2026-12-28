@@ -7,7 +7,7 @@
 #include <algorithm>
 namespace UtgBrlMap {
 struct Entry { const char* name; const char* path; };
-inline constexpr int kCount = 1711;
+inline constexpr int kCount = 1718;
 inline const Entry kEntries[kCount] = {
     {"brl_f9_clothes_fantasy_f_backpack1_01","south/7/backpack/1/1.png"},
     {"brl_f9_clothes_fantasy_f_backpack1_02","south/7/backpack/1/2.png"},
@@ -1652,6 +1652,13 @@ inline const Entry kEntries[kCount] = {
     {"brl_m7_tattoo_arm_07","south/utg/cs7_tattoo/torso_arm_complete_7.png"},
     {"brl_m7_tattoo_arm_08","south/utg/cs7_tattoo/torso_arm_complete_8.png"},
     {"brl_m7_tattoo_arm_09","south/utg/cs7_louisvuitton/tattoo_torso_a_b17652a.png"},
+    {"brl_m7_tattoo_arm_10","south/utg/cs7_tattoo/torso_arm_top_1.png"},
+    {"brl_m7_tattoo_arm_11","south/utg/cs7_tattoo/torso_arm_top_2.png"},
+    {"brl_m7_tattoo_arm_12","south/utg/cs7_tattoo/torso_arm_top_3.png"},
+    {"brl_m7_tattoo_arm_13","south/utg/cs7_tattoo/torso_arm_top_4.png"},
+    {"brl_m7_tattoo_arm_14","south/utg/cs7_tattoo/torso_arm_top_5.png"},
+    {"brl_m7_tattoo_arm_15","south/utg/cs7_tattoo/torso_arm_top_6.png"},
+    {"brl_m7_tattoo_arm_16","south/utg/cs7_tattoo/torso_arm_top_7.png"},
     {"brl_m7_tattoo_back_01","south/utg/cs7_tattoo/torso_back_bottom_1.png"},
     {"brl_m7_tattoo_back_02","south/utg/cs7_tattoo/torso_back_bottom_2.png"},
     {"brl_m7_tattoo_back_03","south/utg/cs7_tattoo/torso_back_bottom_3.png"},

@@ -175,7 +175,7 @@ namespace {
 	constexpr int kMaleBeardStyleCount = 5;
 	constexpr int kMaleEyebrowColorCount = 54;
 	constexpr int kMaleBeardColorCount = 54;
-	constexpr int kMaleTattooArmCount = 38;
+	constexpr int kMaleTattooArmCount = 16;
 	constexpr int kMaleTattooLegCount = 26;
 	constexpr int kMaleTattooBackCount = 16;
 	constexpr int kMaleTattooFrontCount = 25;

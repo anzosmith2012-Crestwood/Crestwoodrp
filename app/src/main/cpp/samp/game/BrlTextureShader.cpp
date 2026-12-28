@@ -79,6 +79,8 @@ namespace {
 	// depuis un autre thread sans verrou commun -> table de hachage corrompue (SIGSEGV).
 	std::recursive_mutex& g_texCacheMutex = *new std::recursive_mutex;
 	auto& g_rules = *new std::unordered_map<ShaderKey, std::vector<ShaderRule>, ShaderKeyHash>;
+	// [fps] la regle qui s'applique a chaque materiau est calculee une fois puis gardee tant que rien ne change.
+	uint32_t g_rulesGeneration = 1;   // protege par g_shaderMutex
 	// [v40] cache des textures : simple liste (recherche lineaire) au lieu d'une table de hachage. Le plantage repete du journal
 	// (SIGSEGV dans la table de hachage, a chaque affichage du joueur avec ses vetements) venait d'un pointeur interne de cette table.
 	struct TexCache {
@@ -141,37 +143,26 @@ namespace {
     size_t& g_southTotal = *new size_t(0);
     // [fix articles invisibles] date du dernier affichage de chaque texture chargee depuis l'APK.
     auto& g_southLastUse = *new std::unordered_map<std::string, std::chrono::steady_clock::time_point>;
-    constexpr size_t kSouthCap = 256u * 1024u * 1024u;
+    constexpr size_t kSouthCap = 192u * 1024u * 1024u;
+    // [memoire] cote maximum d'une texture de vetement / peau : 512x512 = 1 Mo, 256x256 = 256 Ko.
+    constexpr int kSouthMaxSide = 256;
 
-    // Libere les textures les moins recemment affichees. Les regles ne gardent que des NOMS et une texture
-    // affichee est re-resolue a chaque rendu : une texture inutilisee depuis 10 s n'est plus sur aucun
-    // materiau, et elle sera rechargee si on la redemande.
-    void EvictSouthTextures(size_t needed) {
-        const auto limit = std::chrono::steady_clock::now() - std::chrono::seconds(10);
-        while (g_southTotal + needed > kSouthCap) {
-            std::string oldest;
-            auto oldestTime = limit;
-            for (const auto& [name, bytes] : g_southBytes) {
-                if (bytes <= 4096) continue;
-                std::string lower = name;
-                std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-                if (g_pinnedTextures.contains(g_textureCache.get(lower))) continue;
-                const auto it = g_southLastUse.find(name);
-                if (it != g_southLastUse.end() && it->second < oldestTime) { oldest = name; oldestTime = it->second; }
+    // Divise une image RGBA par 2 (moyenne 2x2, couleurs ponderees par l'alpha pour eviter les bords sombres ou blancs).
+    std::vector<unsigned char> HalveRgba(const std::vector<unsigned char>& src, int w, int h) {
+        const int nw = w / 2, nh = h / 2;
+        std::vector<unsigned char> dst(static_cast<size_t>(nw) * nh * 4);
+        for (int y = 0; y < nh; ++y) for (int x = 0; x < nw; ++x) {
+            unsigned sum[3]{}, raw[3]{}, alpha = 0;
+            for (int k = 0; k < 4; ++k) {
+                const unsigned char* p = &src[(static_cast<size_t>(y * 2 + k / 2) * w + x * 2 + k % 2) * 4];
+                for (int c = 0; c < 3; ++c) { sum[c] += p[c] * p[3]; raw[c] += p[c]; }
+                alpha += p[3];
             }
-            if (oldest.empty()) return;
-            std::string key = oldest;
-            std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-            RwTexture* texture = g_textureCache.get(key);
-            if (texture) {
-                // retire le nom et ses alias brl_* avant de detruire
-                std::erase_if(g_textureCache.v, [texture](const auto& e) { return e.second == texture; });
-                RwTextureDestroy(texture);
-                g_southTotal -= g_southBytes[oldest];
-            }
-            g_southBytes.erase(oldest);
-            g_southLastUse.erase(oldest);
+            unsigned char* d = &dst[(static_cast<size_t>(y) * nw + x) * 4];
+            for (int c = 0; c < 3; ++c) d[c] = static_cast<unsigned char>(alpha ? sum[c] / alpha : raw[c] / 4);
+            d[3] = static_cast<unsigned char>(alpha / 4);
         }
+        return dst;
     }
 
     RwTexture* LoadSouthTexture(const std::string& name) {
@@ -192,7 +183,7 @@ namespace {
         unsigned char header[4]{};
         if (len < 4) { env->DeleteLocalRef(bytes); return nullptr; }
         env->GetByteArrayRegion(bytes, 0, 4, reinterpret_cast<jbyte*>(header));
-        const int w = header[0] | (header[1] << 8), h = header[2] | (header[3] << 8);
+        int w = header[0] | (header[1] << 8), h = header[2] | (header[3] << 8);
         if (w <= 0 || h <= 0 || w > 512 || h > 512 || len != 4 + w * h * 4) {
             env->DeleteLocalRef(bytes); return nullptr;
         }
@@ -201,7 +192,16 @@ namespace {
         // la nouvelle texture n'est simplement pas chargee (le vetement ne s'affiche pas) ; ClearAll() remet a zero.
         // [fix peau blanche] les toutes petites textures (ex. clear.png) ne sont jamais refusees : sans elles la piece
         // du corps retombe sur la texture d'origine du modele (blanche). Le refus est journalise une fois.
-        EvictSouthTextures(static_cast<size_t>(w) * h * 4);
+        // [textures melangees] plus d'eviction : une texture detruite en jeu pouvait laisser sa place memoire a une autre.
+        std::vector<unsigned char> pixels(static_cast<size_t>(w) * h * 4);
+        env->GetByteArrayRegion(bytes, 4, w * h * 4, reinterpret_cast<jbyte*>(pixels.data()));
+        env->DeleteLocalRef(bytes);
+        if (name.rfind("south/", 0) == 0) {
+            while (std::max(w, h) > kSouthMaxSide && std::min(w, h) >= 2) {
+                pixels = HalveRgba(pixels, w, h);
+                w /= 2; h /= 2;
+            }
+        }
         // [taches blanches] la peau et le sous-vetement ne sont JAMAIS refuses : sans eux le corps devient blanc.
         const bool vital = name.find("skin/") != std::string::npos || name == "south/underwear.png"
             || name.find("models/buttons/") != std::string::npos;   // boutons : jamais refuses
@@ -209,16 +209,15 @@ namespace {
             g_southTotal + static_cast<size_t>(w) * h * 4 > kSouthCap) {
             static bool s_capLogged = false;
             if (!s_capLogged) { s_capLogged = true; Log("[BrlShader] plafond memoire textures atteint (%zu octets) : '%s' non charge, des pieces peuvent apparaitre blanches.", g_southTotal, name.c_str()); }
-            env->DeleteLocalRef(bytes); return nullptr;
+            return nullptr;
         }
         RwImage* image = RwImageCreate(w, h, 32);
         if (!image || !RwImageAllocatePixels(image)) {
             if (image) RwImageDestroy(image);
-            env->DeleteLocalRef(bytes); return nullptr;
+            return nullptr;
         }
         for (int y = 0; y < h; ++y)
-            env->GetByteArrayRegion(bytes, 4 + y * w * 4, w * 4, reinterpret_cast<jbyte*>(image->cpPixels + y * image->stride));
-        env->DeleteLocalRef(bytes);
+            memcpy(image->cpPixels + y * image->stride, &pixels[static_cast<size_t>(y) * w * 4], static_cast<size_t>(w) * 4);
         int rw = 0, rh = 0, depth = 0, flags = 0;
         RwRaster* raster = nullptr;
         if (RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rw, &rh, &depth, &flags)) {
@@ -448,10 +447,11 @@ bool SetRule(const ShaderKey& key, const std::string& sourceTexture, const std::
 	});
 
 	if (it != rules.end()) {
-		it->replacementTexture = replacementTexture;
+		if (it->replacementTexture != replacementTexture) { it->replacementTexture = replacementTexture; ++g_rulesGeneration; }
 	}
 	else {
 		rules.push_back({sourceTexture, replacementTexture, modelId});
+			++g_rulesGeneration;
 	}
 
 	return true;
@@ -460,7 +460,9 @@ bool SetRule(const ShaderKey& key, const std::string& sourceTexture, const std::
 	bool ClearRuleGroup(const ShaderKey& key)
 	{
 		std::lock_guard lock(g_shaderMutex);
-		return g_rules.erase(key) > 0;
+		const bool removed = g_rules.erase(key) > 0;
+		if (removed) ++g_rulesGeneration;
+		return removed;
 	}
 
 	bool ClearRuleSource(const ShaderKey& key, const std::string& sourceTexture)
@@ -479,6 +481,7 @@ bool SetRule(const ShaderKey& key, const std::string& sourceTexture, const std::
 		}), rules.end());
 
 		const bool removed = rules.size() != oldSize;
+		if (removed) ++g_rulesGeneration;
 		if (rules.empty()) {
 			g_rules.erase(it);
 		}
@@ -602,7 +605,7 @@ void BrlTextureShader::ResetLocalPlayer()
 
 	const ShaderKey key{BrlShaderTargetType::Player, kLocalPlayerShaderId, 0};
 	std::lock_guard lock(g_shaderMutex);
-	g_rules.erase(key);
+	if (g_rules.erase(key) > 0) ++g_rulesGeneration;
 }
 
 bool BrlTextureShader::ClearLocalPlayerTexture(const std::string& sourceTexture)
@@ -710,6 +713,7 @@ void BrlTextureShader::ClearAll()
 	std::lock_guard lock(g_shaderMutex);
 	std::lock_guard<std::recursive_mutex> texLockAll(g_texCacheMutex);
 	g_rules.clear();
+	++g_rulesGeneration;
     for (const auto& [name, bytes] : g_southBytes) {
         if (RwTexture* cachedTex = g_textureCache.get(name)) RwTextureDestroy(cachedTex);
     }
@@ -843,7 +847,28 @@ namespace {
 	struct PedRenderContext {
 		const std::vector<ShaderRule>* lists[2]{};
 		uint16_t modelId{};
+		uint16_t playerId{};
+		uint8_t weapon{};
 	};
+
+	struct DecisionKey {
+		RpMaterial* material;
+		uint32_t who;      // joueur + arme
+		uint16_t modelId;
+		bool operator==(const DecisionKey& o) const { return material == o.material && who == o.who && modelId == o.modelId; }
+	};
+	struct DecisionKeyHash {
+		size_t operator()(const DecisionKey& k) const {
+			return std::hash<void*>()(k.material) ^ (static_cast<size_t>(k.who) * 2654435761u) ^ (static_cast<size_t>(k.modelId) << 7);
+		}
+	};
+	struct Decision {
+		RwTexture* source;
+		RwTexture* replacement;
+		uint32_t generation;
+		bool hide;
+	};
+	auto& g_decisions = *new std::unordered_map<DecisionKey, Decision, DecisionKeyHash>;
 
 	// [fix taches blanches] Corps male.dff / female.dff : leurs textures d'origine sont des images 1x1
 	// que le moteur mobile affiche en BLANC. Regle : une piece "vide" n'est PAS dessinee (alpha 0),
@@ -888,33 +913,44 @@ namespace {
 			if (!material) continue;
 			RwTexture* replacement = nullptr;
 			bool hide = false;
-			bool done = false;
-			for (const auto* list : ctx->lists) {
-				if (!list || done) continue;
-				for (const ShaderRule& rule : *list) {
-					if (rule.modelId != kAnyShaderModelId && rule.modelId != ctx->modelId) continue;
-					if (!MaterialMatches(material, ctx->modelId, i, rule.sourceTexture)) continue;
-					if (rule.replacementTexture == "south/clear.png") hide = true;
-					else replacement = ResolveTexture(rule.replacementTexture);
-					done = true;
-					break;
+			const DecisionKey key{material, (static_cast<uint32_t>(ctx->playerId) << 8) | ctx->weapon, ctx->modelId};
+			const auto cached = g_decisions.find(key);
+			if (cached != g_decisions.end() && cached->second.generation == g_rulesGeneration && cached->second.source == material->texture) {
+				replacement = cached->second.replacement;
+				hide = cached->second.hide;
+			} else {
+				bool done = false;
+				for (const auto* list : ctx->lists) {
+					if (!list || done) continue;
+					for (const ShaderRule& rule : *list) {
+						if (rule.modelId != kAnyShaderModelId && rule.modelId != ctx->modelId) continue;
+						if (!MaterialMatches(material, ctx->modelId, i, rule.sourceTexture)) continue;
+						if (rule.replacementTexture == "south/clear.png") hide = true;
+						else replacement = ResolveTexture(rule.replacementTexture);
+						done = true;
+						break;
+					}
 				}
-			}
-			// vetement / tatouage sans regle = non porte : on le masque meme si sa texture n'est pas vue comme un 1x1
-			if (!hide && !replacement && IsSouthBodyModel(ctx->modelId) && (IsPlaceholder(material->texture) ||
-				(!done && material->texture && MaterialKey(material->texture->name).rfind("fantasy_", 0) == 0))) {
-				std::string name;
-				if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) name = it->second;
-				else if (material->texture) name = material->texture->name;
-				replacement = FallbackSkin(MaterialKey(name), *ctx);
-				hide = !replacement;
+				// vetement / tatouage sans regle = non porte : on le masque meme si sa texture n'est pas vue comme un 1x1
+				if (!hide && !replacement && IsSouthBodyModel(ctx->modelId) && (IsPlaceholder(material->texture) ||
+					(!done && material->texture && MaterialKey(material->texture->name).rfind("fantasy_", 0) == 0))) {
+					std::string name;
+					if (auto it = g_originalMaterialNames.find(material); it != g_originalMaterialNames.end()) name = it->second;
+					else if (material->texture) name = material->texture->name;
+					replacement = FallbackSkin(MaterialKey(name), *ctx);
+					hide = !replacement;
+				}
+				if (g_decisions.size() > 30000) g_decisions.clear();
+				g_decisions[key] = {material->texture, replacement, g_rulesGeneration, hide};
 			}
 			if (hide || (replacement && replacement != material->texture)) {
 				g_pedSwaps.push_back({material, material->texture, material->color, geometry, geometry->flags});
 				if (hide) {
 					// [fix taches blanches] alpha 0 seul ne suffit pas : la texture 1x1 (opaque) reste
 					// dessinee en blanc. On pose aussi la texture transparente.
-					if (RwTexture* clear = ResolveTexture("south/clear.png")) material->texture = clear;
+					static RwTexture* s_clear = nullptr; static uint32_t s_clearGen = 0;
+					if (!s_clear || s_clearGen != g_rulesGeneration) { s_clear = ResolveTexture("south/clear.png"); s_clearGen = g_rulesGeneration; }
+					if (s_clear) material->texture = s_clear;
 					material->color.alpha = 0;
 					geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
 				} else {
@@ -970,6 +1006,8 @@ void BrlTextureShader::BeginPedRender(void* gtaPed)
 	std::lock_guard lock(g_shaderMutex);
 	PedRenderContext ctx;
 	ctx.modelId = static_cast<uint16_t>(ped->m_nModelIndex);
+	ctx.playerId = static_cast<uint16_t>(playerId);
+	ctx.weapon = weapon;
 	auto it = g_rules.find({BrlShaderTargetType::Player, static_cast<uint16_t>(playerId), 0});
 	if (playerId >= 0 && it != g_rules.end()) ctx.lists[0] = &it->second;
 	auto wit = g_rules.find({BrlShaderTargetType::Weapon, static_cast<uint16_t>(playerId), weapon});
