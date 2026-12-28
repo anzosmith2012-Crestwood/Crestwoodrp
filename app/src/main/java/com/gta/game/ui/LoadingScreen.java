@@ -36,12 +36,11 @@ public class LoadingScreen {
     private static final String MUSIC = "loading/music/calme.mp3";
     private static final int BLUE = 0xFF2F7BFF;
 
-    // Filet de securite : si le jeu ne ferme pas l'ecran (dialogue, spawn...), on le ferme tout seul apres 30 s.
+    // Sans reponse du serveur apres 30 s, on previent le joueur (l'ecran reste affiche).
     private static final long MAX_WAIT_MS = 30_000L;
     private static final long FADE_MS = 350L;
     private static final long MIN_FIRST_SHOW_MS = 5_000L;
     private static final long TIP_MS = 6_000L;
-    private static final long SKIP_DELAY_MS = 12_000L;
 
     private static final String[] TIPS_FR = {
             "Le roleplay, c'est d'abord ton personnage : /me et /do d\u00e9crivent tes actions.",
@@ -74,7 +73,6 @@ public class LoadingScreen {
     private TextView tip;
     private ProgressBar bar;
     private Button retry;
-    private Button skip;
 
     private boolean completed;
     private boolean hiding;
@@ -83,7 +81,9 @@ public class LoadingScreen {
     private int tipIndex;
 
     private final Runnable delayedHide = this::hide;
-    private final Runnable showSkip = () -> { if (skip != null) skip.setVisibility(View.VISIBLE); };
+    private final Runnable slowServer = () -> {
+        if (detail != null) detail.setText(english ? "The server is not answering yet\u2026" : "Le serveur ne r\u00e9pond pas encore, patiente\u2026");
+    };
     private final Runnable nextTip = new Runnable() {
         @Override public void run() {
             String[] tips = english ? TIPS_EN : TIPS_FR;
@@ -222,10 +222,7 @@ public class LoadingScreen {
             detail.setText("");
             DataInstaller.repair(activity);
         });
-        skip = button(english ? "ENTER THE GAME" : "ENTRER EN JEU");
-        skip.setOnClickListener(v -> hide(true));
         actions.addView(retry, new LinearLayout.LayoutParams(-2, dp(44)));
-        actions.addView(skip, new LinearLayout.LayoutParams(-2, dp(44)));
         FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
         top.setMargins(0, dp(20), dp(28), 0);
         root.addView(actions, top);
@@ -255,10 +252,8 @@ public class LoadingScreen {
         percentView.setText("");
         status.setText(english ? "Connecting to the server" : "Connexion au serveur");
         detail.setText(english ? "Loading the world\u2026" : "Chargement du monde\u2026");
-        handler.removeCallbacks(delayedHide);
-        handler.postDelayed(delayedHide, MAX_WAIT_MS);
-        handler.removeCallbacks(showSkip);
-        handler.postDelayed(showSkip, SKIP_DELAY_MS);
+        handler.removeCallbacks(slowServer);
+        handler.postDelayed(slowServer, MAX_WAIT_MS);
     }
 
     private void showError(String message) {
@@ -339,11 +334,9 @@ public class LoadingScreen {
         if (!destroyed) activity.runOnUiThread(action);
     }
 
-    public void hide() { hide(false); }
-
-    private void hide(boolean force) {
+    public void hide() {
         if (root == null || root.getVisibility() != View.VISIBLE || hiding) return;
-        if (!force && !minShowElapsed) {
+        if (!minShowElapsed) {
             final long remaining = MIN_FIRST_SHOW_MS - (SystemClock.elapsedRealtime() - firstShownAt);
             if (remaining > 0) {
                 handler.removeCallbacks(delayedHide);
@@ -373,7 +366,6 @@ public class LoadingScreen {
             return;
         }
         root.setVisibility(View.VISIBLE);
-        skip.setVisibility(View.GONE);
         startMedia();
         handler.removeCallbacks(nextTip);
         handler.post(nextTip);

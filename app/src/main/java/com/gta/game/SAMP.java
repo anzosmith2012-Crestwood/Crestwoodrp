@@ -2237,6 +2237,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 if (down && !hasMicPermission()) { requestMicPermission(); return; }
                 sendHudCommand(down ? "/cwsys talkie ptt " : "/cwsys talkie stop ");
                 try { setVoiceTalk(down); } catch (Throwable e) { Log.e(TAG, "vocal talkie", e); }
+                setTalkieAnim(down);
             }
             public void onFreq(int f10) { sendHudCommand("/cwsys talkie freq " + f10); }
             public void onSos() { sendHudCommand("/cwsys talkie sos "); }
@@ -2244,6 +2245,26 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         });
         addContentView(talkie, talkie.bottomParams());
         talkie.sendFreq();
+    }
+
+    private boolean talkieAnimOn;
+
+    /** "Parler a la radio 2" tant que le bouton du talkie est enfonce. */
+    private void setTalkieAnim(boolean talking) {
+        if (hudAnimUnavailable || talking == talkieAnimOn) return;
+        try {
+            if (talking) {
+                ensureHudAnimFiles();
+                if (!hudAnimReady) return;
+                playHudAnim("radinho2");
+            } else {
+                stopHudAnim();
+            }
+            talkieAnimOn = talking;
+        } catch (UnsatisfiedLinkError e) {
+            hudAnimUnavailable = true;
+            Log.e(TAG, "animation talkie", e);
+        }
     }
 
     private void closeTalkie() {
@@ -5382,11 +5403,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     public void updateHudState(final String json) {
         if (hudWebView == null || json == null || isFinishing()) return;
-        // Premier etat du joueur recu du moteur = le jeu tourne : on ferme l'ecran de chargement (une seule fois)
-        if (!loadingClosedByGame) {
-            loadingClosedByGame = true;
-            hideLoadingScreen();
-        }
+        // L'ecran de chargement reste affiche jusqu'a la reponse du serveur (dialogue de connexion) :
+        // l'etat du moteur seul ne prouve pas que la connexion est etablie.
         if (!gameSettingsApplied) {          // [v15] le jeu tourne : on applique les parametres enregistres
             gameSettingsApplied = true;
             applySavedGameSettings();
