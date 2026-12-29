@@ -135,7 +135,7 @@ public class MinimapView extends View {
     private float mapDiameter() {
         int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
         int W = Math.max(w, h), H = Math.min(w, h);
-        return Math.min(H * 0.34f, W * 0.16f);
+        return Math.min(H * 0.228f, W * 0.128f);
     }
     private float pad() { return 3.5f * dp + 14f * dp; }
 
@@ -143,8 +143,12 @@ public class MinimapView extends View {
         float d = mapDiameter() + 0f;
         setMeasuredDimension(Math.round(d * 1.25f + pad() * 2), Math.round(d * .82f + pad() * 2));
         // la carte touche le bord gauche et presque le haut de l'ecran ; les jauges debordent dans la marge
-        setTranslationX(-pad());
-        setTranslationY(-pad() + 2f * dp);
+        // [HUD v2] marge de 32 unites (+ encoche) : la carte n'est plus collee au bord
+        float margin = Math.min(getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().heightPixels) * 32f / 1080f;
+        android.view.WindowInsets wi = getRootWindowInsets();
+        int notch = wi != null && wi.getDisplayCutout() != null ? wi.getDisplayCutout().getSafeInsetLeft() / 2 : 0;
+        setTranslationX(-pad() + margin + notch);
+        setTranslationY(-pad() + margin);
     }
 
     // ---------------------------------------------------------------- donnees

@@ -133,7 +133,7 @@ void Plugin::MainLoop()
     //
     if(MicroIcon::IsShowed())
     {
-        if (MicType == 1)
+        if (MicType == 1 || MicType == 2)   // [HUD v2] micro natif Java
         {
             if (!Plugin::muteStatus)
             {
@@ -189,7 +189,7 @@ void Plugin::MainLoop()
 
             }
         }
-        if (MicType == 2)
+        if (false)
         {
             ImGuiIO& io = ImGui::GetIO();
 

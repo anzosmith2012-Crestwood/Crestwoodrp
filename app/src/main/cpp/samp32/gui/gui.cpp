@@ -11,6 +11,7 @@
 #include "../game/ButtonLayout.h"
 #include "../game/Hotbar.h"
 #include "../game/Speedometer.h"
+#include "../game/EngineButton.h"
 #include "../game/HudInfo.h"
 #include "vendor/str_obfuscator/str_obfuscator.hpp"
 // voice
@@ -159,8 +160,9 @@ void UI::drawList()
 	WorldMarkers::Render(renderer());
     // boutons natifs VISER (visee permanente) / TIRER (drive-by passager)
     CombatButtons::Render(renderer());
+	EngineButton::Render(renderer());
 	Speedometer::Render(renderer());
-	Hotbar::Render(renderer());
+	// [HUD v2] barre rapide retiree de l'ecran (bouton inventaire a la place)
 	HudInfo::Render(renderer());
 
 	draw(renderer());

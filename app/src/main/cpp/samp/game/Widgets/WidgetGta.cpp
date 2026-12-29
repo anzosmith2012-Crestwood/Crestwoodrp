@@ -219,7 +219,7 @@ bool Crestwood_IsReplacedWidget(const void* pWidget)
     }
     // frein a main retire de l'ecran
     if (pWidget && pNetGame && Crestwood_WidgetId(pWidget) == WIDGET_HANDBRAKE) return true;
-    if (!pWidget || !g_HudCustomControls.load() || !pNetGame) return false;
+    if (!pWidget || !pNetGame) return false;
     switch (Crestwood_WidgetId(pWidget)) {
         // a pied
         case WIDGET_PED_MOVE:
@@ -251,7 +251,6 @@ bool Crestwood_IsReplacedWidget(const void* pWidget)
         case WIDGET_VEHICLE_SHOOT_RIGHT:
         case WIDGET_HYDRAULICS:
         case WIDGET_AUTO_HYDRAULICS:
-        case WIDGET_CAM_TOGGLE:   // [v31] bouton "changer de vue" retire
             return true;
         default:
             return false;
@@ -334,12 +333,16 @@ static void Crestwood_LayoutWidget(void* pWidget)
         case WIDGET_BUTTON_SWIM:   fx = 0.935f; fy = 0.840f; fs = 0.150f; break;
         case WIDGET_ENTER_CAR:     fx = 0.935f; fy = 0.600f; fs = 0.135f; break;
         case WIDGET_ATTACK:        fx = 0.845f; fy = 0.620f; fs = 0.135f; break;
+        // [HUD v2] bouton vue camera : en bas a gauche, au-dessus du coeur
+        case WIDGET_CAM_TOGGLE:    fx = 0.932f; fy = 0.278f; fs = 0.095f; break;
         default: return;
     }
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
     if (!pNetGame || ds.x <= 1.0f || ds.y <= 1.0f) return;
     CRect& r = ((CWidgetGta*)pWidget)->m_RectScreen;
-    const float cx = ds.x * fx, cy = ds.y * fy;
+    // [HUD v3] camera : meme colonne que les boutons de droite, sous l'argent et l'arme
+    const bool cam = Crestwood_WidgetId(pWidget) == WIDGET_CAM_TOGGLE;
+    const float cx = cam ? ds.x - ds.y * (130.0f / 1080.0f) : ds.x * fx, cy = ds.y * fy;
     const float hw = (r.right >= r.left ? 0.5f : -0.5f) * ds.y * fs;
     const float hh = (r.bottom >= r.top ? 0.5f : -0.5f) * ds.y * fs;
     r.left = cx - hw; r.right = cx + hw;
@@ -444,12 +447,6 @@ void CWidget__SetEnabled_hook(CWidgetGta* pWidget, bool bEnabled)
     }
     WidgetIDs widgetType = GetWidgetTypeFromWidget(pWidget);
 
-    if(widgetType == WidgetIDs::WIDGET_CAM_TOGGLE) {   // [v31] bouton "changer de vue" : toujours masque
-        CWidget__SetEnabled(pWidget, false);
-        pWidget->m_bEnabled = false;
-        return;
-    }
-
     if(pNetGame)
     {
         switch(ProcessFixedWidget(pWidget))
@@ -470,11 +467,6 @@ void CWidgetButton__Update_hook(CWidgetButton* thiz) {
         return;
     }
     WidgetIDs widgetType = GetWidgetTypeFromWidget(thiz);
-
-    if(widgetType == WidgetIDs::WIDGET_CAM_TOGGLE) {   // [v31] masque
-        thiz->m_bEnabled = false;
-        return;
-    }
 
     if(pNetGame)
     {
@@ -531,9 +523,6 @@ eWidgetState ProcessFixedWidgetFromId(int iWidgetId)
 int (*CTouchInterface__IsTouched)(int iWidgetId, CVector2D *pVecOut, int nFrameCount);
 int CTouchInterface__IsTouched_hook(int iWidgetId, CVector2D *pVecOut, int nFrameCount)
 {
-    if(iWidgetId == WIDGET_CAM_TOGGLE) {   // [v31] masque
-        return 0;
-    }
     // [Crestwood] carte / radar / menu natifs : jamais touches (plus de menu GTA San Andreas)
     if (pNetGame && (iWidgetId == WIDGET_MAP || iWidgetId == WIDGET_RADAR || iWidgetId == WIDGET_MENU)) return 0;
 

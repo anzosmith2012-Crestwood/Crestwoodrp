@@ -75,7 +75,7 @@ public final class NativeHud {
         @Override public void run() { pending = false; applyNow(); }
     };
     private final Runnable watch = new Runnable() {
-        @Override public void run() { syncVisibility(); ui.postDelayed(this, 200); }
+        @Override public void run() { syncVisibility(); pollState(); ui.postDelayed(this, 200); }
     };
 
     private NativeHud(Activity act, View root, View hudLayer, boolean withSpeedoInfo) {
@@ -96,7 +96,7 @@ public final class NativeHud {
         ((ViewGroup) root).addView(status, new FrameLayout.LayoutParams(-1, -1));
         applyChatLayout();
         applyQuickLayout();
-        ui.postDelayed(() -> { applyChatLayout(); applyQuickLayout(); }, 600);   // marges d'encoche : connues une fois la fenetre attachee
+        ui.postDelayed(() -> { applyChatLayout(); applyQuickLayout(); if (minimap != null) minimap.requestLayout(); }, 600);   // marges d'encoche : connues une fois la fenetre attachee
         ui.post(watch);
     }
 
@@ -236,7 +236,7 @@ public final class NativeHud {
                 staffBar.addView(t, p);
             }
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START);
-            p.leftMargin = Math.round(99 * u);
+            p.leftMargin = cutoutLeft() + Math.round(99 * u);
             p.topMargin = Math.round(252 * u);
             staffBar.setVisibility(staff ? View.VISIBLE : View.GONE);
             ((ViewGroup) root).addView(staffBar, p);
@@ -253,20 +253,25 @@ public final class NativeHud {
 
     public void setQuickListener(final QuickButtonsView.Listener l) { ui.post(() -> { if (quick != null) quick.setListener(l); }); }
 
+    private int cutoutLeft() {
+        android.view.WindowInsets wi = root.getRootWindowInsets();
+        return wi != null && wi.getDisplayCutout() != null ? wi.getDisplayCutout().getSafeInsetLeft() / 2 : 0;
+    }
+
     private void applyQuickLayout() {
         if (quick == null) return;
         try {
             android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
-            float u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
+            float u = Math.min(dm.widthPixels, dm.heightPixels) / 1080f;
             int left = 0, top = 0;
             android.view.WindowInsets wi = root.getRootWindowInsets();
             if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft() / 2; top = wi.getDisplayCutout().getSafeInsetTop(); }
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) quick.getLayoutParams();
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
             // colle au bord droit de la minimap (meme calcul que MinimapView.mapDiameter)
-            float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.34f, Math.max(dm.widthPixels, dm.heightPixels) * 0.16f);
-            lp.leftMargin = left + Math.round(map * 1.25f + 8 * u);
-            lp.topMargin = top + Math.round(28 * u);
+            float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.228f, Math.max(dm.widthPixels, dm.heightPixels) * 0.128f);
+            lp.leftMargin = left + Math.round(map * 1.25f + (32 + 12) * u);
+            lp.topMargin = top + Math.round(36 * u);
             quick.setLayoutParams(lp);
         } catch (Throwable t) {
             android.util.Log.e("CwNativeHud", "quick", t);
@@ -277,7 +282,7 @@ public final class NativeHud {
         if (chat == null) return;
         try {
             android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
-            float u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
+            float u = Math.min(dm.widthPixels, dm.heightPixels) / 1080f;
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) chat.getLayoutParams();
             int left = 0, top = 0;
             android.view.WindowInsets wi = root.getRootWindowInsets();   // encoche : meme marge de securite que le HUD HTML
@@ -285,9 +290,9 @@ public final class NativeHud {
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
             // [Crestwood] meme place au repos et en saisie : en haut, A COTE de la minimap et des boutons (x 396u, y 28u).
             // Avant : au repos sous la minimap (x 28u, y 296u), le fil tombait au milieu de l'ecran a gauche.
-            float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.34f, Math.max(dm.widthPixels, dm.heightPixels) * 0.16f);
-            lp.leftMargin = left + Math.round(map * 1.25f + (8 + 65 + 8) * u);   // juste apres les 3 boutons
-            lp.topMargin = top + Math.round(28 * u);
+            float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.228f, Math.max(dm.widthPixels, dm.heightPixels) * 0.128f);
+            lp.leftMargin = left + Math.round(map * 1.25f + (32 + 12 + 60 + 12) * u);   // juste apres les 3 boutons
+            lp.topMargin = top + Math.round(36 * u);
             lp.bottomMargin = 0;
             chat.setLayoutParams(lp);
             chat.setTyping(chatTyping);
@@ -326,7 +331,18 @@ public final class NativeHud {
         String place = forcedLocation != null && !forcedLocation.isEmpty() ? forcedLocation : InfoPanelView.cityAt(posX, posY);
         status.set(health, armour, hunger, thirst, money, playerId, wanted, gotState ? place : "");
         if (controls != null) controls.setDriving(inVehicle);
+        pollState();
         syncVisibility();
+    }
+
+    private java.util.function.IntSupplier hudState;
+    public void setHudState(java.util.function.IntSupplier s) { hudState = s; }
+    private void pollState() {
+        if (controls == null || hudState == null) return;
+        try {
+            int s = hudState.getAsInt();
+            controls.setState((s & 1) != 0, s >> 1);
+        } catch (Throwable t) { hudState = null; }
     }
 
     private void syncVisibility() {

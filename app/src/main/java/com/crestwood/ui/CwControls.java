@@ -21,7 +21,7 @@ public final class CwControls {
     }
 
     private static final String[] ICONS = {
-        "M19,16V6H22V16H19M12,4C8,4 7,4 7,4C7,4 2,4 2,8V14C2,15.77 3,16.76 4.07,17.31C4.4,15.43 6.03,14 8,14H11V16H8A2,2 0 0,0 6,18C6,19.11 6.9,20 8,20H13C17,20 17,16 17,16V6C17,6 16,4 12,4Z",
+        "M5.5,7.5Q7.2,5.8 8.6,7.5V12H9.4V5Q11,3.2 12.4,5V12H13.2V5Q14.8,3.2 16.2,5V12H17V7Q18.6,5.3 20,7V15L18,17.5V21H8V17.5L4,14.5V12Q4,11 5.5,11Z",
         "M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z",
         "M15,20H9V12H4.16L12,4.16L19.84,12H15V20Z",
         "M9,4H15V12H19.84L12,19.84L4.16,12H9V4Z",
@@ -35,21 +35,23 @@ public final class CwControls {
         "M10.5,2H13.5V9H10.5ZM4,8H20Q22,8 22,10V17Q22,19 20,19H4Q2,19 2,17V10Q2,8 4,8ZM5.8,10.5V16.5H7.8V10.5ZM11,10.5V16.5H13V10.5ZM16.2,10.5V16.5H18.2V10.5Z",
         "M12,3C7,3 3,7 3,12C3,17 7,21 12,21C17,21 21,17 21,12C21,7 17,3 12,3M12,19C8.1,19 5,15.9 5,12C5,8.1 8.1,5 12,5C15.9,5 19,8.1 19,12C19,15.9 15.9,19 12,19M20.5,20.5C22.7,18.3 24,15.3 24,12C24,8.7 22.7,5.7 20.5,3.5L19.4,4.6C21.3,6.5 22.5,9.1 22.5,12C22.5,14.9 21.3,17.5 19.4,19.4L20.5,20.5M4.6,19.4C2.7,17.5 1.5,14.9 1.5,12C1.5,9.1 2.7,6.5 4.6,4.6L3.5,3.5C1.3,5.7 0,8.7 0,12C0,15.3 1.3,18.3 3.5,20.5L4.6,19.4M9.5,7V17H11.5V13H13.5A2,2 0 0,0 15.5,11V9A2,2 0 0,0 13.5,7H9.5M11.5,9H13.5V11H11.5V9Z",
         "M12,8H4A2,2 0 0,0 2,10V14A2,2 0 0,0 4,16H5V20A1,1 0 0,0 6,21H8A1,1 0 0,0 9,20V16H12L17,20V4L12,8M21.5,12C21.5,13.71 20.54,15.26 19,16V8C20.53,8.75 21.5,10.3 21.5,12Z",
-        "M5,11L6.5,6.5H17.5L19,11M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6Z"
+        "M5,11L6.5,6.5H17.5L19,11M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6Z",
+        "M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z"
     };
     // {controle, icone, x depuis la droite, y depuis le bas, rayon} en unites d'un ecran haut de 1080
     private static final Object[][] FOOT = {
-        {"fire", 0, 200, 270, 86}, {"sprint", 4, 76, 464, 56}, {"jump", 2, 76, 320, 52}, {"crouch", 3, 200, 96, 52},
-        {"aim", 1, 396, 200, 52}, {"weaponNext", 5, 76, 168, 46}, {"enter", 6, 396, 370, 46}, {"passenger", 7, 516, 300, 46}
+        {"fire", 0, 200, 220, 86}, {"sprint", 4, 76, 464, 58}, {"mic", 15, 284, 368, 58},
+        {"enter", 6, 76, 300, 50}, {"passenger", 7, 76, 170, 46}
     };
     private static final Object[][] CAR = {
         {"accelerate", 10, 130, 280, 90}, {"brake", 11, 340, 180, 80}, {"handbrake", 12, 130, 500, 56},
-        {"horn", 13, 340, 390, 56}, {"enter", 14, 130, 660, 50}
+        {"horn", 13, 340, 390, 56}, {"enter", 14, 130, 660, 50}, {"mic", 15, 340, 540, 50}
     };
     private static final Object[][] STEER = { {"left", 8, 1780, 220, 90}, {"right", 9, 1560, 220, 90} };
 
     private final View[] foot = new View[FOOT.length], car = new View[CAR.length + STEER.length];
-    private final View stick;
+    private final Stick stick;
+    private boolean analog;   // reglage "Direction au volant"
     private Boolean driving;
 
     public CwControls(FrameLayout root, Listener l) {
@@ -63,6 +65,19 @@ public final class CwControls {
         for (int i = 0; i < FOOT.length; i++) foot[i] = add(root, FOOT[i], u, false, l);
         for (int i = 0; i < CAR.length; i++) car[i] = add(root, CAR[i], u, false, l);
         for (int i = 0; i < STEER.length; i++) car[CAR.length + i] = add(root, STEER[i], u, false, l);
+        weaponView = new android.widget.ImageView(c) {   // fond en fondu, comme les boutons
+            private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas cv) {
+                fade(cv, bg, getWidth() / 2f, getHeight() / 2f, getWidth() / 2f);
+                super.onDraw(cv);
+            }
+        };
+        weaponView.setOnClickListener(v -> { l.onKey("weaponNext", true); l.onKey("weaponNext", false); });
+        FrameLayout.LayoutParams wp = new FrameLayout.LayoutParams(Math.round(130 * u), Math.round(130 * u), Gravity.TOP | Gravity.END);
+        wp.rightMargin = Math.round(65 * u);
+        wp.topMargin = Math.round(116 * u);
+        weaponView.setVisibility(View.GONE);
+        root.addView(weaponView, wp);
         setDriving(false);
     }
 
@@ -76,12 +91,82 @@ public final class CwControls {
         return v;
     }
 
+    private boolean near;
+    private int weapon;
+    private android.widget.ImageView weaponView;
+
+    /** vehicule proche (boutons monter) et arme en main (image a droite, toucher = arme suivante) */
+    public void setState(boolean nearVehicle, int weaponId) {
+        applyPrefs();
+        if (near != nearVehicle) { near = nearVehicle; showNear(); }
+        if (weapon != weaponId) { weapon = weaponId; showWeapon(); }
+    }
+
+    private static String weaponItem(int id) {
+        switch (id) {
+            case 1: return "poing_americain";
+            case 3: return "matraque";
+            case 4: return "couteau";
+            case 22: return "pistolet";
+            case 23: return "taser";
+            case 24: return "desert_eagle";
+            case 25: return "fusil_a_pompe";
+            case 29: return "mp5";
+            case 30: return "ak47";
+            case 31: return "m4";
+            case 32: return "tec9";
+            case 34: return "sniper";
+            default: return null;
+        }
+    }
+
+    /** reglages du joueur : direction (fleches / analogique) et bouton micro */
+    private void applyPrefs() {
+        if (driving == null) return;
+        android.content.SharedPreferences sp = stick.getContext().getSharedPreferences("display_settings", Context.MODE_PRIVATE);
+        analog = sp.getInt("cw_steer_analog", 0) != 0;
+        boolean mic = sp.getInt("cw_voice_btn", 1) != 0;
+        boolean d = driving;
+        stick.driving = d;
+        stick.setVisibility(!d || analog ? View.VISIBLE : View.GONE);
+        for (int i = CAR.length; i < car.length; i++) car[i].setVisibility(d && !analog ? View.VISIBLE : View.GONE);
+        foot[2].setVisibility(!d && mic ? View.VISIBLE : View.GONE);
+        car[5].setVisibility(d && mic ? View.VISIBLE : View.GONE);
+    }
+
+    private void showNear() {
+        int v = near && driving != null && !driving ? View.VISIBLE : View.GONE;
+        foot[3].setVisibility(v);
+        foot[4].setVisibility(v);
+    }
+
+    private void showWeapon() {
+        if (weaponView == null) return;
+        boolean ok = false;
+        if (weapon > 0 && driving != null && !driving) {
+            // image realiste de l'inventaire, sinon icone GTA
+            String item = weaponItem(weapon);
+            String[] paths = {item == null ? null : "inventory/items/" + item + ".png", "hud/assets/weapons/GTASA_Weapon" + weapon + ".png"};
+            for (String path : paths) {
+                if (ok || path == null) continue;
+                try (java.io.InputStream in = weaponView.getContext().getAssets().open(path)) {
+                    weaponView.setImageBitmap(android.graphics.BitmapFactory.decodeStream(in));
+                    ok = true;
+                } catch (java.io.IOException ignored) { }
+            }
+        }
+        weaponView.setVisibility(ok ? View.VISIBLE : View.GONE);
+    }
+
     public void setDriving(boolean on) {
         if (driving != null && driving == on) return;
         driving = on;
         for (View v : foot) v.setVisibility(on ? View.GONE : View.VISIBLE);
         for (View v : car) v.setVisibility(on ? View.VISIBLE : View.GONE);
-        stick.setVisibility(on ? View.GONE : View.VISIBLE);
+        stick.end();   // ne pas garder une direction en changeant de mode
+        applyPrefs();
+        showNear();
+        showWeapon();
     }
 
     /** disque sombre en fondu (style de la capture) */
@@ -142,6 +227,7 @@ public final class CwControls {
         private final Listener listener;
         private float ox, oy, kx, ky;
         private boolean active;
+        boolean driving;   // au volant : direction seule, pas de sprint
 
         Stick(Context c, Listener l) { super(c); listener = l; }
 
@@ -172,7 +258,7 @@ public final class CwControls {
             kx = dx * k;
             ky = dy * k;
             listener.onStick(Math.round(kx / r * 128), Math.round(ky / r * 128), true);
-            listener.onKey("sprint", d > r * 1.32f);
+            if (!driving) listener.onKey("sprint", d > r * 1.32f);
             invalidate();
             return true;
         }

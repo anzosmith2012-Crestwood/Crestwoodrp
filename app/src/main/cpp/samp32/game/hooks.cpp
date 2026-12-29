@@ -16,6 +16,7 @@
 #include "ButtonLayout.h"
 #include "Hotbar.h"
 #include "Speedometer.h"
+#include "EngineButton.h"
 #include "HudInfo.h"
 #define TDBSAFE_LOG FLog
 #include "Textures/TextureDatabaseSafe.h"
@@ -490,6 +491,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 	if (ButtonLayout::OnTouch(type, num, posX, posY)) return;   // editeur /boutons
 	if (WorldMarkers::OnTouch(type, num, posX, posY)) return;
 	if (CombatButtons::OnTouch(type, num, posX, posY)) return;
+	if (EngineButton::OnTouch(type, num, posX, posY)) return;
 	if (Speedometer::OnTouch(type, num, posX, posY)) return;
 	if (Hotbar::OnTouch(type, num, posX, posY)) return;
 	if (HudInfo::OnTouch(type, num, posX, posY)) return;

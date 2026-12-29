@@ -834,6 +834,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile boolean hudStickUnavailable;
     // [Crestwood] vocal SampVoice : true tant que le bouton micro du HUD est maintenu
     private native void setVoiceTalk(boolean talk);
+    private native int cwHudState();   // vehicule proche + arme en main (HUD)
     // [v15] parametres en jeu -> moteur (game/CwSettings.cpp) et joueurs caches (admins invisibles)
     private native void applyGameSetting(int key, int value);
     /** [v30] etat thermique Android (0..6) -> moteur (game/CwSettings.cpp) */
@@ -1121,8 +1122,10 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             });
             nativeHud.setStaffListener(this::sendHudCommand);
             nativeHud.setStaff((","+cwWheel+",").contains(",admin,"));
+            nativeHud.setHudState(this::cwHudState);
             nativeHud.setControlsListener(new com.crestwood.ui.CwControls.Listener() {
                 @Override public void onKey(String control, boolean pressed) {
+                    if ("mic".equals(control)) { try { setVoiceTalk(pressed); } catch (Throwable t) { Log.w(TAG, "micro", t); } return; }
                     dispatchVehicleControl("{\"control\":\"" + control + "\",\"pressed\":" + pressed + "}");
                 }
                 @Override public void onStick(int x, int y, boolean active) {

@@ -294,7 +294,7 @@ void Speedometer::Render(ImGuiRenderer* renderer)
     const bool belt = s_belt.load() != 0;
     for (int i = 0; i < B_COUNT; ++i)
     {
-        s_bShown[i] = (i == B_BELT) || (i != B_EXIT && s_driver);   // portiere retiree ; ceinture visible aussi pour les passagers
+        s_bShown[i] = false;   // [HUD v2] plus de boutons autour du compteur
         s_bx[i] = s_cx + H * kBtnOffX[i];
         s_by[i] = H * kBtnY;
         s_press[i] += ((s_down == i ? 1.0f : 0.0f) - s_press[i]) * 0.35f;

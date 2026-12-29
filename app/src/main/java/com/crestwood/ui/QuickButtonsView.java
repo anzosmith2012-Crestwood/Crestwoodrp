@@ -41,11 +41,11 @@ public class QuickButtonsView extends View {
     public QuickButtonsView(Context c, AttributeSet a) {
         super(c, a);
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
-        float u = Math.min(dm.widthPixels, dm.heightPixels) / 842f;
-        btn = 76 * u * .85f;
+        float u = Math.min(dm.widthPixels, dm.heightPixels) / 1080f;
+        btn = 60 * u;
         gap = 8 * u;
-        radius = 18 * u * .85f;
-        icon = 38 * u * .85f;
+        radius = 30 * u;
+        icon = 32 * u;
         fill.setColor(0xFFFFFFFF);
         for (int i = 0; i < 3; i++) icons[i] = PathParser.createPathFromPathData(ICON_PATHS[i]);
     }

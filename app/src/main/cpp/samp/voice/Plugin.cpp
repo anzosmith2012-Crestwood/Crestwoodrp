@@ -133,7 +133,7 @@ void Plugin::MainLoop()
     int defaultKey = 66;
 
     if (MicroIcon::IsShowed()) {
-        if (MicType == 1) {
+        if (MicType == 1 || MicType == 2) {   // [HUD v2] micro natif Java
             if (!Plugin::muteStatus) {
                 if (PluginConfig::GetMicroEnable()) {
                     VoiceButton* vbutton = pUI->voicebutton();
@@ -171,7 +171,7 @@ void Plugin::MainLoop()
 
             }
         }
-        else if (MicType == 2) {
+        else if (false) {
             ImGuiIO& io = ImGui::GetIO();
 
             ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor(0x00, 0x00, 0x00, 0x00).Value);

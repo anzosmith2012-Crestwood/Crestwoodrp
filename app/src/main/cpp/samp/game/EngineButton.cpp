@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <string>
 #include <mutex>
 
 extern CGame* pGame;
@@ -42,7 +43,7 @@ namespace
         return (float)(duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count() % 3600000) / 1000.0f;
     }
 
-    void PosFile(char* out, size_t n) { snprintf(out, n, "%screstwood_engine_btn_v2.txt", g_pszStorage ? g_pszStorage : ""); }
+    void PosFile(char* out, size_t n) { snprintf(out, n, "%screstwood_engine_btn_v3.txt", g_pszStorage ? g_pszStorage : ""); }
 
     void LoadPos()
     {
@@ -84,18 +85,8 @@ namespace
     // position automatique : au-dessus du bouton de frein natif (sinon colonne droite)
     void AutoPos(const ImVec2& ds, float r, float& x, float& y)
     {
-        x = ds.x * 0.80f; y = ds.y * 0.56f;
-        if (!CTouchInterface::m_pWidgets) return;
-        CWidgetGta* b = CTouchInterface::m_pWidgets[WIDGET_ACCELERATE];
-        if (!b) return;
-        const float l = std::fmin(b->m_RectScreen.left, b->m_RectScreen.right);
-        const float rr = std::fmax(b->m_RectScreen.left, b->m_RectScreen.right);
-        const float t = std::fmin(b->m_RectScreen.top, b->m_RectScreen.bottom);
-        const float bt = std::fmax(b->m_RectScreen.top, b->m_RectScreen.bottom);
-        if (rr - l < 8.0f || bt - t < 8.0f || rr > ds.x * 1.2f || bt > ds.y * 1.2f || l < -ds.x * 0.2f) return;
-        x = (l + rr) * 0.5f;
-        y = t - r * 1.45f;
-        if (y < r * 1.2f) y = r * 1.2f;
+        (void)r;
+        x = ds.x * 0.823f; y = ds.y * 0.444f;
     }
 }
 
@@ -122,52 +113,55 @@ void CwDrawAttackButton()
 void EngineButton::Render(ImGuiRenderer* renderer)
 {
     CwDrawAttackButton();
-    (void)renderer;
     // l'appui a ete vu par OnTouch (fil tactile) : la commande part sur le fil du jeu
     if (s_sendToggle.exchange(false) && pNetGame) pNetGame->SendChatCommand("/moteur");
 
+    // [HUD v3] plus de bouton fixe : une pastille "Demarrer" flotte sur le vehicule, moteur coupe
+    float wx = 0.0f, wy = 0.0f, wz = 0.0f;
     bool engineOn = false;
-    const bool driver = DriverInfo(engineOn);
-    const ImVec2 ds = ImGui::GetIO().DisplaySize;
-    std::lock_guard<std::mutex> lock(s_mutex);
-    LoadPos();
-    // [v38] le bouton n'apparait que moteur COUPE : un appui le demarre et le bouton disparait.
-    //       Pour couper le moteur : appui long (5 s) sur le vehicule -> roue (PlayerTap).
-    s_visible = driver && !engineOn && ds.x > 1.0f && ds.y > 1.0f;
-    if (!s_visible) { s_down = false; s_moving = false; return; }
-
-    s_r = ds.y * kRadiusH;
-    if (!s_moving)
+    bool show = DriverInfo(engineOn) && !engineOn;
+    if (show)
     {
-        if (s_userX > 0.0f) { s_x = ds.x * s_userX; s_y = ds.y * s_userY; }
-        else AutoPos(ds, s_r, s_x, s_y);
+        const CVector p = pGame->FindPlayerPed()->GetGtaVehicle()->GetPosition();
+        wx = p.x; wy = p.y; wz = p.z + 1.25f;
+    }
+    const ImVec2 ds = ImGui::GetIO().DisplaySize;
+    ImVec2 at(0.0f, 0.0f);
+    if (show)
+    {
+        CVector pos, scr;
+        pos.x = wx; pos.y = wy; pos.z = wz;
+        ((void (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x5F449C)))(&pos, &scr, 0, 0, 0, 0);
+        show = scr.z >= 0.5f && ds.x > 1.0f && ds.y > 1.0f;
+        at = ImVec2(scr.x, scr.y);
     }
 
-    RwTexture* tex = Crestwood_LoadApkTexture(engineOn ? "models/buttons/engine_on.png" : "models/buttons/engine_off.png");
+    std::lock_guard<std::mutex> lock(s_mutex);
+    s_visible = show;
+    if (!show) { s_down = false; return; }
+    s_r = ds.y * 0.055f;
+    // toujours entierement a l'ecran
+    s_x = std::fmin(ds.x - s_r * 2.0f, std::fmax(s_r * 2.0f, at.x));
+    s_y = std::fmin(ds.y * 0.62f, std::fmax(ds.y * 0.14f, at.y));
+
     ImDrawList* dl = ImGui::GetForegroundDrawList();
     if (!dl) return;
-    const float target = s_down ? 1.0f : 0.0f;
-    s_pressAnim += (target - s_pressAnim) * 0.35f;
-    const float r = s_r * (1.0f - 0.07f * s_pressAnim);
-    const ImVec2 a(s_x - r, s_y - r), b(s_x + r, s_y + r);
-    if (tex && tex->raster)
+    const ImVec2 c(s_x, s_y);
+    // disque sombre en fondu (meme style que les autres boutons)
+    for (int i = 0; i < 12; ++i)
+        dl->AddCircleFilled(c, s_r * (1.35f - 0.065f * i), IM_COL32(20, 8, 10, 40), 48);
+    const ImU32 col = s_down ? IM_COL32(47, 107, 255, 255) : IM_COL32(255, 255, 255, 255);
+    const float t = std::fmax(2.0f, s_r * 0.12f);
+    dl->PathArcTo(c, s_r * 0.42f, -1.047f, 4.189f, 32);
+    dl->PathStroke(col, 0, t);
+    dl->AddLine(ImVec2(s_x, s_y - s_r * 0.58f), ImVec2(s_x, s_y - s_r * 0.05f), col, t);
+    if (renderer)
     {
-        dl->AddImage((ImTextureID)tex->raster, a, b, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 235));
-    }
-    else
-    {
-        // texture pas encore chargee : cercle de verre dessine
-        dl->AddCircleFilled(ImVec2(s_x, s_y), r, IM_COL32(220, 225, 235, 70), 48);
-        dl->AddCircle(ImVec2(s_x, s_y), r, IM_COL32(255, 255, 255, 150), 48, std::fmax(2.0f, r * 0.05f));
-        const ImU32 w = engineOn ? IM_COL32(120, 255, 160, 255) : IM_COL32(255, 255, 255, 240);
-        dl->PathArcTo(ImVec2(s_x, s_y), r * 0.42f, -1.047f, 4.189f, 32);
-        dl->PathStroke(w, 0, std::fmax(2.0f, r * 0.11f));
-        dl->AddLine(ImVec2(s_x, s_y - r * 0.56f), ImVec2(s_x, s_y - r * 0.05f), w, std::fmax(2.0f, r * 0.11f));
-    }
-    if (s_moving)
-    {
-        const float pulse = std::fmod(NowSec() * 1.6f, 1.0f);
-        dl->AddCircle(ImVec2(s_x, s_y), r * (1.05f + 0.15f * pulse), IM_COL32(255, 210, 63, (int)(200 * (1.0f - pulse))), 48, std::fmax(2.0f, r * 0.06f));
+        const std::string label = "D\xC3\xA9marrer";
+        const float fs = UISettings::fontSize() * 0.75f;
+        const ImVec2 ts = renderer->calculateTextSize(label, fs);
+        renderer->drawText(ImVec2(s_x - ts.x * 0.5f + 1.0f, s_y + s_r * 1.1f + 1.0f), ImColor(0, 0, 0, 180), label, false, fs);
+        renderer->drawText(ImVec2(s_x - ts.x * 0.5f, s_y + s_r * 1.1f), ImColor(255, 255, 255, 255), label, false, fs);
     }
 }
 
@@ -179,41 +173,17 @@ bool EngineButton::OnTouch(int type, int finger, int x, int y)
     if (type == 2)
     {
         if (!s_visible || s_down) return false;
-        if (std::hypot(fx - s_x, fy - s_y) > s_r * 1.1f) return false;
-        s_down = true; s_moving = false; s_movedFar = false;
-        s_finger = finger; s_downX = fx; s_downY = fy; s_downT = NowSec();
+        if (std::hypot(fx - s_x, fy - s_y) > s_r * 1.5f) return false;
+        s_down = true;
+        s_finger = finger;
         return true;
     }
-    if (!s_down) return false;
-    const bool mine = (finger == s_finger) || std::hypot(fx - s_downX, fy - s_downY) < s_r * 3.0f || s_moving;
-    if (!mine) return false;
-    float held = NowSec() - s_downT;
-    if (held < 0.0f) held += 3600.0f;
-    if (type == 3)
-    {
-        if (std::hypot(fx - s_downX, fy - s_downY) > s_r * 0.35f) s_movedFar = true;
-        if (!s_moving && !s_movedFar && held >= kHoldMove) s_moving = true;
-        if (s_moving) { s_x = fx; s_y = fy; }
-        return true;
-    }
+    if (!s_down || finger != s_finger) return false;
     if (type == 1)
     {
-        if (s_moving)
-        {
-            const ImVec2 ds = ImGui::GetIO().DisplaySize;
-            if (ds.x > 1.0f && ds.y > 1.0f)
-            {
-                s_userX = std::fmin(0.97f, std::fmax(0.03f, fx / ds.x));
-                s_userY = std::fmin(0.95f, std::fmax(0.05f, fy / ds.y));
-                SavePos();
-            }
-        }
-        else if (!s_movedFar)
-        {
-            s_sendToggle.store(true);
-        }
-        s_down = false; s_moving = false; s_finger = -1;
-        return true;
+        if (std::hypot(fx - s_x, fy - s_y) <= s_r * 2.0f) s_sendToggle.store(true);
+        s_down = false;
+        s_finger = -1;
     }
     return true;
 }

@@ -1,4 +1,5 @@
-﻿#include <unistd.h>
+﻿int Crestwood_HudState();   // game/CombatButtons.cpp
+#include <unistd.h>
 #include <jni.h>
 #include <pthread.h>
 #include <syscall.h>
@@ -400,6 +401,10 @@ extern "C" {
 			const char* text = pEnv->GetStringUTFChars(data, nullptr);
 			Crestwood_SetHiddenPlayers(text);
 			if (text) pEnv->ReleaseStringUTFChars(data, text);
+		}
+		JNIEXPORT jint JNICALL Java_com_gta_game_SAMP_cwHudState(JNIEnv *pEnv, jobject thiz)
+		{
+			return (jint)Crestwood_HudState();
 		}
 		JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setVoiceTalk(JNIEnv *pEnv, jobject thiz, jboolean talk)
 		{

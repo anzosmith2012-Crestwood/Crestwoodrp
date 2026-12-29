@@ -49,18 +49,16 @@ public final class CwStatusView extends View {
         float u = Math.min(getWidth(), getHeight()) / 1080f, right = getWidth() - 36 * u;
         p.setTextAlign(Paint.Align.RIGHT);
         if (money != Integer.MIN_VALUE) {
-            text(cv, "$", right, 84 * u, 60 * u, 0xFF5CF09A);
+            text(cv, "$", right, 84 * u, 50 * u, 0xFF5CF09A);
             String s = String.format(java.util.Locale.US, "%,d", money).replace(',', ' ');
-            text(cv, s, right - 52 * u, 84 * u, 60 * u, 0xFFFFFFFF);
+            text(cv, s, right - 44 * u, 84 * u, 50 * u, 0xFFFFFFFF);
             p.setColor(0xFF2F6BFF);
-            cv.drawRoundRect(right - 160 * u, 100 * u, right, 108 * u, 4 * u, 4 * u, p);
+            cv.drawRoundRect(right - 120 * u, 98 * u, right, 104 * u, 4 * u, 4 * u, p);
         }
-        if (wanted > 0) text(cv, new String(new char[Math.min(6, wanted)]).replace('\0', '\u2605'), right, 160 * u, 36 * u, 0xFFFFB020);
-        if (id >= 0) text(cv, "ID " + id, right, getHeight() - 24 * u, 28 * u, 0xFFFFFFFF);
-        p.setTextAlign(Paint.Align.CENTER);
-        if (!place.isEmpty()) text(cv, place, getWidth() / 2f, getHeight() - 24 * u, 24 * u, 0xFFFFFFFF);
+        if (wanted > 0) text(cv, new String(new char[Math.min(6, wanted)]).replace('\0', '\u2605'), right, 250 * u, 36 * u, 0xFFFFB020);
+        if (id >= 0) text(cv, "ID " + id, right, getHeight() - 30 * u, 28 * u, 0xFFFFFFFF);
         for (int i = 0; i < 4; i++) {
-            float x = (70 + i * 100) * u, y = getHeight() - 64 * u, r = 38 * u, s = 36 * u / 24f;
+            float x = (70 + i * 88) * u, y = getHeight() - 76 * u, r = 34 * u, s = 36 * u / 24f;
             p.setStyle(Paint.Style.FILL);
             p.setColor(0xCC070B14);
             cv.drawCircle(x, y, r, p);

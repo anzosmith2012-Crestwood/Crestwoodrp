@@ -135,8 +135,17 @@ bool CombatButtons::WantsPassengerDriveBy()
     return s_wantDriveBy.exchange(false);
 }
 
+static std::atomic<int> s_cwHudState{0};
+// bit 0 = vehicule proche (a pied), bits suivants = arme en main
+int Crestwood_HudState() { return s_cwHudState.load(); }
+
 void CombatButtons::Render(ImGuiRenderer* renderer)
 {
+    {
+        CPlayerPed* me = pGame ? pGame->FindPlayerPed() : nullptr;
+        const int weapon = (me && me->m_pPed) ? (int)me->GetCurrentWeapon() : 0;
+        s_cwHudState.store((CanEnterAsPassenger() ? 1 : 0) | (weapon << 1));
+    }
     const Mode mode = CurrentMode();
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
     std::lock_guard<std::mutex> lock(s_mutex);
