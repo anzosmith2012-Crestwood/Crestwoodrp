@@ -1119,9 +1119,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 final String slot = which == com.crestwood.ui.QuickButtonsView.PHONE ? "phone" : "inventory";
                 hudJs("window.SampHud&&SampHud.menuAction('" + slot + "')");
             });
+            nativeHud.setStaffListener(this::sendHudCommand);
+            nativeHud.setStaff((","+cwWheel+",").contains(",admin,"));
             nativeHud.setControlsListener(new com.crestwood.ui.CwControls.Listener() {
                 @Override public void onKey(String control, boolean pressed) {
-                    dispatchVehicleControl("{\\"control\\":\\"" + control + "\\",\\"pressed\\":" + pressed + "}");
+                    dispatchVehicleControl("{\"control\":\"" + control + "\",\"pressed\":" + pressed + "}");
                 }
                 @Override public void onStick(int x, int y, boolean active) {
                     try { setHudStick(x, y, active); } catch (Throwable t) { Log.w(TAG, "stick", t); }
@@ -2247,6 +2249,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     /** Entrees "Groupe" de la roue, selon la faction / le gang envoyes par le serveur. */
     private void applyWheel() {
+        if (nativeHud != null) nativeHud.setStaff(("," + cwWheel + ",").contains(",admin,"));
         if (hudMain != null) hudMain.evaluateJavascript("window.cwSys && cwSys('" + cwWheel + "')", null);
     }
 

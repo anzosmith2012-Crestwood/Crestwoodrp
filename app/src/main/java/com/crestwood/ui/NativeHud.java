@@ -37,7 +37,9 @@ public final class NativeHud {
                       + "var f=document.querySelector('.literal-speedometer-frame');if(f){try{f.src='about:blank';}catch(e){}f.remove();}"
                     : "")
                 // minimap native : la minimap HTML ne calcule plus rien (sinon deux GPS en meme temps)
-                + "window.Minimap={update:function(){}};var st=document.createElement('style');st.textContent='.info-pill.money,.literal-status-bars,.tc-combat,.tc-stick-zone,.tc-stick,.tc-pedals,.tc-steer,.tc-veh-actions{display:none!important}';document.head.appendChild(st);"
+                + "window.Minimap={update:function(){}};var st=document.createElement('style');st.textContent='.info-pill.money,.literal-status-bars,.tc-combat,.tc-stick-zone,.tc-stick,.tc-pedals,.tc-steer,.tc-veh-actions,.minimap-frame,.mm-ring,.mm-ring-icons,.quick-actions,.cw18-chatpin,.wanted-row,.info-pill.time,.info-pill.account,.info-pill.coin,.info-pill.location,.weapon-panel,.ammo-row{display:none!important}';document.head.appendChild(st);"
+                // style en ligne : passe devant les feuilles du HUD HTML qui forcent leur affichage
+                + "document.querySelectorAll('.info-pill.money,.literal-status-bars,.minimap-frame,.mm-ring,.mm-ring-icons,.quick-actions,.cw18-chatpin,.wanted-row,.info-pill.time,.info-pill.account,.info-pill.coin,.info-pill.location,.weapon-panel,.ammo-row,.animations-toggle-button').forEach(function(e){e.style.setProperty('display','none','important');});"
                 + "window.MinimapBridge={setBlips:function(){},setWaypoint:function(){},clearWaypoint:function(){},setZoom:function(){},distanceLeft:function(){return -1;}};"
                 // option \"minimap masquee\" de la roue -> minimap native
                 + "var sync=function(){try{window.SampHud&&SampHud.nativeMinimap&&SampHud.nativeMinimap(!document.body.classList.contains('cw-minimap-off'));}catch(e){}"
@@ -205,6 +207,47 @@ public final class NativeHud {
     private final CwStatusView status;
     private CwControls controls;
     private int playerId = -1;
+
+    // ---------------------------------------------------------------- FLY / GOD (staff uniquement)
+    public interface StaffListener { void onStaff(String command); }
+    private android.widget.LinearLayout staffBar;
+    private volatile boolean staff;
+
+    public void setStaffListener(final StaffListener l) {
+        ui.post(() -> {
+            if (staffBar != null) return;
+            android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
+            float u = Math.min(dm.widthPixels, dm.heightPixels) / 1080f;
+            staffBar = new android.widget.LinearLayout(act);
+            for (final String name : new String[]{"FLY", "GOD"}) {
+                android.widget.TextView t = new android.widget.TextView(act);
+                t.setText(name);
+                t.setTextColor(0xFFFFFFFF);
+                t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 18 * u);
+                t.setGravity(android.view.Gravity.CENTER);
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setColor(0xCC070B14);
+                bg.setCornerRadius(17 * u);
+                t.setBackground(bg);
+                t.setOnClickListener(v -> l.onStaff("/cw" + name.toLowerCase(java.util.Locale.US)));
+                android.widget.LinearLayout.LayoutParams p = new android.widget.LinearLayout.LayoutParams(Math.round(82 * u), Math.round(34 * u));
+                p.rightMargin = Math.round(10 * u);
+                staffBar.addView(t, p);
+            }
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START);
+            p.leftMargin = Math.round(99 * u);
+            p.topMargin = Math.round(252 * u);
+            staffBar.setVisibility(staff ? View.VISIBLE : View.GONE);
+            ((ViewGroup) root).addView(staffBar, p);
+        });
+    }
+
+    /** le serveur met "admin" dans la liste de la roue seulement pour le staff */
+    public void setStaff(boolean on) {
+        staff = on;
+        ui.post(() -> { if (staffBar != null) staffBar.setVisibility(staff ? View.VISIBLE : View.GONE); });
+    }
 
     public void setControlsListener(final CwControls.Listener l) { ui.post(() -> { if (controls == null) { controls = new CwControls((FrameLayout) root, l); schedule(); } }); }
 
