@@ -11934,16 +11934,16 @@ window.SouthCatalogue = [
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "PSP · Haut 1",
+        "name": "Police · Haut 2",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/psp/blusa_psp_torso4.png",
+        "texture": "271/corps/crestwood3/police_haut2.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "PSP · Haut 2",
+        "name": "Routière · Haut 3",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/psp/blusa2_psp_torso5.png",
+        "texture": "271/corps/crestwood3/routiere_haut3.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
@@ -11962,16 +11962,16 @@ window.SouthCatalogue = [
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "Police · Haut 11",
+        "name": "Routière · Haut 2",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/tenues/g0_11.png",
+        "texture": "271/corps/crestwood3/routiere_haut2.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "GNR · Haut 2",
+        "name": "Armée · Haut 2",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/gnr/blusa_gnr2_torso55.png",
+        "texture": "271/corps/crestwood3/armee_haut2.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
@@ -11983,16 +11983,16 @@ window.SouthCatalogue = [
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "EMS · Haut 14",
+        "name": "FBI · Haut 2",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/tenues/g0_14.png",
+        "texture": "271/corps/crestwood3/fbi_haut2.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "FBI · Haut 15",
+        "name": "Armée · Haut 3",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/tenues/g0_15.png",
+        "texture": "271/corps/crestwood3/armee_haut3.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
@@ -12004,9 +12004,9 @@ window.SouthCatalogue = [
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "Routière · Haut 17",
+        "name": "Police · Haut 3",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/tenues/g0_17.png",
+        "texture": "271/corps/crestwood3/police_haut3.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
@@ -12046,9 +12046,9 @@ window.SouthCatalogue = [
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "Militaire · Haut 23",
+        "name": "FBI · Haut 3",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/tenues/g0_23.png",
+        "texture": "271/corps/crestwood3/fbi_haut3.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
@@ -12060,30 +12060,30 @@ window.SouthCatalogue = [
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "Police · Haut 25",
+        "name": "Police · Haut 1",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/tenues/g0_25.png",
+        "texture": "271/corps/crestwood3/police_haut1.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "FBI · Haut 26",
+        "name": "FBI · Haut 1",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/tenues/g0_26.png",
+        "texture": "271/corps/crestwood3/fbi_haut1.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "Routière · Haut",
+        "name": "Routière · Haut 1",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/crestwood/routiere_topStyle.png",
+        "texture": "271/corps/crestwood3/routiere_haut1.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
       {
-        "name": "Militaire · Haut 28",
+        "name": "Armée · Haut 1",
         "material": "fantasy_m_cop_torso4",
-        "texture": "271/corps/tenues/g0_28.png",
+        "texture": "271/corps/crestwood3/armee_haut1.png",
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,body_torso4,body_shoulderleft,body_shoulderright,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r,fantasy_tatto_torso_front,fantasy_tatto_torso_back,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
       },
@@ -12159,16 +12159,16 @@ window.SouthCatalogue = [
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
       {
-        "name": "GNR · Bas 1",
+        "name": "Armée · Bas 2",
         "material": "fantasy_m_cop_pants1",
-        "texture": "271/corps/gnr/calcas_gnr_pants1.png",
+        "texture": "271/corps/crestwood3/armee_bas2.png",
         "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
       {
-        "name": "GOE · Bas 1",
+        "name": "Armée · Bas 3",
         "material": "fantasy_m_cop_pants1",
-        "texture": "271/corps/goe/calcas_goe_pants1.png",
+        "texture": "271/corps/crestwood3/armee_bas3.png",
         "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
@@ -12201,16 +12201,16 @@ window.SouthCatalogue = [
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
       {
-        "name": "Cérémonie · Bas 1",
+        "name": "FBI · Bas 3",
         "material": "fantasy_m_cop_pants1",
-        "texture": "271/corps/cerimonia/cerimonia_calcas_pants4.png",
+        "texture": "271/corps/crestwood3/fbi_bas3.png",
         "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
       {
-        "name": "Mécano · Bas 1",
+        "name": "FBI · Bas 2",
         "material": "fantasy_m_cop_pants1",
-        "texture": "271/corps/mec/calcas_mec_pants1.png",
+        "texture": "271/corps/crestwood3/fbi_bas2.png",
         "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
@@ -12222,9 +12222,9 @@ window.SouthCatalogue = [
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
       {
-        "name": "FBI · Bas",
+        "name": "FBI · Bas 1",
         "material": "fantasy_m_cop_pants1",
-        "texture": "271/corps/crestwood/fbi_bottomStyle.png",
+        "texture": "271/corps/crestwood3/fbi_bas1.png",
         "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
@@ -12236,9 +12236,9 @@ window.SouthCatalogue = [
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
       {
-        "name": "Militaire · Bas",
+        "name": "Armée · Bas 1",
         "material": "fantasy_m_cop_pants1",
-        "texture": "271/corps/militaire_desert/bottomStyle.png",
+        "texture": "271/corps/crestwood3/armee_bas1.png",
         "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5",
         "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"
       },
@@ -12350,9 +12350,9 @@ window.SouthCatalogue = [
     "tab": "police",
     "items": [
       {
-        "name": "Police · Gilet 1",
+        "name": "Police · Gilet 3",
         "material": "fantasy_m_cop_vest1",
-        "texture": "271/corps/tenues/g3_1.png",
+        "texture": "271/corps/crestwood3/police_gilet3.png",
         "apply": "",
         "remove": ""
       },
@@ -12364,16 +12364,16 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "Police · Gilet 3",
+        "name": "Armée · Gilet 3",
         "material": "fantasy_m_cop_vest3",
-        "texture": "271/corps/tenues/g3_3.png",
+        "texture": "271/corps/crestwood3/armee_gilet3.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "FBI · Gilet 4",
-        "material": "fantasy_m_cop_vest3",
-        "texture": "271/corps/tenues/g3_4.png",
+        "name": "FBI · Gilet 3",
+        "material": "fantasy_m_cop_vest2",
+        "texture": "271/corps/crestwood3/fbi_gilet3.png",
         "apply": "",
         "remove": ""
       },
@@ -12385,16 +12385,16 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "Routière · Gilet 6",
+        "name": "Routière · Gilet 3",
         "material": "fantasy_m_cop_vest1",
-        "texture": "271/corps/tenues/g3_6.png",
+        "texture": "271/corps/crestwood3/routiere_gilet3.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "Police · Gilet 7",
+        "name": "Police · Gilet 2",
         "material": "fantasy_m_cop_vest3",
-        "texture": "271/corps/tenues/g3_7.png",
+        "texture": "271/corps/crestwood3/police_gilet2.png",
         "apply": "",
         "remove": ""
       },
@@ -12406,51 +12406,51 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "Routière · Gilet 9",
+        "name": "Routière · Gilet 2",
         "material": "fantasy_m_cop_vest1",
-        "texture": "271/corps/tenues/g3_9.png",
+        "texture": "271/corps/crestwood3/routiere_gilet2.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "FBI · Gilet 10",
+        "name": "Armée · Gilet 2",
         "material": "fantasy_m_cop_vest3",
-        "texture": "271/corps/tenues/g3_10.png",
+        "texture": "271/corps/crestwood3/armee_gilet2.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "FBI · Gilet 11",
-        "material": "fantasy_m_cop_vest2",
-        "texture": "271/corps/tenues/g3_11.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "Police · Gilet",
-        "material": "fantasy_m_cop_vest3",
-        "texture": "271/corps/crestwood/police_policeVest.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "FBI · Gilet 13",
-        "material": "fantasy_m_cop_vest2",
-        "texture": "271/corps/tenues/g3_13.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "Routière · Gilet 14",
+        "name": "FBI · Gilet 2",
         "material": "fantasy_m_cop_vest1",
-        "texture": "271/corps/tenues/g3_14.png",
+        "texture": "271/corps/crestwood3/fbi_gilet2.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "Militaire · Gilet 15",
+        "name": "Police · Gilet 1",
         "material": "fantasy_m_cop_vest3",
-        "texture": "271/corps/tenues/g3_15.png",
+        "texture": "271/corps/crestwood3/police_gilet1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "FBI · Gilet 1",
+        "material": "fantasy_m_cop_vest3",
+        "texture": "271/corps/crestwood3/fbi_gilet1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Routière · Gilet 1",
+        "material": "fantasy_m_cop_vest1",
+        "texture": "271/corps/crestwood3/routiere_gilet1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Armée · Gilet 1",
+        "material": "fantasy_m_cop_vest3",
+        "texture": "271/corps/crestwood3/armee_gilet1.png",
         "apply": "",
         "remove": ""
       },
@@ -12512,9 +12512,9 @@ window.SouthCatalogue = [
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
       {
-        "name": "Police · Coiffe 5",
+        "name": "Police · Casquette",
         "material": "fantasy_m_cop_hat1",
-        "texture": "271/corps/tenues/g4_5.png",
+        "texture": "271/corps/crestwood3/casquette5.png",
         "apply": "",
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
@@ -12540,23 +12540,23 @@ window.SouthCatalogue = [
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
       {
-        "name": "Militaire · Béret rouge",
+        "name": "FBI · Béret noir",
+        "material": "fantasy_m_cop_hat3",
+        "texture": "271/corps/crestwood3/fbi_beret.png",
+        "apply": "",
+        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
+      },
+      {
+        "name": "Armée · Béret rouge",
         "material": "fantasy_m_cop_hat3",
         "texture": "271/corps/militaire_desert/coiffe3.png",
         "apply": "",
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
       {
-        "name": "FBI · Coiffe 10",
+        "name": "Police · Casquette",
         "material": "fantasy_m_cop_hat1",
-        "texture": "271/corps/tenues/g4_10.png",
-        "apply": "",
-        "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
-      },
-      {
-        "name": "Routière · Coiffe 11",
-        "material": "fantasy_m_cop_hat1",
-        "texture": "271/corps/tenues/g4_11.png",
+        "texture": "271/corps/crestwood3/casquette11.png",
         "apply": "",
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
@@ -12568,37 +12568,37 @@ window.SouthCatalogue = [
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
       {
-        "name": "FBI · Coiffe 13",
+        "name": "FBI · Casquette noire",
         "material": "fantasy_m_cop_hat1",
-        "texture": "271/corps/tenues/g4_13.png",
+        "texture": "271/corps/crestwood3/fbi_casquette13.png",
         "apply": "",
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
       {
-        "name": "Police · Coiffe 14",
+        "name": "Police · Casquette",
         "material": "fantasy_m_cop_hat1",
-        "texture": "271/corps/tenues/g4_14.png",
+        "texture": "271/corps/crestwood3/casquette14.png",
         "apply": "",
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
       {
-        "name": "FBI · Coiffe 15",
+        "name": "FBI · Casquette noire",
         "material": "fantasy_m_cop_hat1",
-        "texture": "271/corps/tenues/g4_15.png",
+        "texture": "271/corps/crestwood3/fbi_casquette15.png",
         "apply": "",
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
       {
-        "name": "Routière · Coiffe 16",
+        "name": "Routière · Casquette",
         "material": "fantasy_m_cop_hat1",
-        "texture": "271/corps/tenues/g4_16.png",
+        "texture": "271/corps/crestwood3/casquette16.png",
         "apply": "",
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
       {
-        "name": "Militaire · Coiffe",
+        "name": "Armée · Béret sable",
         "material": "fantasy_m_cop_hat3",
-        "texture": "271/corps/militaire_desert/policeHat.png",
+        "texture": "271/corps/crestwood3/beret_sable.png",
         "apply": "",
         "remove": "hairs_fantasy_m_hair1,hairs_fantasy_m_hair2,hairs_fantasy_m_hair3,hairs_fantasy_m_hair4"
       },
@@ -12654,11 +12654,11 @@ window.SouthCatalogue = [
     "tab": "police",
     "items": [
       {
-        "name": "Routière · Haut 1",
-        "material": "fantasy_f_cop_torso1",
-        "texture": "272/corps/tenues/g6_1.png",
-        "apply": "body_shoulderleft,body_shoulderright,body_armleft,body_armright,body_torso1",
-        "remove": "body_torso2,body_torso3,body_torso4"
+        "name": "Routière · Haut 3",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "271/corps/crestwood3/routiere_haut3.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
         "name": "Entraînement · Haut 2",
@@ -12696,11 +12696,11 @@ window.SouthCatalogue = [
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
-        "name": "Police · Haut 7",
-        "material": "fantasy_f_cop_torso3",
-        "texture": "272/corps/tenues/g6_7.png",
-        "apply": "body_armleft,body_armright",
-        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
+        "name": "Police · Haut 2",
+        "material": "fantasy_f_cop_torso4",
+        "texture": "271/corps/crestwood3/police_haut2.png",
+        "apply": "",
+        "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
         "name": "FBI · Haut 8",
@@ -12710,9 +12710,9 @@ window.SouthCatalogue = [
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
-        "name": "FBI · Haut 9",
+        "name": "FBI · Haut 3",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_9.png",
+        "texture": "271/corps/crestwood3/fbi_haut3.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
@@ -12724,9 +12724,9 @@ window.SouthCatalogue = [
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
       },
       {
-        "name": "FBI · Haut 11",
+        "name": "Police · Haut 3",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_11.png",
+        "texture": "271/corps/crestwood3/police_haut3.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
@@ -12752,9 +12752,9 @@ window.SouthCatalogue = [
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
       },
       {
-        "name": "FBI · Haut 15",
+        "name": "FBI · Haut 2",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_15.png",
+        "texture": "271/corps/crestwood3/fbi_haut2.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
@@ -12766,9 +12766,9 @@ window.SouthCatalogue = [
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
       },
       {
-        "name": "Police · Haut 17",
+        "name": "Routière · Haut 2",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_17.png",
+        "texture": "271/corps/crestwood3/routiere_haut2.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
@@ -12801,44 +12801,44 @@ window.SouthCatalogue = [
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4"
       },
       {
-        "name": "Militaire · Haut 22",
+        "name": "Armée · Haut 2",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_22.png",
+        "texture": "272/corps/crestwood3/armee_haut2.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
-        "name": "Militaire · Haut 23",
+        "name": "Armée · Haut 3",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_23.png",
+        "texture": "272/corps/crestwood3/armee_haut3.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
-        "name": "Routière · Haut 24",
+        "name": "Police · Haut 1",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_24.png",
+        "texture": "271/corps/crestwood3/police_haut1.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
-        "name": "FBI · Haut 25",
+        "name": "FBI · Haut 1",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_25.png",
+        "texture": "271/corps/crestwood3/fbi_haut1.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
-        "name": "Routière · Haut 26",
+        "name": "Routière · Haut 1",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_26.png",
+        "texture": "271/corps/crestwood3/routiere_haut1.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
       {
-        "name": "Militaire · Haut 27",
+        "name": "Armée · Haut 1",
         "material": "fantasy_f_cop_torso4",
-        "texture": "272/corps/tenues/g6_27.png",
+        "texture": "272/corps/crestwood3/armee_haut1.png",
         "apply": "",
         "remove": "body_shoulderleft,body_shoulderright,body_torso1,body_torso2,body_torso3,body_torso4,body_armleft,body_armright"
       },
@@ -12893,9 +12893,9 @@ window.SouthCatalogue = [
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
       {
-        "name": "GOE · Bas 1",
+        "name": "FBI · Bas 3",
         "material": "fantasy_f_cop_pants1",
-        "texture": "272/corps/goe/fantasy_f_cop_pants1.png",
+        "texture": "272/corps/crestwood3/fbi_bas3.png",
         "apply": "",
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
@@ -12914,9 +12914,9 @@ window.SouthCatalogue = [
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
       {
-        "name": "PF · Bas 1",
+        "name": "FBI · Bas 2",
         "material": "fantasy_f_cop_pants1",
-        "texture": "272/corps/pf/fantasy_f_cop_pants1.png",
+        "texture": "272/corps/crestwood3/fbi_bas2.png",
         "apply": "",
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
@@ -12942,16 +12942,16 @@ window.SouthCatalogue = [
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
       {
-        "name": "Armée · Bas 1",
+        "name": "Armée · Bas 2",
         "material": "fantasy_f_cop_pants1",
-        "texture": "272/corps/eb/fantasy_f_cop_pants1.png",
+        "texture": "272/corps/crestwood3/armee_bas2.png",
         "apply": "",
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
       {
-        "name": "RECOM · Bas 1",
+        "name": "Armée · Bas 3",
         "material": "fantasy_f_cop_pants1",
-        "texture": "272/corps/recom/fantasy_f_cop_pants1.png",
+        "texture": "272/corps/crestwood3/armee_bas3.png",
         "apply": "",
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
@@ -12963,9 +12963,9 @@ window.SouthCatalogue = [
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
       {
-        "name": "FBI · Bas",
+        "name": "FBI · Bas 1",
         "material": "fantasy_f_cop_pants1",
-        "texture": "272/corps/crestwood/fbi_bottomStyle.png",
+        "texture": "272/corps/crestwood3/fbi_bas1.png",
         "apply": "",
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
@@ -12977,9 +12977,9 @@ window.SouthCatalogue = [
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
       {
-        "name": "Militaire · Bas",
+        "name": "Armée · Bas 1",
         "material": "fantasy_f_cop_pants1",
-        "texture": "272/corps/militaire_desert/g7_17.png",
+        "texture": "272/corps/crestwood3/armee_bas1.png",
         "apply": "",
         "remove": "body_legleft6,body_legright6,body_legleft1,body_legright1,body_legleft2,body_legright2,body_legleft3,body_legright3"
       },
@@ -13168,23 +13168,23 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "FBI · Gilet 4",
+        "name": "Police · Gilet 2",
         "material": "fantasy_f_cop_vest1",
-        "texture": "272/corps/tenues/g9_4.png",
+        "texture": "272/corps/crestwood3/police_gilet2.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "FBI · Gilet 5",
+        "name": "FBI · Gilet 3",
         "material": "fantasy_f_cop_vest2",
-        "texture": "272/corps/tenues/g9_5.png",
+        "texture": "272/corps/crestwood3/fbi_gilet3.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "FBI · Gilet 6",
+        "name": "Police · Gilet 3",
         "material": "fantasy_f_cop_vest3",
-        "texture": "272/corps/tenues/g9_6.png",
+        "texture": "272/corps/crestwood3/police_gilet3.png",
         "apply": "",
         "remove": ""
       },
@@ -13196,9 +13196,9 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "FBI · Gilet 8",
-        "material": "fantasy_f_cop_vest2",
-        "texture": "272/corps/tenues/g9_8.png",
+        "name": "FBI · Gilet 2",
+        "material": "fantasy_f_cop_vest1",
+        "texture": "272/corps/crestwood3/fbi_gilet2.png",
         "apply": "",
         "remove": ""
       },
@@ -13224,44 +13224,44 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "Militaire · Gilet 12",
+        "name": "Armée · Gilet 2",
         "material": "fantasy_f_cop_vest3",
-        "texture": "272/corps/tenues/g9_12.png",
+        "texture": "272/corps/crestwood3/armee_gilet2.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "Police · Gilet 13",
+        "name": "Armée · Gilet 3",
         "material": "fantasy_f_cop_vest3",
-        "texture": "272/corps/tenues/g9_13.png",
+        "texture": "272/corps/crestwood3/armee_gilet3.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "Police · Gilet 14",
+        "name": "Police · Gilet 1",
         "material": "fantasy_f_cop_vest1",
-        "texture": "272/corps/tenues/g9_14.png",
+        "texture": "272/corps/crestwood3/police_gilet1.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "FBI · Gilet 15",
-        "material": "fantasy_f_cop_vest2",
-        "texture": "272/corps/tenues/g9_15.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "Routière · Gilet 16",
-        "material": "fantasy_f_cop_vest1",
-        "texture": "272/corps/tenues/g9_16.png",
-        "apply": "",
-        "remove": ""
-      },
-      {
-        "name": "Routière · Gilet 17",
+        "name": "FBI · Gilet 1",
         "material": "fantasy_f_cop_vest3",
-        "texture": "272/corps/tenues/g9_17.png",
+        "texture": "272/corps/crestwood3/fbi_gilet1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Routière · Gilet 1",
+        "material": "fantasy_f_cop_vest1",
+        "texture": "272/corps/crestwood3/routiere_gilet1.png",
+        "apply": "",
+        "remove": ""
+      },
+      {
+        "name": "Armée · Gilet 1",
+        "material": "fantasy_f_cop_vest3",
+        "texture": "272/corps/crestwood3/armee_gilet1.png",
         "apply": "",
         "remove": ""
       },
@@ -13309,9 +13309,9 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "Militaire · Béret vert",
+        "name": "FBI · Béret noir",
         "material": "fantasy_f_cop_hat3",
-        "texture": "272/corps/militaire_desert/beret_vert.png",
+        "texture": "272/corps/crestwood3/fbi_beret4.png",
         "apply": "",
         "remove": ""
       },
@@ -13337,16 +13337,16 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "Militaire · Béret rouge",
+        "name": "Armée · Béret vert",
         "material": "fantasy_f_cop_hat3",
-        "texture": "272/corps/militaire_desert/beret_rouge.png",
+        "texture": "272/corps/militaire_desert/beret_vert.png",
         "apply": "",
         "remove": ""
       },
       {
-        "name": "RECOM · Coiffe 1",
+        "name": "Armée · Béret rouge",
         "material": "fantasy_f_cop_hat3",
-        "texture": "272/corps/recom/fantasy_f_cop_hat3.png",
+        "texture": "272/corps/militaire_desert/beret_rouge.png",
         "apply": "",
         "remove": ""
       },
@@ -13358,9 +13358,9 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "FBI · Coiffe",
+        "name": "FBI · Béret noir",
         "material": "fantasy_f_cop_hat3",
-        "texture": "272/corps/crestwood/fbi_policeHat.png",
+        "texture": "272/corps/crestwood3/fbi_beret11.png",
         "apply": "",
         "remove": ""
       },
@@ -13372,9 +13372,9 @@ window.SouthCatalogue = [
         "remove": ""
       },
       {
-        "name": "Militaire · Béret camo",
+        "name": "Armée · Béret sable",
         "material": "fantasy_f_cop_hat3",
-        "texture": "272/corps/militaire_desert/beret_camo.png",
+        "texture": "272/corps/crestwood3/beret_sable.png",
         "apply": "",
         "remove": ""
       },
