@@ -191,8 +191,8 @@ void CGame::DisplayHUD(bool bDisp)
 {
 	if (bDisp)
 	{
-		*(uint8_t*)(g_libGTASA + (VER_x32 ? 0x819D88 : 0x9FF3A8)) = 1;
-		*(uint8_t*)(g_libGTASA + (VER_x32 ? 0x991FD8 : 0xC20DFC)) = 0;
+		*(uint8_t*)(g_libGTASA + (VER_x32 ? 0x819D88 : 0x9FF3A8)) = 0;   // bDisplayHud : ancien HUD GTA toujours cache
+		*(uint8_t*)(g_libGTASA + (VER_x32 ? 0x991FD8 : 0xC20DFC)) = 1;   // ancien radar cache
 	}
 	else
 	{

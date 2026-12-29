@@ -202,7 +202,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private volatile String lastGpsJson = null;      // {"x":..,"y":..,"auto":0|1} ou null
     /** [natif] HUD Android (minimap ; + compteur et infos en 32 bits), voir com.crestwood.ui.NativeHud */
     private com.crestwood.ui.NativeHud nativeHud;
-    private static final boolean NATIVE_SPEEDO_INFO = true;   // 32 bits : compteur + infos natifs ; 64 bits : ImGui (Speedometer.cpp / HudInfo.cpp)
+    private static final boolean NATIVE_SPEEDO_INFO = false;   // 32 bits : compteur + infos natifs ; 64 bits : ImGui (Speedometer.cpp / HudInfo.cpp)
     private volatile float lastPosX = 0f, lastPosY = 0f;
     private volatile boolean hasLastPos = false;
     private volatile boolean authReady;
@@ -327,6 +327,16 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 JSONObject o = new JSONObject(hv.isEmpty() ? "{}" : hv);
                 if (nativeHud != null) nativeHud.setInfo(o);
                 if (o.has("fuel")) hudFuel = Math.max(0, Math.min(100, o.optInt("fuel", 100)));
+                setSpeedoData(o.has("fuel") ? hudFuel : -1, o.has("belt") ? (o.optInt("belt", 0) != 0 ? 1 : 0) : -1);
+                // [natif] panneau d'infos ImGui : ID du compte, CrestCoins, recherche, lieu
+                if (o.has("location") || o.has("zone")) {
+                    hudForcedLocation = o.optString(o.has("location") ? "location" : "zone", "").replace('_', ' ');
+                    hudLastLocSent = null;
+                }
+                int hAcc = o.has("account") ? o.optInt("account", -1) : o.optInt("accountId", -1);
+                int hCoin = o.has("coin") ? o.optInt("coin", -1) : o.optInt("diamonds", -1);
+                int hWanted = o.has("wanted") ? o.optInt("wanted", 0) : -1;
+                if (hAcc > 0 || hCoin >= 0 || hWanted >= 0) setHudInfoData(hAcc, hCoin, hWanted, null);
                 // [v19] faim / soif envoyees par le serveur (module VIE RP) : sinon updateHudState les remet a 100
                 if (o.has("hunger")) hudHunger = Math.max(0, Math.min(100, o.optInt("hunger", 100)));
                 if (o.has("thirst")) hudThirst = Math.max(0, Math.min(100, o.optInt("thirst", 100)));
@@ -487,7 +497,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (dialogId == 9840) {
             final String hot = extractJson(content);
             lastHotbarJson = hot;
-            hudJs("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hot) + ")");
+            setHotbarData(hot);   // [natif] hotbar ImGui
             return;
         }
         // Enceinte JBL : ids 9850 (ouvrir), 9851 (mise a jour), 9852 (fermer), titre "@jbl".
@@ -899,6 +909,21 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         return super.onKeyDown(keyCode, event);
     }
 
+    private native void setHotbarData(String json);
+    private native void setSpeedoData(int fuel, int belt);
+    private native void setHudInfoData(int account, int coins, int wanted, String location);   // [natif] panneau d'infos ImGui (HudInfo.cpp)
+
+    // [natif] lieu du panneau d'infos : le serveur ("location") prime ; sinon la ville d'apres la position
+    private volatile String hudForcedLocation = null;
+    private String hudLastLocSent = null;
+    private void pushHudLocation(float x, float y) {
+        String loc = hudForcedLocation;
+        if (loc == null || loc.isEmpty()) loc = com.crestwood.ui.InfoPanelView.cityAt(x, y);
+        if (loc != null && !loc.equals(hudLastLocSent)) {
+            hudLastLocSent = loc;
+            try { setHudInfoData(-1, -1, -1, loc); } catch (Throwable ignored) { }
+        }
+    }
     @Override
     public void onStart() {
         Log.i(TAG, "**** onStart");
@@ -1287,10 +1312,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             pendingReportJson = null;
             view.evaluateJavascript("window.ReportApp && ReportApp.openFromNative(" + JSONObject.quote(repJson) + ")", null);
         }
-        final String hotJson = lastHotbarJson;
-        if (hotJson != null && url != null && url.endsWith("hud/index.html")) {
-            view.evaluateJavascript("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hotJson) + ")", null);
-        }
         String jblJsonPending = pendingJblJson;
         if (jblJsonPending != null && url != null && url.endsWith("jbl/index.html")) {
             pendingJblJson = null;
@@ -1631,8 +1652,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (hudMain == null) return;
         replayMapState();
         applyWheel();
-        final String hot = lastHotbarJson;
-        if (hot != null) hudMain.evaluateJavascript("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hot) + ")", null);
         final String obj = lastObjJson;
         if (obj != null) hudMain.evaluateJavascript("window.ObjTracker && ObjTracker.set(" + JSONObject.quote(obj) + ")", null);
         hudMain.evaluateJavascript("window.HudBridge && HudBridge.setVisible && HudBridge.setVisible(true)", null);
@@ -1721,6 +1740,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             hudWebView.setVisibility(View.VISIBLE);
             navigate("file:///android_asset/" + assetPath);
         });
+    }
+
+    /** Appele par Hotbar.cpp : toucher le telephone dans la barre l'ouvre. */
+    public void openPhoneFromHotbar() {
+        openPhonePage();
     }
 
     private void openPhonePage() {
@@ -5251,6 +5275,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hasLastPos = true;
         final com.crestwood.ui.NativeHud nh = nativeHud;
         if (nh != null) nh.setPlayer(health, armour, hudHunger, hudThirst, energy, dead, exhausted, inVehicle, speed, vehHealth, posX, posY, camFx, camFy, heading);
+        pushHudLocation(posX, posY);
         // [v19b] valeurs arrondies : a l'arret le JSON est identique d'une image a l'autre, et
         // updateHudState(json) ne le renvoie plus a la WebView (au lieu de 10 evaluateJavascript/s pour rien)
         final StringBuilder sb = hudSb;
@@ -5853,8 +5878,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             }
             final String objNow = lastObjJson;
             if (objNow != null) hudJs("window.ObjTracker && ObjTracker.set(" + JSONObject.quote(objNow) + ")");
-            final String hotNow = lastHotbarJson;
-            if (hotNow != null) hudJs("window.CwHotbar && CwHotbar.set(" + JSONObject.quote(hotNow) + ")");
             final String hudvNow = lastHudvJson;   // [v15] zone verte / ceinture / carburant
             if (hudvNow != null) hudJs("window.HudApp && HudApp.updateHudInfo && HudApp.updateHudInfo(" + hudvNow + ")");
             final String pendingInteract = lastInteractJson;

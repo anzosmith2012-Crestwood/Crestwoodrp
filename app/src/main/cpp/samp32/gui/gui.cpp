@@ -9,6 +9,9 @@
 #include "../game/WorldMarkers.h"
 #include "../game/CombatButtons.h"
 #include "../game/ButtonLayout.h"
+#include "../game/Hotbar.h"
+#include "../game/Speedometer.h"
+#include "../game/HudInfo.h"
 #include "vendor/str_obfuscator/str_obfuscator.hpp"
 // voice
 #include "../voice_new/Plugin.h"
@@ -156,6 +159,9 @@ void UI::drawList()
 	WorldMarkers::Render(renderer());
     // boutons natifs VISER (visee permanente) / TIRER (drive-by passager)
     CombatButtons::Render(renderer());
+	Speedometer::Render(renderer());
+	Hotbar::Render(renderer());
+	HudInfo::Render(renderer());
 
 	draw(renderer());
 
