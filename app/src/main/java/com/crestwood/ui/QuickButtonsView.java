@@ -42,10 +42,11 @@ public class QuickButtonsView extends View {
         super(c, a);
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
         float u = Math.min(dm.widthPixels, dm.heightPixels) / 1080f;
-        btn = 60 * u;
-        gap = 8 * u;
-        radius = 30 * u;
-        icon = 32 * u;
+        // la colonne fait exactement la hauteur de la minimap
+        gap = 12 * u;
+        btn = (MinimapView.mapDiameter(dm) * .82f - 2 * gap) / 3f;
+        radius = btn / 2f;
+        icon = btn * .52f;
         fill.setColor(0xFFFFFFFF);
         for (int i = 0; i < 3; i++) icons[i] = PathParser.createPathFromPathData(ICON_PATHS[i]);
     }

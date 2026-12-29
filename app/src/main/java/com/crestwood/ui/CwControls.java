@@ -47,7 +47,7 @@ public final class CwControls {
         {"accelerate", 10, 130, 280, 90}, {"brake", 11, 340, 180, 80}, {"handbrake", 12, 130, 500, 56},
         {"horn", 13, 340, 390, 56}, {"enter", 14, 130, 660, 50}, {"mic", 15, 340, 540, 50}
     };
-    private static final Object[][] STEER = { {"left", 8, 1780, 220, 90}, {"right", 9, 1560, 220, 90} };
+    private static final Object[][] STEER = { {"left", 8, 150, 260, 100}, {"right", 9, 390, 260, 100} };   // x depuis la GAUCHE
 
     private final View[] foot = new View[FOOT.length], car = new View[CAR.length + STEER.length];
     private final Stick stick;
@@ -64,7 +64,7 @@ public final class CwControls {
         root.addView(stick, sp);
         for (int i = 0; i < FOOT.length; i++) foot[i] = add(root, FOOT[i], u, false, l);
         for (int i = 0; i < CAR.length; i++) car[i] = add(root, CAR[i], u, false, l);
-        for (int i = 0; i < STEER.length; i++) car[CAR.length + i] = add(root, STEER[i], u, false, l);
+        for (int i = 0; i < STEER.length; i++) car[CAR.length + i] = add(root, STEER[i], u, true, l);
         weaponView = new android.widget.ImageView(c) {   // fond en fondu, comme les boutons
             private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(Canvas cv) {
@@ -84,8 +84,9 @@ public final class CwControls {
     private static View add(FrameLayout root, Object[] d, float u, boolean left, Listener l) {
         int r = Math.round((Integer) d[4] * u);
         View v = new Key(root.getContext(), (String) d[0], ICONS[(Integer) d[1]], l);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(2 * r, 2 * r, Gravity.BOTTOM | Gravity.END);
-        p.rightMargin = Math.max(0, Math.round((Integer) d[2] * u) - r);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(2 * r, 2 * r, Gravity.BOTTOM | (left ? Gravity.START : Gravity.END));
+        int x = Math.max(0, Math.round((Integer) d[2] * u) - r);
+        if (left) p.leftMargin = x; else p.rightMargin = x;
         p.bottomMargin = Math.max(0, Math.round((Integer) d[3] * u) - r);
         root.addView(v, p);
         return v;

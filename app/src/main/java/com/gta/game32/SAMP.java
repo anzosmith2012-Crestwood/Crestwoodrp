@@ -353,6 +353,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             runOnUiThread(() -> { try { sendChatInput("/cwver 23"); } catch (Throwable t) { Log.w(TAG, "cwver", t); } });
             return;
         }
+        // etiquettes de pseudo ("@tags") : donnee interne, ne jamais l'afficher au joueur
+        if (dialogId == 9518) return;
         if (dialogId == 9517) {
             final String ids = content == null ? "" : content.replace("\u0000", "").replaceAll("[^0-9,]", "");
             try { setHiddenPlayers(ids); } catch (Throwable t) { Log.w(TAG, "setHiddenPlayers indisponible", t); }
@@ -865,11 +867,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     private void openChatInput() {
-        try {
-            openChatNative();
-        } catch (UnsatisfiedLinkError e) {
-            showChatInput();   // secours : champ de saisie Android
-        }
+        showChatInput();   // [Crestwood] toujours le clavier Android normal
     }
 
     // ---- [32] appels du code natif (CJavaWrapper du client 32 bits) ----
@@ -1006,7 +1004,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private void initializeChatInput() {
         chatInput = new EditText(this);
         chatInput.setSingleLine(true);
-        chatInput.setHint("Digite sua mensagem...");
+        chatInput.setHint("\u00c9crire un message\u2026");
         chatInput.setTextColor(Color.WHITE);
         chatInput.setHintTextColor(Color.LTGRAY);
         chatInput.setTextSize(16);
@@ -6107,6 +6105,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     @Override
     public void onHeightChanged(int orientation, int height) {
         if (nativeHud != null) nativeHud.setKeyboardHeight(height);
+        runOnUiThread(() -> {   // le champ de saisie reste au-dessus du clavier
+            if (chatInput == null || !(chatInput.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
+            ((FrameLayout.LayoutParams) chatInput.getLayoutParams()).bottomMargin = height + dp(8);
+            chatInput.requestLayout();
+        });
         final float d = Math.max(1f, getResources().getDisplayMetrics().density);
         final int css = Math.max(0, Math.round(height / d));
         if (css == lastKbCss) return;

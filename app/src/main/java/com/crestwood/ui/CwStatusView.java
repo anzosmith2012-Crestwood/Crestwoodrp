@@ -52,8 +52,6 @@ public final class CwStatusView extends View {
             text(cv, "$", right, 84 * u, 50 * u, 0xFF5CF09A);
             String s = String.format(java.util.Locale.US, "%,d", money).replace(',', ' ');
             text(cv, s, right - 44 * u, 84 * u, 50 * u, 0xFFFFFFFF);
-            p.setColor(0xFF2F6BFF);
-            cv.drawRoundRect(right - 120 * u, 98 * u, right, 104 * u, 4 * u, 4 * u, p);
         }
         if (wanted > 0) text(cv, new String(new char[Math.min(6, wanted)]).replace('\0', '\u2605'), right, 250 * u, 36 * u, 0xFFFFB020);
         if (id >= 0) text(cv, "ID " + id, right, getHeight() - 30 * u, 28 * u, 0xFFFFFFFF);

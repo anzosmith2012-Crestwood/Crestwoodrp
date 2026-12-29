@@ -303,6 +303,7 @@
   }
 
   function open() {
+    return false;                          // [Crestwood] clavier Android normal (hud.js l'ouvre)
     if (nativeOnce) return false;          // ce message : clavier Android demandé
     isOpen = true;
     input.readOnly = true;
@@ -332,11 +333,17 @@
   kb.addEventListener("touchstart", hold, { passive: true });
   function openFor(el, done) {
     if (!el) return false;
-    if (isOpen) close();
-    input = el; externalDone = typeof done === "function" ? done : null;
-    nativeOnce = false;
-    const ok = open();
-    return ok;
+    el.readOnly = false;
+    el.removeAttribute("inputmode");
+    el.onkeydown = (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      el.blur();                           // declenche "change" : le champ valide lui-meme
+      window.SampHud?.hideAndroidKeyboard?.();
+    };
+    el.focus();
+    window.SampHud?.showAndroidKeyboard?.();
+    return true;
   }
   window.CwKb = { open, openFor, close: reset, isOpen: () => isOpen, element: kb };
 })();

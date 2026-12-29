@@ -37,9 +37,9 @@ public final class NativeHud {
                       + "var f=document.querySelector('.literal-speedometer-frame');if(f){try{f.src='about:blank';}catch(e){}f.remove();}"
                     : "")
                 // minimap native : la minimap HTML ne calcule plus rien (sinon deux GPS en meme temps)
-                + "window.Minimap={update:function(){}};var st=document.createElement('style');st.textContent='.info-pill.money,.literal-status-bars,.tc-combat,.tc-stick-zone,.tc-stick,.tc-pedals,.tc-steer,.tc-veh-actions,.minimap-frame,.mm-ring,.mm-ring-icons,.quick-actions,.cw18-chatpin,.wanted-row,.info-pill.time,.info-pill.account,.info-pill.coin,.info-pill.location,.weapon-panel,.ammo-row{display:none!important}';document.head.appendChild(st);"
+                + "window.Minimap={update:function(){}};var st=document.createElement('style');st.textContent='.info-pill.money,.literal-status-bars,.tc-combat,.tc-stick-zone,.tc-stick,.tc-pedals,.tc-steer,.tc-veh-actions,.minimap-frame,.mm-ring,.mm-ring-icons,.quick-actions,.cw18-chatpin,.wanted-row,.info-pill.time,.info-pill.account,.info-pill.coin,.info-pill.location,.weapon-panel,.ammo-row,.engine-toggle-button,.voice-talk-button{display:none!important}';document.head.appendChild(st);"
                 // style en ligne : passe devant les feuilles du HUD HTML qui forcent leur affichage
-                + "document.querySelectorAll('.info-pill.money,.literal-status-bars,.minimap-frame,.mm-ring,.mm-ring-icons,.quick-actions,.cw18-chatpin,.wanted-row,.info-pill.time,.info-pill.account,.info-pill.coin,.info-pill.location,.weapon-panel,.ammo-row,.animations-toggle-button').forEach(function(e){e.style.setProperty('display','none','important');});"
+                + "document.querySelectorAll('.info-pill.money,.literal-status-bars,.minimap-frame,.mm-ring,.mm-ring-icons,.quick-actions,.cw18-chatpin,.wanted-row,.info-pill.time,.info-pill.account,.info-pill.coin,.info-pill.location,.weapon-panel,.ammo-row,.animations-toggle-button,.engine-toggle-button,.voice-talk-button').forEach(function(e){e.style.setProperty('display','none','important');});"
                 + "window.MinimapBridge={setBlips:function(){},setWaypoint:function(){},clearWaypoint:function(){},setZoom:function(){},distanceLeft:function(){return -1;}};"
                 // option \"minimap masquee\" de la roue -> minimap native
                 + "var sync=function(){try{window.SampHud&&SampHud.nativeMinimap&&SampHud.nativeMinimap(!document.body.classList.contains('cw-minimap-off'));}catch(e){}"
@@ -224,29 +224,53 @@ public final class NativeHud {
                 t.setText(name);
                 t.setTextColor(0xFFFFFFFF);
                 t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 18 * u);
+                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 21 * u);
                 t.setGravity(android.view.Gravity.CENTER);
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setColor(0xCC070B14);
                 bg.setCornerRadius(17 * u);
                 t.setBackground(bg);
                 t.setOnClickListener(v -> l.onStaff("/cw" + name.toLowerCase(java.util.Locale.US)));
-                android.widget.LinearLayout.LayoutParams p = new android.widget.LinearLayout.LayoutParams(Math.round(82 * u), Math.round(34 * u));
-                p.rightMargin = Math.round(10 * u);
+                android.widget.LinearLayout.LayoutParams p = new android.widget.LinearLayout.LayoutParams(Math.round(100 * u), Math.round(42 * u));
+                if (staffBar.getChildCount() == 0) p.rightMargin = Math.round(12 * u);
                 staffBar.addView(t, p);
             }
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START);
-            p.leftMargin = cutoutLeft() + Math.round(99 * u);
-            p.topMargin = Math.round(252 * u);
+            positionStaff(p);
             staffBar.setVisibility(staff ? View.VISIBLE : View.GONE);
             ((ViewGroup) root).addView(staffBar, p);
         });
     }
 
+    /** FLY / GOD centres sous la minimap */
+    private void positionStaff(FrameLayout.LayoutParams p) {
+        android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
+        float u = Math.min(dm.widthPixels, dm.heightPixels) / 1080f;
+        float map = MinimapView.mapDiameter(dm);
+        p.leftMargin = cutoutLeft() + Math.round(32 * u + (map * 1.25f - 212 * u) / 2f);
+        p.topMargin = Math.round(32 * u + map * .82f + 10 * u);
+    }
+
+    /** la marge d'encoche n'est connue qu'apres l'attachement : on replace tout quand elle change */
+    private int lastInset = -1;
+    private void relayoutIfInsetChanged() {
+        int inset = cutoutLeft();
+        if (inset == lastInset || root.getRootWindowInsets() == null) return;
+        lastInset = inset;
+        applyQuickLayout();
+        applyChatLayout();
+        if (minimap != null) minimap.requestLayout();
+        if (staffBar != null) {
+            FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) staffBar.getLayoutParams();
+            positionStaff(p);
+            staffBar.setLayoutParams(p);
+        }
+    }
+
     /** le serveur met "admin" dans la liste de la roue seulement pour le staff */
     public void setStaff(boolean on) {
         staff = on;
-        ui.post(() -> { if (staffBar != null) staffBar.setVisibility(staff ? View.VISIBLE : View.GONE); });
+        ui.post(() -> { if (staffBar != null) staffBar.setVisibility(staff ? View.VISIBLE : View.GONE); applyChatLayout(); });
     }
 
     public void setControlsListener(final CwControls.Listener l) { ui.post(() -> { if (controls == null) { controls = new CwControls((FrameLayout) root, l); schedule(); } }); }
@@ -263,15 +287,12 @@ public final class NativeHud {
         try {
             android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
             float u = Math.min(dm.widthPixels, dm.heightPixels) / 1080f;
-            int left = 0, top = 0;
-            android.view.WindowInsets wi = root.getRootWindowInsets();
-            if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft() / 2; top = wi.getDisplayCutout().getSafeInsetTop(); }
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) quick.getLayoutParams();
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
-            // colle au bord droit de la minimap (meme calcul que MinimapView.mapDiameter)
-            float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.228f, Math.max(dm.widthPixels, dm.heightPixels) * 0.128f);
-            lp.leftMargin = left + Math.round(map * 1.25f + (32 + 12) * u);
-            lp.topMargin = top + Math.round(36 * u);
+            // a droite de la minimap, meme hauteur qu'elle
+            float map = MinimapView.mapDiameter(dm);
+            lp.leftMargin = cutoutLeft() + Math.round(32 * u + map * 1.25f + 12 * u);
+            lp.topMargin = Math.round(32 * u);
             quick.setLayoutParams(lp);
         } catch (Throwable t) {
             android.util.Log.e("CwNativeHud", "quick", t);
@@ -284,15 +305,13 @@ public final class NativeHud {
             android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
             float u = Math.min(dm.widthPixels, dm.heightPixels) / 1080f;
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) chat.getLayoutParams();
-            int left = 0, top = 0;
-            android.view.WindowInsets wi = root.getRootWindowInsets();   // encoche : meme marge de securite que le HUD HTML
-            if (wi != null && wi.getDisplayCutout() != null) { left = wi.getDisplayCutout().getSafeInsetLeft() / 2; top = wi.getDisplayCutout().getSafeInsetTop(); }
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
-            // [Crestwood] meme place au repos et en saisie : en haut, A COTE de la minimap et des boutons (x 396u, y 28u).
-            // Avant : au repos sous la minimap (x 28u, y 296u), le fil tombait au milieu de l'ecran a gauche.
-            float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.228f, Math.max(dm.widthPixels, dm.heightPixels) * 0.128f);
-            lp.leftMargin = left + Math.round(map * 1.25f + (32 + 12 + 60 + 12) * u);   // juste apres les 3 boutons
-            lp.topMargin = top + Math.round(36 * u);
+            float map = MinimapView.mapDiameter(dm);
+            float btn = (map * .82f - 24 * u) / 3f;
+            lp.leftMargin = cutoutLeft() + Math.round(32 * u + map * 1.25f + 12 * u + btn + 12 * u);
+            lp.topMargin = Math.round(32 * u);
+            // meme hauteur que la minimap (+ FLY / GOD pour le staff), jamais plus bas, meme en saisie
+            chat.setMaxHeight(map * .82f + (staff ? 52 * u : 0));
             lp.bottomMargin = 0;
             chat.setLayoutParams(lp);
             chat.setTyping(chatTyping);
@@ -346,6 +365,7 @@ public final class NativeHud {
     }
 
     private void syncVisibility() {
+        relayoutIfInsetChanged();
         boolean hudVisible = hudLayer == null || (hudLayer.getVisibility() == View.VISIBLE && hudLayer.isAttachedToWindow());
         boolean show = gotState && hudVisible && !act.isFinishing();
         if (show != lastShown) {

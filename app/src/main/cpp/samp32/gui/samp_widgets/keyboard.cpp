@@ -402,6 +402,9 @@ void Keyboard::show(Widget* caller)
 
 	// le HUD HTML est prevenu : il affiche son journal de chat pendant la saisie
 	if (pJavaWrapper && pUI && caller == pUI->chat()) pJavaWrapper->NativeKeyboardState(true);
+
+	// [Crestwood] saisie avec le clavier Android normal (le clavier du jeu ne sert qu'en secours)
+	if (pJavaWrapper && pJavaWrapper->s_showAndroidInput) useAndroidKeyboard();
 }
 
 void Keyboard::hide()

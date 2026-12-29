@@ -42,8 +42,9 @@ public class ChatFeedView extends View {
     private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
-    private final float u, maxW, maxH, padX, padY, gap, radius;
+    private final float u, maxW, padX, padY, gap, radius;
     private final int slop;
+    private float maxH;
 
     private Listener listener;
     private boolean typing;
@@ -71,6 +72,11 @@ public class ChatFeedView extends View {
     }
 
     public void setListener(Listener l) { listener = l; }
+
+    /** le fil ne descend jamais plus bas que la minimap / FLY-GOD */
+    public void setMaxHeight(float px) {
+        if (maxH != px) { maxH = px; requestLayout(); invalidate(); }
+    }
 
     /** Saisie ouverte : meme place (en haut, comme le HUD v49), fond un peu plus sombre. */
     public void setTyping(boolean on) {

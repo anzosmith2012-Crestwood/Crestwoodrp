@@ -132,10 +132,13 @@ public class MinimapView extends View {
 
     // ---------------------------------------------------------------- taille / place
     /** diametre de la carte = min(34 % de la hauteur, 16 % de la largeur), comme le HUD HTML */
-    private float mapDiameter() {
-        int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
+    private float mapDiameter() { return mapDiameter(getResources().getDisplayMetrics()); }
+
+    /** taille de la carte, partagee avec les boutons, le chat et FLY / GOD */
+    static float mapDiameter(android.util.DisplayMetrics dm) {
+        int w = dm.widthPixels, h = dm.heightPixels;
         int W = Math.max(w, h), H = Math.min(w, h);
-        return Math.min(H * 0.228f, W * 0.128f);
+        return Math.min(H * 0.27f, W * 0.152f);
     }
     private float pad() { return 3.5f * dp + 14f * dp; }
 

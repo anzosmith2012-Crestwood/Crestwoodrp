@@ -359,6 +359,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             runOnUiThread(() -> { try { sendChatInput("/cwver 23"); } catch (Throwable t) { Log.w(TAG, "cwver", t); } });
             return;
         }
+        // etiquettes de pseudo ("@tags") : donnee interne, ne jamais l'afficher au joueur
+        if (dialogId == 9518) return;
         if (dialogId == 9517) {
             final String ids = content == null ? "" : content.replace("\u0000", "").replaceAll("[^0-9,]", "");
             try { setHiddenPlayers(ids); } catch (Throwable t) { Log.w(TAG, "setHiddenPlayers indisponible", t); }
@@ -762,7 +764,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
-        if (cwKbOpen) {
+        if (cwKbOpen && !androidInputActive) {   // le champ Android doit recevoir les touches
             if (getView() != null) return getView().onTouchEvent(ev);
         }
         return super.dispatchTouchEvent(ev);
