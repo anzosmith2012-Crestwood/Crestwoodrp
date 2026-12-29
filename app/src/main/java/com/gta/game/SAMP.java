@@ -6191,6 +6191,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 case "weaponNext": id = 13; break;
                 case "weaponPrev": id = 14; break;
                 case "passenger": id = 15; break;
+                case "camera": id = 16; break;
                 case "customControls": id = 20; break;
                 case "release": id = 0; break;
                 default: return;

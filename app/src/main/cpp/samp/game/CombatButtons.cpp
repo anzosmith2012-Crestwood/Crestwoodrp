@@ -66,7 +66,7 @@ namespace
         const VEHICLEID id = pool->FindNearestToLocalPlayerPed();
         if (id == INVALID_VEHICLE_ID) return false;
         CVehicle* veh = pool->GetAt(id);
-        return veh && veh->m_pVehicle && veh->m_pVehicle->GetDistanceFromLocalPlayerPed() < 8.0f;
+        return veh && veh->m_pVehicle && veh->m_pVehicle->GetDistanceFromLocalPlayerPed() < 5.0f;   // juste a cote du vehicule
     }
 
     bool IsFirearm(int w) { return w >= 22 && w <= 38; }
@@ -160,7 +160,7 @@ void CombatButtons::Render(ImGuiRenderer* renderer)
     s_fire.visible = (mode == Mode::PassengerFire) && ds.x > 1.0f;
     s_fire.x = ds.x * kFireX; s_fire.y = ds.y * kFireY; s_fire.r = r;
 
-    s_pass.visible = CanEnterAsPassenger() && ds.x > 1.0f;
+    s_pass.visible = false;   // bouton "sieges" retire (le bouton porte du HUD reste)
     float passAlpha = 1.0f;
     if (!ButtonLayout::GetPassenger(s_pass.x, s_pass.y, s_pass.r, passAlpha) || ButtonLayout::Editing()) s_pass.visible = false;
     if (!s_pass.visible) s_pass.down = false;

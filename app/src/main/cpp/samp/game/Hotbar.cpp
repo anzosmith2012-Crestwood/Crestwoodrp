@@ -164,9 +164,7 @@ void Hotbar::Render(ImGuiRenderer* renderer)
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
     std::lock_guard<std::mutex> lock(s_mutex);
     s_slotsVisible = false;
-    bool any = false;   // barre vide : rien a l'ecran
-    for (int i = 0; i < kSlots; ++i) if (!s_slots[i].Empty()) any = true;
-    if (!ok || inVeh || !s_show || !any || ds.x < 2.0f || ds.y < 2.0f) { s_downTarget = -1; return; }
+    if (!ok || inVeh || !s_show || ds.x < 2.0f || ds.y < 2.0f) { s_downTarget = -1; return; }
     // clavier du jeu ouvert : la barre (dessinee au premier plan) recouvrirait les touches
     if (pUI && pUI->keyboard() && pUI->keyboard()->visible()) { s_downTarget = -1; return; }
 

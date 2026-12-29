@@ -177,7 +177,7 @@ void UI::drawList()
     // bouton de tir : son dessin natif est saute (WidgetGta.cpp), il faut le dessiner ici
     CwDrawAttackButton();
     Speedometer::Render(renderer());
-    // [HUD v2] barre rapide retiree de l'ecran (bouton inventaire a la place)
+    Hotbar::Render(renderer());   // barre rapide
     HudInfo::Render(renderer());
 
     draw(renderer());

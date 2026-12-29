@@ -992,6 +992,7 @@ void DrawCrosshair_hook(uintptr_t* thiz)
     CCamera::m_f3rdPersonCHairMultY = save2;
 }
 
+extern std::atomic<bool> g_cwCamPress;   // game/pad.cpp
 int g_iCounterVehicleCamera = 0;
 int (*CPad__CycleCameraModeDownJustDown)(void*);
 int CPad__CycleCameraModeDownJustDown_hook(void* thiz)
@@ -1009,6 +1010,7 @@ int CPad__CycleCameraModeDownJustDown_hook(void* thiz)
         bPressed = true;
         lastTick = GetTickCount();
     }
+    if (g_cwCamPress.exchange(false)) bPressed = true;
 
     if (pPed->bInVehicle)
     {
@@ -2611,10 +2613,30 @@ static void* CwEditableCB_hook(void* material, void* data)
     return CwEditableCB_orig(material, data);
 }
 
+// [camera vehicule] la hauteur suit la taille du modele : on abaisse le point vise des vehicules hauts
+static void (*CwFollowCar_orig)(void* cam, const CVector& target, float a, float b, float c, bool d);
+static void CwFollowCar_hook(void* cam, const CVector& target, float a, float b, float c, bool d)
+{
+    CVector lowered = target;
+    CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
+    if (ped && ped->m_pPed && ped->IsInVehicle()) {
+        if (auto* veh = ped->GetGtaVehicle()) {
+            CBaseModelInfo* info = CModelInfo::GetModelInfo(veh->m_nModelIndex);
+            if (info && info->GetColModel()) {
+                float drop = (info->GetColModel()->m_boundBox.m_vecMax.z - 0.7f) * 0.6f;
+                if (drop > 0.9f) drop = 0.9f;
+                if (drop > 0.0f) lowered.z -= drop;
+            }
+        }
+    }
+    CwFollowCar_orig(cam, lowered, a, b, c, d);
+}
+
 static void InstallVehiclePartsFix()
 {
     void* h = dlopen("libGame.so", RTLD_NOW | RTLD_NOLOAD);
     if (!h) return;
+    CHook::InlineHook("_ZN4CCam20Process_FollowCar_SAERK7CVectorfffb", &CwFollowCar_hook, &CwFollowCar_orig);
     CHook::InlineHook("_ZN17CVehicleModelInfo25GetEditableMaterialListCBEP10RpMaterialPv", &CwDirtListCB_hook, &CwDirtListCB_orig);
     if (void* lights = dlsym(h, "_ZN17CVehicleModelInfo11ms_lightsOnE")) {
         cwRestoreStart = reinterpret_cast<uintptr_t>(lights) + 0x10;   // propre a ce libGame.so

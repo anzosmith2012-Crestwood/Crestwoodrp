@@ -68,9 +68,12 @@ void HudPad_SetStick(int x, int y, bool active)
 
 // id : 11 tir, 12 visee, 13 arme suivante, 14 arme precedente, 15 monter passager,
 //      20 mode controles Crestwood (widgets natifs masques)
+std::atomic<bool> g_cwCamPress{false};   // bouton "changer de vue" du HUD (lu dans hooks.cpp)
+
 static void HudPad_SetControlExt(int control, bool pressed)
 {
     switch (control) {
+        case 16: if (pressed) g_cwCamPress.store(true); break;
         case 11:
             if (pressed) { g_HudPadMask.fetch_or(HP_FIRE); HudPad_Pulse(HPP_FIRE | HPP_MELEE); }
             else g_HudPadMask.fetch_and(~HP_FIRE);

@@ -31,10 +31,9 @@ namespace
     constexpr float kBtnY     = 0.915f;
     constexpr float kBtnR     = 0.030f;
 
-    enum Btn { B_EXIT, B_LOCK, B_LIGHTS, B_HORN, B_BELT, B_COUNT };
+    enum Btn { B_ENGINE, B_LIGHTS, B_LOCK, B_BELT, B_MENU, B_COUNT };
     // x hauteur, depuis le centre. Le bouton portiere (B_EXIT) est retire (le jeu a deja son bouton natif) :
     // la ceinture prend sa place a gauche du compteur.
-    constexpr float kBtnOffX[B_COUNT] = { -0.250f, -0.180f, 0.180f, 0.250f, -0.250f };
 
     std::mutex s_mutex;
     std::atomic<int> s_fuel{100};
@@ -143,39 +142,6 @@ namespace
         d->AddLine(ImVec2(x + s * 0.40f, y - s * 0.02f), ImVec2(x + s * 0.40f, y + s * 0.28f), c, t);
     }
 
-    const char* BtnTex(int id, bool locked)
-    {
-        switch (id)
-        {
-            case B_EXIT:   return "models/buttons/exit.webp";
-            case B_LOCK:   return locked ? "models/buttons/lock.webp" : "models/buttons/unlock.webp";
-            case B_LIGHTS: return "models/buttons/lights.webp";
-            case B_HORN:   return "models/buttons/horn.webp";
-            case B_BELT:   return "models/buttons/belt.webp";
-        }
-        return nullptr;
-    }
-
-    // [HUD v51] boutons plats : carre arrondi sombre et filet fin ; actif = fond blanc, pictogramme noir.
-    void DrawBtn(ImDrawList* dl, int id, float x, float y, float r, bool on, bool locked)
-    {
-        const float pa = s_press[id];
-        const float rr = r * (1.0f - 0.07f * pa);
-        const ImVec2 a(x - rr, y - rr), b(x + rr, y + rr);
-        dl->AddRectFilled(a, b, on ? Col(244, 245, 247, 0.96f) : Col(16, 18, 22, 0.62f + 0.25f * pa), rr * 0.42f);
-        if (!on) dl->AddRect(a, b, Col(255, 255, 255, 0.16f + 0.50f * pa), rr * 0.42f, 15, std::fmax(1.0f, rr * 0.045f));
-        const ImU32 ico = on ? Col(16, 18, 22, 1.0f) : Col(255, 255, 255, 0.94f);
-        const float s = rr * 0.98f, t = std::fmax(1.5f, rr * 0.085f);
-        switch (id)
-        {
-            case B_EXIT:   IcoExit(dl, x, y, s, ico, t); break;
-            case B_LOCK:   IcoLock(dl, x, y, s, ico, t, locked); break;
-            case B_LIGHTS: IcoLights(dl, x, y, s, ico, t); break;
-            case B_HORN:   IcoHorn(dl, x, y, s, ico, t); break;
-            case B_BELT:   IcoBelt(dl, x, y, s, ico, t); break;
-        }
-    }
-
     // [HUD v51] chiffres du compteur : traits droits a pans coupes, legerement penches (grille 4 x 7).
     void DrawDigit(ImDrawList* d, int n, float x, float y, float h, ImU32 c, float t)
     {
@@ -198,6 +164,35 @@ namespace
             d->PathLineTo(ImVec2(x + gx * u + (7.0f - gy) * u * 0.16f, y + gy * u));
         }
     }
+
+    // [speedo v2] carte ronde : arc lisse, grande vitesse, jauge d'essence, boutons ronds
+    const char* kBtnLabel[B_COUNT] = { "Moteur", "Phares", "Verrou", "Ceinture", "Menu" };
+
+    void DrawBtn(ImDrawList* dl, ImFont* font, int id, float x, float y, float r, bool on, bool locked)
+    {
+        const float rr = r * (1.0f - 0.08f * s_press[id]);
+        const ImU32 accent = id == B_ENGINE ? Col(46, 204, 113, 1.0f) : id == B_LIGHTS ? Col(255, 196, 45, 1.0f)
+                           : id == B_LOCK ? Col(255, 82, 82, 1.0f) : Col(59, 130, 255, 1.0f);
+        dl->AddCircleFilled(ImVec2(x, y), rr, on ? accent : Col(18, 20, 28, 0.88f), 40);
+        dl->AddCircle(ImVec2(x, y), rr, on ? Col(255, 255, 255, 0.55f) : Col(255, 255, 255, 0.18f), 40, std::fmax(1.2f, rr * 0.05f));
+        const ImU32 ico = Col(255, 255, 255, 0.96f);
+        const float s = rr * 1.05f, t = std::fmax(1.5f, rr * 0.085f);
+        switch (id)
+        {
+            case B_ENGINE: IcoEngine(dl, x, y, s, ico, t); break;
+            case B_LIGHTS: IcoLights(dl, x, y, s, ico, t); break;
+            case B_LOCK:   IcoLock(dl, x, y, s, ico, t, locked); break;
+            case B_BELT:   IcoBelt(dl, x, y, s, ico, t); break;
+            case B_MENU:
+                for (int i = -1; i <= 1; ++i) dl->AddCircleFilled(ImVec2(x + i * rr * 0.36f, y), rr * 0.11f, ico, 10);
+                break;
+        }
+        const float ls = r * 0.56f;
+        const ImVec2 sz = font->CalcTextSizeA(ls, FLT_MAX, 0.0f, kBtnLabel[id]);
+        dl->AddText(font, ls, ImVec2(x - sz.x * 0.5f + 1.0f, y + r + 3.0f), Col(0, 0, 0, 0.75f), kBtnLabel[id]);
+        dl->AddText(font, ls, ImVec2(x - sz.x * 0.5f, y + r + 2.0f), Col(255, 255, 255, 0.85f), kBtnLabel[id]);
+    }
+
 }
 
 void Speedometer::SetServerData(int fuel, int belt)
@@ -211,7 +206,20 @@ void Speedometer::Render(ImGuiRenderer* renderer)
     (void)renderer;
     const int cmd = s_sendCmd.exchange(0);
     if (cmd && pNetGame)
-        pNetGame->SendChatCommand(cmd == 1 ? kCmdLock : cmd == 2 ? kCmdBelt : kCmdLights);
+    {
+        if (cmd - 1 == B_MENU)
+        {
+            CPlayerPed* me = pGame ? pGame->FindPlayerPed() : nullptr;
+            CVehiclePool* pool = pNetGame->GetVehiclePool();
+            if (me && pool && me->IsInVehicle())
+            {
+                char open[32];
+                snprintf(open, sizeof open, "/interaction3dv %d", (int)pool->FindIDFromGtaPtr(me->GetGtaVehicle()));
+                pNetGame->SendChatCommand(open);
+            }
+        }
+        else pNetGame->SendChatCommand(cmd - 1 == B_ENGINE ? "/moteur" : cmd - 1 == B_LIGHTS ? kCmdLights : cmd - 1 == B_LOCK ? kCmdLock : kCmdBelt);
+    }
 
     VehInfo vi;
     const bool inVeh = ReadVehicle(vi);
@@ -226,82 +234,61 @@ void Speedometer::Render(ImGuiRenderer* renderer)
     if (!dl || !font) return;
 
     const float H = ds.y;
-    s_cx = ds.x * 0.5f; s_cy = H * kCenterY;
+    s_cx = ds.x * 0.5f; s_cy = H * 0.750f;
     const float R = H * 0.125f;
-    s_r = H * kBtnR;
+    s_r = H * 0.037f;
 
     s_kmh += (vi.kmh - s_kmh) * 0.30f;
     if (std::fabs(vi.kmh - s_kmh) < 0.4f) s_kmh = vi.kmh;
     const float frac = std::fmin(1.0f, std::fmax(0.0f, s_kmh / kMaxKmh));
 
-    // ---- arc a graduations ----
-    const float a0 = 3.14159f * 0.80f, a1 = 3.14159f * 2.20f;
-    const float tickIn = R * 0.86f;
-    for (int i = 0; i < kTicks; ++i)
+    // ---- cadran ----
+    const ImVec2 c(s_cx, s_cy);
+    const float a0 = 3.14159f * 0.75f, a1 = 3.14159f * 2.25f, w = R * 0.11f;
+    dl->AddCircleFilled(c, R * 1.10f, Col(12, 14, 22, 0.68f), 72);
+    dl->PathArcTo(c, R * 0.95f, a0, a1, 64);
+    dl->PathStroke(Col(255, 255, 255, 0.12f), false, w);
+    const int steps = (int)(frac * 60.0f);
+    for (int i = 0; i < steps; ++i)
     {
-        const float f = (float)i / (float)(kTicks - 1);
-        const float ang = a0 + (a1 - a0) * f;
-        const float ca = std::cos(ang), sa = std::sin(ang);
-        const bool lit = f <= frac + 0.001f && s_kmh > 0.5f;
-        const bool red = f >= kRedZone;
-        const bool major = (i % 5 == 0);
-        const float in = major ? R * 0.80f : tickIn;
-        ImU32 c;
-        if (lit) c = red ? Col(255, 82, 70, 1.0f) : Col(255, 255, 255, 0.96f);
-        else     c = red ? Col(255, 82, 70, 0.34f) : Col(255, 255, 255, 0.26f);
-        dl->AddLine(ImVec2(s_cx + ca * in, s_cy + sa * in), ImVec2(s_cx + ca * R, s_cy + sa * R), c, std::fmax(2.0f, R * (major ? 0.048f : 0.036f)));
+        const float f = (float)i / 60.0f;
+        const float from = a0 + (a1 - a0) * f, to = a0 + (a1 - a0) * (f + 1.0f / 60.0f) + 0.01f;
+        const ImU32 col = f < kRedZone ? Col(40 + (int)(f * 120), 200 - (int)(f * 90), 255, 1.0f) : Col(255, 82, 90, 1.0f);
+        dl->PathArcTo(c, R * 0.95f, from, to, 4);
+        dl->PathStroke(col, false, w);
     }
 
-    // ---- vitesse (3 chiffres, zeros de tete attenues) ----
-    int sp = (int)(s_kmh + 0.5f);
-    if (sp > 999) sp = 999;
-    char buf[8]; snprintf(buf, sizeof buf, "%03d", sp);
-    const float dh = H * 0.070f, dw = dh * 4.0f / 7.0f, step = dw * 1.42f, th = std::fmax(3.0f, dh * 0.135f);
-    const float tx = s_cx - (step * 2.0f + dw) * 0.5f - dh * 0.08f, ty = s_cy - dh * 0.55f;
-    bool lead = true;
-    for (int i = 0; i < 3; ++i)
-    {
-        if (lead && buf[i] != '0') lead = false;
-        const bool dim = lead && i < 2;
-        DrawDigit(dl, buf[i] - '0', tx + i * step + 2.0f, ty + 2.0f, dh, Col(0, 0, 0, 0.45f), th);
-        DrawDigit(dl, buf[i] - '0', tx + i * step, ty, dh, Col(255, 255, 255, dim ? 0.22f : 1.0f), th);
-    }
-    {
-        const float ks = H * 0.028f;
-        const ImVec2 ksz = font->CalcTextSizeA(ks, FLT_MAX, 0.0f, "KM/H");
-        dl->AddText(font, ks, ImVec2(s_cx - ksz.x * 0.5f, s_cy + dh * 0.66f), Col(255, 255, 255, 0.62f), "KM/H");
-    }
+    // ---- vitesse ----
+    char buf[8]; snprintf(buf, sizeof buf, "%d", s_kmh > 999.0f ? 999 : (int)(s_kmh + 0.5f));
+    int len = 0; while (buf[len]) ++len;
+    const float dh = H * 0.068f, dw = dh * 4.0f / 7.0f, step = dw * 1.40f, th = std::fmax(3.0f, dh * 0.12f);
+    const float tx = s_cx - (step * (len - 1) + dw) * 0.5f - dh * 0.08f, ty = s_cy - dh * 0.68f;
+    for (int i = 0; i < len; ++i) DrawDigit(dl, buf[i] - '0', tx + i * step, ty, dh, Col(255, 255, 255, 1.0f), th);
+    const float ks = H * 0.024f;
+    const ImVec2 ksz = font->CalcTextSizeA(ks, FLT_MAX, 0.0f, "KM/H");
+    dl->AddText(font, ks, ImVec2(s_cx - ksz.x * 0.5f, s_cy + dh * 0.46f), Col(255, 255, 255, 0.60f), "KM/H");
 
-    // ---- rangee d'etat ----
-    {
-        const float y = H * 0.972f, s = H * 0.030f, t = std::fmax(1.4f, s * 0.07f);
-        const float gap = H * 0.052f;
-        float x = s_cx - gap * 2.0f - H * 0.010f;
-        const ImU32 off = Col(255, 255, 255, 0.55f);
-        IcoInfo(dl, x, y, s, off, t);                                                         x += gap;
-        IcoEngine(dl, x, y, s, vi.engine ? Col(120, 255, 160, 1.0f) : Col(255, 90, 90, 0.9f), t); x += gap;
-        IcoLights(dl, x, y, s, vi.lights ? Col(255, 214, 90, 1.0f) : off, t);                  x += gap;
-        IcoLock(dl, x, y, s * 0.9f, vi.locked ? Col(255, 90, 90, 1.0f) : off, t, vi.locked);   x += gap * 0.9f;
-        IcoFuel(dl, x, y, s, off, t);
-        // jauge de carburant
-        const float f = std::fmin(1.0f, std::fmax(0.0f, (float)s_fuel.load() / 100.0f));
-        const float bx = x + s * 0.75f, bw = H * 0.060f, bh = std::fmax(3.0f, H * 0.008f);
-        dl->AddRectFilled(ImVec2(bx, y - bh * 0.5f), ImVec2(bx + bw, y + bh * 0.5f), Col(255, 255, 255, 0.25f), bh);
-        dl->AddRectFilled(ImVec2(bx, y - bh * 0.5f), ImVec2(bx + bw * f, y + bh * 0.5f), f < 0.15f ? Col(255, 82, 70, 1.0f) : Col(255, 255, 255, 0.95f), bh);
-    }
+    // ---- essence (bas du cadran) ----
+    const float fuel = std::fmin(1.0f, std::fmax(0.0f, (float)s_fuel.load() / 100.0f));
+    const float bw = R * 0.80f, bh = std::fmax(3.0f, H * 0.008f), by = s_cy + R * 0.72f, bx = s_cx - bw * 0.5f;
+    IcoFuel(dl, bx - H * 0.022f, by, H * 0.028f, Col(255, 255, 255, 0.75f), std::fmax(1.4f, H * 0.0022f));
+    dl->AddRectFilled(ImVec2(bx, by - bh * 0.5f), ImVec2(bx + bw, by + bh * 0.5f), Col(255, 255, 255, 0.18f), bh);
+    dl->AddRectFilled(ImVec2(bx, by - bh * 0.5f), ImVec2(bx + bw * fuel, by + bh * 0.5f), fuel < 0.15f ? Col(255, 82, 90, 1.0f) : Col(46, 204, 113, 1.0f), bh);
 
-    // ---- boutons ----
+    // ---- boutons (le passager n'a que Ceinture et Menu) ----
     const bool belt = s_belt.load() != 0;
+    const float gap = H * 0.103f;
+    const int count = s_driver ? (int)B_COUNT : 2;
+    int slot = 0;
     for (int i = 0; i < B_COUNT; ++i)
     {
-        s_bShown[i] = false;   // [HUD v2] plus de boutons autour du compteur
-        s_bx[i] = s_cx + H * kBtnOffX[i];
-        s_by[i] = H * kBtnY;
+        s_bShown[i] = s_driver || i == B_BELT || i == B_MENU;
         s_press[i] += ((s_down == i ? 1.0f : 0.0f) - s_press[i]) * 0.35f;
         if (!s_bShown[i]) continue;
-        const bool on = (i == B_LOCK) ? vi.locked : (i == B_LIGHTS) ? vi.lights : (i == B_BELT) ? belt : false;
-        s_bOn[i] = on;
-        DrawBtn(dl, i, s_bx[i], s_by[i], s_r, on, i == B_LOCK && vi.locked);
+        s_bx[i] = s_cx + (slot++ - (count - 1) * 0.5f) * gap;
+        s_by[i] = H * 0.928f;
+        const bool on = i == B_ENGINE ? vi.engine : i == B_LIGHTS ? vi.lights : i == B_LOCK ? vi.locked : i == B_BELT ? belt : false;
+        DrawBtn(dl, font, i, s_bx[i], s_by[i], s_r, on, i == B_LOCK && vi.locked);
     }
 }
 
@@ -324,7 +311,6 @@ bool Speedometer::OnTouch(int type, int finger, int x, int y)
         const int b = hit();
         if (b < 0) return false;
         s_down = b; s_finger = finger;
-        if (b == B_HORN) HudPad_SetControl(6, true);       // klaxon : maintenu tant que le doigt reste
         return true;
     }
     if (s_down == -1) return false;
@@ -335,17 +321,7 @@ bool Speedometer::OnTouch(int type, int finger, int x, int y)
         const int b = s_down;
         const bool inside = (hit() == b);
         s_down = -1; s_finger = -1;
-        if (b == B_HORN) { HudPad_SetControl(6, false); return true; }
-        if (inside)
-        {
-            switch (b)
-            {
-                case B_EXIT:   HudPad_SetControl(10, true); break;
-                case B_LOCK:   s_sendCmd.store(1); break;
-                case B_BELT:   s_sendCmd.store(2); break;
-                case B_LIGHTS: s_sendCmd.store(3); break;
-            }
-        }
+        if (inside) s_sendCmd.store(b + 1);
         return true;
     }
     return true;

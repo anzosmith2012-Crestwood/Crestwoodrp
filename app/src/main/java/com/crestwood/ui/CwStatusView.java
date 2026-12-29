@@ -21,6 +21,7 @@ public final class CwStatusView extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path[] icons = new Path[4];
     private final float[] values = new float[4];
+    private android.graphics.Typeface moneyFont;
     private int money = Integer.MIN_VALUE, id = -1, wanted;
     private String place = "";
 
@@ -49,9 +50,31 @@ public final class CwStatusView extends View {
         float u = Math.min(getWidth(), getHeight()) / 1080f, right = getWidth() - 36 * u;
         p.setTextAlign(Paint.Align.RIGHT);
         if (money != Integer.MIN_VALUE) {
-            text(cv, "$", right, 84 * u, 50 * u, 0xFF5CF09A);
+            // argent : police arrondie, pastille sombre et rond vert "$"
+            if (moneyFont == null) {
+                try { moneyFont = android.graphics.Typeface.createFromAsset(getContext().getAssets(), "common/fonts/visby_round_cf_extra_bold.ttf"); }
+                catch (RuntimeException e) { moneyFont = android.graphics.Typeface.DEFAULT_BOLD; }
+            }
+            android.graphics.Typeface before = p.getTypeface();
+            p.setTypeface(moneyFont);
+            p.setFakeBoldText(false);
             String s = String.format(java.util.Locale.US, "%,d", money).replace(',', ' ');
-            text(cv, s, right - 44 * u, 84 * u, 50 * u, 0xFFFFFFFF);
+            p.setTextSize(52 * u);
+            float w = p.measureText(s);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xD90C0E16);
+            cv.drawRoundRect(right - w - 100 * u, 28 * u, right + 12 * u, 108 * u, 40 * u, 40 * u, p);
+            p.setColor(0xFF2ECC71);
+            cv.drawCircle(right - w - 60 * u, 68 * u, 30 * u, p);
+            p.setColor(0xFFFFFFFF);
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(40 * u);
+            cv.drawText("$", right - w - 60 * u, 82 * u, p);
+            p.setTextAlign(Paint.Align.RIGHT);
+            p.setTextSize(52 * u);
+            cv.drawText(s, right - 6 * u, 87 * u, p);
+            p.setTypeface(before);
+            p.setFakeBoldText(true);
         }
         if (wanted > 0) text(cv, new String(new char[Math.min(6, wanted)]).replace('\0', '\u2605'), right, 250 * u, 36 * u, 0xFFFFB020);
         if (id >= 0) text(cv, "ID " + id, right, getHeight() - 30 * u, 28 * u, 0xFFFFFFFF);

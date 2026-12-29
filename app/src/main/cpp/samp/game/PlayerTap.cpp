@@ -105,6 +105,14 @@ namespace
         return local;
     }
 
+    // la roue du vehicule marche aussi quand on est dedans
+    CPlayerPed* AnyPed()
+    {
+        if (!pGame) return nullptr;
+        CPlayerPed* local = pGame->FindPlayerPed();
+        return local && local->m_pPed ? local : nullptr;
+    }
+
     CPlayerPed* RemotePed(int id)
     {
         if (!pNetGame || id < 0 || id >= MAX_PLAYERS) return nullptr;
@@ -139,13 +147,15 @@ namespace
 
     int FindVehicleAt(float x, float y)
     {
-        if (!pNetGame || !LocalPed()) return -1;
+        CPlayerPed* me = AnyPed();
+        if (!pNetGame || !me) return -1;
+        const bool inside = me->IsInVehicle();
         int best = -1;
-        float bestDist = kHitRadius * 1.35f;
+        float bestDist = kHitRadius * (inside ? 2.2f : 1.35f);
         for (int id = 1; id < MAX_VEHICLES; id++)
         {
             CVehicleGTA* e = VehicleEnt(id);
-            if (!e) continue;
+            if (!e || (inside && e != me->GetGtaVehicle())) continue;
             float sx, sy;
             if (!ToScreen(VehPos(e, 0.3f), sx, sy)) continue;
             float d = std::hypot(sx - x, sy - y);
@@ -250,8 +260,29 @@ namespace
     }
 
     // joueur : "id|nom|police|gouv[|options]"   vehicule : "V|id|titre|options"
-    void OpenFromServer(const std::string& raw)
+    // le serveur envoie du Latin-1, decode en cyrillique (cp1251) : "Démarrer" arrivait avec un "й"
+    std::string FixAccents(const std::string& in)
     {
+        std::string out;
+        for (size_t i = 0; i < in.size(); i++)
+        {
+            const unsigned char a = (unsigned char)in[i], b = i + 1 < in.size() ? (unsigned char)in[i + 1] : 0;
+            if ((a == 0xD0 || a == 0xD1) && (b & 0xC0) == 0x80)
+            {
+                const int cp = ((a & 0x1F) << 6) | (b & 0x3F);
+                if (cp >= 0x410 && cp <= 0x44F)   // -> U+00C0..U+00FF
+                {
+                    out += (char)0xC3; out += (char)(0x80 + (cp - 0x410)); i++; continue;
+                }
+            }
+            out += in[i];
+        }
+        return out;
+    }
+
+    void OpenFromServer(const std::string& data)
+    {
+        const std::string raw = FixAccents(data);
         std::vector<std::string> parts = Split(raw, '|');
         if (parts.size() < 2) return;
         if (parts[0] == "V")
@@ -498,7 +529,7 @@ bool PlayerTap::OnTouch(int type, int finger, int x, int y)
         const int id = s_tap.target;
         s_tap = Tap();
         const bool okTarget = s_tapVehicle ? (VehicleEnt(id) != nullptr) : (RemotePed(id) != nullptr);
-        if (near && quick && LocalPed() && okTarget)
+        if (near && quick && (s_tapVehicle ? AnyPed() : LocalPed()) && okTarget)
         {
             if (s_firstTapId != id || s_firstTapVehicle != s_tapVehicle || NowMs() - s_firstTapMs > kDoubleTapMs)
             {
@@ -551,7 +582,7 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
     }
     if (!s_open) return;
 
-    CPlayerPed* local = LocalPed();
+    CPlayerPed* local = s_vehicle ? AnyPed() : LocalPed();
     CPlayerPed* ped = s_vehicle ? nullptr : RemotePed(s_target);
     CVehicleGTA* veh = s_vehicle ? VehicleEnt(s_target) : nullptr;
     if (!local || (!ped && !veh) || now - s_openMs > kMenuTimeoutMs) { CloseMenu(); return; }
@@ -576,8 +607,8 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
     anchor.x = chest.x + rx * side; anchor.y = chest.y + ry * side; anchor.z = head.z + 0.05f;
     CVector anchorLow = anchor;
     anchorLow.z -= 0.20f;
-    float ax, ay, bx, by;
-    if (!ToScreen(anchor, ax, ay) || !ToScreen(anchorLow, bx, by)) return;   // derriere la camera : on attend
+    float ax = 0, ay = 0, bx = 0, by = 0;
+    if ((!ToScreen(anchor, ax, ay) || !ToScreen(anchorLow, bx, by)) && !s_vehicle) return;   // derriere la camera : on attend
     float unit = std::fabs(by - ay);
     const float minH = fs * 1.15f, maxH = fs * 1.65f;
     float btnH = std::max(minH, std::min(maxH, unit));
@@ -587,70 +618,46 @@ void PlayerTap::Render(ImGuiRenderer* renderer)
 
     const int alpha = (int)(255.0f * ease);
 
-    // ---- [v21] VEHICULE : roue d'interaction CENTREE a l'ecran, anneau segmente (style Crestwood) ----
+    // ---- VEHICULE : roue simple, des ronds autour du nom ----
     if (s_vehicle && veh)
     {
         int n = 0, closeIndex = -1;
         for (size_t i = 0; i < s_options.size(); i++) { if (s_options[i].action == "close") closeIndex = (int)i; else n++; }
         if (n > 16) n = 16;
         const float shortSide = std::min(ds.x, ds.y);
-        const float rout = shortSide * 0.30f * (0.88f + 0.12f * ease);
-        const float rin = rout * 0.46f;
-        const float hubR = rin * 0.86f;
-        const float cx = ds.x * 0.5f, cy = ds.y * 0.5f;
-        const ImVec2 cc(cx, cy);
         const float twoPi = 6.2831853f;
         const float seg = twoPi / (float)std::max(1, n);
         const float a0 = -1.5707963f - seg * 0.5f;     // 1re action en haut
-        const float gapA = std::min(0.035f, seg * 0.06f);
-        dl->AddCircleFilled(cc, rout + shortSide * 0.014f, IM_COL32(20, 20, 22, (int)(150 * ease)), 96);
+        const float R = shortSide * 0.31f * (0.90f + 0.10f * ease);
+        const float br = std::min(shortSide * 0.056f, R * std::sin(seg * 0.5f) * 0.75f);
+        const float lf = shortSide * 0.029f;           // meme taille pour tous les libelles
+        const float hubR = shortSide * 0.11f;
+        const float cx = ds.x * 0.5f, cy = ds.y * 0.5f;
+        dl->AddRectFilled(ImVec2(0, 0), ds, IM_COL32(0, 0, 0, (int)(90 * ease)));
         WheelHit hit;
-        hit.on = true; hit.cx = cx; hit.cy = cy; hit.rin = rin; hit.rout = rout; hit.hub = hubR; hit.a0 = a0; hit.n = n; hit.hubIndex = closeIndex;
+        hit.on = true; hit.cx = cx; hit.cy = cy; hit.rin = R - br * 1.4f; hit.rout = R + br * 1.7f;
+        hit.hub = hubR; hit.a0 = a0; hit.n = n; hit.hubIndex = closeIndex;
         int k = 0;
         for (size_t i = 0; i < s_options.size() && k < n; i++)
         {
             if ((int)i == closeIndex) continue;
             hit.idx[k] = (int)i;
-            const float sa = a0 + seg * k + gapA, ea = a0 + seg * (k + 1) - gapA;
+            const float mid = a0 + seg * (k + 0.5f);
             k++;
-            const bool pressed = s_pressed == (int)i;
-            const ImU32 accent = ActionColor(s_options[i].action, alpha);
-            const ImU32 fill = pressed ? accent : IM_COL32(44, 44, 48, (int)(238 * ease));
-            const int steps = 14;
-            for (int q = 0; q < steps; q++)
-            {
-                const float t0 = sa + (ea - sa) * q / steps, t1 = sa + (ea - sa) * (q + 1) / steps;
-                const ImVec2 quad[4] = {
-                    ImVec2(cx + std::cos(t0) * rin, cy + std::sin(t0) * rin), ImVec2(cx + std::cos(t0) * rout, cy + std::sin(t0) * rout),
-                    ImVec2(cx + std::cos(t1) * rout, cy + std::sin(t1) * rout), ImVec2(cx + std::cos(t1) * rin, cy + std::sin(t1) * rin) };
-                dl->AddConvexPolyFilled(quad, 4, fill);
-            }
-            // pastille coloree avec l'icone, libelle dessous
-            const float mid = (sa + ea) * 0.5f, mr = (rin + rout) * 0.5f;
-            const ImVec2 c(cx + std::cos(mid) * mr, cy + std::sin(mid) * mr);
-            const float band = rout - rin;
-            const float chip = std::min(band * 0.24f, mr * std::sin((ea - sa) * 0.5f) * 0.55f);
-            const ImVec2 ic(c.x, c.y - band * 0.11f);
-            dl->AddCircleFilled(ic, chip, pressed ? IM_COL32(0, 0, 0, (int)(60 * ease)) : accent, 32);
-            ActionGlyph(dl, s_options[i].action, ic, chip * 0.66f, alpha);
-            float lf = std::max(fs * 0.5f, band * 0.15f);
-            ImVec2 ls = renderer->calculateTextSize(s_options[i].label, lf);
-            const float maxW = std::min(band * 1.1f, 2.0f * mr * std::sin((ea - sa) * 0.5f) * 0.92f);
-            if (ls.x > maxW) { lf *= maxW / ls.x; ls = renderer->calculateTextSize(s_options[i].label, lf); }
-            renderer->drawText(ImVec2(c.x - ls.x * 0.5f, c.y + band * 0.17f), ImColor(255, 255, 255, alpha), s_options[i].label, false, lf);
+            const ImVec2 c(cx + std::cos(mid) * R, cy + std::sin(mid) * R);
+            dl->AddCircleFilled(c, br, s_pressed == (int)i ? IM_COL32(59, 130, 255, alpha) : IM_COL32(22, 23, 27, (int)(230 * ease)), 40);
+            ActionGlyph(dl, s_options[i].action, c, br * 0.52f, alpha);
+            const ImVec2 ls = renderer->calculateTextSize(s_options[i].label, lf);
+            renderer->drawText(ImVec2(c.x - ls.x * 0.5f, c.y + br + 3.0f), ImColor(255, 255, 255, alpha), s_options[i].label, true, lf);
         }
-        // moyeu : nom du vehicule, toucher = fermer
+        // centre : nom du vehicule, toucher = fermer
+        const ImVec2 cc(cx, cy);
         const bool hubPressed = closeIndex >= 0 && s_pressed == closeIndex;
-        dl->AddCircleFilled(cc, hubR, hubPressed ? IM_COL32(255, 69, 58, alpha) : IM_COL32(20, 20, 22, (int)(245 * ease)), 64);
-        dl->AddCircle(cc, hubR, IM_COL32(255, 255, 255, (int)(40 * ease)), 64, 1.5f);
-        float nf = hubR * 0.28f;
+        dl->AddCircleFilled(cc, hubR, hubPressed ? IM_COL32(255, 69, 58, alpha) : IM_COL32(22, 23, 27, (int)(230 * ease)), 56);
+        float nf = hubR * 0.30f;
         ImVec2 ns = renderer->calculateTextSize(s_name, nf);
-        if (ns.x > hubR * 1.6f) { nf *= hubR * 1.6f / ns.x; ns = renderer->calculateTextSize(s_name, nf); }
-        renderer->drawText(ImVec2(cx - ns.x * 0.5f, cy - ns.y * 0.95f), ImColor(255, 255, 255, alpha), s_name, false, nf);
-        const std::string closeLbl = closeIndex >= 0 ? s_options[(size_t)closeIndex].label : std::string("Fermer");
-        const float cf = hubR * 0.22f;
-        ImVec2 cs = renderer->calculateTextSize(closeLbl, cf);
-        renderer->drawText(ImVec2(cx - cs.x * 0.5f, cy + ns.y * 0.3f), ImColor(174, 174, 178, alpha), closeLbl, false, cf);
+        if (ns.x > hubR * 1.7f) { nf *= hubR * 1.7f / ns.x; ns = renderer->calculateTextSize(s_name, nf); }
+        renderer->drawText(ImVec2(cx - ns.x * 0.5f, cy - ns.y * 0.5f), ImColor(255, 255, 255, alpha), s_name, false, nf);
         std::lock_guard<std::mutex> lock(s_rectMutex);
         s_rects.clear();
         s_wheel = hit;
