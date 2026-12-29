@@ -243,7 +243,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     // [v19b] commandes autorisees depuis la roue du HUD (familles / sous-menus)
     private static final java.util.Set<String> WHEEL_COMMANDS = new java.util.HashSet<>(java.util.Arrays.asList(
             "/besoins", "/niveau", "/loto", "/ceinture", "/rendrelocation", "/emploi", "/aide", "/papiers", "/garage", "/course", "/mairie", "/vmenu", "/sim",
-            "/mdt", "/ems", "/fbi", "/armee", "/gouvernement", "/gfaction", "/arsenal", "/vestiaire", "/adminpanel", "/talkie", "/qg", "/registre"));
+            "/mdt", "/ems", "/fbi", "/armee", "/gouvernement", "/gfaction", "/arsenal", "/vestiaire", "/adminpanel", "/talkie", "/qg", "/registre", "/gang"));
     private volatile String pendingHudJson = null;
     private volatile boolean hudFlushPosted = false;
     private final Runnable hudFlush = () -> {
@@ -1115,9 +1115,17 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             });
             // [natif] boutons rapides : on "clique" le bouton HTML cache correspondant, donc exactement le meme comportement qu'avant
             nativeHud.setQuickListener(which -> {
-                final String sel = which == com.crestwood.ui.QuickButtonsView.SETTINGS ? "#cwQaSettings"
-                        : which == com.crestwood.ui.QuickButtonsView.INVENTORY ? "#cwQaInv" : ".quick-actions .corner-action";
-                hudJs("(function(){var b=document.querySelector('" + sel + "');if(b)b.click();})()");
+                if (which == com.crestwood.ui.QuickButtonsView.MENU) { openCwWheel(); return; }
+                final String slot = which == com.crestwood.ui.QuickButtonsView.PHONE ? "phone" : "inventory";
+                hudJs("window.SampHud&&SampHud.menuAction('" + slot + "')");
+            });
+            nativeHud.setControlsListener(new com.crestwood.ui.CwControls.Listener() {
+                @Override public void onKey(String control, boolean pressed) {
+                    dispatchVehicleControl("{\\"control\\":\\"" + control + "\\",\\"pressed\\":" + pressed + "}");
+                }
+                @Override public void onStick(int x, int y, boolean active) {
+                    try { setHudStick(x, y, active); } catch (Throwable t) { Log.w(TAG, "stick", t); }
+                }
             });
             // [natif] fil du chat : toucher une pastille ouvre la saisie (clavier Android)
             nativeHud.setChatListener(() -> runOnUiThread(() -> { try { openChatInput(); } catch (Throwable t) { Log.w(TAG, "chat", t); } }));
@@ -2231,6 +2239,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     }
 
     private volatile String cwWheel = "";
+
+    private void openCwWheel() {
+        runOnUiThread(() -> com.crestwood.ui.CwWheelView.show(this, cwWheel,
+                action -> hudJs("window.SampHud&&SampHud.menuAction('" + action + "')")));
+    }
 
     /** Entrees "Groupe" de la roue, selon la faction / le gang envoyes par le serveur. */
     private void applyWheel() {
@@ -6047,7 +6060,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 case "settings": openConfig(); break;
                 case "garage": sendHudCommand("/garage"); break;   // [v15b] roue -> garage (partout)
                 // [v18] nouvelles entrees de la roue
-                case "jobs": sendHudCommand("/tablette"); break;      // tablette de job (achetee a la boutique)
+                case "jobs": sendHudCommand("/emploi"); break;      // bureau d'emploi
+                case "wheel": openCwWheel(); break;
                 case "papers": sendHudCommand("/papiers"); break;     // carte d'identite (ou GPS vers l'etat civil)
                 case "anims": sendHudCommand(CMD_ANIMATIONS); break;
                 case "quests": sendHudCommand("/quetes"); break;

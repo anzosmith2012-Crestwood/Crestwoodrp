@@ -137,6 +137,7 @@
   }
 
   function open() {
+    if (window.SampHud && window.SampHud.menuAction) { window.SampHud.menuAction("wheel"); return; }
     build();
     setRot(0);
     refreshHub();

@@ -150,6 +150,7 @@ void HudInfo::SetServerData(int account, int coins, int wanted, const char* loca
 void HudInfo::Render(ImGuiRenderer* renderer)
 {
     (void)renderer;
+    return;   // [Crestwood] infos dessinees par CwStatusView (Android)
     Live lv;
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
     if (!Read(lv) || ds.x < 2.0f || ds.y < 2.0f) return;

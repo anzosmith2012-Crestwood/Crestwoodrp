@@ -140,8 +140,8 @@ public class MinimapView extends View {
     private float pad() { return 3.5f * dp + 14f * dp; }
 
     @Override protected void onMeasure(int wSpec, int hSpec) {
-        int s = Math.round(mapDiameter() + pad() * 2);
-        setMeasuredDimension(s, s);
+        float d = mapDiameter() + 0f;
+        setMeasuredDimension(Math.round(d * 1.25f + pad() * 2), Math.round(d * .82f + pad() * 2));
         // la carte touche le bord gauche et presque le haut de l'ecran ; les jauges debordent dans la marge
         setTranslationX(-pad());
         setTranslationY(-pad() + 2f * dp);
@@ -339,15 +339,16 @@ public class MinimapView extends View {
         boolean moving = hasData && step(dt);
 
         final float P = pad(), D = mapDiameter(), R = D / 2f;
-        final float mx = P + R, my = P + R;   // centre de la carte dans la vue
+        final float RX = D * .625f, RY = D * .41f, RR = D * .14f;
+        final float mx = P + RX, my = P + RY;   // centre de la carte dans la vue
         if (hasData) {
             final float s = D / cspan;
             cv.save();
             clip.reset();
-            clip.addRoundRect(new android.graphics.RectF(mx - R, my - R, mx + R, my + R), 10 * dp, 10 * dp, Path.Direction.CW);
+            clip.addRoundRect(new android.graphics.RectF(mx - RX, my - RY, mx + RX, my + RY), RR, RR, Path.Direction.CW);
             cv.clipPath(clip);
             fill.setColor(SEA);
-            cv.drawRoundRect(mx - (R), my - (R), mx + (R), my + (R), 10 * dp, 10 * dp, fill);
+            cv.drawRoundRect(mx - RX, my - RY, mx + RX, my + RY, RR, RR, fill);
             drawTiles(cv, mx, my, s);
             drawRoute(cv, mx, my, s);
             if (vignetteFor != Math.round(D)) {
@@ -355,20 +356,20 @@ public class MinimapView extends View {
                 vignette.setShader(new RadialGradient(mx, my, D * 0.52f, new int[]{0x00000000, 0x00000000, 0x6B000000},
                         new float[]{0f, 0.3f / 0.52f, 1f}, Shader.TileMode.CLAMP));
             }
-            cv.drawRoundRect(mx - (R), my - (R), mx + (R), my + (R), 10 * dp, 10 * dp, vignette);
-            drawMarkers(cv, mx, my, R, s);
+            cv.drawRoundRect(mx - RX, my - RY, mx + RX, my + RY, RR, RR, vignette);
+            drawMarkers(cv, mx, my, RX, s);
             cv.restore();
         } else {
             fill.setColor(0x2E0A0B0E);
-            cv.drawRoundRect(mx - (R), my - (R), mx + (R), my + (R), 10 * dp, 10 * dp, fill);
+            cv.drawRoundRect(mx - RX, my - RY, mx + RX, my + RY, RR, RR, fill);
         }
         // liseré blanc + ombre (comme le cadre HTML)
         stroke.setPathEffect(null);
         stroke.setStrokeWidth(1f * dp);
         stroke.setColor(0x59000000);
-        cv.drawRoundRect(mx - (R + 1f * dp), my - (R + 1f * dp), mx + (R + 1f * dp), my + (R + 1f * dp), 10 * dp, 10 * dp, stroke);
+        cv.drawRoundRect(mx - (RX + 1f * dp), my - (RY + 1f * dp), mx + (RX + 1f * dp), my + (RY + 1f * dp), RR, RR, stroke);
         stroke.setColor(0x9EFFFFFF);
-        cv.drawRoundRect(mx - (R - 0.5f * dp), my - (R - 0.5f * dp), mx + (R - 0.5f * dp), my + (R - 0.5f * dp), 10 * dp, 10 * dp, stroke);
+        cv.drawRoundRect(mx - (RX - 0.5f * dp), my - (RY - 0.5f * dp), mx + (RX - 0.5f * dp), my + (RY - 0.5f * dp), RR, RR, stroke);
 
         if (ringsOn) drawRing(cv, mx, my, R);   // v49 : les jauges sont en bas de l'ecran (HUD HTML), pas autour de la carte
 
@@ -448,9 +449,10 @@ public class MinimapView extends View {
     private void place(float wx, float wy, float s, float half, float mx, float my) {
         float dx = wx - cx, dy = wy - cy;
         float sx = (dx * cfy + dy * -cfx) * s, sy = -(dx * cfx + dy * cfy) * s;
-        float m = (float) Math.hypot(sx, sy), limit = half - 9 * dp;
+        float hy = half * (.41f / .625f);
+        float k = Math.max(Math.abs(sx) / (half - 11 * dp), Math.abs(sy) / (hy - 11 * dp));
         boolean edge = false;
-        if (m > limit) { sx *= limit / m; sy *= limit / m; edge = true; }
+        if (k > 1) { sx /= k; sy /= k; edge = true; }
         placed[0] = mx + sx; placed[1] = my + sy; placed[2] = edge ? 1 : 0;
     }
 

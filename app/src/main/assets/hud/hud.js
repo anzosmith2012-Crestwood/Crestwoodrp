@@ -693,6 +693,7 @@
   }
 
   function setRadialMenu(open) {
+    if (open && window.SampHud?.menuAction) { window.SampHud.menuAction("wheel"); return; }
     if (Boolean(open) !== state.menuOpen && typeof cw19ShowFamily === "function") {
       try { cw19ShowFamily(""); if (open) cw19SyncToggles(); } catch (_) {}
     }

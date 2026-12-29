@@ -37,7 +37,7 @@ public final class NativeHud {
                       + "var f=document.querySelector('.literal-speedometer-frame');if(f){try{f.src='about:blank';}catch(e){}f.remove();}"
                     : "")
                 // minimap native : la minimap HTML ne calcule plus rien (sinon deux GPS en meme temps)
-                + "window.Minimap={update:function(){}};"
+                + "window.Minimap={update:function(){}};var st=document.createElement('style');st.textContent='.info-pill.money,.literal-status-bars,.tc-combat,.tc-stick-zone,.tc-stick,.tc-pedals,.tc-steer,.tc-veh-actions{display:none!important}';document.head.appendChild(st);"
                 + "window.MinimapBridge={setBlips:function(){},setWaypoint:function(){},clearWaypoint:function(){},setZoom:function(){},distanceLeft:function(){return -1;}};"
                 // option \"minimap masquee\" de la roue -> minimap native
                 + "var sync=function(){try{window.SampHud&&SampHud.nativeMinimap&&SampHud.nativeMinimap(!document.body.classList.contains('cw-minimap-off'));}catch(e){}"
@@ -90,6 +90,8 @@ public final class NativeHud {
             if (speedo != null) speedo.setVisibility(View.GONE);
             if (info != null) info.setVisibility(View.GONE);
         }
+        this.status = new CwStatusView(act);
+        ((ViewGroup) root).addView(status, new FrameLayout.LayoutParams(-1, -1));
         applyChatLayout();
         applyQuickLayout();
         ui.postDelayed(() -> { applyChatLayout(); applyQuickLayout(); }, 600);   // marges d'encoche : connues une fois la fenetre attachee
@@ -168,6 +170,7 @@ public final class NativeHud {
     /** infos du serveur ("@hudv" 9516 et autres) : fuel, belt, veh, hunger, thirst, coin, account, wanted, location */
     public void setInfo(JSONObject o) {
         if (o == null) return;
+        if (o.has("pid")) playerId = o.optInt("pid", -1);
         if (o.has("fuel")) fuel = o.optInt("fuel", fuel);
         if (o.has("belt")) belt = o.optInt("belt", 1) != 0 || o.optInt("veh", 1) == 0;
         if (o.has("hunger")) hunger = o.optInt("hunger", (int) hunger);
@@ -199,6 +202,12 @@ public final class NativeHud {
     public void setKeyboardHeight(int px) { kbHeight = px; if (chatTyping) ui.post(this::applyChatLayout); }
 
     // ---------------------------------------------------------------- boutons rapides natifs
+    private final CwStatusView status;
+    private CwControls controls;
+    private int playerId = -1;
+
+    public void setControlsListener(final CwControls.Listener l) { ui.post(() -> { if (controls == null) { controls = new CwControls((FrameLayout) root, l); schedule(); } }); }
+
     public void setQuickListener(final QuickButtonsView.Listener l) { ui.post(() -> { if (quick != null) quick.setListener(l); }); }
 
     private void applyQuickLayout() {
@@ -213,7 +222,7 @@ public final class NativeHud {
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
             // colle au bord droit de la minimap (meme calcul que MinimapView.mapDiameter)
             float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.34f, Math.max(dm.widthPixels, dm.heightPixels) * 0.16f);
-            lp.leftMargin = left + Math.round(map + 2 * u);
+            lp.leftMargin = left + Math.round(map * 1.25f + 8 * u);
             lp.topMargin = top + Math.round(28 * u);
             quick.setLayoutParams(lp);
         } catch (Throwable t) {
@@ -234,7 +243,7 @@ public final class NativeHud {
             // [Crestwood] meme place au repos et en saisie : en haut, A COTE de la minimap et des boutons (x 396u, y 28u).
             // Avant : au repos sous la minimap (x 28u, y 296u), le fil tombait au milieu de l'ecran a gauche.
             float map = Math.min(Math.min(dm.widthPixels, dm.heightPixels) * 0.34f, Math.max(dm.widthPixels, dm.heightPixels) * 0.16f);
-            lp.leftMargin = left + Math.round(map + (2 + 65 + 6) * u);   // juste apres les 3 boutons
+            lp.leftMargin = left + Math.round(map * 1.25f + (8 + 65 + 8) * u);   // juste apres les 3 boutons
             lp.topMargin = top + Math.round(28 * u);
             lp.bottomMargin = 0;
             chat.setLayoutParams(lp);
@@ -271,6 +280,9 @@ public final class NativeHud {
             String loc = forcedLocation;
             info.setLocation(loc != null && !loc.isEmpty() ? loc : InfoPanelView.cityAt(posX, posY));
         }
+        String place = forcedLocation != null && !forcedLocation.isEmpty() ? forcedLocation : InfoPanelView.cityAt(posX, posY);
+        status.set(health, armour, hunger, thirst, money, playerId, wanted, gotState ? place : "");
+        if (controls != null) controls.setDriving(inVehicle);
         syncVisibility();
     }
 
