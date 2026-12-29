@@ -14,13 +14,15 @@ import java.io.*;
 public final class NativeInventoryPanel {
     public interface Listener { void command(String line); void closed(); }
 
-    private static final int PANEL = 0xF215171C, CARD = 0xFF22252C, LINE = 0xFF2A2E37,
-            MUTED = 0xFF9AA0AC, ACCENT = 0xFF3B82FF, DANGER = 0xFFFF6370;
+    private static final int PANEL = 0xFA070B14, CARD = 0x0FFFFFFF, LINE = 0x14FFFFFF,
+            MUTED = 0xFF8793A8, ACCENT = 0xFF4891FF, DANGER = 0xFFFF6370;
     private final Activity a;
     private final Listener l;
     private Dialog dialog;
     private JSONObject data = new JSONObject(), cat = new JSONObject();
     private LinearLayout tabs, hotbar, detail;
+    private TextView ring;
+    private ScrollView pop;
     private GridLayout grid;
     private TextView info, status;
     private int tab, amount = 1, cols = 4, cell;
@@ -94,46 +96,84 @@ public final class NativeInventoryPanel {
     private void build() {
         dialog = new Dialog(a, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         int sw = a.getResources().getDisplayMetrics().widthPixels, sh = a.getResources().getDisplayMetrics().heightPixels;
-        int w = Math.min(sw * 94 / 100, dp(860)), h = Math.min(sh * 92 / 100, dp(520));
-        int detailW = Math.max(dp(180), w * 34 / 100);
-        cols = Math.max(3, (w - detailW - dp(24)) / dp(82));
-        cell = (w - detailW - dp(24)) / cols - dp(6);
+        cols = 5;
+        cell = Math.min(sh * 135 / 1000, sw * 8 / 100);
 
-        LinearLayout root = new LinearLayout(a);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(10), dp(8), dp(10), dp(8));
-        root.setBackground(box(PANEL, LINE));
+        FrameLayout root = new FrameLayout(a);
+        GradientDrawable fond = new GradientDrawable();
+        fond.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        fond.setGradientRadius(sw * 0.6f);
+        fond.setGradientCenter(0.4f, 0.4f);
+        fond.setColors(new int[]{0xF517294A, 0xFA070B14});
+        root.setBackground(fond);
+        decor(root, "broken_glass_effect.png", sh / 2, Gravity.TOP | Gravity.START, 0.5f);
+        decor(root, "effect_paint.png", sh * 55 / 100, Gravity.TOP | Gravity.END, 0.35f);
+        decor(root, "person_female.png", sh * 78 / 100, Gravity.BOTTOM | Gravity.START, 1f);
 
+        LinearLayout row = new LinearLayout(a);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout side = new LinearLayout(a);
+        side.setOrientation(LinearLayout.VERTICAL);
+        TextView tip = text("\u24d8 Conseils d\u2019inventaire\nTouche un objet pour l\u2019utiliser, le donner ou le jeter.", 10, 0xFF9AA6BB);
+        tip.setPadding(dp(10), dp(10), dp(10), dp(10));
+        tip.setBackground(box(0x0CFFFFFF, 0));
+        side.addView(tip);
+        info = text("", 11, Color.WHITE);
+        info.setPadding(dp(10), dp(6), dp(10), dp(6));
+        info.setBackground(box(0x88000000, 0));
+        side.addView(info, lp(-1, -2, 0, dp(3)));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(sw * 19 / 100, -2);
+        sp.leftMargin = sw * 9 / 100;
+        sp.rightMargin = dp(8);
+        row.addView(side, sp);
+
+        LinearLayout bag = new LinearLayout(a);
+        bag.setOrientation(LinearLayout.VERTICAL);
         LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
+        ring = text("", 11, Color.WHITE);
+        ring.setGravity(Gravity.CENTER);
+        head.addView(ring, lp(dp(52), dp(52), 0, 0));
         tabs = new LinearLayout(a);
-        head.addView(tabs);
-        info = text("", 12, MUTED);
-        info.setSingleLine(true);
-        info.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        info.setGravity(Gravity.END);
-        head.addView(info, lp(0, -2, 1, dp(6)));
-        head.addView(button("\u2715", CARD, Color.WHITE, () -> { dismiss(); l.closed(); }), lp(dp(36), dp(34), 0, 0));
-        root.addView(head);
-
-        LinearLayout body = new LinearLayout(a);
+        tabs.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(tabs, lp(-2, -2, 0, dp(8)));
+        bag.addView(head);
         grid = new GridLayout(a);
         grid.setColumnCount(cols);
         ScrollView s1 = new ScrollView(a);
         s1.addView(grid);
-        body.addView(s1, lp(0, -1, 1, 0));
-        detail = new LinearLayout(a);
-        detail.setOrientation(LinearLayout.VERTICAL);
-        ScrollView s2 = new ScrollView(a);
-        s2.addView(detail);
-        body.addView(s2, lp(detailW, -1, 0, dp(4)));
-        root.addView(body, lp(-1, 0, 1, 0));
+        bag.addView(s1, new LinearLayout.LayoutParams(-2, (cell + dp(6)) * 5));
+        row.addView(bag);
+
+        hotbar = new LinearLayout(a);
+        hotbar.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2);
+        hp.leftMargin = dp(12);
+        hp.topMargin = dp(52);
+        row.addView(hotbar, hp);
+        TextView label = text("HOT BAR", 11, MUTED);
+        label.setRotation(90);
+        label.setSingleLine(true);
+        row.addView(label, new LinearLayout.LayoutParams(dp(56), -2));
+        root.addView(row, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
         status = text("", 11, MUTED);
-        status.setSingleLine(true);
-        root.addView(status);
-        hotbar = new LinearLayout(a);
-        root.addView(hotbar);
+        root.addView(status, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+
+        detail = new LinearLayout(a);
+        detail.setOrientation(LinearLayout.VERTICAL);
+        detail.setPadding(dp(8), dp(8), dp(8), dp(8));
+        pop = new ScrollView(a);
+        pop.setBackground(box(0xFA0F1A30, 0));
+        pop.addView(detail);
+        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(dp(180), -1, Gravity.END);
+        pp.setMargins(0, dp(52), dp(8), dp(8));
+        root.addView(pop, pp);
+
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(dp(34), dp(34), Gravity.TOP | Gravity.END);
+        cp.setMargins(0, dp(10), dp(14), 0);
+        root.addView(button("\u2715", 0x14FFFFFF, Color.WHITE, () -> { dismiss(); l.closed(); }), cp);
 
         dialog.setContentView(root);
         dialog.setCanceledOnTouchOutside(false);
@@ -142,8 +182,33 @@ public final class NativeInventoryPanel {
         Window win = dialog.getWindow();
         if (win != null) {
             win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            win.setLayout(w, h);
+            win.setLayout(-1, -1);
         }
+    }
+
+    private void decor(FrameLayout root, String file, int height, int gravity, float alpha) {
+        ImageView v = new ImageView(a);
+        v.setImageBitmap(bitmap("inventory/skin/" + file));
+        v.setAdjustViewBounds(true);
+        v.setAlpha(alpha);
+        root.addView(v, new FrameLayout.LayoutParams(-2, height, gravity));
+    }
+
+    /** Anneau de poids : bleu, rouge au-dela de 90 %. */
+    private void poids(float part) {
+        android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                arc(0x18FFFFFF, 1f), arc(part > 0.9f ? 0xFFFF5A5A : 0xFF3B8CFF, part)});
+        ring.setBackground(d);
+    }
+
+    private android.graphics.drawable.Drawable arc(int color, float part) {
+        android.graphics.drawable.shapes.ArcShape shape = new android.graphics.drawable.shapes.ArcShape(-90, 360 * Math.min(1f, part));
+        android.graphics.drawable.ShapeDrawable s = new android.graphics.drawable.ShapeDrawable(shape);
+        s.getPaint().setAntiAlias(true);
+        s.getPaint().setStyle(android.graphics.Paint.Style.STROKE);
+        s.getPaint().setStrokeWidth(dp(4));
+        s.getPaint().setColor(color);
+        return new android.graphics.drawable.InsetDrawable(s, dp(3));
     }
 
     private JSONObject item(String id) {
@@ -198,16 +263,29 @@ public final class NativeInventoryPanel {
     private void render() {
         if (grid == null) return;
         tabs.removeAllViews();
-        String[] names = {"Sac", "Au sol", "V\u00eatements"};
-        for (int i = 0; i < names.length; i++) {
-            final int t = i;
-            tabs.addView(button(names[i], i == tab ? ACCENT : CARD, Color.WHITE, () -> {
-                tab = t; sel = ""; amount = 1; render();
-                if (t == 1) l.command("/invact refresh");
-            }), lp(-2, dp(34), 0, dp(2)));
-        }
-        info.setText(String.format(java.util.Locale.FRANCE, "%.1f / %.0f kg   \u00b7   %d $",
-                data.optInt("w") / 1000f, data.optInt("wmax", 50000) / 1000f, data.optLong("cash")));
+        LinearLayout titre = new LinearLayout(a);
+        titre.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout ligne = new LinearLayout(a);
+        ligne.setGravity(Gravity.CENTER_VERTICAL);
+        TextView h1 = text(tab == 0 ? "Inventaire" : tab == 1 ? "Au sol" : "V\u00eatements", 20, Color.WHITE);
+        h1.setTypeface(Typeface.DEFAULT_BOLD);
+        h1.setOnClickListener(v -> { tab = 0; sel = ""; render(); });
+        ligne.addView(h1);
+        JSONArray sol = data.optJSONArray("ground");
+        ligne.addView(button("\uD83D\uDDD1 " + (sol == null ? 0 : sol.length()), tab == 1 ? ACCENT : CARD, Color.WHITE, () -> {
+            tab = tab == 1 ? 0 : 1; sel = ""; amount = 1; render();
+            if (tab == 1) l.command("/invact refresh");
+        }), lp(-2, dp(30), 0, dp(4)));
+        ligne.addView(button("V\u00eatements", tab == 2 ? ACCENT : CARD, Color.WHITE, () -> {
+            tab = tab == 2 ? 0 : 2; sel = ""; render();
+        }), lp(-2, dp(30), 0, dp(2)));
+        titre.addView(ligne);
+        titre.addView(text("Ton sac : tes objets et affaires de la ville.", 10, MUTED));
+        tabs.addView(titre);
+        float kg = data.optInt("w") / 1000f, max = data.optInt("wmax", 50000) / 1000f;
+        ring.setText(String.format(java.util.Locale.FRANCE, "%.1f\n/%.0f kg", kg, max));
+        poids(max > 0 ? kg / max : 0);
+        info.setText(String.format(java.util.Locale.FRANCE, "%,d $", data.optLong("cash")));
 
         grid.removeAllViews();
         detail.removeAllViews();
@@ -238,8 +316,13 @@ public final class NativeInventoryPanel {
                 wide(button("Porter", ACCENT, Color.WHITE, () -> l.command("/invact wear " + c.optInt(0) + " " + c.optInt(1))));
             }
         }
-        if (detail.getChildCount() == 0)
-            title(grid.getChildCount() == 0 ? "Rien ici." : "Touche un objet.", "");
+        pop.setVisibility(detail.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+        while (grid.getChildCount() < 25) {
+            TextView vide = text("+", 18, 0x30FFFFFF);
+            vide.setGravity(Gravity.CENTER);
+            vide.setBackground(box(0x0AFFFFFF, 0x0DFFFFFF));
+            add(vide);
+        }
 
         hotbar.removeAllViews();
         JSONArray slots = data.optJSONArray("slots");
@@ -247,10 +330,23 @@ public final class NativeInventoryPanel {
             final int slot = k + 1;
             String id = slots == null ? "" : slots.optString(k);
             final boolean assign = tab == 0 && !sel.isEmpty();
-            hotbar.addView(button(slot + "  " + (id.isEmpty() ? "\u2014" : item(id).optString("name", id)), CARD,
-                    id.isEmpty() ? MUTED : Color.WHITE, () -> {
-                        if (assign) l.command("/invact slot " + slot + " " + (id.equals(sel) ? "none" : sel));
-                    }), lp(0, dp(34), 1, dp(2)));
+            FrameLayout q = new FrameLayout(a);
+            GradientDrawable bord = box(0, 0);
+            bord.setStroke(dp(1), assign ? ACCENT : 0x35FFFFFF, dp(4), dp(3));
+            q.setBackground(bord);
+            if (!id.isEmpty()) {
+                ImageView img = new ImageView(a);
+                img.setImageBitmap(bitmap("inventory/items/" + id + ".png"));
+                img.setPadding(dp(7), dp(7), dp(7), dp(7));
+                q.addView(img, new FrameLayout.LayoutParams(-1, -1));
+            }
+            TextView num = text(String.valueOf(slot), 9, MUTED);
+            num.setPadding(dp(4), 0, 0, dp(2));
+            q.addView(num, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM));
+            q.setOnClickListener(v -> {
+                if (assign) l.command("/invact slot " + slot + " " + (id.equals(sel) ? "none" : sel));
+            });
+            hotbar.addView(q, lp(cell, cell, 0, dp(3)));
         }
     }
 
@@ -290,7 +386,7 @@ public final class NativeInventoryPanel {
             wide(button("Donner \u00e0 " + p.optString(1), CARD, Color.WHITE,
                     () -> l.command("/invact give " + id + " " + amount + " " + p.optInt(0))));
         }
-        TextView hint = text("Touche une case 1-5 en bas pour l'y placer.", 10, MUTED);
+        TextView hint = text("Touche une case 1-5 \u00e0 droite pour l'y placer.", 10, MUTED);
         hint.setPadding(dp(4), dp(4), dp(4), 0);
         detail.addView(hint);
     }

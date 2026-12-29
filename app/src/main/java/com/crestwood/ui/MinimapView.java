@@ -344,10 +344,10 @@ public class MinimapView extends View {
             final float s = D / cspan;
             cv.save();
             clip.reset();
-            clip.addCircle(mx, my, R, Path.Direction.CW);
+            clip.addRoundRect(new android.graphics.RectF(mx - R, my - R, mx + R, my + R), 10 * dp, 10 * dp, Path.Direction.CW);
             cv.clipPath(clip);
             fill.setColor(SEA);
-            cv.drawCircle(mx, my, R, fill);
+            cv.drawRoundRect(mx - (R), my - (R), mx + (R), my + (R), 10 * dp, 10 * dp, fill);
             drawTiles(cv, mx, my, s);
             drawRoute(cv, mx, my, s);
             if (vignetteFor != Math.round(D)) {
@@ -355,20 +355,20 @@ public class MinimapView extends View {
                 vignette.setShader(new RadialGradient(mx, my, D * 0.52f, new int[]{0x00000000, 0x00000000, 0x6B000000},
                         new float[]{0f, 0.3f / 0.52f, 1f}, Shader.TileMode.CLAMP));
             }
-            cv.drawCircle(mx, my, R, vignette);
+            cv.drawRoundRect(mx - (R), my - (R), mx + (R), my + (R), 10 * dp, 10 * dp, vignette);
             drawMarkers(cv, mx, my, R, s);
             cv.restore();
         } else {
             fill.setColor(0x2E0A0B0E);
-            cv.drawCircle(mx, my, R, fill);
+            cv.drawRoundRect(mx - (R), my - (R), mx + (R), my + (R), 10 * dp, 10 * dp, fill);
         }
         // liseré blanc + ombre (comme le cadre HTML)
         stroke.setPathEffect(null);
         stroke.setStrokeWidth(1f * dp);
         stroke.setColor(0x59000000);
-        cv.drawCircle(mx, my, R + 1f * dp, stroke);
+        cv.drawRoundRect(mx - (R + 1f * dp), my - (R + 1f * dp), mx + (R + 1f * dp), my + (R + 1f * dp), 10 * dp, 10 * dp, stroke);
         stroke.setColor(0x9EFFFFFF);
-        cv.drawCircle(mx, my, R - 0.5f * dp, stroke);
+        cv.drawRoundRect(mx - (R - 0.5f * dp), my - (R - 0.5f * dp), mx + (R - 0.5f * dp), my + (R - 0.5f * dp), 10 * dp, 10 * dp, stroke);
 
         if (ringsOn) drawRing(cv, mx, my, R);   // v49 : les jauges sont en bas de l'ecran (HUD HTML), pas autour de la carte
 

@@ -54,8 +54,8 @@ public final class NativeAdminPanel {
         {"gmx","Redémarrer le serveur","9","Tous les joueurs seront déconnectés. Confirmer ?",""}
     };
 
-    private static final int PANEL = 0xF215171C, RAIL = 0xF2101216, RAISED = 0x9E282B32, FIELD = 0xB30E1014, LINE = 0xFF2A2E37,
-            SOFT = 0xFFC4C9D4, MUTED = 0xFFA0A0A0, ACCENT = 0xFF3B82FF, ACCENT_SOFT = 0xFF142544, DANGER = 0xFFFF6370, GOLD = 0xFFFFB454;
+    private static final int PANEL = 0xFA0B1220, RAIL = 0xFF0F1A30, RAISED = 0x14FFFFFF, FIELD = 0xFF080E1A, LINE = 0x1FFFFFFF,
+            SOFT = 0xFFC4C9D4, MUTED = 0xFFA0A0A0, ACCENT = 0xFF4891FF, ACCENT_SOFT = 0x334891FF, DANGER = 0xFFFF6370, GOLD = 0xFFFFB454;
     private static final String[] ROLES = {"Joueur", "Assistant", "Modérateur", "Modérateur+", "Administrateur", "Administrateur+",
             "Chef administrateur", "Gestionnaire", "Responsable", "Développeur", "Fondateur"};
     private static final String OTHERS = " goto spec bring freeze slap mute warn kick jail disarm kill ban makeadmin ", DANGERS = " mute warn kick jail disarm kill ban ";
@@ -90,7 +90,7 @@ public final class NativeAdminPanel {
     private GradientDrawable box(int fill, int line, int radius) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
-        g.setCornerRadius(dp(radius));
+        g.setCornerRadius(dp(radius > 0 ? Math.max(radius, 10) : 0));
         if (line != 0) g.setStroke(dp(1), line);
         return g;
     }
@@ -99,7 +99,7 @@ public final class NativeAdminPanel {
         Button b = new Button(activity);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12);
+        b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11);
         b.setTextColor(color);
         b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         b.setStateListAnimator(null);
@@ -107,7 +107,7 @@ public final class NativeAdminPanel {
         b.setMinWidth(0);
         b.setMinimumWidth(0);
         b.setMinHeight(0);
-        b.setMinimumHeight(dp(36));
+        b.setMinimumHeight(dp(30));
         b.setPadding(dp(10), dp(6), dp(10), dp(6));
         b.setOnClickListener(v -> r.run());
         return b;
@@ -142,7 +142,7 @@ public final class NativeAdminPanel {
     private TextView text(String s, int sp) {
         TextView t = new TextView(activity);
         t.setText(s);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, sp);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, Math.max(10, sp - 1));
         t.setTextColor(Color.WHITE);
         return t;
     }
@@ -156,7 +156,7 @@ public final class NativeAdminPanel {
     private void build() {
         dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         LinearLayout root = new LinearLayout(activity);
-        root.setBackground(box(PANEL, 0x1FFFFFFF, 4));
+        root.setBackground(box(PANEL, 0x1FFFFFFF, 16));
         root.setClipToOutline(true);
 
         LinearLayout rail = column();
@@ -230,15 +230,29 @@ public final class NativeAdminPanel {
         main.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         root.addView(main, new LinearLayout.LayoutParams(0, -1, 1));
 
-        dialog.setContentView(root);
+        android.widget.FrameLayout fond = new android.widget.FrameLayout(activity);
+        fond.setBackgroundColor(0x99050810);
+        android.util.DisplayMetrics m = new android.util.DisplayMetrics();
+        activity.getWindowManager().getDefaultDisplay().getRealMetrics(m);
+        fond.addView(root, new android.widget.FrameLayout.LayoutParams(
+                Math.min(m.widthPixels * 86 / 100, dp(1040)), m.heightPixels * 88 / 100, Gravity.CENTER));
+        dialog.setContentView(fond);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setOnCancelListener(d -> { dialog = null; listener.closed(); });
         dialog.show();
         Window w = dialog.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            w.setLayout(Math.min(activity.getResources().getDisplayMetrics().widthPixels * 98 / 100, dp(1040)),
-                    Math.min(activity.getResources().getDisplayMetrics().heightPixels * 94 / 100, dp(580)));
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.view.WindowManager.LayoutParams at = w.getAttributes();
+                at.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                w.setAttributes(at);
+            }
+            w.getDecorView().setPadding(0, 0, 0, 0);
+            w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            w.setLayout(-1, -1);
         }
     }
 
@@ -568,6 +582,29 @@ public final class NativeAdminPanel {
 
     private void fillCommands(LinearLayout results) {
         results.removeAllViews();
+        if (catTab == 5 && me >= 0) {
+            LinearLayout mine = card();
+            mine.addView(text("Mon r\u00f4le : " + ROLES[Math.max(0, Math.min(lvl, ROLES.length - 1))] + " (niv. " + lvl + ")", 13));
+            String[] roles = new String[ROLES.length - 1];
+            for (int r = 1; r < ROLES.length; r++) roles[r - 1] = r + " \u00b7 " + ROLES[r];
+            Spinner choix = new Spinner(activity);
+            ArrayAdapter<String> ad = new ArrayAdapter<String>(activity, android.R.layout.simple_spinner_item, roles) {
+                @Override public View getView(int i, View v, android.view.ViewGroup g) {
+                    TextView t = (TextView) super.getView(i, v, g);
+                    t.setTextColor(0xFFECEEF2);
+                    return t;
+                }
+            };
+            ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            choix.setAdapter(ad);
+            choix.setSelection(Math.max(0, Math.min(lvl, ROLES.length - 1) - 1));
+            mine.addView(choix);
+            mine.addView(action("Me donner ce r\u00f4le", ACCENT, Color.WHITE, () -> {
+                String line = "/makeadmin " + me + " " + (choix.getSelectedItemPosition() + 1);
+                confirm("Changer ton r\u00f4le ?", line, () -> listener.command("cmd", 0, line));
+            }));
+            results.addView(mine);
+        }
         try {
             JSONArray all = commands();
             String q = cmdQuery.toLowerCase(), cat = "";
@@ -601,7 +638,13 @@ public final class NativeAdminPanel {
                         String[] labels = new String[sel.length()];
                         for (int j = 0; j < labels.length; j++) labels[j] = sel.getJSONArray(j).getString(1);
                         Spinner s = new Spinner(activity);
-                        ArrayAdapter<String> a = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, labels);
+                        ArrayAdapter<String> a = new ArrayAdapter<String>(activity, android.R.layout.simple_spinner_item, labels) {
+                            @Override public View getView(int i, View v, android.view.ViewGroup g) {
+                                TextView t = (TextView) super.getView(i, v, g);
+                                t.setTextColor(0xFFECEEF2);
+                                return t;
+                            }
+                        };
                         a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
                         s.setAdapter(a);
                         s.setTag(sel);

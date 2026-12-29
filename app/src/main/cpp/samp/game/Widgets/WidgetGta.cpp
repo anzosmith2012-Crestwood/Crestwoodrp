@@ -294,6 +294,10 @@ static const char* Crestwood_ButtonIcon(int id)
         case WIDGET_VEHICLE_STEER_LEFT: return "models/buttons/left.webp";
         case WIDGET_VEHICLE_STEER_RIGHT: return "models/buttons/right.webp";
         case WIDGET_CAM_TOGGLE: return "models/buttons/camera.webp";
+        case WIDGET_NITRO: return "models/buttons/nitro.webp";
+        case WIDGET_CAR_SHOOT: return "models/buttons/shoot.webp";
+        case WIDGET_VEHICLE_SHOOT_LEFT: return "models/buttons/shoot_left.webp";
+        case WIDGET_VEHICLE_SHOOT_RIGHT: return "models/buttons/shoot_right.webp";
         default: return nullptr;
     }
 }
@@ -370,7 +374,8 @@ void CWidgetButton__Draw64_hook(void* thiz)
     if (pNetGame) {
         const int hid = Crestwood_WidgetId(thiz);
         CPlayerPed* p = pGame ? pGame->FindPlayerPed() : nullptr;
-        if (p && !p->IsInVehicle() && (hid < 0 || !Crestwood_ButtonIcon(hid))) {
+        // a pied ET en vehicule (plus de carre blanc ni d'icones de tir sur le scooter)
+        if (p && hid != WIDGET_VEHICLE_STEER_ANALOG && (hid < 0 || !Crestwood_ButtonIcon(hid))) {
             static bool s_logged[NUM_WIDGETS];
             if (hid >= 0 && hid < NUM_WIDGETS && !s_logged[hid]) { s_logged[hid] = true; Log("CWBTN masque : id=%d", hid); }
             return;

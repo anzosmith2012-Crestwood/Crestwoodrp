@@ -159,13 +159,14 @@ public class InfoPanelView extends View {
         cv.save();
         if (pop != 1f) cv.scale(pop, pop, W, top2 + ph / 2f);
         rect.set(W - w2, top2, W, top2 + ph);
-        cv.drawRoundRect(rect, ph / 2f, ph / 2f, pill);
+        text.setShadowLayer(ph * 0.12f, 0, ph * 0.05f, 0xCC000000);   // argent sans fond
         float base2 = top2 + ph / 2f - (fm2.ascent + fm2.descent) / 2f;
-        text.setColor(0xFF22C55E);
+        text.setColor(0xFF2BB4FF);
         cv.drawText("$", W - w2 + pad, base2, text);
         text.setColor(0xFFFFFFFF);
         cv.drawText(amount, W - w2 + pad + dollarW + gap * 1.6f, base2, text);
         cv.restore();
+        text.clearShadowLayer();
         text.setTextSize(ph * 0.42f);
         if (mk < 1f) postInvalidateOnAnimation();
 

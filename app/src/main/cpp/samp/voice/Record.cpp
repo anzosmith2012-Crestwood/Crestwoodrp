@@ -123,7 +123,7 @@ bool Record::Init(const uint32_t bitrate) noexcept
     }
 
     if(const auto error = opus_encoder_ctl(Record::encoder,
-        OPUS_SET_LSB_DEPTH(8)); error < 0)
+        OPUS_SET_LSB_DEPTH(16)); error < 0)
     {
         LogVoice("[sv:err:record:init] : failed to "
             "set lsb depth for encoder (code:%d)", error);
@@ -234,7 +234,7 @@ bool Record::Init(const uint32_t bitrate) noexcept
 
     BASS_ChannelSetAttribute(Record::checkChannel, BASS_ATTRIB_VOL, 4.f);
 
-    int iSamplingSize = 44100;
+    int iSamplingSize = 48000;
 
     Record::speexEchoState = speex_echo_state_init(SV::kFrameSizeInSamples, SV::kFrameSizeInBytes);
     if (Record::speexEchoState)

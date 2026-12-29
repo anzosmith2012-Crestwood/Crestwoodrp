@@ -4773,9 +4773,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     /** Si la page de connexion n'est pas ouverte, demande au serveur (/authact open) de l'envoyer ; 5 essais max. */
     private void requestAuthOpenLater(long delayMs) {
         authHandler.postDelayed(() -> {
-            if (authOpen || authOpenAttempts >= 5 || isFinishing()) return;
+            if (authOpen || authOpenAttempts >= 30 || isFinishing()) return;
             authOpenAttempts++;
-            Log.i(TAG, "[auth] ecran de connexion absent -> demande au serveur (essai " + authOpenAttempts + "/5)");
+            Log.i(TAG, "[auth] ecran de connexion absent -> demande au serveur (essai " + authOpenAttempts + "/30)");
             sendHudCommand("/authact open");
             sendHudCommand("/cwdev " + deviceRamMb());   // [v25] le serveur adapte le nombre d'objets de mapping a la RAM
             requestAuthOpenLater(4000);
