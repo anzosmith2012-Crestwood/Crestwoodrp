@@ -81,9 +81,9 @@ public class LoadingScreen {
     private int tipIndex;
 
     private final Runnable delayedHide = this::hide;
-    private final Runnable slowServer = () -> {
+    private final Runnable slowServer = new Runnable() { @Override public void run() {
         if (detail != null) detail.setText(english ? "The server is not answering yet\u2026" : "Le serveur ne r\u00e9pond pas encore, patiente\u2026");
-    };
+    } };
     private final Runnable nextTip = new Runnable() {
         @Override public void run() {
             String[] tips = english ? TIPS_EN : TIPS_FR;
