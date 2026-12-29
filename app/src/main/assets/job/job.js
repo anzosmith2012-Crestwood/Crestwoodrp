@@ -12,8 +12,8 @@
   const bridge = window.SampJob || null;
 
   const JOBS = {
-    1: { name: "Bûcheron", company: "Scierie d'Angel Pine", place: "Angel Pine", blip: 99,
-         desc: "Coupe les arbres autour de la scierie et rapporte le bois à la scie.",
+    1: { name: "Bûcheron", company: "Scierie de Crestwood", place: "Forêt du mont Chiliad", blip: 152,
+         desc: "Coupe les arbres de la forêt et rapporte le bois à la scie.",
          missions: ["Couper les arbres indiqués par le GPS (tronçonneuse fournie).", "Porter le bois jusqu'à la scie.", "Une prime est versée à chaque tournée complète."] },
     2: { name: "Livreur", company: "Crestwood Logistique", place: "Ocean Docks, Los Santos", blip: 145,
          desc: "Livre les commerces de Los Santos puis ramène le camion au dépôt.",
@@ -27,14 +27,17 @@
     5: { name: "Livreur de pizzas", company: "Well Stacked Pizza Co.", place: "Idlewood", blip: 139,
          desc: "Livre des pizzas bien chaudes aux habitants de Grove Street et d'Idlewood.",
          missions: ["Prendre le scooter de la pizzeria.", "Livrer chaque client indiqué par le GPS.", "Revenir à la pizzeria pour la commande suivante."] },
-    10: { name: "Électricien", company: "Crestwood Énergie", place: "Siège du métier", blip: 51,
+    10: { name: "Électricien", company: "Crestwood Énergie", place: "Siège du métier", blip: 102,
          desc: "Répare les pannes électriques du secteur.",
          missions: ["Prendre la camionnette.", "Réparer chaque panne indiquée par le GPS.", "Revenir au siège."] },
-    11: { name: "Agriculteur", company: "Ferme de Crestwood", place: "Siège du métier", blip: 52,
+    11: { name: "Agriculteur", company: "Ferme de Crestwood", place: "Siège du métier", blip: 71,
          desc: "Récolte les champs avec le tracteur.",
-         missions: ["Prendre le tracteur.", "Récolter chaque parcelle indiquée par le GPS.", "Revenir à la ferme."] }
+         missions: ["Prendre le tracteur.", "Récolter chaque parcelle indiquée par le GPS.", "Revenir à la ferme."] },
+    12: { name: "Chauffeur de taxi", company: "Crestwood Taxi", place: "Unity Station", blip: 149,
+         desc: "Conduis les clients à travers Los Santos.",
+         missions: ["Prendre le taxi de la société.", "Rejoindre chaque destination indiquée par le GPS.", "Ramener le taxi à la station."] }
   };
-  const VEHICLES = { 0: "À pied (outils fournis)", 414: "Camion Mule", 431: "Bus", 408: "Benne à ordures", 448: "Scooter Pizzaboy", 552: "Camionnette", 531: "Tracteur" };
+  const VEHICLES = { 0: "À pied (outils fournis)", 414: "Camion Mule", 431: "Bus", 408: "Benne à ordures", 448: "Scooter Pizzaboy", 552: "Camionnette", 531: "Tracteur", 420: "Taxi" };
 
   const $ = (id) => document.getElementById(id);
   const money = (v) => (Number(v) || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " $";

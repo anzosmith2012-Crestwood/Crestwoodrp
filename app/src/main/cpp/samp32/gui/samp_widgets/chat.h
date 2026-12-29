@@ -8,8 +8,8 @@ public:
 	Chat();
 
 	void addChatMessage(const std::string& message, const std::string& nick, const ImColor& nick_color);
-	void addInfoMessage(const std::string& format, ...);
-	void addDebugMessage(const std::string& format, ...);
+	void addInfoMessage(std::string format, ...);
+	void addDebugMessage(std::string format, ...);
 	void addClientMessage(const std::string& message, const ImColor& color);
 
 	virtual void draw(ImGuiRenderer* renderer) override;

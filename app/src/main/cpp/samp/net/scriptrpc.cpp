@@ -715,6 +715,7 @@ void ScrShowTextDraw(RPCParameters* rpcParams)
 
 	char szText[1024 + 1];
 
+	if (wTextLength > 1024) return;   // texte trop long : debordait la pile
 	bsData.Read(szText, wTextLength);
 	szText[wTextLength] = 0;
 

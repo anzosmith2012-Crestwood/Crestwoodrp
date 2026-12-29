@@ -16,7 +16,7 @@ import android.widget.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Panneau admin natif : onglets Joueurs et Serveur. Le reste passe par l'ancien panneau web. */
+/** Panneau admin natif : onglets Joueurs et Serveur. Factions, Monde et Staff : commandes natives. */
 public final class NativeAdminPanel {
     public interface Listener {
         void command(String action, int id, String arg);
@@ -78,6 +78,8 @@ public final class NativeAdminPanel {
     private JSONArray players = new JSONArray();
     private int lvl, sel = -1;
     private boolean server;
+    private int catTab = 6;          // onglet de commandes affiche
+    private static final String[] TAB_CATS = {"", "", "|Factions|Gangs|", "|Monde|Immobilier|Lieux|Garages|Mappings|PNJ|Pêche|Location de vélo|Véhicules|", "", "|Staff|"};
 
     public NativeAdminPanel(Activity a, Listener l) { activity = a; listener = l; }
     public boolean isOpen() { return dialog != null && dialog.isShowing(); }
@@ -97,7 +99,7 @@ public final class NativeAdminPanel {
         Button b = new Button(activity);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(12);
+        b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12);
         b.setTextColor(color);
         b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         b.setStateListAnimator(null);
@@ -140,7 +142,7 @@ public final class NativeAdminPanel {
     private TextView text(String s, int sp) {
         TextView t = new TextView(activity);
         t.setText(s);
-        t.setTextSize(sp);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, sp);
         t.setTextColor(Color.WHITE);
         return t;
     }
@@ -174,7 +176,7 @@ public final class NativeAdminPanel {
         ScrollView ts = new ScrollView(activity);
         ts.addView(tabs);
         rail.addView(ts);
-        root.addView(rail, new LinearLayout.LayoutParams(dp(150), -1));
+        root.addView(rail, new LinearLayout.LayoutParams(Math.min(dp(150), activity.getResources().getDisplayMetrics().widthPixels * 19 / 100), -1));
 
         LinearLayout main = column();
         LinearLayout head = new LinearLayout(activity);
@@ -245,7 +247,7 @@ public final class NativeAdminPanel {
         String[] names = {"Joueurs", "Reports", "Factions", "Monde", "Serveur", "Staff", "Commandes"};
         for (int i = 0; i < names.length; i++) {
             final int t = i;
-            boolean on = page != 0 ? i == page : (server ? i == 4 : i == 0);
+            boolean on = page == 6 ? i == catTab : page != 0 ? i == page : (server ? i == 4 : i == 0);
             LinearLayout line = new LinearLayout(activity);
             View mark = new View(activity);
             mark.setBackgroundColor(on ? ACCENT : 0);
@@ -253,8 +255,7 @@ public final class NativeAdminPanel {
             Button b = button(names[i], on ? RAISED : 0, 0, on ? 0xFFECEEF2 : MUTED, () -> {
                 if (t == 0 || t == 4) { page = 0; server = t == 4; render(); }
                 else if (t == 1) { page = 1; server = false; render(); listener.command("replist", 0, ""); }
-                else if (t == 6) { page = 6; server = false; render(); }
-                else { dismiss(); listener.openWeb(); }
+                else { page = 6; server = false; catTab = t; cmdQuery = ""; render(); }
             });
             b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
@@ -395,13 +396,15 @@ public final class NativeAdminPanel {
         h.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         acts.addView(h);
         LinearLayout row = null;
+        android.util.DisplayMetrics dm = activity.getResources().getDisplayMetrics();
+        int cols = dm.widthPixels / dm.density < 780 ? 2 : 3;
         int n = 0;
         for (String[] a : server ? SERVER : ACTIONS) {
             int need = Integer.parseInt(a[2]);
             boolean self = !server && sel == me && OTHERS.contains(" " + a[0] + " ");
             boolean locked = lvl < need || self;
             boolean danger = DANGERS.contains(" " + a[0] + " ");
-            if (n % 3 == 0) { row = new LinearLayout(activity); acts.addView(row); }
+            if (n % cols == 0) { row = new LinearLayout(activity); acts.addView(row); }
             n++;
             String sub = lvl < need ? "Niveau " + need + " · " + ROLES[need] : (a.length > 5 ? a[5] : "");
             Button b = button("", danger ? 0 : FIELD, danger ? DANGER : LINE, danger ? DANGER : 0xFFECEEF2, () -> run(a, server ? 0 : sel));
@@ -415,7 +418,7 @@ public final class NativeAdminPanel {
             b.setAlpha(locked ? 0.38f : 1f);
             row.addView(b, margins(new LinearLayout.LayoutParams(0, -1, 1), dp(4)));
         }
-        while (row != null && n++ % 3 != 0) row.addView(new View(activity), margins(new LinearLayout.LayoutParams(0, 1, 1), dp(4)));
+        while (row != null && n++ % cols != 0) row.addView(new View(activity), margins(new LinearLayout.LayoutParams(0, 1, 1), dp(4)));
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-1, -2);
         if (!server) ap.topMargin = dp(10);
         right.addView(acts, ap);
@@ -571,6 +574,7 @@ public final class NativeAdminPanel {
             for (int i = 0; i < all.length(); i++) {
                 JSONObject c = all.getJSONObject(i);
                 String name = c.getString("c");
+                if (catTab < TAB_CATS.length && !TAB_CATS[catTab].contains("|" + c.optString("cat") + "|")) continue;
                 if (!(name + " " + c.optString("d") + " " + c.optString("cat")).toLowerCase().contains(q)) continue;
                 if (!cat.equals(c.optString("cat"))) {
                     cat = c.optString("cat");
@@ -585,7 +589,8 @@ public final class NativeAdminPanel {
                 LinearLayout box = card();
                 TextView title = text(name + "   · Niv. " + need + "\n" + c.optString("d"), 12);
                 box.addView(title);
-                LinearLayout form = new LinearLayout(activity);
+                LinearLayout form = column();
+                LinearLayout formRow = null;
                 JSONArray params = c.optJSONArray("p");
                 final int count = params == null ? 0 : params.length();
                 final View[] inputs = new View[count];
@@ -606,7 +611,8 @@ public final class NativeAdminPanel {
                         e.setTag(p);
                         inputs[k] = e;
                     }
-                    form.addView(inputs[k], new LinearLayout.LayoutParams(0, -2, 1));
+                    if (k % 2 == 0) { formRow = new LinearLayout(activity); form.addView(formRow); }
+                    formRow.addView(inputs[k], new LinearLayout.LayoutParams(0, -2, 1));
                 }
                 boolean danger = c.optBoolean("danger");
                 Button run = action("Exécuter", danger ? 0 : ACCENT, danger ? DANGER : Color.WHITE, () -> {
@@ -628,7 +634,9 @@ public final class NativeAdminPanel {
                     else listener.command("cmd", 0, line.toString());
                 });
                 run.setEnabled(!locked);
-                form.addView(run);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2);
+                rl.gravity = Gravity.END;
+                form.addView(run, rl);
                 box.addView(form);
                 box.setAlpha(locked ? 0.38f : 1f);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);

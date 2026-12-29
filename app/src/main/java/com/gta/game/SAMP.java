@@ -1857,16 +1857,26 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         int je = tmp.lastIndexOf('}');
         final String json = (js >= 0 && je > js) ? tmp.substring(js, je + 1) : "{}";
         runOnUiThread(() -> {
-            if (hudWebView == null || isFinishing()) return;
+            if (isFinishing()) return;
             if (dialogId == 9532) {            // fermeture demandee par le serveur
-                closeInvPage(false);
-            } else if (dialogId == 9530) {     // ouverture
-                openInvPage(json);
-            } else if (invOpen) {              // 9531 : mise a jour (objets, message)
-                hudWebView.evaluateJavascript("window.InvApp && InvApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+                if (invPanel != null) invPanel.dismiss();
+                invOpen = false;
+                return;
             }
+            if (authOpen || (dialogId == 9531 && !invOpen)) return;
+            if (invPanel == null) invPanel = new com.gta.game.ui.NativeInventoryPanel(this, new com.gta.game.ui.NativeInventoryPanel.Listener() {
+                @Override public void command(String line) { sendHudCommand(line); }
+                @Override public void closed() {
+                    invOpen = false;
+                    sendChatInput("/invact close x 0");
+                }
+            });
+            invOpen = true;
+            invPanel.show(json);
         });
     }
+
+    private com.gta.game.ui.NativeInventoryPanel invPanel;
 
     private void openInvPage(String json) {
         if (hudWebView == null || authOpen) return;
@@ -1898,6 +1908,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     private void closeInvPage(final boolean notifyServer) {
         runOnUiThread(() -> {
+            if (invPanel != null) invPanel.dismiss();
             if (hudWebView == null) return;
             boolean wasOpen = invOpen;
             if (invWatchdog != null) { authHandler.removeCallbacks(invWatchdog); invWatchdog = null; }

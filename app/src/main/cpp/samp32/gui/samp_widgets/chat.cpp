@@ -26,25 +26,25 @@ void Chat::addChatMessage(const std::string& message, const std::string& nick, c
 	addPlayerMessage(message, nick, nick_color);
 }
 
-void Chat::addInfoMessage(const std::string& format, ...)
+void Chat::addInfoMessage(std::string format, ...)
 {
 	char tmp_buf[512];
 
 	va_list args;
 	va_start(args, format);
-	vsprintf(tmp_buf, format.c_str(), args);
+	vsnprintf(tmp_buf, sizeof(tmp_buf), format.c_str(), args);
 	va_end(args);
 
 	addMessage(std::string(tmp_buf), ImColor(0x00, 0xc8, 0xc8));
 }
 
-void Chat::addDebugMessage(const std::string& format, ...)
+void Chat::addDebugMessage(std::string format, ...)
 {
 	char tmp_buf[512];
 
 	va_list args;
 	va_start(args, format);
-	vsprintf(tmp_buf, format.c_str(), args);
+	vsnprintf(tmp_buf, sizeof(tmp_buf), format.c_str(), args);
 	va_end(args);
 
 	addMessage(std::string(tmp_buf), ImColor(0xbe, 0xbe, 0xbe));

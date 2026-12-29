@@ -269,7 +269,7 @@ bool CLocalPlayer::Process()
 				m_CurrentVehicle = pVehiclePool->FindIDFromGtaPtr(m_pPlayerPed->GetGtaVehicle());
 			}
 
-			pVehicle = pVehiclePool->GetAt(m_CurrentVehicle);
+			if (pVehiclePool) pVehicle = pVehiclePool->GetAt(m_CurrentVehicle);
 			if (pVehicle && !m_bInRCMode && pVehicle->IsRCVehicle())
 			{
 				m_pPlayerPed->m_pPed->Remove();
