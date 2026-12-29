@@ -90,6 +90,7 @@ void InstallCrashFixHooks();
 void Log(const char* fmt, ...);
 // [v25] pendant un plantage, le journal est aussi copie dans crestwood_log.txt (dossier de l'appli)
 static volatile bool g_logMirror = false;
+bool CwSetLogMirror(bool on) { bool old = g_logMirror; g_logMirror = on; return old; }
 
 int work = 0;
 

@@ -2590,10 +2590,36 @@ static void CwSetRwCamera_hook(RwCamera* camera)
     if (cwLod1) *cwLod1 *= 4.0f;
     if (cwBigLod0) *cwBigLod0 *= 4.0f;
 }
+// [fix materiaux] Deux tableaux du moteur sont remplis SANS controle de taille. Un vehicule avec beaucoup
+// de materiaux ecrit au-dela et abime la memoire voisine.
+// 1) materiaux de salete du modele : 64 places (CVehicleModelInfo::m_apDirtMaterials)
+static void* (*CwDirtListCB_orig)(void* material, void* data);
+static void* CwDirtListCB_hook(void* material, void* data)
+{
+    // data : { modele (8 o), 4 compteurs int, compteur salete int a 0x18 }
+    if (*reinterpret_cast<int*>(static_cast<uint8_t*>(data) + 0x18) >= 64) return material;
+    return CwDirtListCB_orig(material, data);
+}
+// 2) couleurs/textures a restaurer apres le rendu : 4096 octets, soit 170 entrees de 24 octets
+static uintptr_t cwRestoreStart;
+static void* (*CwEditableCB_orig)(void* material, void* data);
+static void* CwEditableCB_hook(void* material, void* data)
+{
+    // data pointe sur la position d'ecriture ; un materiau ajoute au plus 3 entrees + la fin de liste
+    const uintptr_t cursor = *static_cast<uintptr_t*>(data);
+    if (cursor - cwRestoreStart > (170 - 5) * 24) return material;
+    return CwEditableCB_orig(material, data);
+}
+
 static void InstallVehiclePartsFix()
 {
     void* h = dlopen("libGame.so", RTLD_NOW | RTLD_NOLOAD);
     if (!h) return;
+    CHook::InlineHook("_ZN17CVehicleModelInfo25GetEditableMaterialListCBEP10RpMaterialPv", &CwDirtListCB_hook, &CwDirtListCB_orig);
+    if (void* lights = dlsym(h, "_ZN17CVehicleModelInfo11ms_lightsOnE")) {
+        cwRestoreStart = reinterpret_cast<uintptr_t>(lights) + 0x10;   // propre a ce libGame.so
+        CHook::InlineHook("_ZN17CVehicleModelInfo22SetEditableMaterialsCBEP10RpMaterialPv", &CwEditableCB_hook, &CwEditableCB_orig);
+    }
     cwCullComps = (float*)dlsym(h, "_ZN18CVisibilityPlugins16ms_cullCompsDistE");
     cwCullBigComps = (float*)dlsym(h, "_ZN18CVisibilityPlugins19ms_cullBigCompsDistE");
     cwLod0 = (float*)dlsym(h, "_ZN18CVisibilityPlugins18ms_vehicleLod0DistE");

@@ -12,6 +12,7 @@ bool bInProcessDetachTrailer = false;
 
 // [diag vehicules complexes] Journalise combien d'atomics / materiaux le moteur a gardes pour un vehicule
 // (cherche "[veh-diag]" dans logcat). Permet de voir quel modele perd des pieces et a partir de quelle complexite.
+bool CwSetLogMirror(bool on); // main.cpp : copie aussi le journal dans crestwood_log.txt
 struct CwVehDiag { int atomics = 0; int materials = 0; int noGeo = 0; };
 static RpAtomic* CwVehDiagCB(RpAtomic* atomic, void* data)
 {
@@ -24,14 +25,22 @@ static RpAtomic* CwVehDiagCB(RpAtomic* atomic, void* data)
 		Log("[veh-diag]   atomic %d : flags=0x%x rendu=%d id=0x%x materiaux=%d", d->atomics,
 			(unsigned)rwObjectGetFlags(atomic), (rwObjectGetFlags(atomic) & rpATOMICRENDER) ? 1 : 0,
 			(unsigned)CVisibilityPlugins::GetAtomicId(atomic), atomic->geometry ? atomic->geometry->matList.numMaterials : -1);
+	if (atomic->geometry) {
+		int transparents = 0;
+		for (int i = 0; i < atomic->geometry->matList.numMaterials; i++)
+			if (atomic->geometry->matList.materials[i]->color.alpha < 255) transparents++;
+		if (d->atomics <= 40 && transparents) Log("[veh-diag]     atomic %d : %d materiau(x) transparent(s)", d->atomics, transparents);
+	}
 	return atomic;   // toujours renvoyer l'atomic : NULL arreterait le parcours
 }
 static void CwLogVehicleParts(CVehicleGTA* pVeh, int modelId)
 {
 	if (!pVeh || !pVeh->m_pRwObject) return;
 	CwVehDiag d;
+	const bool ancien = CwSetLogMirror(true);
 	RpClumpForAllAtomics(reinterpret_cast<RpClump*>(pVeh->m_pRwObject), CwVehDiagCB, &d);
 	Log("[veh-diag] modele %d : %d atomic(s), %d materiau(x), %d sans geometrie", modelId, d.atomics, d.materials, d.noGeo);
+	CwSetLogMirror(ancien);
 }
 
 CVehicle::CVehicle(int iType, float fX, float fY, float fZ, float fRotation, bool bPreloaded, bool bSiren)
