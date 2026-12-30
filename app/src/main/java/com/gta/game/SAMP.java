@@ -333,7 +333,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 JSONObject o = new JSONObject(hv.isEmpty() ? "{}" : hv);
                 if (nativeHud != null) nativeHud.setInfo(o);
                 if (o.has("fuel")) hudFuel = Math.max(0, Math.min(100, o.optInt("fuel", 100)));
-                setSpeedoData(o.has("fuel") ? hudFuel : -1, o.has("belt") ? (o.optInt("belt", 0) != 0 ? 1 : 0) : -1);
+                setSpeedoData(o.has("fuel") ? hudFuel : -1, o.has("belt") ? (o.optInt("belt", 0) != 0 ? 1 : 0) : -1,
+                        o.has("lock") ? (o.optInt("lock", 0) != 0 ? 1 : 0) : -1);
                 // [natif] panneau d'infos ImGui : ID du compte, CrestCoins, recherche, lieu
                 if (o.has("location") || o.has("zone")) {
                     hudForcedLocation = o.optString(o.has("location") ? "location" : "zone", "").replace('_', ' ');
@@ -849,7 +850,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     /** Reponse du serveur au tap sur un joueur : ouvre le menu d'interaction natif dans le monde 3D. */
     private native void onInteract3D(String data);
     private native void setHotbarData(String json);
-    private native void setSpeedoData(int fuel, int belt);
+    private native void setSpeedoData(int fuel, int belt, int lock);
     private native void setHudInfoData(int account, int coins, int wanted, String location);   // [natif] panneau d'infos ImGui (HudInfo.cpp)
 
     // [natif] lieu du panneau d'infos : le serveur ("location") prime ; sinon la ville d'apres la position

@@ -28,6 +28,15 @@ namespace ClothesAvz
         { "fantasy_m_hair2", "fantasy_m_hair2", 6 },
         { "fantasy_m_hair3", "fantasy_m_hair3", 5 },
         { "fantasy_m_hair4", "fantasy_m_hair4", 5 },
+        { "fantasy_m_hair5", "fantasy_m_hair5", 6 },
+        { "fantasy_m_hair6", "fantasy_m_hair6", 6 },
+        { "fantasy_m_hair7", "fantasy_m_hair7", 6 },
+        { "fantasy_m_hair8", "fantasy_m_hair8", 6 },
+        { "fantasy_m_hair9", "fantasy_m_hair9", 6 },
+        { "fantasy_m_hair10", "fantasy_m_hair10", 6 },
+        { "fantasy_m_hair11", "fantasy_m_hair11", 6 },
+        { "fantasy_m_hair12", "fantasy_m_hair12", 6 },
+        { "fantasy_m_hair13", "fantasy_m_hair13", 6 },
     };
     constexpr Opt kMaleTop[] = {
         { "fantasy_m_torso1", "fantasy_m_torso1", 27 },

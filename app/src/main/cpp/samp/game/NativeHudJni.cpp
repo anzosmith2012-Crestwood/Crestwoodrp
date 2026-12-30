@@ -16,9 +16,9 @@ extern "C"
     }
 
     // Dialogue serveur "@hudv" (id 9516) : carburant 0..100, ceinture 0/1 (-1 = inchange)
-    JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setSpeedoData(JNIEnv* pEnv, jobject thiz, jint fuel, jint belt)
+    JNIEXPORT void JNICALL Java_com_gta_game_SAMP_setSpeedoData(JNIEnv* pEnv, jobject thiz, jint fuel, jint belt, jint lock)
     {
-        Speedometer::SetServerData((int)fuel, (int)belt);
+        Speedometer::SetServerData((int)fuel, (int)belt, (int)lock);
     }
 
     // Dialogue serveur "@hudv" (id 9516) : ID du compte, CrestCoins, niveau de recherche, lieu (-1 / null = inchange)

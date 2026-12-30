@@ -67,12 +67,18 @@ namespace {
 			{"fantasy_m_hair3", "fantasy_m_hair3", 5}
 	}};
 
-	constexpr std::array<FemaleClothingOption, 5> kFemaleHairStyles = {{
+	constexpr std::array<FemaleClothingOption, 11> kFemaleHairStyles = {{
 			{{"fantasy_f_hair1", nullptr}, {"fantasy_f_hair1", nullptr}, 1, 6},
 			{{"fantasy_f_hair2", nullptr}, {"fantasy_f_hair2", nullptr}, 1, 6},
 			{{"fantasy_f_hair3", nullptr}, {"fantasy_f_hair3", nullptr}, 1, 7},
 			{{"fantasy_f_hair4", nullptr}, {"fantasy_f_hair4", nullptr}, 1, 7},
-			{{"fantasy_f_hair5", nullptr}, {"fantasy_f_hair5", nullptr}, 1, 7}
+			{{"fantasy_f_hair5", nullptr}, {"fantasy_f_hair5", nullptr}, 1, 7},
+			{{"fantasy_f_hair6", nullptr}, {"fantasy_f_hair6", nullptr}, 1, 6},
+			{{"fantasy_f_hair7", nullptr}, {"fantasy_f_hair7", nullptr}, 1, 6},
+			{{"fantasy_f_hair8", nullptr}, {"fantasy_f_hair8", nullptr}, 1, 6},
+			{{"fantasy_f_hair9", nullptr}, {"fantasy_f_hair9", nullptr}, 1, 6},
+			{{"fantasy_f_hair10", nullptr}, {"fantasy_f_hair10", nullptr}, 1, 6},
+			{{"fantasy_f_hair11", nullptr}, {"fantasy_f_hair11", nullptr}, 1, 6}
 	}};
 
 	constexpr std::array<FemaleClothingOption, 7> kFemaleTopStyles = {{
@@ -822,6 +828,9 @@ namespace {
         if (SouthModel()) {
             for (int i = 1; i <= 5; ++i) {
                 wanted.try_emplace("body_head" + std::to_string(i), kClearTexture);
+            }
+            // coupes : homme 1..13, femme 1..11 (toute coupe non choisie est masquee)
+            for (int i = 1; i <= (SouthModel() == 9 ? 11 : 13); ++i) {
                 wanted.try_emplace((SouthModel() == 9 ? "fantasy_f_hair" : "fantasy_m_hair") + std::to_string(i), kClearTexture);
             }
         }

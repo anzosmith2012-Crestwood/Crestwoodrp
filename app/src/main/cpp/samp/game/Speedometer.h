@@ -11,5 +11,5 @@ namespace Speedometer
 {
     void Render(ImGuiRenderer* renderer);
     bool OnTouch(int type, int finger, int x, int y);
-    void SetServerData(int fuel, int belt);   // thread Java ; fuel 0..100, belt 0/1 (-1 = inchange)
+    void SetServerData(int fuel, int belt, int lock);   // thread Java ; fuel 0..100, belt / lock 0/1 (-1 = inchange)
 }
