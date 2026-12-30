@@ -677,6 +677,14 @@ bool CLocalPlayer::Spawn()
 	// apres HandleClassSelection(). Deverrouiller en dernier, une fois le ped pret.
 	m_pPlayerPed->TogglePlayerControllable(true);
 
+	// au spawn : controle rendu, puis taches videes ~40 images plus tard (personnage recree = fige)
+	{
+		extern volatile bool g_bLocalControllable;
+		g_bLocalControllable = true;
+		extern volatile int g_iLocalPedKick;
+		g_iLocalPedKick = 40;
+	}
+
 	m_bIsWasted = false;
 	m_bIsActive = true;
 	m_bWaitingForSpawnRequestReply = false;

@@ -3523,7 +3523,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             spawnOpen = false;
             spawnReady = false;
             String curUrl = hudWebView.getUrl();
-            if (curUrl != null && curUrl.endsWith("spawn/index.html")) {
+            if (wasOpen || (curUrl != null && curUrl.endsWith("spawn/index.html"))) {
                 configOpen = false;
                 hudWebView.setFullscreenPage(false);
                 hudWebView.setPhonePage(false);

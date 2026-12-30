@@ -618,6 +618,21 @@ void ScrApplyPlayerAnimation(RPCParameters* rpcParams)
 // 0.3.7
 void ScrClearPlayerAnimations(RPCParameters* rpcParams)
 {
+	// ClearAnimations du serveur : on libere le joueur local (avant : ignore, il restait bloque dans son animation)
+	{
+		extern volatile bool g_bLocalControllable;
+		PLAYERID id = 0;
+		RakNet::BitStream bs(reinterpret_cast<unsigned char*>(rpcParams->input), (rpcParams->numberOfBitsOfData / 8) + 1, false);
+		bs.Read(id);
+		CPlayerPool* pool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+		if (pool && id == pool->GetLocalPlayerID()) {
+			CPlayerPed* ped = pool->GetLocalPlayer()->GetPlayerPed();
+			if (ped && !ped->IsInVehicle()) {
+				ped->ClearAllTasks();
+				if (g_bLocalControllable) ped->TogglePlayerControllable(true);
+			}
+		}
+	}
 	return;
 
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
