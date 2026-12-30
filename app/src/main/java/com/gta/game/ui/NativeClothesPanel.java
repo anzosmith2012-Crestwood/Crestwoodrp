@@ -141,7 +141,7 @@ public class NativeClothesPanel extends FrameLayout {
                 {"tattooFront", "Tatouage · torse"}, {"policeBelt", "Ceinturon"}, {"policeVest", "Gilet"},
                 {"policeHat", "Casquette de service"},
                 {"southTop", "Hauts"}, {"southBottom", "Bas"}, {"southShoes", "Chaussures"},
-                {"southBackpack", "Sacs"}, {"southMask", "Masques"}, {"southEar", "Boucles d'oreilles"},
+                {"southBackpack", "Sacs et gilets"}, {"southMask", "Tête et cheveux"}, {"southEar", "Boucles d'oreilles"},
                 {"southClock", "Montres"},
         };
         for (String[] p : l) LABELS.put(p[0], p[1]);

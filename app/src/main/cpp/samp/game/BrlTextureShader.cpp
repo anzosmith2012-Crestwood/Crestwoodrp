@@ -900,6 +900,11 @@ namespace {
 		return ResolveTexture(std::string(female ? "brl_f9_skin_t01_" : "brl_m7_skin_t01_") + part);
 	}
 
+	// [optim] pieces non portees (tous les materiaux caches) : l'atomic n'est pas dessine du tout,
+	// donc ni skinning ni draw call. Les drapeaux sont remis apres le rendu du ped (modele partage).
+	std::vector<std::pair<uint8_t*, uint8_t>> g_pedSkipped;
+	std::vector<size_t> g_pedSkipMarks;
+
 	RpAtomic* PedRenderAtomicCallback(RpAtomic* atomic, void* data)
 	{
 		auto* ctx = static_cast<PedRenderContext*>(data);
@@ -908,6 +913,7 @@ namespace {
 		RpGeometry* geometry = atomic->geometry;
 		if (!geometry || geometry->matList.numMaterials <= 0 || !geometry->matList.materials) return atomic;
 
+		bool allHidden = true;
 		for (int i = 0; i < geometry->matList.numMaterials; ++i) {
 			RpMaterial* material = geometry->matList.materials[i];
 			if (!material) continue;
@@ -943,6 +949,7 @@ namespace {
 				if (g_decisions.size() > 30000) g_decisions.clear();
 				g_decisions[key] = {material->texture, replacement, g_rulesGeneration, hide};
 			}
+			if (!hide) allHidden = false;
 			if (hide || (replacement && replacement != material->texture)) {
 				g_pedSwaps.push_back({material, material->texture, material->color, geometry, geometry->flags});
 				if (hide) {
@@ -957,6 +964,11 @@ namespace {
 					material->texture = replacement;
 				}
 			}
+		}
+		if (allHidden && IsSouthBodyModel(ctx->modelId)) {
+			uint8_t* flags = reinterpret_cast<uint8_t*>(atomic) + 2;   // RwObject::flags
+			g_pedSkipped.emplace_back(flags, *flags);
+			*flags &= static_cast<uint8_t>(~0x04);                       // rpATOMICRENDER
 		}
 		return atomic;
 	}
@@ -990,6 +1002,7 @@ namespace {
 void BrlTextureShader::BeginPedRender(void* gtaPed)
 {
 	g_pedSwapMarks.push_back(g_pedSwaps.size());
+	g_pedSkipMarks.push_back(g_pedSkipped.size());
 
 	const int playerId = PlayerIdForPed(gtaPed);
 	if (!gtaPed) return;
@@ -1019,6 +1032,14 @@ void BrlTextureShader::BeginPedRender(void* gtaPed)
 
 void BrlTextureShader::EndPedRender()
 {
+	if (!g_pedSkipMarks.empty()) {
+		const size_t skipMark = g_pedSkipMarks.back();
+		g_pedSkipMarks.pop_back();
+		while (g_pedSkipped.size() > skipMark) {
+			*g_pedSkipped.back().first = g_pedSkipped.back().second;
+			g_pedSkipped.pop_back();
+		}
+	}
 	if (g_pedSwapMarks.empty()) return;
 	const size_t mark = g_pedSwapMarks.back();
 	g_pedSwapMarks.pop_back();
