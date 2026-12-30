@@ -30,10 +30,16 @@
     { t: "Tes papiers", obj: "Fais ta carte d'identité", ico: "id", lines: [
       "Prochaine étape : tes papiers.",
       "Va voir l'agent de l'état civil, la première carte d'identité est gratuite. Sans papiers, la police peut t'embarquer." ] },
+    { t: "Le permis", obj: "Passe ton permis de conduire", ico: "car", lines: [
+      "Maintenant le permis de conduire.",
+      "À la mairie, réponds au petit quiz. Sans permis, la police routière peut t'arrêter." ] },
     { t: "Un travail", obj: "Va au point métier", ico: "job", lines: [
       "Il te faut un travail pour gagner ta vie.",
       "Je t'envoie au métier le plus proche : éboueur, routier, convoyeur de fonds, facteur… à toi de choisir.",
       "Plus tard, tu pourras entrer dans une faction (police, EMS, pompiers, justice…) ou dans un gang." ] },
+    { t: "La supérette", obj: "Va à la supérette", ico: "gift", lines: [
+      "Pense à manger et à boire, sinon tu vas faiblir.",
+      "Je t'envoie à la supérette la plus proche." ] },
     { t: "Ton style", obj: "Va au magasin de vêtements", ico: "shirt", lines: [
       "Un peu de style maintenant !",
       "Au magasin de vêtements, tu choisis chaque pièce et tu la vois en direct sur toi." ] },
@@ -48,6 +54,9 @@
       "La tablette RP, c'est ton couteau suisse : inventaire, papiers, permis, véhicule, tenues, maison…",
       "« Mon groupe » te montre tes stats et, si tu entres dans un gang ou une faction, ses stats et ses gains.",
       "Et pour te détendre : casino, bourse, événements et petites annonces." ] },
+    { t: "Tes récompenses", lines: [
+      "Chaque jour, une récompense t'attend : de l'argent, des diamants, et un véhicule le septième jour.",
+      "Si tu rates un jour, la série repart au jour 1." ] },
     { t: "Les règles", lines: [
       "Dernière chose, la plus importante : le roleplay.",
       "Pas de tir sans raison, pas d'infos venues de l'extérieur du jeu, et on respecte la vie de son personnage.",

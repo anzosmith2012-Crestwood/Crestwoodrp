@@ -656,6 +656,8 @@
     add("mdt", document.querySelector("#cwMdt:not([hidden])"));
     add("bike", document.querySelector("#cwBike:not([hidden])"));
     add("bulb", document.querySelector("#cwBulb:not([hidden])"));
+    add("tuto", document.querySelector("#cwTuto:not([hidden])"));
+    add("rew", document.querySelector("#cwRew:not([hidden])"));
     bridge.setTouchBounds(entries.join(";"));
   }
   // touch-controls.js recalcule les zones quand ses boutons apparaissent / disparaissent
