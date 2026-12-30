@@ -734,7 +734,7 @@ static void RenderGps(ImGuiRenderer* renderer)
                 const float fade = 1.0f - std::min(1.0f, nextAt / kAhead) * 0.65f;
                 const float a = fade * (nextAt < kSkip + 4.0f ? (nextAt - kSkip) / 4.0f : 1.0f);
                 // chevron "V" pointe vers l'avant : deux bras (quads convexes), contour sombre puis bleu
-                const float L = 0.75f, W = 1.05f, T = 0.32f;
+                const float L = 0.50f, W = 0.70f, T = 0.20f;
                 CVector q[6];
                 auto P = [&](float f, float s) { CVector v; v.x = px + ux * f + nx * s; v.y = py + uy * f + ny * s; v.z = pz; return v; };
                 q[0] = P(-L, -W); q[1] = P(L, 0.0f); q[2] = P(-L, W);
@@ -745,11 +745,9 @@ static void RenderGps(ImGuiRenderer* renderer)
                 for (int j = 0; j < 6 && ok; j++) ok = ToScreen(q[j].x, q[j].y, q[j].z, s2[j], dd);
                 if (ok)
                 {
-                    const ImU32 blue = Col(59, 130, 255, 0.92f * a), edge = Col(10, 20, 45, 0.55f * a);
+                    const ImU32 blue = Col(90, 170, 255, 0.75f * a);
                     dl->AddQuadFilled(s2[0], s2[1], s2[4], s2[3], blue);
                     dl->AddQuadFilled(s2[4], s2[1], s2[2], s2[5], blue);
-                    const ImVec2 outline[6] = { s2[0], s2[1], s2[2], s2[5], s2[4], s2[3] };
-                    dl->AddPolyline(outline, 6, edge, true, std::max(1.0f, fs * 0.06f));
                 }
                 nextAt += kStep;
             }
@@ -757,7 +755,7 @@ static void RenderGps(ImGuiRenderer* renderer)
         }
     }
 
-    // ---- balise d'arrivee : colonne de lumiere + epingle + distance ----
+    // ---- balise d'arrivee : losange fin + distance, sans colonne ni drapeau ----
     const float dx = g_tx - me.x, dy = g_ty - me.y;
     const float dist = std::sqrt(dx * dx + dy * dy);
     float gz = g_tz;
@@ -767,47 +765,28 @@ static void RenderGps(ImGuiRenderer* renderer)
         else if (dist < 220.0f) { const float z = GroundAt(g_tx, g_ty, NAN); if (!std::isnan(z)) { g_tzFound = z; gz = z; } }
         if (gz < -9000.0f) gz = me.z - 1.0f;
     }
-    ImVec2 base, top, pin, pinUp;
-    float d0, d1, d2, d3;
+    ImVec2 base, pin;
+    float d0, d2;
     const bool baseOk = ToScreen(g_tx, g_ty, gz, base, d0);
-    const bool topOk = ToScreen(g_tx, g_ty, gz + 28.0f, top, d1);
-    if (baseOk && topOk)
+    if (ToScreen(g_tx, g_ty, gz + 2.6f + std::sin(t * 2.2f) * 0.10f, pin, d2))
     {
-        // colonne : segments de plus en plus transparents vers le haut
-        constexpr int K = 10;
-        const float wcol = std::max(2.0f, std::min(fs * 0.5f, 900.0f / std::max(8.0f, d0)));
-        for (int k = 0; k < K; k++)
-        {
-            const float f0 = (float)k / K, f1 = (float)(k + 1) / K;
-            const ImVec2 a(base.x + (top.x - base.x) * f0, base.y + (top.y - base.y) * f0);
-            const ImVec2 b(base.x + (top.x - base.x) * f1, base.y + (top.y - base.y) * f1);
-            dl->AddLine(a, b, Col(59, 130, 255, 0.55f * (1.0f - f0)), wcol);
-        }
-    }
-    const float bob = std::sin(t * 2.2f) * 0.18f;
-    if (ToScreen(g_tx, g_ty, gz + 3.2f + bob, pin, d2) && ToScreen(g_tx, g_ty, gz + 4.2f + bob, pinUp, d3))
-    {
-        const float ppm = std::fabs(pin.y - pinUp.y);
-        const float r = std::max(fs * 0.85f, std::min(fs * 1.9f, ppm * 0.55f));
-        // epingle : pastille bleue (filet blanc interieur facon plaque) + pointe vers le sol
-        dl->AddTriangleFilled(ImVec2(pin.x - r * 0.55f, pin.y + r * 0.55f), ImVec2(pin.x + r * 0.55f, pin.y + r * 0.55f), ImVec2(pin.x, pin.y + r * 1.55f), Col(59, 130, 255, 0.98f));
-        dl->AddCircleFilled(ImVec2(pin.x, pin.y + r * 0.08f), r * 1.08f, Col(0, 0, 0, 0.30f), 32);
-        dl->AddCircleFilled(pin, r, Col(59, 130, 255, 0.98f), 32);
-        dl->AddCircle(pin, r * 0.80f, Col(255, 255, 255, 0.85f), 32, std::max(1.2f, r * 0.08f));
-        // drapeau d'arrivee
-        const float u = r / 10.0f;
-        dl->AddLine(ImVec2(pin.x - 2.6f * u, pin.y - 4.8f * u), ImVec2(pin.x - 2.6f * u, pin.y + 4.8f * u), Col(255, 255, 255, 1.0f), std::max(1.5f, u * 1.2f));
-        const ImVec2 flag[4] = { ImVec2(pin.x - 2.4f * u, pin.y - 4.8f * u), ImVec2(pin.x + 4.2f * u, pin.y - 3.2f * u), ImVec2(pin.x + 4.2f * u, pin.y - 3.2f * u), ImVec2(pin.x - 2.4f * u, pin.y - 0.8f * u) };
-        dl->AddTriangleFilled(flag[0], flag[1], flag[3], Col(255, 255, 255, 1.0f));
+        const float r = fs * 0.55f;
+        auto diamond = [&](float k, ImU32 col) {
+            dl->AddQuadFilled(ImVec2(pin.x, pin.y - r * k), ImVec2(pin.x + r * k, pin.y),
+                              ImVec2(pin.x, pin.y + r * k), ImVec2(pin.x - r * k, pin.y), col);
+        };
+        diamond(1.45f, Col(0, 0, 0, 0.25f));
+        diamond(1.20f, Col(255, 255, 255, 0.96f));
+        diamond(0.80f, Col(59, 130, 255, 1.0f));
         if (renderer)
         {
             char lab[24];
             FormatDist(dist, lab, sizeof(lab));
-            const float tfs = std::max(fs * 0.85f, r * 0.62f);
+            const float tfs = fs * 0.72f;
             const ImVec2 ts = renderer->calculateTextSize(std::string(lab), tfs);
-            const ImVec2 p0(pin.x - ts.x * 0.5f - 6.0f, pin.y - r - ts.y - 10.0f), p1(pin.x + ts.x * 0.5f + 6.0f, pin.y - r - 4.0f);
-            dl->AddRectFilled(p0, p1, Col(17, 20, 25, 0.86f), 2.0f);
-            renderer->drawText(ImVec2(p0.x + 6.0f, p0.y + 3.0f), ImColor(238, 241, 245, 255), std::string(lab), false, tfs);
+            const ImVec2 p0(pin.x - ts.x * 0.5f - 10.0f, pin.y + r * 1.8f), p1(pin.x + ts.x * 0.5f + 10.0f, pin.y + r * 1.8f + ts.y + 6.0f);
+            dl->AddRectFilled(p0, p1, Col(12, 14, 18, 0.62f), (p1.y - p0.y) * 0.5f);
+            renderer->drawText(ImVec2(p0.x + 10.0f, p0.y + 3.0f), ImColor(255, 255, 255, 255), std::string(lab), false, tfs);
         }
     }
     // anneaux au sol quand on approche

@@ -177,7 +177,6 @@ RwTexture* CSnapShotHelper::CreatePedSnapShot(int iModel, uint32_t dwColor, CVec
 
     pPed->m_pPed->SetMatrix((CMatrix&)mat);
 
-    CRenderTarget::Begin(256, 256, (RwRGBA*)&dwColor, false);
 
         RwRaster* raster = RwRasterCreate(256, 256, 32, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
         RwTexture* bufferTexture = RwTextureCreate(raster);
@@ -257,7 +256,6 @@ RwTexture* CSnapShotHelper::CreateVehicleSnapShot(int iModel, uint32_t dwColor, 
     pVehicle->m_pVehicle->SetMatrix((CMatrix&)mat);
     pVehicle->m_pVehicle->UpdateRW();
 
-        CRenderTarget::Begin(256, 256, (RwRGBA*)&dwColor, false);
         RwRaster* raster = RwRasterCreate(256, 256, 32, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
         RwTexture* bufferTexture = RwTextureCreate(raster);
 

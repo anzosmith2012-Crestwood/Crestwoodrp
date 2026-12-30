@@ -114,6 +114,10 @@
   const stopRing = () => { try { ring.pause(); } catch (_) {} };
   window.CwRingtone = { play: playRing, stop: stopRing };   // aussi utilise par les appels du telephone (HUD)
 
+  // voix de Maya : lit chaque phrase (sans effet sur un APK sans la fonction)
+  const speak = (t) => { try { window.SampHud?.speak?.(t.replace(/\/aide/g, "la commande aide").replace(/>/g, ",")); } catch (_) {} };
+  const hush = () => { try { window.SampHud?.stopSpeak?.(); } catch (_) {} };
+
   let st = "", step = -1, has = 0, dist = 0, lineIdx = 0, typing = 0, lineTimer = 0, callStart = 0, clock = 0, hideTimer = 0;
 
   function show() {
@@ -128,6 +132,7 @@
       setTimeout(() => { root.hidden = true; sync(); }, 260);
     }, ms || 0);
     stopRing();
+    hush();
     clearInterval(clock);
   }
   function fmtDist(m) { m = Number(m) || 0; return m >= 1000 ? (m / 1000).toFixed(1).replace(".", ",") + " km" : m + " m"; }
@@ -141,6 +146,7 @@
     clearTimeout(lineTimer);
     const el = $("ttSay");
     let i = 0;
+    speak(text);
     el.textContent = "";
     el.classList.add("typing");
     typing = setInterval(() => {
@@ -153,7 +159,7 @@
     const s = STEPS[step];
     if (!s) return;
     if (lineIdx < s.lines.length - 1) {
-      lineTimer = setTimeout(() => { lineIdx++; typeLine(s.lines[lineIdx]); }, 1500 + s.lines[lineIdx].length * 22);
+      lineTimer = setTimeout(() => { lineIdx++; typeLine(s.lines[lineIdx]); }, window.SampHud?.speak ? 900 + s.lines[lineIdx].length * 60 : 1500 + s.lines[lineIdx].length * 22);
     } else renderButtons(true);
   }
   function renderSteps() {
@@ -253,6 +259,7 @@
     }
   }
 
+  root.addEventListener("transitionend", sync);   // zone tactile recalee une fois le telephone monte
   root.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-a]");
     if (b) {

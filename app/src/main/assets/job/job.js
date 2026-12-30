@@ -225,7 +225,6 @@
       }, cooldown > 0));
       box.appendChild(button("Effacer la signature", "ghost", clearSignature, inked === 0));
     }
-    box.appendChild(button("Agence pour l'emploi", "ghost", () => send("list")));
   }
 
   /* ------------------------------ Agence ------------------------------ */

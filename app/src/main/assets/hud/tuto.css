@@ -61,3 +61,18 @@
 .tt-end b{display:block;font-size:13px;font-weight:900}
 .tt-end span{display:block;font-size:11px;font-weight:700;opacity:.95}
 .tt.missed .tt-who small{color:#d1343f}
+
+/* Telephone : Maya appelle dans un smartphone qui monte du bas de l'ecran */
+.tt{left:auto;right:max(150px,18vw);top:auto;bottom:0;width:min(250px,34vw);height:min(400px,92vh);box-sizing:border-box;
+  display:flex;flex-direction:column;padding:26px 11px 12px;border:6px solid #0c0d10;border-bottom:0;border-radius:34px 34px 0 0;
+  background:linear-gradient(170deg,#fbfdfc,#dcefe5);box-shadow:0 0 0 1.5px #555a66,0 10px 36px rgba(0,0,0,.5);
+  opacity:1;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.tt[hidden]{display:none}
+.tt.show{transform:none}
+.tt::before{content:"";position:absolute;top:7px;left:50%;width:64px;height:14px;margin-left:-32px;border-radius:9px;background:#0c0d10}
+.tt.ringing .tt-head{flex-direction:column;text-align:center;margin-top:28px}
+.tt.ringing .tt-av{width:72px;height:72px;font-size:28px}
+.tt.ringing .tt-ring{margin-top:auto;padding:0 8px}
+.tt.calling .tt-call,.tt.ending .tt-call{display:flex;flex-direction:column;flex:1;min-height:0}
+.tt-say{flex:1;min-height:0;overflow-y:auto}
+.tt-btns{flex:none;flex-wrap:wrap;justify-content:center}

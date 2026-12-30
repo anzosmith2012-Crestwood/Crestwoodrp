@@ -905,6 +905,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
 
     @Override
     public void onPause() {
+        mayaStop();
         Log.i(TAG, "**** onPause");
         cwWebAudio(true);
         if (hudWebView != null) {
@@ -925,6 +926,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     @Override
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
+        if (mayaTts != null) { mayaTts.shutdown(); mayaTts = null; }
         try { if (thermalGuard != null) { thermalGuard.stop(); thermalGuard = null; } } catch (Throwable ignored) { }   // [v30]
         try { if (mHeightProvider != null) mHeightProvider.dismiss(); } catch (Throwable ignored) { }   // [v22d]
         if (hudWebView != null) {
@@ -5958,6 +5960,32 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         }
     }
 
+    private android.speech.tts.TextToSpeech mayaTts;
+    private boolean mayaReady;
+    private String mayaPending;
+
+    private void mayaSpeak(String text) {
+        mayaPending = text;
+        if (mayaTts == null) {
+            mayaTts = new android.speech.tts.TextToSpeech(getApplicationContext(), status -> runOnUiThread(() -> {
+                if (status != android.speech.tts.TextToSpeech.SUCCESS || mayaTts == null) return;
+                mayaTts.setLanguage(java.util.Locale.FRANCE);
+                mayaTts.setPitch(1.12f);
+                mayaReady = true;
+                if (mayaPending != null) mayaSpeak(mayaPending);
+            }));
+            return;
+        }
+        if (!mayaReady) return;
+        mayaPending = null;
+        mayaTts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "maya");
+    }
+
+    private void mayaStop() {
+        mayaPending = null;
+        if (mayaTts != null) mayaTts.stop();
+    }
+
     private final class SampHudBridge {
         private final HudWebView owner;
         SampHudBridge(HudWebView owner) { this.owner = owner; }
@@ -5968,6 +5996,15 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 return;
             }
             try { setVoiceTalk(on); } catch (Throwable e) { Log.e(TAG, "voiceTalk", e); }
+        }
+
+        // Voix de Maya (tutoriel) : synthese vocale francaise du telephone
+        @JavascriptInterface public void speak(String text) {
+            if (text != null) runOnUiThread(() -> mayaSpeak(text));
+        }
+
+        @JavascriptInterface public void stopSpeak() {
+            runOnUiThread(() -> mayaStop());
         }
 
         @JavascriptInterface public boolean voiceAllowed() {

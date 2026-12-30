@@ -36,6 +36,10 @@
 
     <uses-feature android:glEsVersion="0x00020000" android:required="true"/>
 
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
     <application
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
