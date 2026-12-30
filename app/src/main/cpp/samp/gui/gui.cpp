@@ -1,3 +1,4 @@
+#include "../game/VehiclePreview.h"
 #include <algorithm>
 #include "../main.h"
 #include "../game/game.h"
@@ -181,6 +182,7 @@ void UI::drawList()
     HudInfo::Render(renderer());
 
     draw(renderer());
+    VehiclePreview::Render();
 
     ButtonLayout::Render(renderer());
 

@@ -1,13 +1,11 @@
 package com.gta.game.ui;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -46,6 +44,8 @@ public final class NativeAdminPanel {
     private static final String[][] SERVER = {
         {"/bureauemploi","Placer le bureau d'emploi","4","",""}, {"/supprbureau","Supprimer le bureau d'emploi","4","",""},
         {"/creerjob","Créer un job","4","",""}, {"/supprjob","Supprimer un job","4","",""},
+        {"/garageadd","Placer un garage ici","6","Nom du garage","Garage central"}, {"/garagespawn","Sortie du garage (au volant)","6","Num\u00e9ro du garage","1"},
+        {"/garagedel","Supprimer un garage","6","Num\u00e9ro du garage","1"}, {"/garages","Liste des garages","6","",""},
         {"/sauverveh","Sauvegarder véhicule","4","",""}, {"/supprveh","Supprimer véhicule","4","",""},
         {"announce","Annonce dans le chat","2","Message",""}, {"screen","Texte à l'écran","2","Message",""},
         {"clearchat","Effacer le chat","2","",""}, {"healall","Soigner tout le monde","4","",""},
@@ -80,6 +80,9 @@ public final class NativeAdminPanel {
     private int lvl, sel = -1;
     private boolean server;
     private int catTab = 6;          // onglet de commandes affiche
+    private JSONArray facs = new JSONArray();   // factions + grades envoyes par le serveur ("x":"fac")
+    private static final String[] GANGS = {"Cold Blooded", "Jungle Boys", "Silent Killers", "Royal Vipers"};
+    private static final String[] GANG_RANKS = {"Recrue", "Soldat", "Lieutenant", "Chef"};
     private static final String[] TAB_CATS = {"", "", "|Factions|Gangs|", "|Monde|Immobilier|Lieux|Garages|Mappings|PNJ|Pêche|Location de vélo|Véhicules|", "", "|Staff|"};
 
     public NativeAdminPanel(Activity a, Listener l) { activity = a; listener = l; }
@@ -191,7 +194,7 @@ public final class NativeAdminPanel {
         role.setPadding(dp(10), dp(3), dp(10), dp(3));
         role.setBackground(box(0, GOLD, 4));
         head.addView(role);
-        head.addView(button("↻", RAISED, LINE, SOFT, () -> listener.command("refresh", 0, "")), margins(new LinearLayout.LayoutParams(dp(38), dp(38)), dp(3)));
+        head.addView(button("↻", RAISED, LINE, SOFT, () -> { listener.command("refresh", 0, ""); listener.command("replist", 0, ""); }), margins(new LinearLayout.LayoutParams(dp(38), dp(38)), dp(3)));
         head.addView(button("✕", RAISED, LINE, SOFT, () -> { dismiss(); listener.closed(); }), margins(new LinearLayout.LayoutParams(dp(38), dp(38)), dp(3)));
         main.addView(head);
         main.addView(divider(), new LinearLayout.LayoutParams(-1, dp(1)));
@@ -284,7 +287,12 @@ public final class NativeAdminPanel {
         if (activity.isFinishing()) return;
         try {
             JSONObject d = new JSONObject(json);
-            if (!isOpen()) build();
+            boolean fresh = !isOpen();
+            if (fresh) build();
+            if ("fac".equals(d.optString("x"))) {
+                facs = d.getJSONArray("fac");
+                if (page == 0 || (page == 6 && catTab == 2)) render();
+            }
             if (d.has("players")) {   // les envois partiels ("x":...) concernent les onglets web
                 players = d.getJSONArray("players");
                 lvl = d.optInt("lvl", lvl);
@@ -300,6 +308,8 @@ public final class NativeAdminPanel {
                 status.setVisibility(View.VISIBLE);
                 status.setTextColor(d.optInt("ok", 1) == 1 ? 0xFF7CE6A0 : 0xFFFF8A95);
             }
+            // "replist" fait aussi envoyer les factions et les gangs par le serveur
+            if (fresh) listener.command("replist", 0, "");
         } catch (Exception e) {
             if (status != null) status.setText("Données illisibles : " + e.getMessage());
         }
@@ -397,6 +407,14 @@ public final class NativeAdminPanel {
             TextView sub = text("ID " + sel + " · " + who.optInt("p") + " ms · " + ROLES[l], 11);
             sub.setTextColor(MUTED);
             info.addView(sub);
+            JSONObject f = faction(who.optInt("f"));
+            if (f != null) {
+                JSONArray rk = f.optJSONArray("rk");
+                String grade = rk == null ? "" : rk.optString(who.optInt("r") - 1);
+                TextView fl = text(f.optString("n") + (grade.isEmpty() ? "" : " \u00b7 " + grade), 11);
+                fl.setTextColor(GOLD);
+                info.addView(fl);
+            }
             line.addView(info);
             head.addView(line);
             LinearLayout bars = new LinearLayout(activity);
@@ -554,8 +572,31 @@ public final class NativeAdminPanel {
     }
 
     private void confirm(String title, String message, Runnable yes) {
-        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(title).setMessage(message)
-                .setNegativeButton("Annuler", null).setPositiveButton("Oui", (d, w) -> yes.run()).show();
+        CwDialog.confirm(activity, title, message, yes);
+    }
+
+    /** Liste deroulante au style Crestwood. */
+    private final class Picker extends TextView {
+        private String[] items = {};
+        private int index;
+        private Runnable changed;
+        Picker(String title, String[] labels) {
+            super(activity);
+            setTextColor(0xFFECEEF2);
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12);
+            setSingleLine(true);
+            setBackground(box(FIELD, LINE, 10));
+            setPadding(dp(10), dp(9), dp(10), dp(9));
+            setItems(labels);
+            setOnClickListener(v -> CwDialog.list(activity, title, items, this::select, null));
+        }
+        void setItems(String[] labels) { items = labels; select(0); }
+        void select(int i) {
+            index = items.length == 0 ? 0 : Math.max(0, Math.min(i, items.length - 1));
+            setText(items.length == 0 ? "" : items[index] + "  \u25be");
+            if (changed != null) changed.run();
+        }
+        int position() { return index; }
     }
 
     private void renderCommands() {
@@ -581,6 +622,20 @@ public final class NativeAdminPanel {
         }
     }
 
+    /** La liste des grades suit la faction choisie. */
+    private void followFaction(Picker fac, Picker grade) {
+        fac.changed = () -> {
+            JSONArray option = ((JSONArray) fac.getTag()).optJSONArray(fac.position());
+            JSONObject f = option == null ? null : faction(option.optInt(0));
+            String[] labels = f == null ? new String[]{"-"} : ranks(f);
+            JSONArray values = new JSONArray();
+            for (int i = 0; i < labels.length; i++) values.put(new JSONArray().put(f == null ? "" : String.valueOf(i + 1)));
+            grade.setTag(values);
+            grade.setItems(labels);
+        };
+        fac.changed.run();
+    }
+
     private void fillCommands(LinearLayout results) {
         results.removeAllViews();
         if (catTab == 5 && me >= 0) {
@@ -588,20 +643,11 @@ public final class NativeAdminPanel {
             mine.addView(text("Mon r\u00f4le : " + ROLES[Math.max(0, Math.min(lvl, ROLES.length - 1))] + " (niv. " + lvl + ")", 13));
             String[] roles = new String[ROLES.length - 1];
             for (int r = 1; r < ROLES.length; r++) roles[r - 1] = r + " \u00b7 " + ROLES[r];
-            Spinner choix = new Spinner(activity);
-            ArrayAdapter<String> ad = new ArrayAdapter<String>(activity, android.R.layout.simple_spinner_item, roles) {
-                @Override public View getView(int i, View v, android.view.ViewGroup g) {
-                    TextView t = (TextView) super.getView(i, v, g);
-                    t.setTextColor(0xFFECEEF2);
-                    return t;
-                }
-            };
-            ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            choix.setAdapter(ad);
-            choix.setSelection(Math.max(0, Math.min(lvl, ROLES.length - 1) - 1));
+            Picker choix = new Picker("R\u00f4le", roles);
+            choix.select(Math.max(0, Math.min(lvl, ROLES.length - 1) - 1));
             mine.addView(choix);
             mine.addView(action("Me donner ce r\u00f4le", ACCENT, Color.WHITE, () -> {
-                String line = "/makeadmin " + me + " " + (choix.getSelectedItemPosition() + 1);
+                String line = "/makeadmin " + me + " " + (choix.position() + 1);
                 confirm("Changer ton r\u00f4le ?", line, () -> listener.command("cmd", 0, line));
             }));
             results.addView(mine);
@@ -635,21 +681,23 @@ public final class NativeAdminPanel {
                 for (int k = 0; k < count; k++) {
                     JSONObject p = params.getJSONObject(k);
                     JSONArray sel = p.optJSONArray("sel");
+                    final boolean isFac = facs.length() > 0 && "ID faction".equals(p.optString("ph"));
+                    final boolean isRank = facs.length() > 0 && name.equals("/setfaction") && "Grade".equals(p.optString("ph"));
+                    if (isFac) {
+                        sel = new JSONArray();
+                        if (name.equals("/setfaction")) sel.put(new JSONArray().put("0").put("Aucune (retirer)"));
+                        for (int j = 0; j < facs.length(); j++) {
+                            JSONObject f = facs.getJSONObject(j);
+                            sel.put(new JSONArray().put(f.optString("id")).put(f.optInt("id") + " \u00b7 " + f.optString("n")));
+                        }
+                    } else if (isRank) sel = new JSONArray().put(new JSONArray().put("").put("Grade"));
                     if (sel != null) {
                         String[] labels = new String[sel.length()];
                         for (int j = 0; j < labels.length; j++) labels[j] = sel.getJSONArray(j).getString(1);
-                        Spinner s = new Spinner(activity);
-                        ArrayAdapter<String> a = new ArrayAdapter<String>(activity, android.R.layout.simple_spinner_item, labels) {
-                            @Override public View getView(int i, View v, android.view.ViewGroup g) {
-                                TextView t = (TextView) super.getView(i, v, g);
-                                t.setTextColor(0xFFECEEF2);
-                                return t;
-                            }
-                        };
-                        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                        s.setAdapter(a);
+                        Picker s = new Picker(isRank ? "Grade" : "Choisir", labels);
                         s.setTag(sel);
                         inputs[k] = s;
+                        if (isRank && k > 0 && inputs[k - 1] instanceof Picker) followFaction((Picker) inputs[k - 1], s);
                     } else {
                         EditText e = field(p.optString("ph"), "");
                         e.setTag(p);
@@ -663,8 +711,8 @@ public final class NativeAdminPanel {
                     StringBuilder line = new StringBuilder(name);
                     for (View v : inputs) {
                         String value;
-                        if (v instanceof Spinner) {
-                            JSONArray option = ((JSONArray) v.getTag()).optJSONArray(((Spinner) v).getSelectedItemPosition());
+                        if (v instanceof Picker) {
+                            JSONArray option = ((JSONArray) v.getTag()).optJSONArray(((Picker) v).position());
                             value = option == null ? "" : option.optString(0);
                         } else {
                             value = ((EditText) v).getText().toString().trim();
@@ -692,19 +740,128 @@ public final class NativeAdminPanel {
         }
     }
 
-    private void run(String[] a, int id) {
-        if (a[3].isEmpty()) { listener.command(a[0], id, ""); return; }
-        AlertDialog.Builder b = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(a[1]).setMessage(a[3]).setNegativeButton("Annuler", null);
-        if (a[3].endsWith("?")) {
-            b.setPositiveButton("Oui", (d, w) -> listener.command(a[0], id, ""));
-        } else {
-            EditText in = new EditText(activity);
-            in.setText(a[4]);
-            in.setInputType(InputType.TYPE_CLASS_TEXT);
-            in.setSelectAllOnFocus(true);
-            b.setView(in).setPositiveButton("Valider", (d, w) -> listener.command(a[0], id, in.getText().toString()));
+    private JSONObject faction(int id) {
+        for (int i = 0; i < facs.length(); i++) {
+            JSONObject f = facs.optJSONObject(i);
+            if (f != null && f.optInt("id") == id) return f;
         }
-        b.show();
+        return null;
+    }
+
+    private interface Choice { void on(int index); }
+
+    private void choose(String title, String[] labels, Choice c) {
+        CwDialog.list(activity, title, labels, c::on, null);
+    }
+
+    private static String[] numbered(String[] names) {
+        String[] out = new String[names.length];
+        for (int i = 0; i < names.length; i++) out[i] = (i + 1) + " \u00b7 " + names[i];
+        return out;
+    }
+
+    private static String[] ranks(JSONObject f) {
+        JSONArray rk = f.optJSONArray("rk");
+        String[] names = new String[rk == null ? 0 : rk.length()];
+        for (int i = 0; i < names.length; i++) names[i] = rk.optString(i);
+        return numbered(names);
+    }
+
+    /** Liste de valeurs toutes pretes {valeur, libelle} ; "Autre..." ouvre la saisie libre. */
+    private void presets(String[] a, int id, String[][] list) {
+        String[] labels = new String[list.length + 1];
+        for (int i = 0; i < list.length; i++) labels[i] = list[i][1];
+        labels[list.length] = "Autre\u2026";
+        choose(a[1], labels, i -> {
+            if (i == list.length) ask(a, id);
+            else listener.command(a[0], id, list[i][0]);
+        });
+    }
+
+    private static String[][] same(String... values) {
+        String[][] out = new String[values.length][];
+        for (int i = 0; i < values.length; i++) out[i] = new String[]{values[i], values[i]};
+        return out;
+    }
+
+    /** true = l'action a sa propre liste de choix. */
+    private boolean pick(String[] a, int id) {
+        String k = a[0];
+        if (k.equals("setfaction") || k.equals("setrank")) {
+            if (facs.length() == 0) {
+                listener.command("replist", 0, "");
+                status.setText("Chargement des factions\u2026 r\u00e9essaie dans un instant.");
+                status.setVisibility(View.VISIBLE);
+                return true;
+            }
+            if (k.equals("setrank")) {
+                JSONObject who = null;
+                for (int i = 0; i < players.length(); i++) {
+                    JSONObject p = players.optJSONObject(i);
+                    if (p != null && p.optInt("id") == id) who = p;
+                }
+                JSONObject f = who == null ? null : faction(who.optInt("f"));
+                if (f == null) {
+                    status.setText("Ce joueur n'est dans aucune faction : utilise le bouton Faction.");
+                    status.setTextColor(DANGER);
+                    status.setVisibility(View.VISIBLE);
+                } else choose(f.optString("n") + " : choisir le grade", ranks(f), r -> listener.command(k, id, String.valueOf(r + 1)));
+                return true;
+            }
+            String[] labels = new String[facs.length() + 1];
+            labels[0] = "Retirer de sa faction";
+            for (int i = 0; i < facs.length(); i++) {
+                JSONObject f = facs.optJSONObject(i);
+                labels[i + 1] = f.optInt("id") + " \u00b7 " + f.optString("n") + "  (" + f.optInt("on") + " en ligne)";
+            }
+            choose("Choisir la faction", labels, i -> {
+                if (i == 0) { listener.command(k, id, "0"); return; }
+                JSONObject f = facs.optJSONObject(i - 1);
+                choose(f.optString("n") + " : choisir le grade", ranks(f), r -> listener.command(k, id, f.optInt("id") + " " + (r + 1)));
+            });
+        } else if (k.equals("setgang")) {
+            String[] labels = new String[GANGS.length + 1];
+            labels[0] = "Retirer du gang";
+            System.arraycopy(numbered(GANGS), 0, labels, 1, GANGS.length);
+            choose("Choisir le gang", labels, g -> {
+                if (g == 0) listener.command(k, id, "0");
+                else choose(GANGS[g - 1] + " : choisir le grade", numbered(GANG_RANKS), r -> listener.command(k, id, g + " " + (r + 1)));
+            });
+        } else if (k.equals("setgangrank")) {
+            choose("Grade de gang", numbered(GANG_RANKS), r -> listener.command(k, id, String.valueOf(r + 1)));
+        } else if (k.equals("makeadmin")) {
+            String[] labels = new String[ROLES.length];
+            for (int i = 0; i < ROLES.length; i++) labels[i] = i + " \u00b7 " + ROLES[i];
+            choose("R\u00f4le staff", labels, i -> listener.command(k, id, String.valueOf(i)));
+        } else if (k.equals("warn") || k.equals("kick")) {
+            presets(a, id, same("Non-respect du r\u00e8glement", "Insultes", "Freekill (DM)", "Triche", "Spam", "Non-RP"));
+        } else if (k.equals("ban")) {
+            presets(a, id, new String[][]{{"1 Insultes", "1 jour \u00b7 Insultes"}, {"3 Freekill", "3 jours \u00b7 Freekill"},
+                    {"7 Non-respect du r\u00e8glement", "7 jours \u00b7 R\u00e8glement"}, {"30 Triche", "30 jours \u00b7 Triche"}, {"0 Triche", "D\u00e9finitif \u00b7 Triche"}});
+        } else if (k.equals("jail")) {
+            presets(a, id, new String[][]{{"5", "5 minutes"}, {"10", "10 minutes"}, {"20", "20 minutes"}, {"30", "30 minutes"}, {"60", "60 minutes"}});
+        } else if (k.equals("sethp") || k.equals("armour")) {
+            presets(a, id, same("100", "75", "50", "25", "0"));
+        } else if (k.equals("givemoney") || k.equals("givebank")) {
+            presets(a, id, same("1000", "5000", "10000", "50000", "100000"));
+        } else if (k.equals("givegun")) {
+            presets(a, id, new String[][]{{"24 200", "Desert Eagle"}, {"25 100", "Fusil \u00e0 pompe"}, {"29 300", "MP5"}, {"31 500", "M4"},
+                    {"30 500", "AK-47"}, {"34 50", "Sniper"}, {"3 1", "Matraque"}});
+        } else if (k.equals("weather")) {
+            presets(a, id, new String[][]{{"1", "Ensoleill\u00e9"}, {"7", "Nuageux"}, {"8", "Orage"}, {"9", "Brouillard"}});
+        } else if (k.equals("time")) {
+            presets(a, id, new String[][]{{"6", "06 h \u00b7 Matin"}, {"12", "12 h \u00b7 Midi"}, {"18", "18 h \u00b7 Soir"}, {"0", "00 h \u00b7 Nuit"}});
+        } else return false;
+        return true;
+    }
+
+    private void run(String[] a, int id) {
+        if (!pick(a, id)) ask(a, id);
+    }
+
+    private void ask(String[] a, int id) {
+        if (a[3].isEmpty()) listener.command(a[0], id, "");
+        else if (a[3].endsWith("?")) confirm(a[1], a[3], () -> listener.command(a[0], id, ""));
+        else CwDialog.input(activity, a[1], a[3], a[4], v -> listener.command(a[0], id, v));
     }
 }

@@ -95,9 +95,13 @@ public final class NativeInventoryPanel {
 
     private void build() {
         dialog = new Dialog(a, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
-        int sw = a.getResources().getDisplayMetrics().widthPixels, sh = a.getResources().getDisplayMetrics().heightPixels;
+        // taille reelle de l'ecran (le dialogue passe en plein ecran plus bas)
+        android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+        a.getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+        int sw = dm.widthPixels, sh = dm.heightPixels;
         cols = 5;
-        cell = Math.min(sh * 135 / 1000, sw * 8 / 100);
+        // la case tient a la fois en hauteur (5 lignes) et en largeur (5 colonnes + barre rapide)
+        cell = Math.min(sh * 135 / 1000, Math.min((sh - dp(100)) / 5 - dp(6), (sw * 74 / 100 - dp(40)) / 6 - dp(6)));
 
         FrameLayout root = new FrameLayout(a);
         GradientDrawable fond = new GradientDrawable();
@@ -124,7 +128,6 @@ public final class NativeInventoryPanel {
         info.setBackground(box(0x88000000, 0));
         side.addView(info, lp(-1, -2, 0, dp(3)));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(sw * 19 / 100, -2);
-        sp.leftMargin = sw * 9 / 100;
         sp.rightMargin = dp(8);
         row.addView(side, sp);
 
@@ -146,16 +149,18 @@ public final class NativeInventoryPanel {
         bag.addView(s1, new LinearLayout.LayoutParams(-2, (cell + dp(6)) * 5));
         row.addView(bag);
 
+        LinearLayout quick = new LinearLayout(a);
+        quick.setOrientation(LinearLayout.VERTICAL);
+        TextView label = text("RAPIDE", 10, MUTED);
+        label.setSingleLine(true);
+        label.setGravity(Gravity.CENTER);
+        quick.addView(label, new LinearLayout.LayoutParams(-1, dp(52)));
         hotbar = new LinearLayout(a);
         hotbar.setOrientation(LinearLayout.VERTICAL);
+        quick.addView(hotbar);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2);
         hp.leftMargin = dp(12);
-        hp.topMargin = dp(52);
-        row.addView(hotbar, hp);
-        TextView label = text("HOT BAR", 11, MUTED);
-        label.setRotation(90);
-        label.setSingleLine(true);
-        row.addView(label, new LinearLayout.LayoutParams(dp(56), -2));
+        row.addView(quick, hp);
         root.addView(row, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
         status = text("", 11, MUTED);
@@ -167,8 +172,8 @@ public final class NativeInventoryPanel {
         pop = new ScrollView(a);
         pop.setBackground(box(0xFA0F1A30, 0));
         pop.addView(detail);
-        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(dp(180), -1, Gravity.END);
-        pp.setMargins(0, dp(52), dp(8), dp(8));
+        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(dp(180), -1, Gravity.START);   // ne cache pas la barre rapide
+        pp.setMargins(dp(8), dp(52), 0, dp(8));
         root.addView(pop, pp);
 
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(dp(34), dp(34), Gravity.TOP | Gravity.END);
@@ -182,6 +187,15 @@ public final class NativeInventoryPanel {
         Window win = dialog.getWindow();
         if (win != null) {
             win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams at = win.getAttributes();
+                at.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                win.setAttributes(at);
+            }
+            win.getDecorView().setPadding(0, 0, 0, 0);
+            win.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
             win.setLayout(-1, -1);
         }
     }

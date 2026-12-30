@@ -756,6 +756,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private native void setThermalStatus(int status);
     private com.gta.game.ThermalGuard thermalGuard;
     private native void setHiddenPlayers(String data);
+    private native void setVehiclePreviews(String slots);   // photos 3D du garage
     /** [Crestwood] touches du HUD -> touches SA-MP (1 gauche 2 droite 3 accel 4 frein 5 frein a main 6 klaxon 7 sprint 8 saut 9 accroupi 10 monter/descendre, 0 = tout relacher) */
     private native void setVehicleControl(int control, boolean pressed);
     /** [Crestwood] joystick du HUD : x / y de -128 a 128, active = doigt pose sur le joystick */
@@ -1975,7 +1976,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     adminOpen = false;
                     adminPanel.dismiss();
                     sendChatInput("/adminact close 0");
-                    sendHudCommand(action);
+                    String extra = arg.replaceAll("[\\p{Cntrl}\"\\\\%]", " ").trim();
+                    sendHudCommand(extra.isEmpty() ? action : action + " " + extra);
                     return;
                 }
                 String value = arg.replaceAll("[\\p{Cntrl}\"\\\\%]", " ").trim();
@@ -2093,25 +2095,21 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         });
     }
 
-    private android.app.AlertDialog policeDialog;
+    private android.app.Dialog policeDialog;
 
-    /** Actions sur le joueur vise (petite main) dans une fenetre Android native. */
+    /** Actions sur le joueur vise (petite main) dans une fenetre au style Crestwood. */
     private void showPoliceActions(final String json) {
         if (policeDialog != null) policeDialog.dismiss();
         final String[] labels = {"Menotter", "Retirer les menottes", "Escorter", "Arr\u00eater l'escorte", "Identit\u00e9, papiers, fouille..."};
         final String[] cmds = {"cuff", "uncuff", "drag", "undrag"};
-        policeDialog = new android.app.AlertDialog.Builder(this)
-                .setTitle("Actions")
-                .setItems(labels, (d, i) -> {
-                    if (i < cmds.length) {
-                        sendChatInput("/policeact " + cmds[i]);
-                        sendChatInput("/policeact close");
-                    } else {
-                        openPolicePage(json);
-                    }
-                })
-                .setOnCancelListener(d -> sendChatInput("/policeact close"))
-                .show();
+        policeDialog = com.gta.game.ui.CwDialog.list(this, "Actions de police", labels, i -> {
+            if (i < cmds.length) {
+                sendChatInput("/policeact " + cmds[i]);
+                sendChatInput("/policeact close");
+            } else {
+                openPolicePage(json);
+            }
+        }, () -> sendChatInput("/policeact close"));
     }
 
     private void openPolicePage(String json) {
@@ -4134,6 +4132,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         if (parent == null && hudMain != null && hudMain.getParent() instanceof android.view.ViewGroup) parent = (android.view.ViewGroup) hudMain.getParent();
         if (parent == null) return null;
         nativeGarage = new NativeGaragePanel(this, new NativeGaragePanel.Callback() {
+            @Override public void onPreviews(String slots) {
+                try { setVehiclePreviews(slots); } catch (Throwable t) { Log.w(TAG, "apercus 3D indisponibles", t); }
+            }
             @Override public void onAction(String command) {
                 // liste blanche : action [id] [mot] [nombre] ; le serveur re-verifie tout
                 if (command == null || !command.matches("[a-z]{2,10}( [0-9]{1,9})?( [A-Za-z0-9_\\-]{1,16})?( [0-9]{1,9})?")) return;

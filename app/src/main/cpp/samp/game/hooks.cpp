@@ -1,3 +1,4 @@
+#include "VehiclePreview.h"
 #include <sys/mman.h>
 #include <unistd.h>
 #include <GLES2/gl2.h>
@@ -158,6 +159,7 @@ void Render2dStuff_hook()
             pObjectPool->ProcessMaterialText();
         }
 
+        VehiclePreview::Process();   // photos du garage
         CTextDrawPool* pTextDrawPool = pNetGame->GetTextDrawPool();
         if (pTextDrawPool && pTextDrawPool->GetState() == false) {
             pTextDrawPool->SnapshotProcess();

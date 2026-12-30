@@ -1,3 +1,4 @@
+#include "VehiclePreview.h"
 #include <GLES2/gl2.h>
 #include "gta_sym.h"
 #include <EGL/egl.h>
@@ -1904,6 +1905,7 @@ void CGame_Process_hook()
             pObjectPool->ProcessMaterialText();
         }
 
+        VehiclePreview::Process();   // photos du garage
         CTextDrawPool* pTextDrawPool = pNetGame->GetTextDrawPool();
         if (pTextDrawPool) {
             pTextDrawPool->SnapshotProcess();

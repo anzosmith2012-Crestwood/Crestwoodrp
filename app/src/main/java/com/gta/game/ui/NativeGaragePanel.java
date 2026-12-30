@@ -14,10 +14,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.GridView;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -51,9 +49,17 @@ public class NativeGaragePanel extends FrameLayout {
     public interface Callback {
         void onAction(String command);   // ex. "take 12", "paint 12 3 1"
         void onClose();
+        /** "modele c1 c2 x y l h cx0 cy0 cx1 cy1;..." en fractions de l'ecran ; vide = plus rien. */
+        void onPreviews(String slots);
     }
 
     private static final String TAG = "CwGarage";
+    private static final int PHOTO_BG = 0xFF111B30;   // meme couleur que VehiclePreview.cpp
+    // emplacements ou le moteur dessine le vehicule : le panneau y est troue
+    private final List<View> photos = new ArrayList<>();
+    private final List<int[]> photoCars = new ArrayList<>();
+    private final android.graphics.Paint hole = new android.graphics.Paint();
+    private String lastPreviews = "";
     private static final int RED = 0xFFFF5A63, GREEN = 0xFF3DDC97, ORANGE = 0xFFFFB454;
     private static final String[] CAT_KEYS = {"all", "car", "bike", "boat", "truck", "air"};
     private static final String[] CAT_LABELS = {"Tous", "Voitures", "Motos", "Bateaux", "Camions", "Aériens"};
@@ -88,11 +94,10 @@ public class NativeGaragePanel extends FrameLayout {
     private TextView placeText, cashText, bankText, countText, toast;
     private LinearLayout catRow, sortRow, tabRow, tabBody, statusRow;
     private TextView vName, vNick, vPlate, vPlateBand;
-    private VehicleSilhouetteView vSil;
+    private View vSil;
     private View detailEmpty, detailContent;
-    private GridView grid;
+    private LinearLayout carousel;
     private TextView emptyList;
-    private final CardAdapter adapter = new CardAdapter();
 
     private final Runnable unbusy = () -> { busy = false; render(); };
     private final Runnable hideToast = () -> toast.animate().alpha(0f).setDuration(220).start();
@@ -104,9 +109,49 @@ public class NativeGaragePanel extends FrameLayout {
         setFocusable(true);
         setFocusableInTouchMode(true);
         setVisibility(GONE);
-        // jeu visible derriere, assombri (degrade)
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xD9050608, 0xB3050608, 0xD9050608}));
+        // voile leger autour de la fenetre
+        setBackgroundColor(0x55050810);   // fenetre au centre : le jeu reste visible autour
+        hole.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR));
         build();
+    }
+
+    @Override
+    protected void dispatchDraw(android.graphics.Canvas canvas) {
+        super.dispatchDraw(canvas);
+        if (!open) return;
+        android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+        ((android.view.WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(dm);
+        StringBuilder out = new StringBuilder();
+        int[] me = new int[2], at = new int[2];
+        getLocationOnScreen(me);
+        for (int i = 0; i < photos.size(); i++) {
+            View v = photos.get(i);
+            android.graphics.Rect r = new android.graphics.Rect();
+            if (!v.isShown() || v.getWidth() == 0 || !v.getGlobalVisibleRect(r)) continue;
+            v.getLocationOnScreen(at);
+            int[] rootAt = new int[2];
+            getRootView().getLocationOnScreen(rootAt);
+            r.offset(rootAt[0], rootAt[1]);   // repere de l'ecran
+            canvas.drawRect(r.left - me[0], r.top - me[1], r.right - me[0], r.bottom - me[1], hole);
+            int[] car = photoCars.get(i);
+            out.append(String.format(Locale.US, "%d %d %d %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f;", car[0], car[1], car[2],
+                    at[0] / (float) dm.widthPixels, at[1] / (float) dm.heightPixels,
+                    v.getWidth() / (float) dm.widthPixels, v.getHeight() / (float) dm.heightPixels,
+                    r.left / (float) dm.widthPixels, r.top / (float) dm.heightPixels,
+                    r.right / (float) dm.widthPixels, r.bottom / (float) dm.heightPixels));
+        }
+        sendPreviews(out.toString());
+    }
+
+    private void sendPreviews(String slots) {
+        if (slots.equals(lastPreviews)) return;
+        lastPreviews = slots;
+        if (cb != null) cb.onPreviews(slots);
+    }
+
+    private void photo(View slot, Veh v, int c1, int c2) {
+        photos.add(slot);
+        photoCars.add(new int[]{v.m, c1, c2});
     }
 
     // =====================================================================
@@ -132,6 +177,7 @@ public class NativeGaragePanel extends FrameLayout {
 
     public void close() {
         open = false;
+        sendPreviews("");
         hideKeyboard();
         ui.removeCallbacks(unbusy);
         animate().alpha(0f).setDuration(150).withEndAction(() -> setVisibility(GONE)).start();
@@ -254,147 +300,120 @@ public class NativeGaragePanel extends FrameLayout {
 
     private void build() {
         Context c = getContext();
-        LinearLayout root = col(c);
-        root.setPadding(dp(14), dp(10), dp(14), dp(12));
-        addView(root, new LayoutParams(-1, -1));
+        LinearLayout root = row(c);
+        root.setGravity(Gravity.TOP);
+        root.setPadding(dp(16), dp(10), dp(10), dp(10));
+        root.setBackground(CwUi.box(c, 0xF5070C18, 0x663B82FF));
+        android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+        addView(root, new LayoutParams(Math.min(dp(700), dm.widthPixels * 82 / 100),
+                Math.min(dp(420), dm.heightPixels * 86 / 100), Gravity.CENTER));
 
-        // ---------------- barre du haut ----------------
-        LinearLayout top = row(c);
-        LinearLayout brand = col(c);
-        TextView eyebrow = CwUi.eyebrow(c, "Crestwood · Garage pro");
-        eyebrow.setTextColor(CwUi.ACCENT);
-        brand.addView(eyebrow);
-        TextView title = CwUi.text(c, "MES VÉHICULES", 21f, CwUi.TEXT, CwUi.black(c));
-        title.setLetterSpacing(0.04f);
-        brand.addView(title, lpm(-2, -2, 0, 4, 0, 0));
-        placeText = CwUi.text(c, "", 10.5f, CwUi.MUTED, CwUi.medium(c));
-        brand.addView(placeText, lpm(-2, -2, 0, 4, 0, 0));
-        top.addView(brand, lp(0, -2, 1f));
+        // ---------------- gauche : titre, vehicule en grand, carrousel ----------------
+        LinearLayout left = col(c);
+        root.addView(left, lp(0, -1, 0.58f));
 
+        LinearLayout brand = row(c);
+        LinearLayout names = col(c);
+        names.addView(CwUi.text(c, "GARAGE", 24f, CwUi.TEXT, CwUi.black(c)));
+        placeText = CwUi.text(c, "", 10f, CwUi.MUTED, CwUi.medium(c));
+        names.addView(placeText);
+        brand.addView(names, lp(0, -2, 1f));
         countText = pill(c, "", false);
-        top.addView(countText, lpm(-2, dp(30), 0, 0, 8, 0));
-        cashText = walletChip(c, "LIQUIDE");
-        top.addView((View) cashText.getTag(), lpm(-2, -2, 0, 0, 8, 0));
-        bankText = walletChip(c, "BANQUE");
-        top.addView((View) bankText.getTag(), lpm(-2, -2, 0, 0, 10, 0));
-        TextView close = CwUi.ghostButton(c, "✕");
-        close.setTextSize(16f);
-        close.setOnClickListener(v -> { if (cb != null) cb.onClose(); });
-        top.addView(close, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        root.addView(top);
+        brand.addView(countText, lpm(-2, dp(28), 6, 0, 0, 0));
+        left.addView(brand);
 
-        // filet bleu
-        View rule = new View(c);
-        rule.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{CwUi.ACCENT, 0x553B82FF, 0x00000000}));
-        root.addView(rule, lpm(-1, Math.max(1, dp(1)), 0, 10, 0, 10));
-
-        // ---------------- corps ----------------
-        LinearLayout body = row(c);
-        body.setGravity(Gravity.TOP);
-        root.addView(body, lp(-1, 0, 1f));
-
-        // ---- gauche : fiche ----
-        FrameLayout left = new FrameLayout(c);
-        left.setBackground(CwUi.box(c, CwUi.BG_PANEL, CwUi.LINE));
-        body.addView(left, lp(0, -1, 0.44f));
-
-        TextView empty = CwUi.text(c, "Sélectionne un véhicule", 13f, CwUi.MUTED, CwUi.medium(c));
+        FrameLayout stage = new FrameLayout(c);
+        stage.setBackground(CwUi.box(c, PHOTO_BG, 0));
+        left.addView(stage, lp(-1, 0, 1f));
+        TextView empty = CwUi.text(c, "Aucun véhicule sélectionné", 13f, CwUi.MUTED, CwUi.medium(c));
         empty.setGravity(Gravity.CENTER);
         detailEmpty = empty;
-        left.addView(empty, new LayoutParams(-1, -1));
+        stage.addView(empty, new LayoutParams(-1, -1));
 
-        LinearLayout detail = col(c);
-        detail.setPadding(dp(14), dp(12), dp(14), dp(12));
-        detailContent = detail;
-        left.addView(detail, new LayoutParams(-1, -1));
-
+        LinearLayout hero = col(c);
+        detailContent = hero;
+        stage.addView(hero, new LayoutParams(-1, -1));
         LinearLayout head = row(c);
-        LinearLayout names = col(c);
-        vName = CwUi.text(c, "", 18f, CwUi.TEXT, CwUi.black(c));
+        LinearLayout title = col(c);
+        vName = CwUi.text(c, "", 19f, CwUi.TEXT, CwUi.black(c));
         vName.setSingleLine(true);
         vName.setEllipsize(TextUtils.TruncateAt.END);
-        names.addView(vName);
-        vNick = CwUi.text(c, "", 10.5f, CwUi.ACCENT, CwUi.bold(c));
-        vNick.setLetterSpacing(0.08f);
-        names.addView(vNick, lpm(-2, -2, 0, 3, 0, 0));
-        head.addView(names, lp(0, -2, 1f));
+        title.addView(vName);
+        vNick = CwUi.text(c, "", 10f, CwUi.ACCENT, CwUi.bold(c));
+        title.addView(vNick);
+        head.addView(title, lp(0, -2, 1f));
         head.addView(buildPlate(c), new LinearLayout.LayoutParams(-2, dp(26)));
-        detail.addView(head);
-
-        vSil = new VehicleSilhouetteView(c);
-        detail.addView(vSil, lpm(-1, dp(84), 0, 4, 0, 0));
-
+        hero.setPadding(dp(10), 0, dp(10), 0);
+        hero.addView(head, lpm(-1, -2, 0, 6, 0, 0));
+        vSil = new View(c);
+        hero.addView(vSil, lp(-1, 0, 1f));
         HorizontalScrollView stScroll = new HorizontalScrollView(c);
         stScroll.setHorizontalScrollBarEnabled(false);
         statusRow = row(c);
         stScroll.addView(statusRow);
-        detail.addView(stScroll, lpm(-1, -2, 0, 2, 0, 0));
+        hero.addView(stScroll, lpm(-1, -2, 0, 0, 0, 6));
+
+        HorizontalScrollView catScroll = new HorizontalScrollView(c);
+        catScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout filters = row(c);
+        catRow = row(c);
+        sortRow = row(c);
+        filters.addView(catRow);
+        filters.addView(CwUi.eyebrow(c, "Trier"), lpm(-2, -2, 8, 0, 8, 0));
+        filters.addView(sortRow);
+        catScroll.addView(filters);
+        left.addView(catScroll, lpm(-1, -2, 0, 0, 0, 6));
+
+        FrameLayout listBox = new FrameLayout(c);
+        left.addView(listBox, lpm(-1, -2, 0, 0, 0, 0));
+        HorizontalScrollView cars = new HorizontalScrollView(c);
+        cars.setHorizontalScrollBarEnabled(false);
+        carousel = row(c);
+        cars.addView(carousel);
+        cars.getViewTreeObserver().addOnScrollChangedListener(this::invalidate);
+        listBox.addView(cars, new LayoutParams(-1, -2));
+        emptyList = CwUi.text(c, "", 12f, CwUi.MUTED, CwUi.medium(c));
+        emptyList.setGravity(Gravity.CENTER);
+        listBox.addView(emptyList, new LayoutParams(-1, dp(80)));
+
+        // ---------------- droite : volet d'actions ----------------
+        LinearLayout sheet = col(c);
+        sheet.setPadding(dp(12), dp(10), dp(12), dp(10));
+        sheet.setBackground(CwUi.box(c, 0xF00B1220, 0x553B82FF));
+        LinearLayout.LayoutParams sl = lp(0, -1, 0.42f);
+        sl.leftMargin = dp(12);
+        root.addView(sheet, sl);
+
+        LinearLayout top = row(c);
+        cashText = walletChip(c, "LIQUIDE");
+        top.addView((View) cashText.getTag(), lpm(-2, -2, 0, 0, 6, 0));
+        bankText = walletChip(c, "BANQUE");
+        top.addView((View) bankText.getTag(), lpm(-2, -2, 0, 0, 0, 0));
+        top.addView(new View(c), lp(0, 1, 1f));
+        TextView close = CwUi.ghostButton(c, "✕");
+        close.setBackground(CwDialog.solid(c, CwDialog.RED));
+        close.setTextSize(16f);
+        close.setOnClickListener(v -> { if (cb != null) cb.onClose(); });
+        top.addView(close, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        sheet.addView(top);
 
         tabRow = row(c);
-        detail.addView(tabRow, lpm(-1, dp(32), 0, 10, 0, 0));
-
+        sheet.addView(tabRow, lpm(-1, dp(32), 0, 10, 0, 0));
         ScrollView tabScroll = new ScrollView(c);
         tabScroll.setVerticalScrollBarEnabled(false);
         tabScroll.setOverScrollMode(OVER_SCROLL_NEVER);
         tabBody = col(c);
         tabScroll.addView(tabBody, new ViewGroup.LayoutParams(-1, -2));
-        detail.addView(tabScroll, lpm(-1, 0, 0, 10, 0, 0));
-        ((LinearLayout.LayoutParams) tabScroll.getLayoutParams()).weight = 1f;
-
-        // ---- droite : liste ----
-        LinearLayout right = col(c);
-        LinearLayout.LayoutParams rlp = lp(0, -1, 0.56f);
-        rlp.leftMargin = dp(12);
-        body.addView(right, rlp);
-
-        HorizontalScrollView catScroll = new HorizontalScrollView(c);
-        catScroll.setHorizontalScrollBarEnabled(false);
-        catRow = row(c);
-        catScroll.addView(catRow);
-        right.addView(catScroll);
-
-        LinearLayout sortLine = row(c);
-        TextView sortLbl = CwUi.eyebrow(c, "Trier");
-        sortLine.addView(sortLbl, lpm(-2, -2, 0, 0, 8, 0));
-        sortRow = row(c);
-        sortLine.addView(sortRow);
-        right.addView(sortLine, lpm(-1, -2, 0, 8, 0, 0));
-
-        FrameLayout listBox = new FrameLayout(c);
-        right.addView(listBox, lpm(-1, 0, 0, 8, 0, 0));
-        ((LinearLayout.LayoutParams) listBox.getLayoutParams()).weight = 1f;
-
-        grid = new GridView(c);
-        grid.setColumnWidth(dp(150));
-        grid.setNumColumns(GridView.AUTO_FIT);
-        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
-        grid.setHorizontalSpacing(dp(8));
-        grid.setVerticalSpacing(dp(8));
-        grid.setSelector(new android.graphics.drawable.ColorDrawable(0));
-        grid.setVerticalScrollBarEnabled(false);
-        grid.setOverScrollMode(OVER_SCROLL_NEVER);
-        grid.setAdapter(adapter);
-        grid.setOnItemClickListener((p, v, pos, id) -> {
-            if (pos < 0 || pos >= shown.size()) return;
-            Veh x = shown.get(pos);
-            if (x.id != selId) {
-                selId = x.id;
-                paint1 = x.c1; paint2 = x.c2;
-                sellArmedUntil = 0;
-                render();
-            }
-        });
-        listBox.addView(grid, new LayoutParams(-1, -1));
-        emptyList = CwUi.text(c, "", 12.5f, CwUi.MUTED, CwUi.medium(c));
-        emptyList.setGravity(Gravity.CENTER);
-        listBox.addView(emptyList, new LayoutParams(-1, -1));
+        LinearLayout.LayoutParams tl = lp(-1, 0, 1f);
+        tl.topMargin = dp(10);
+        sheet.addView(tabScroll, tl);
 
         // ---- toast ----
         toast = CwUi.text(c, "", 12f, CwUi.TEXT, CwUi.bold(c));
         toast.setPadding(dp(16), dp(10), dp(16), dp(10));
         toast.setAlpha(0f);
-        LayoutParams tlp = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        tlp.bottomMargin = dp(20);
+        LayoutParams tlp = new LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        tlp.topMargin = dp(10);
         addView(toast, tlp);
     }
 
@@ -478,7 +497,22 @@ public class NativeGaragePanel extends FrameLayout {
         else if (sort == 2) Collections.sort(shown, (a, b) -> a.fu - b.fu);
         else if (sort == 3) Collections.sort(shown, (a, b) -> b.p - a.p);
         else Collections.sort(shown, (a, b) -> b.f - a.f);
-        adapter.notifyDataSetChanged();
+        photos.clear();
+        photoCars.clear();
+        carousel.removeAllViews();
+        for (Veh x : shown) {
+            Holder h = new Holder(c);
+            h.bind(x);
+            photo(h.sil, x, x.c1, x.c2);
+            h.root.setOnClickListener(w -> {
+                if (x.id == selId) return;
+                selId = x.id;
+                paint1 = x.c1; paint2 = x.c2;
+                sellArmedUntil = 0;
+                render();
+            });
+            carousel.addView(h.root, lpm(dp(140), -2, 0, 0, 8, 0));
+        }
         emptyList.setVisibility(shown.isEmpty() ? VISIBLE : GONE);
         emptyList.setText(vehs.isEmpty() ? "Tu n'as encore aucun véhicule.\nPasse chez un concessionnaire." : "Aucun véhicule dans cette catégorie.");
 
@@ -486,11 +520,11 @@ public class NativeGaragePanel extends FrameLayout {
         Veh v = find(selId);
         detailEmpty.setVisibility(v == null ? VISIBLE : GONE);
         detailContent.setVisibility(v == null ? GONE : VISIBLE);
-        if (v == null) return;
+        if (v == null) { tabRow.removeAllViews(); tabBody.removeAllViews(); return; }
         vName.setText(v.n);
         vNick.setText(v.k.isEmpty() ? (v.ow == 1 ? "AUCUN SURNOM" : "DOUBLE DES CLÉS") : "« " + v.k.toUpperCase(Locale.FRANCE) + " »");
         vPlate.setText(v.pl);
-        vSil.set(VehicleSilhouetteView.kindOf(v.m), VehicleSilhouetteView.saColor(tab == 2 && paint1 >= 0 ? paint1 : v.c1));
+        photo(vSil, v, tab == 2 && paint1 >= 0 ? paint1 : v.c1, tab == 2 && paint2 >= 0 ? paint2 : v.c2);
 
         statusRow.removeAllViews();
         if (v.im > 0) status(c, "FOURRIÈRE", RED);
@@ -633,6 +667,8 @@ public class NativeGaragePanel extends FrameLayout {
 
     private TextView action(Context c, String label, boolean primary) {
         TextView t = primary ? CwUi.primaryButton(c, label) : CwUi.ghostButton(c, label);
+        t.setTextColor(0xFFFFFFFF);
+        t.setBackground(CwDialog.solid(c, primary ? CwDialog.BLUE : CwDialog.NAVY));
         t.setTextSize(11.5f);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
@@ -810,8 +846,7 @@ public class NativeGaragePanel extends FrameLayout {
         section(c, "Revendre au concessionnaire");
         final boolean armed = System.currentTimeMillis() < sellArmedUntil;
         TextView sell = action(c, armed ? "CONFIRMER : VENDRE POUR " + money(v.s) : "REVENDRE · " + money(v.s) + " (" + sellPct + " %)", false);
-        sell.setTextColor(RED);
-        sell.setBackground(CwUi.button(c, armed ? 0x33FF5A63 : 0x00000000, 0x4DFF5A63, 0x80FF5A63));
+        sell.setBackground(CwDialog.solid(c, CwDialog.RED));
         sell.setEnabled(!busy && v.o == 0);
         sell.setOnClickListener(x -> {
             if (System.currentTimeMillis() < sellArmedUntil) { sellArmedUntil = 0; send("sell " + v.id); }
@@ -888,30 +923,10 @@ public class NativeGaragePanel extends FrameLayout {
     // =====================================================================
     // Cartes des vehicules
     // =====================================================================
-    private final class CardAdapter extends BaseAdapter {
-        @Override public int getCount() { return shown.size(); }
-        @Override public Object getItem(int p) { return shown.get(p); }
-        @Override public long getItemId(int p) { return shown.get(p).id; }
-
-        @Override
-        public View getView(int pos, View convert, ViewGroup parent) {
-            Context c = parent.getContext();
-            Holder h;
-            if (convert != null && convert.getTag() instanceof Holder) {
-                h = (Holder) convert.getTag();
-            } else {
-                h = new Holder(c);
-                h.root.setTag(h);
-            }
-            h.bind(shown.get(pos));
-            return h.root;
-        }
-    }
-
     private final class Holder {
         final LinearLayout root;
         final TextView name, nick, plate, state, star;
-        final VehicleSilhouetteView sil;
+        final View sil;
         final View hpBar, fuBar;
 
         Holder(Context c) {
@@ -930,8 +945,8 @@ public class NativeGaragePanel extends FrameLayout {
             nick.setEllipsize(TextUtils.TruncateAt.END);
             nick.setLetterSpacing(0.08f);
             root.addView(nick, lpm(-1, -2, 0, 2, 0, 0));
-            sil = new VehicleSilhouetteView(c);
-            root.addView(sil, lpm(-1, dp(50), 0, 2, 0, 2));
+            sil = new View(c);
+            root.addView(sil, lpm(-1, dp(40), 0, 2, 0, 2));
             LinearLayout meta = row(c);
             plate = CwUi.text(c, "", 9f, 0xFF0B0B0D, CwUi.black(c));
             plate.setLetterSpacing(0.1f);
@@ -969,11 +984,10 @@ public class NativeGaragePanel extends FrameLayout {
         void bind(Veh v) {
             Context c = root.getContext();
             boolean sel = v.id == selId;
-            root.setBackground(CwUi.box(c, sel ? 0x263B82FF : CwUi.BG_PANEL, sel ? CwUi.ACCENT : CwUi.LINE));
+            root.setBackground(CwUi.box(c, PHOTO_BG, sel ? CwUi.ACCENT : CwUi.LINE));
             name.setText(v.n);
             nick.setText(!v.k.isEmpty() ? "« " + v.k.toUpperCase(Locale.FRANCE) + " »" : v.ow == 1 ? catLabel(v.m) : "DOUBLE DES CLÉS");
             star.setVisibility(v.f == 1 ? VISIBLE : GONE);
-            sil.set(VehicleSilhouetteView.kindOf(v.m), VehicleSilhouetteView.saColor(v.c1));
             plate.setText(v.pl);
             if (v.im > 0) { state.setText("● FOURRIÈRE"); state.setTextColor(RED); }
             else if (v.o == 1) { state.setText("● SORTI"); state.setTextColor(ORANGE); }

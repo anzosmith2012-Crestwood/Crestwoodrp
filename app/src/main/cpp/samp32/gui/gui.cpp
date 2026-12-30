@@ -1,3 +1,4 @@
+#include "../game/VehiclePreview.h"
 #include "../main.h"
 #include "../game/game.h"
 #include "../net/netgame.h"
@@ -166,6 +167,7 @@ void UI::drawList()
 	HudInfo::Render(renderer());
 
 	draw(renderer());
+    VehiclePreview::Render();
 
 	// [Crestwood] creation de personnage / vetements (panneau ImGui de secours)
 	ButtonLayout::Render(renderer());
