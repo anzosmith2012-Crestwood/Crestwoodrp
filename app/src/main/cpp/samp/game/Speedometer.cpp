@@ -173,10 +173,11 @@ namespace
         const float rr = r * (1.0f - 0.08f * s_press[id]);
         const ImU32 accent = id == B_ENGINE ? Col(46, 204, 113, 1.0f) : id == B_LIGHTS ? Col(255, 196, 45, 1.0f)
                            : id == B_LOCK ? Col(255, 82, 82, 1.0f) : Col(59, 130, 255, 1.0f);
-        dl->AddCircleFilled(ImVec2(x, y), rr, on ? accent : Col(18, 20, 28, 0.88f), 40);
-        dl->AddCircle(ImVec2(x, y), rr, on ? Col(255, 255, 255, 0.55f) : Col(255, 255, 255, 0.18f), 40, std::fmax(1.2f, rr * 0.05f));
-        const ImU32 ico = Col(255, 255, 255, 0.96f);
-        const float s = rr * 1.05f, t = std::fmax(1.5f, rr * 0.085f);
+        const ImVec2 pa(x - rr * 1.15f, y - rr), pb(x + rr * 1.15f, y + rr);
+        dl->AddRectFilled(pa, pb, Col(10, 14, 24, 0.80f), rr * 0.36f);
+        dl->AddRectFilled(ImVec2(x - rr * 0.60f, y + rr * 0.68f), ImVec2(x + rr * 0.60f, y + rr * 0.84f), on ? accent : Col(255, 255, 255, 0.20f), rr * 0.08f);
+        const ImU32 ico = on ? accent : Col(255, 255, 255, 0.96f);
+        const float s = rr * 0.95f, t = std::fmax(1.5f, rr * 0.085f);
         switch (id)
         {
             case B_ENGINE: IcoEngine(dl, x, y, s, ico, t); break;
@@ -236,48 +237,55 @@ void Speedometer::Render(ImGuiRenderer* renderer)
     const float H = ds.y;
     s_cx = ds.x * 0.5f; s_cy = H * 0.750f;
     const float R = H * 0.125f;
-    s_r = H * 0.037f;
+    s_r = H * 0.034f;
 
     s_kmh += (vi.kmh - s_kmh) * 0.30f;
     if (std::fabs(vi.kmh - s_kmh) < 0.4f) s_kmh = vi.kmh;
     const float frac = std::fmin(1.0f, std::fmax(0.0f, s_kmh / kMaxKmh));
 
-    // ---- cadran ----
-    const ImVec2 c(s_cx, s_cy);
-    const float a0 = 3.14159f * 0.75f, a1 = 3.14159f * 2.25f, w = R * 0.11f;
-    dl->AddCircleFilled(c, R * 1.10f, Col(12, 14, 22, 0.68f), 72);
-    dl->PathArcTo(c, R * 0.95f, a0, a1, 64);
-    dl->PathStroke(Col(255, 255, 255, 0.12f), false, w);
-    const int steps = (int)(frac * 60.0f);
-    for (int i = 0; i < steps; ++i)
+    // ---- [speedo v3] tableau de bord : demi-arc a segments, vitesse en grand, essence dessous ----
     {
-        const float f = (float)i / 60.0f;
-        const float from = a0 + (a1 - a0) * f, to = a0 + (a1 - a0) * (f + 1.0f / 60.0f) + 0.01f;
-        const ImU32 col = f < kRedZone ? Col(40 + (int)(f * 120), 200 - (int)(f * 90), 255, 1.0f) : Col(255, 82, 90, 1.0f);
-        dl->PathArcTo(c, R * 0.95f, from, to, 4);
-        dl->PathStroke(col, false, w);
+        const float cy = H * 0.845f, R = H * 0.170f, pi = 3.14159f;
+        const int N = 32;
+        for (int i = 0; i < N; ++i)
+        {
+            const float f = (float)i / (float)N;
+            const float a = pi + pi * f, b = pi + pi * (f + 0.72f / (float)N);
+            const bool lit = f < frac, red = f >= kRedZone;
+            const ImU32 col = lit ? (red ? Col(255, 70, 80, 1.0f) : Col(0, 214, 255, 1.0f))
+                                  : (red ? Col(255, 70, 80, 0.35f) : Col(10, 14, 24, 0.55f));
+            const float in = R * (0.86f - 0.04f * f);
+            const ImVec2 q[4] = { ImVec2(s_cx + std::cos(a) * in, cy + std::sin(a) * in), ImVec2(s_cx + std::cos(a) * R, cy + std::sin(a) * R),
+                                  ImVec2(s_cx + std::cos(b) * R, cy + std::sin(b) * R), ImVec2(s_cx + std::cos(b) * in, cy + std::sin(b) * in) };
+            dl->AddConvexPolyFilled(q, 4, col);
+        }
+        char num[8]; snprintf(num, sizeof num, "%d", s_kmh > 999.0f ? 999 : (int)(s_kmh + 0.5f));
+        int n = 0; while (num[n]) ++n;
+        const float h = H * 0.088f, w = h * 4.0f / 7.0f, st = w * 1.38f, tk = std::fmax(3.0f, h * 0.14f);
+        const float x0 = s_cx - (st * (n - 1) + w) * 0.5f - h * 0.08f, y0 = H * 0.728f;
+        for (int i = 0; i < n; ++i)
+        {
+            DrawDigit(dl, num[i] - '0', x0 + i * st + 2.0f, y0 + 3.0f, h, Col(0, 0, 0, 0.60f), tk);
+            DrawDigit(dl, num[i] - '0', x0 + i * st, y0, h, Col(255, 255, 255, 1.0f), tk);
+        }
+        const float ks = H * 0.022f;
+        const ImVec2 sz = font->CalcTextSizeA(ks, FLT_MAX, 0.0f, "KM/H");
+        dl->AddText(font, ks, ImVec2(s_cx - sz.x * 0.5f, H * 0.825f), Col(0, 214, 255, 1.0f), "KM/H");
+        const float fl = std::fmin(1.0f, std::fmax(0.0f, (float)s_fuel.load() / 100.0f));
+        const float bw = H * 0.200f, bh = H * 0.010f, bx = s_cx - bw * 0.5f, by = H * 0.866f;
+        IcoFuel(dl, bx - H * 0.024f, by, H * 0.030f, Col(255, 255, 255, 0.95f), std::fmax(1.4f, H * 0.0024f));
+        for (int i = 0; i < 10; ++i)
+        {
+            const float sx = bx + bw * i / 10.0f;
+            const bool lit = fl > i / 10.0f + 0.001f;
+            dl->AddRectFilled(ImVec2(sx, by - bh * 0.5f), ImVec2(sx + bw * 0.082f, by + bh * 0.5f),
+                              lit ? (fl < 0.15f ? Col(255, 70, 80, 1.0f) : Col(255, 255, 255, 0.95f)) : Col(10, 14, 24, 0.55f), 2.0f);
+        }
     }
-
-    // ---- vitesse ----
-    char buf[8]; snprintf(buf, sizeof buf, "%d", s_kmh > 999.0f ? 999 : (int)(s_kmh + 0.5f));
-    int len = 0; while (buf[len]) ++len;
-    const float dh = H * 0.068f, dw = dh * 4.0f / 7.0f, step = dw * 1.40f, th = std::fmax(3.0f, dh * 0.12f);
-    const float tx = s_cx - (step * (len - 1) + dw) * 0.5f - dh * 0.08f, ty = s_cy - dh * 0.68f;
-    for (int i = 0; i < len; ++i) DrawDigit(dl, buf[i] - '0', tx + i * step, ty, dh, Col(255, 255, 255, 1.0f), th);
-    const float ks = H * 0.024f;
-    const ImVec2 ksz = font->CalcTextSizeA(ks, FLT_MAX, 0.0f, "KM/H");
-    dl->AddText(font, ks, ImVec2(s_cx - ksz.x * 0.5f, s_cy + dh * 0.46f), Col(255, 255, 255, 0.60f), "KM/H");
-
-    // ---- essence (bas du cadran) ----
-    const float fuel = std::fmin(1.0f, std::fmax(0.0f, (float)s_fuel.load() / 100.0f));
-    const float bw = R * 0.80f, bh = std::fmax(3.0f, H * 0.008f), by = s_cy + R * 0.72f, bx = s_cx - bw * 0.5f;
-    IcoFuel(dl, bx - H * 0.022f, by, H * 0.028f, Col(255, 255, 255, 0.75f), std::fmax(1.4f, H * 0.0022f));
-    dl->AddRectFilled(ImVec2(bx, by - bh * 0.5f), ImVec2(bx + bw, by + bh * 0.5f), Col(255, 255, 255, 0.18f), bh);
-    dl->AddRectFilled(ImVec2(bx, by - bh * 0.5f), ImVec2(bx + bw * fuel, by + bh * 0.5f), fuel < 0.15f ? Col(255, 82, 90, 1.0f) : Col(46, 204, 113, 1.0f), bh);
 
     // ---- boutons (le passager n'a que Ceinture et Menu) ----
     const bool belt = s_belt.load() != 0;
-    const float gap = H * 0.103f;
+    const float gap = H * 0.092f;
     const int count = s_driver ? (int)B_COUNT : 2;
     int slot = 0;
     for (int i = 0; i < B_COUNT; ++i)
@@ -286,7 +294,7 @@ void Speedometer::Render(ImGuiRenderer* renderer)
         s_press[i] += ((s_down == i ? 1.0f : 0.0f) - s_press[i]) * 0.35f;
         if (!s_bShown[i]) continue;
         s_bx[i] = s_cx + (slot++ - (count - 1) * 0.5f) * gap;
-        s_by[i] = H * 0.928f;
+        s_by[i] = H * 0.935f;
         const bool on = i == B_ENGINE ? vi.engine : i == B_LIGHTS ? vi.lights : i == B_LOCK ? vi.locked : i == B_BELT ? belt : false;
         DrawBtn(dl, font, i, s_bx[i], s_by[i], s_r, on, i == B_LOCK && vi.locked);
     }
