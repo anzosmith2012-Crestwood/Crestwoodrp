@@ -108,6 +108,21 @@ bool CLocalPlayer::Process()
 			if (g_bLocalControllable) m_pPlayerPed->TogglePlayerControllable(true);
 		}
 	}
+	// [Crestwood] apparition : un deblocage perdu (personnage pas encore pret) est redonne pendant ~20 s,
+	// seulement si le serveur veut que le joueur ait le controle
+	{
+		extern volatile bool g_bLocalControllable;
+		extern volatile int g_iLocalPedKick;
+		static uint32_t until = 0, last = 0;
+		const uint32_t now = GetTickCount();
+		if (g_iLocalPedKick > 0) until = now + 20000;
+		if (now < until && now - last >= 1000 && g_bLocalControllable && m_bIsActive && m_pPlayerPed != nullptr
+			&& !m_pPlayerPed->IsInVehicle() && !m_pPlayerPed->IsDead())
+		{
+			last = now;
+			m_pPlayerPed->TogglePlayerControllable(true);
+		}
+	}
 	if (m_bIsActive && m_pPlayerPed != nullptr)
 	{
 		// local player is dead

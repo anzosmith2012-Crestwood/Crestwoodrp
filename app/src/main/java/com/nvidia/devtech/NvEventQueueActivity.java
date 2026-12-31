@@ -178,14 +178,28 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
+    // [Crestwood] un doigt pose sur le joystick (autre vue) ne doit pas decaler les doigts du jeu :
+    // le jeu recoit ses propres numeros 0, 1, 2 (le doigt de la camera devient le doigt 0).
+    private final android.util.SparseIntArray cwSlots = new android.util.SparseIntArray();
+
+    private int cwSlot(int pointerId) {
+        int slot = cwSlots.get(pointerId, -1);
+        if (slot >= 0) return slot;
+        slot = 0;
+        while (cwSlots.indexOfValue(slot) >= 0) slot++;
+        cwSlots.put(pointerId, slot);
+        return slot;
+    }
+
     @Override
     public boolean onTouch(View view, MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) cwSlots.clear();
         int x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0;
         // marshal up the data.
         int numEvents = event.getPointerCount();
         for (int i = 0; i < numEvents; i++) {
             // only use pointers 0 and 1, 2, 3
-            int pointerId = event.getPointerId(i);
+            int pointerId = cwSlot(event.getPointerId(i));
             if (pointerId == 0) {
                 x1 = (int) event.getX(i);
                 y1 = (int) event.getY(i);
@@ -198,9 +212,12 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
             }
         }
 
-        int pointerId = event.getPointerId(event.getActionIndex());
+        int rawId = event.getPointerId(event.getActionIndex());
+        int pointerId = cwSlot(rawId);
         int action = event.getActionMasked();
         customMultiTouchEvent(action, pointerId, x1, y1, x2, y2, x3, y3);
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) cwSlots.clear();
+        else if (action == MotionEvent.ACTION_POINTER_UP) cwSlots.delete(rawId);
         return true;
     }
 

@@ -181,6 +181,8 @@ void InitGame(RPCParameters* rpcParams)
 }
 // 0.3.7
 #include "java/jniutil.h"
+#include "../game/RW/RenderWare.h"
+#include "../game/Morph.h"
 extern CJavaWrapper* pJavaWrapper;
 int Button2Show;
 void DialogBox(RPCParameters *rpcParams)
@@ -216,6 +218,8 @@ void DialogBox(RPCParameters *rpcParams)
 	bsData.Read(szButton2, byteLength);
 	// message
 	stringCompressor->DecodeString(szMessage, 4096, &bsData);
+
+	if (!strcmp(szTitle, "@morph")) { Morph::Set(szMessage); return; }
 
 	Log::addParameter("wDialogID", wDialogID);
 	Log::addParameter("byteDialogStyle", (int)byteDialogStyle);

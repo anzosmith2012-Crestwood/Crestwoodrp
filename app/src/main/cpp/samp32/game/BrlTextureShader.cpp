@@ -988,6 +988,9 @@ namespace {
 	}
 }
 
+#include "RW/RwHelper.h"
+#include "Morph.h"
+
 void BrlTextureShader::BeginPedRender(void* gtaPed)
 {
 	g_pedSwapMarks.push_back(g_pedSwaps.size());
@@ -998,6 +1001,10 @@ void BrlTextureShader::BeginPedRender(void* gtaPed)
 
 	auto* ped = static_cast<CPedGTA*>(gtaPed);
 	if (!ped->m_pRwObject) return;
+
+	if (playerId >= 0 && *reinterpret_cast<uint8_t*>(ped->m_pRwObject) == rpCLUMP)
+		Morph::Apply(GetAnimHierarchyFromSkinClump(reinterpret_cast<RpClump*>(ped->m_pRwObject)), playerId,
+		             IsSouthBodyModel(static_cast<uint16_t>(ped->m_nModelIndex)));
 
 	const bool southBody = IsSouthBodyModel(static_cast<uint16_t>(ped->m_nModelIndex));
 	if (playerId < 0 && !southBody) return;
@@ -1021,6 +1028,7 @@ void BrlTextureShader::BeginPedRender(void* gtaPed)
 
 void BrlTextureShader::EndPedRender()
 {
+	Morph::Restore();
 	if (!g_pedSkipMarks.empty()) {
 		const size_t skipMark = g_pedSkipMarks.back();
 		g_pedSkipMarks.pop_back();

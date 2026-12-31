@@ -360,7 +360,7 @@ public final class NativeHud {
         if (controls == null || hudState == null) return;
         try {
             int s = hudState.getAsInt();
-            controls.setState((s & 1) != 0, s >> 1);
+            controls.setState((s & 1) != 0, (s >> 1) & 0x7FFF, (s & 0x10000) != 0);
         } catch (Throwable t) { hudState = null; }
     }
 

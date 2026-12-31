@@ -94,11 +94,13 @@ public final class CwControls {
     }
 
     private boolean near;
+    private boolean heli;
     private int weapon;
     private android.widget.ImageView weaponView;
 
     /** vehicule proche (boutons monter) et arme en main (image a droite, toucher = arme suivante) */
-    public void setState(boolean nearVehicle, int weaponId) {
+    public void setState(boolean nearVehicle, int weaponId, boolean inHeli) {
+        heli = inHeli;   // helicoptere : toujours le joystick
         applyPrefs();
         if (near != nearVehicle) { near = nearVehicle; showNear(); }
         if (weapon != weaponId) { weapon = weaponId; showWeapon(); }
@@ -126,7 +128,7 @@ public final class CwControls {
     private void applyPrefs() {
         if (driving == null) return;
         android.content.SharedPreferences sp = stick.getContext().getSharedPreferences("display_settings", Context.MODE_PRIVATE);
-        analog = sp.getInt("cw_steer_analog", 0) != 0;
+        analog = heli || sp.getInt("cw_steer_analog", 0) != 0;
         boolean mic = sp.getInt("cw_voice_btn", 1) != 0;
         boolean d = driving;
         stick.driving = d;
@@ -229,6 +231,7 @@ public final class CwControls {
         private final Listener listener;
         private float ox, oy, kx, ky;
         private boolean active;
+        private int finger = -1;   // doigt qui tient le joystick
         boolean driving;   // au volant : direction seule, pas de sprint
 
         Stick(Context c, Listener l) { super(c); listener = l; }
@@ -244,18 +247,23 @@ public final class CwControls {
         }
 
         private void end() {
+            finger = -1;
             if (!active) return;
             active = false;
+            if (!driving) listener.onKey("sprint", false);
             listener.onStick(0, 0, false);
             invalidate();
         }
 
         @Override public boolean onTouchEvent(MotionEvent e) {
             int a = e.getActionMasked();
-            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { end(); return true; }
-            if (a == MotionEvent.ACTION_DOWN) { active = true; ox = e.getX(); oy = e.getY(); }
+            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL
+                    || (a == MotionEvent.ACTION_POINTER_UP && e.getPointerId(e.getActionIndex()) == finger)) { end(); return true; }
+            if (a == MotionEvent.ACTION_DOWN) { active = true; finger = e.getPointerId(0); ox = e.getX(); oy = e.getY(); }
             if (!active) return true;
-            float dx = e.getX() - ox, dy = e.getY() - oy, d = (float) Math.hypot(dx, dy), r = radius();
+            int i = e.findPointerIndex(finger);   // jamais la position d'un autre doigt
+            if (i < 0) return true;
+            float dx = e.getX(i) - ox, dy = e.getY(i) - oy, d = (float) Math.hypot(dx, dy), r = radius();
             float k = d > r ? r / d : 1f;
             kx = dx * k;
             ky = dy * k;

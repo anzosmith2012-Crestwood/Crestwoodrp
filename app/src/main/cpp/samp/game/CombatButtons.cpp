@@ -144,7 +144,15 @@ void CombatButtons::Render(ImGuiRenderer* renderer)
     {
         CPlayerPed* me = pGame ? pGame->FindPlayerPed() : nullptr;
         const int weapon = (me && me->m_pPed) ? (int)me->GetCurrentWeapon() : 0;
-        s_cwHudState.store((CanEnterAsPassenger() ? 1 : 0) | (weapon << 1));
+        // helicoptere : le HUD passe la direction en joystick (bit 16)
+        int heli = 0;
+        if (me && me->IsInVehicle()) {
+            auto* veh = me->GetGtaVehicle();
+            const int model = veh ? (int)veh->m_nModelIndex : 0;
+            for (int id : {417, 425, 447, 465, 469, 487, 488, 497, 501, 548, 563})
+                if (model == id) heli = 0x10000;
+        }
+        s_cwHudState.store((CanEnterAsPassenger() ? 1 : 0) | (weapon << 1) | heli);
     }
     const Mode mode = CurrentMode();
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
