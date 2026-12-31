@@ -682,6 +682,16 @@ jint JNI_OnLoad(JavaVM* vm, void* reserved)
 	// InstallCrashFixHooks() est deja appele par InstallHooks() (CGame::StartGame):
 	// l'appeler ici aussi cassait les hooks PLT (orig == hook -> recursion infinie).
 	ApplyPatches_level0();
+
+	// [fix pieces des vehicules] Le moteur ne reserve que 4 Mo pour les donnees de dessin des modeles
+	// (RwEngineInit, dans RsRwInitialize). Avec des vehicules a beaucoup de pieces la place manque et
+	// des pieces ne sont pas affichees. On passe a 32 Mo, avant le demarrage du moteur graphique.
+	if (*reinterpret_cast<uint32_t*>(g_libGTASA + 0x6075D8) == 0x52A00802) {
+		CHook::Write32(g_libGTASA + 0x6075D8, 0x52A04002);
+		Log("[veh] memoire de rendu : 32 Mo");
+	} else {
+		Log("[veh] memoire de rendu : instruction inattendue, patch ignore");
+	}
     //SetUpGLHooks();
     InitRenderWareFunctions();
 

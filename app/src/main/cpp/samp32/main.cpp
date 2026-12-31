@@ -709,6 +709,16 @@ jint JNI_OnLoad(JavaVM* vm, void* reserved)
 	CHook::InitHookStuff();
 	InstallSpecialHooks();
 	ApplyPatches_level0();
+
+	// [fix pieces des vehicules] Le moteur ne reserve que 4 Mo pour les donnees de dessin des modeles
+	// (RwEngineInit, dans RsRwInitialize). Avec des vehicules a beaucoup de pieces la place manque et
+	// des pieces ne sont pas affichees. On passe a 16 Mo, avant le demarrage du moteur graphique.
+	if (*reinterpret_cast<uint32_t*>(g_libGTASA + 0x4D44A6) == 0x0280F44F) {
+		CHook::Write32(g_libGTASA + 0x4D44A6, 0x7280F04F);
+		Log("[veh] memoire de rendu : 16 Mo");
+	} else {
+		Log("[veh] memoire de rendu : instruction inattendue, patch ignore");
+	}
     //SetUpGLHooks();
     InitRenderWareFunctions();
     MultiTouch::initialize();
