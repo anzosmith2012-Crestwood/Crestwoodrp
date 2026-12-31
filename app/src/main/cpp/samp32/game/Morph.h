@@ -71,9 +71,12 @@ namespace Morph {
         static const int kBody[] = {1, 2, 3, 4, 22, 23, 32, 33, 41, 42, 51, 52, 301, 302};
         for (int id : kBody)
             if (RwMatrix* m = Bone(hier, id)) { Scale(m->up, kBuild[v.b]); Scale(m->at, kBuild[v.b]); }
-        // visage : tete entiere et machoire
-        for (int id : {5, 6, 7, 8})
-            if (RwMatrix* m = Bone(hier, id)) { Scale(m->right, kFace[v.f]); Scale(m->up, kFace[v.f]); Scale(m->at, kFace[v.f]); }
+        // visage : les os 5 a 8 grandissent autour du meme pivot (la tete), sinon le visage se dechire
+        if (RwMatrix* head = Bone(hier, 5)) {
+            const RwMatrix ref = *head;
+            for (int id : {5, 6, 7, 8})
+                Feature(Bone(hier, id), ref, {0.0f, 0.0f, 0.0f}, kFace[v.f], kFace[v.f], kFace[v.f]);
+        }
         // menton (os 8), nez (os 6), machoire (os 7) : zones creees dans male.dff / female.dff
         static const float kChin[5] = {0.78f, 0.89f, 1.0f, 1.14f, 1.30f};
         static const float kNose[5] = {0.82f, 0.91f, 1.0f, 1.09f, 1.18f};
