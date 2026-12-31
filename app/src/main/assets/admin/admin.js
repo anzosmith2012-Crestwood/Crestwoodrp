@@ -122,6 +122,26 @@
   ];
 
 
+  /* ---- choix tout prets : plus besoin de taper ---- */
+  const pairs = (a, suf) => a.map((v) => [v + (suf || ""), String(v)]);
+  const WEAPONS = [["Poing américain","1"],["Batte","5"],["Couteau","4"],["9 mm","22"],["Silencieux","23"],["Desert Eagle","24"],["Fusil à pompe","25"],["Spas","27"],["Uzi","28"],["MP5","29"],["AK-47","30"],["M4","31"],["Tec-9","32"],["Fusil de chasse","33"],["Sniper","34"],["Parachute","46"]];
+  const CARS = [["Infernus","411"],["Sultan","560"],["Elegy","562"],["Turismo","451"],["Bullet","541"],["Buffalo","402"],["NRG-500","522"],["Sanchez","468"],["BMX","481"],["Police","596"],["Ambulance","416"],["Pompiers","407"],["Taxi","420"],["Bus","431"],["Camion","515"],["Hélico","487"]];
+  const REASONS = ["Triche","Insultes","Anti-RP","Deathmatch","Règlement"].map((r) => [r, r]);
+  const DAYS = [["1 jour","1"],["3 jours","3"],["7 jours","7"],["30 jours","30"],["Définitif","0"]];
+  const MONEY = [["1 000","1000"],["5 000","5000"],["25 000","25000"],["100 000","100000"],["1 000 000","1000000"],["Retirer 5 000","-5000"],["Retirer 100 000","-100000"]];
+  const PICKS = { sethp: pairs([100,75,50,25,0]), setarmor: pairs([100,50,0]), setvw: pairs([0,1,2,3,4,5]), setint: pairs([0,1,2,3,5,6,10,15,18]),
+    jail: pairs([5,10,20,30,60]," min"), warn: REASONS, kick: REASONS, givemoney: MONEY, givebank: MONEY,
+    setskin: [["Homme","7"],["Femme","12"],["Police H","280"],["Police F","246"],["Médecin","275"],["Armée","287"],["FBI","286"]] };
+  function choose(title, opts, done, free) {
+    openModal({ title: title, text: "Touche un choix :", opts: free === false ? opts : opts.concat([["Autre…", null]]) }, { fn: (v) => {
+      if (v !== null) { done(v); return; }
+      openModal({ title: title, text: "Valeur :", value: "" }, { fn: (t) => { if (t) done(t); } });
+    } });
+  }
+  function banFlow(who, done) {
+    choose("Durée du ban · " + who, DAYS, (d) => choose("Raison · " + who, REASONS, (r) => done(d + " " + r)));
+  }
+
   /* ------------------------------------------------------------ fenetre de saisie */
   let modalDone = null;
   function openModal(cfg, done) {
@@ -131,7 +151,18 @@
     const choices = $("admModalChoices");
     modalDone = done;
     choices.replaceChildren();
-    if (cfg.choices) {
+    $("admModalOk").classList.toggle("hidden", !!cfg.opts);
+    if (cfg.opts) {
+      input.classList.add("hidden");
+      choices.classList.remove("hidden");
+      cfg.opts.forEach(([label, value]) => {
+        const b = el("button", "adm-btn", label);
+        b.type = "button";
+        b.addEventListener("click", () => { closeModal(); done.fn(value); });
+        choices.appendChild(b);
+      });
+      modalDone.mode = "opts";
+    } else if (cfg.choices) {
       input.classList.add("hidden");
       choices.classList.remove("hidden");
       let picked = 0;
@@ -298,6 +329,9 @@
     if (a.custom === "gang") { pickGang(p); return; }
     if (a.custom === "role") { pickRole(p); return; }
     if (!a.ask) { send(a.k, p.id, ""); return; }
+    if (a.k === "ban") { banFlow(p.n, (v) => send("ban", p.id, v)); return; }
+    if (a.k === "givegun") { choose("Arme pour " + p.n, WEAPONS, (w) => choose("Munitions", pairs([50,200,500,1000]), (n) => send("givegun", p.id, w + " " + n))); return; }
+    if (PICKS[a.k]) { choose(a.ask.title + " · " + p.n, PICKS[a.k], (v) => send(a.k, p.id, v)); return; }
     openModal(a.ask, { fn: (value) => {
       if (a.ask.number && !/^-?\d+$/.test(value)) { toast("Montant invalide.", false); return; }
       if (a.ask.choices && a.ask.base) value = String(Number(value) + a.ask.base);
@@ -404,10 +438,8 @@ function renderServer() {
       });
       c.appendChild(list);
       if (state.lvl >= 6) {
-        c.appendChild(el("p", "adm-hint", "Bannir un joueur hors ligne : Prénom_Nom, jours (0 = définitif), raison."));
-        inlineForm(c, "Ex : Carl_Johnson 7 Triche", "Bannir", (v) => {
-          openModal({ title: "Bannir hors ligne ?", text: v }, { fn: () => send("banoff", 0, v) });
-        });
+        c.appendChild(el("p", "adm-hint", "Bannir un joueur hors ligne : Prénom_Nom, puis choisis la durée et la raison."));
+        inlineForm(c, "Prénom_Nom du joueur", "Bannir", (n) => banFlow(n, (v) => send("banoff", 0, n + " " + v)));
       }
     }));
     box.appendChild(serverCard("Téléportation", 4, (c) => {
@@ -416,15 +448,16 @@ function renderServer() {
       chips(c, [["Mairie LS", "1481 -1771 18"], ["Aéroport LS", "1685 -2240 13"], ["Grove Street", "2495 -1687 13"], ["Vinewood", "1022 -1124 24"]], (v) => send("tpxyz", 0, v));
     }));
     box.appendChild(serverCard("Créer un véhicule", 5, (c) => {
-      inlineForm(c, "Nom ou numéro (400 à 611)", "Créer", (v) => send("vehicle", 0, v));
+      chips(c, CARS, (v) => send("vehicle", 0, v));
+      inlineForm(c, "Autre véhicule (nom)", "Créer", (v) => send("vehicle", 0, v));
       chips(c, [["Infernus", "411"], ["NRG-500", "522"], ["Sultan", "560"], ["Bullet", "541"], ["Banshee", "429"]], (v) => send("vehicle", 0, v));
     }));
     box.appendChild(serverCard("Météo", 5, (c) => {
-      inlineForm(c, "Numéro de 0 à 45", "Appliquer", (v) => send("weather", 0, v), { number: true });
+      chips(c, [["Soleil","1"],["Nuageux","4"],["Pluie","8"],["Brouillard","9"],["Orage","16"],["Canicule","11"],["Sable","19"]], (v) => send("weather", 0, v));
       chips(c, [["Soleil", "1"], ["Nuageux", "7"], ["Pluie", "8"], ["Brouillard", "9"], ["Tempête", "16"]], (v) => send("weather", 0, v));
     }));
     box.appendChild(serverCard("Heure du serveur", 5, (c) => {
-      inlineForm(c, "Heure de 0 à 23", "Régler", (v) => send("time", 0, v), { number: true });
+      chips(c, [["Aube","6"],["Matin","9"],["Midi","12"],["Après-midi","16"],["Soir","20"],["Nuit","0"]], (v) => send("time", 0, v));
       chips(c, [["Aube 6h", "6"], ["Midi 12h", "12"], ["Soir 18h", "18"], ["Nuit 0h", "0"]], (v) => send("time", 0, v));
     }));
     box.appendChild(serverCard("Redémarrer le serveur", 9, (c) => {
@@ -967,6 +1000,18 @@ function renderFactions() {
     { cat: "Location de vélo", c: "/rendrevelo", lvl: 0, d: "Rendre le vélo loué (près d'un point de location)." },
     { cat: "Police & prison", c: "/mdt", lvl: 0, d: "Ouvrir le MDT (forces de l'ordre)." }
   ];
+  function autoList(p, c) {
+    const ph = p.ph || "";
+    let l = null;
+    if (ph === "ID joueur" || ph === "ID ou pseudo") l = state.players.map((x) => [String(x.id), x.n + " (" + x.id + ")"]);
+    else if (ph === "ID faction") l = state.fac.map((f) => [String(f.id), f.n]);
+    else if (ph === "ID arme") l = WEAPONS.map(([n, v]) => [v, n]);
+    else if (ph.indexOf("Modèle") === 0) l = CARS.map(([n, v]) => [n === "Police" ? v : n.toLowerCase(), n]);
+    else if (ph === "on ou off") l = [["on", "Activer"], ["off", "Désactiver"]];
+    else if (ph.indexOf("Balles") === 0) l = [["50", "50 balles"], ["200", "200 balles"], ["500", "500 balles"]];
+    if (!l || !l.length) return null;
+    return [["", "Choisir : " + ph]].concat(l);
+  }
   function renderCmds() {
     const box = $("admCmds");
     if (!box) return;
@@ -992,9 +1037,10 @@ function renderFactions() {
         const form = el("div", "adm-cmd-form");
         const inputs = (c.p || []).map((p) => {
           let inp;
-          if (p.sel) {
+          const list = p.sel || autoList(p, c);
+          if (list) {
             inp = el("select", "adm-input adm-select");
-            p.sel.forEach(([v, label]) => { const o = el("option", "", label); o.value = v; inp.appendChild(o); });
+            list.forEach(([v, label]) => { const o = el("option", "", label); o.value = v; inp.appendChild(o); });
           } else {
             inp = el("input", "adm-input");
             inp.type = "text";
@@ -1017,7 +1063,7 @@ function renderFactions() {
             parts.push(v);
           }
           const line = parts.join(" ");
-          const go = () => { send("cmd", 0, line); inputs.forEach((x) => { if (x.tagName === "INPUT") x.value = ""; }); };
+          const go = () => { send("cmd", 0, line); inputs.forEach((x) => { x.value = ""; }); };
           if (c.danger) openModal({ title: "Exécuter " + c.c + " ?", text: line }, { fn: go }); else go();
         });
         form.appendChild(run);

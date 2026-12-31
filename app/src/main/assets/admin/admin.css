@@ -207,3 +207,6 @@ input{font:inherit;color:var(--text)}
 .adm-locker-many .adm-locker-info{flex:1 1 calc(100% - 26px)}
 .adm-locker-many .adm-locker-info small{white-space:normal}
 .adm-locker-many .adm-btn{flex:0 0 auto}
+
+#admModalChoices{display:flex;flex-wrap:wrap;gap:8px;max-height:52vh;overflow-y:auto}
+#admModalChoices.hidden{display:none}
