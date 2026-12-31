@@ -1014,8 +1014,7 @@ void BrlTextureShader::BeginPedRender(void* gtaPed)
 	if (!ped->m_pRwObject) return;
 
 	if (playerId >= 0 && *reinterpret_cast<uint8_t*>(ped->m_pRwObject) == rpCLUMP)
-		Morph::Apply(GetAnimHierarchyFromSkinClump(reinterpret_cast<RpClump*>(ped->m_pRwObject)), playerId,
-		             IsSouthBodyModel(static_cast<uint16_t>(ped->m_nModelIndex)));
+		Morph::Apply(GetAnimHierarchyFromSkinClump(reinterpret_cast<RpClump*>(ped->m_pRwObject)), playerId);
 
 	const bool southBody = IsSouthBodyModel(static_cast<uint16_t>(ped->m_nModelIndex));
 	if (playerId < 0 && !southBody) return;

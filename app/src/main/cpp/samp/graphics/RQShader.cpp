@@ -368,7 +368,8 @@ void BuildVertexSource(uint32 flags) {
         else
         {
             if (flags & (FLAG_BONE3 | FLAG_BONE4))
-                buff << "vec3 WorldNormal = mat3(ObjMatrix) * (Normal * mat3(BoneToLocal));";
+                buff << "vec3 WorldNormal = mat3(ObjMatrix) * (Normal * mat3(BoneToLocal));"
+                     "WorldNormal /= max(length(WorldNormal), 0.001);";
             else
                 buff << "vec3 WorldNormal = (ObjMatrix * vec4(Normal,0.0)).xyz;";
         }
