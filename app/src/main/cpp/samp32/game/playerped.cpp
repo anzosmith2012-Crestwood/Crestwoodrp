@@ -2303,6 +2303,9 @@ void CPlayerPed::FlushAttach()
     }
 }
 
+void MorphAttachBegin(void* gtaPed, RpHAnimHierarchy* hierarchy);
+void MorphAttachEnd();
+
 void CPlayerPed::ProcessAttach()
 {
     if(!m_pPed) return;
@@ -2317,6 +2320,7 @@ void CPlayerPed::ProcessAttach()
     {
         ProcessHeadMatrix();
     }
+    if (m_pPed->m_pRwClump) MorphAttachBegin(m_pPed, GetAnimHierarchyFromSkinClump(m_pPed->m_pRwClump));
     for (auto iter : m_aAttachedObject)
     {
         auto attach = iter.second;
@@ -2391,6 +2395,7 @@ void CPlayerPed::ProcessAttach()
             pObject->m_pEntity->SetPosn(0.0f, 0.0f, 0.0f);
         }
     }
+    MorphAttachEnd();
 }
 
 void CPlayerPed::ProcessHeadMatrix()

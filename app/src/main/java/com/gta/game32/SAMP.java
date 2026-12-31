@@ -409,6 +409,12 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             return;
         }
         // Telephone : id 9700, titre "@phone", contenu JSON {"ev":...} (appels, SMS, CrestPay, urgences)
+        // Morphologie : id 9705, titre "@morphui", contenu JSON {"h","b","v"}
+        if (dialogId == 9705) {
+            final String morphJson = content.replace("\u0000", "").trim();
+            runOnUiThread(() -> openMorphPanel(morphJson));
+            return;
+        }
         if (dialogId == 9700) {
             handlePhoneDialog(content);
             return;
@@ -5119,6 +5125,28 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         panel.bringToFront();
         panel.setShopMode(clothesShop, clothesMoney, clothesOwned);
         panel.open(json, clothesCreation);
+    }
+
+    private com.gta.game.ui.NativeMorphPanel nativeMorph;
+
+    private void openMorphPanel(String json) {
+        if (isFinishing()) return;
+        if (nativeMorph == null) {
+            android.view.ViewGroup parent = hudParent;
+            if (parent == null && hudMain != null && hudMain.getParent() instanceof android.view.ViewGroup) parent = (android.view.ViewGroup) hudMain.getParent();
+            if (parent == null) return;
+            nativeMorph = new com.gta.game.ui.NativeMorphPanel(this, new com.gta.game.ui.NativeMorphPanel.Callback() {
+                @Override public void onChange(int h, int b, int v, int s) { sendChatInput("/morphset " + h + " " + b + " " + v + " " + s); }
+                @Override public void onClose() {
+                    sendChatInput("/morphclose");
+                    if (hudMain != null) hudMain.setVisibility(View.VISIBLE);
+                }
+            });
+            parent.addView(nativeMorph, fullScreenParams());
+            nativeMorph.setElevation(dp(30));
+        }
+        if (hudMain != null) hudMain.setVisibility(View.INVISIBLE);
+        nativeMorph.open(json);
     }
 
     private void closeClothesPage() {

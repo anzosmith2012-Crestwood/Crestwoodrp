@@ -1083,3 +1083,7 @@ RwTexture* BrlTextureShader::GetApkTexture(const std::string& path)
 {
 	return Crestwood_LoadApkTexture(path.c_str());
 }
+
+// Les objets accroches (gilet, sac, chapeau) suivent le corps modifie
+void MorphAttachBegin(void* gtaPed, RpHAnimHierarchy* hierarchy) { Morph::Apply(hierarchy, PlayerIdForPed(gtaPed)); }
+void MorphAttachEnd() { Morph::Restore(); }
