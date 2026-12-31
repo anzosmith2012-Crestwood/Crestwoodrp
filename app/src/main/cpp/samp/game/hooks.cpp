@@ -2522,9 +2522,40 @@ void InstallMiscHooks()
 
 // Vetements par joueur (voir BrlTextureShader::BeginPedRender)
 #include "BrlTextureShader.h"
+#include "RW/RenderWare.h"
+#include "RW/rpworld.h"
+
+// [crash vetements] Les mega-DFF (male.dff / female.dff) ont une piece 3D par vetement, mais le moteur
+// ne rattache le squelette d'animation qu'a la premiere. Des qu'une autre piece devient visible
+// (veste achetee...), le pipeline skin lit un squelette nul : SIGSEGV a libGame+0x785df4.
+static RpAtomic* CwFindHierarchyCB(RpAtomic* atomic, void* data)
+{
+    auto** hier = static_cast<RpHAnimHierarchy**>(data);
+    if (!*hier && RpSkinGeometryGetSkin(RpAtomicGetGeometry(atomic)))
+        *hier = RpSkinAtomicGetHAnimHierarchy(atomic);
+    return atomic;
+}
+
+static RpAtomic* CwSetHierarchyCB(RpAtomic* atomic, void* data)
+{
+    if (RpSkinGeometryGetSkin(RpAtomicGetGeometry(atomic)) && !RpSkinAtomicGetHAnimHierarchy(atomic))
+        CHook::CallFunction<void>(g_libGTASA + 0x784CD8, atomic, data);   // RpSkinAtomicSetHAnimHierarchy (libGame.so arm64)
+    return atomic;
+}
+
+static void CwFixPedHierarchy(uintptr_t thiz)
+{
+    RpClump* clump = reinterpret_cast<CPedGTA*>(thiz)->m_pRwClump;
+    if (!clump || *reinterpret_cast<uint8_t*>(clump) != rpCLUMP) return;
+    RpHAnimHierarchy* hier = nullptr;
+    RpClumpForAllAtomics(clump, CwFindHierarchyCB, &hier);
+    if (hier) RpClumpForAllAtomics(clump, CwSetHierarchyCB, hier);
+}
+
 static void (*CPed__Render)(uintptr_t thiz);
 static void CPed__Render_hook(uintptr_t thiz)
 {
+    CwFixPedHierarchy(thiz);
     BrlTextureShader::BeginPedRender((void*)thiz);
     CPed__Render(thiz);
     BrlTextureShader::EndPedRender();
