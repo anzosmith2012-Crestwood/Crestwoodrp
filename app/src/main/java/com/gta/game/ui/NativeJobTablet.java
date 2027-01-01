@@ -37,6 +37,7 @@ public class NativeJobTablet extends FrameLayout {
     private final Callback cb;
     private boolean open;
     private int tab = 0;
+    private boolean animateNext;
     private JSONObject data = new JSONObject();
     private TextView who, cash, clock, toast;
     private final TextView[] tabs = new TextView[3];
@@ -131,7 +132,7 @@ public class NativeJobTablet extends FrameLayout {
             t.setGravity(Gravity.CENTER);
             t.setLetterSpacing(0.12f);
             t.setClickable(true);
-            t.setOnClickListener(v -> { tab = k; render(); });
+            t.setOnClickListener(v -> { tab = k; animateNext = true; render(); });
             tabs[i] = t;
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, dp(32), 1f);
             if (i > 0) tl.leftMargin = dp(6);
@@ -161,9 +162,12 @@ public class NativeJobTablet extends FrameLayout {
         open = true;
         setVisibility(VISIBLE);
         setAlpha(0f);
-        setScaleX(0.97f);
-        setScaleY(0.97f);
-        animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start();
+        setScaleX(0.9f);
+        setScaleY(0.9f);
+        setTranslationY(dp(40));
+        animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(380)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(0.9f)).start();
+        animateNext = true;
         render();
     }
 
@@ -174,7 +178,7 @@ public class NativeJobTablet extends FrameLayout {
 
     public void close() {
         open = false;
-        animate().alpha(0f).setDuration(140).withEndAction(() -> setVisibility(GONE)).start();
+        animate().alpha(0f).translationY(dp(40)).setDuration(220).withEndAction(() -> setVisibility(GONE)).start();
     }
 
     private void setData(String json) {
@@ -230,6 +234,10 @@ public class NativeJobTablet extends FrameLayout {
         else if (tab == 1) renderWork(c, me);
         else renderQuests(c, me);
         scroll.scrollTo(0, 0);
+        if (animateNext) {                     // apparition en cascade, seulement a l'ouverture / changement d'onglet
+            animateNext = false;
+            for (int i = 0; i < list.getChildCount(); i++) enter(list.getChildAt(i), 100 + i * 70L, 0, dp(22));
+        }
     }
 
     private LinearLayout card(Context c) {
@@ -272,6 +280,108 @@ public class NativeJobTablet extends FrameLayout {
             f.addView(new Walker(c), new LayoutParams(-1, -1));
         }
         return f;
+    }
+
+    private void enter(View v, long delay, int dx, int dy) {
+        v.setAlpha(0f);
+        v.setTranslationX(dx);
+        v.setTranslationY(dy);
+        v.animate().alpha(1f).translationX(0f).translationY(0f).setStartDelay(delay).setDuration(420)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f)).start();
+    }
+
+    /** Zoom lent et continu sur la photo ; arrete des que la carte quitte l'ecran. */
+    private void breathe(View v) {
+        android.animation.ObjectAnimator zoom = android.animation.ObjectAnimator.ofPropertyValuesHolder(v,
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.14f),
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.14f));
+        zoom.setDuration(7000);
+        zoom.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        zoom.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View x) { zoom.start(); }
+            @Override public void onViewDetachedFromWindow(View x) { zoom.cancel(); }
+        });
+    }
+
+    private View jobCard(Context c, JSONArray r, int myJob) {
+        final int id = r.optInt(0), model = r.optInt(2), bonus = r.optInt(3), d = r.optInt(4, -1);
+        String name = r.optString(1);
+        String n = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        String file = null;
+        int color = 0xFF3B82F6;
+        if (n.contains("bucheron") || n.contains("bois")) { file = "bucheron"; color = 0xFFEA580C; }
+        else if (n.contains("bus")) { file = "bus"; color = 0xFF65A30D; }
+        else if (n.contains("eboueur") || n.contains("ordure") || n.contains("dechet")) { file = "eboueur"; color = 0xFF059669; }
+        else if (n.contains("taxi")) { file = "taxi"; color = 0xFFCA8A04; }
+
+        FrameLayout card = new FrameLayout(c);
+        card.setBackground(CwUi.box(c, CwUi.alpha(color, 0.35f), 0));
+        card.setClipToOutline(true);
+        if (file != null) {
+            android.widget.ImageView photo = new android.widget.ImageView(c);
+            photo.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            try (java.io.InputStream in = c.getAssets().open("jobs/" + file + ".jpg")) {
+                photo.setImageBitmap(android.graphics.BitmapFactory.decodeStream(in));
+            } catch (java.io.IOException ignored) { }
+            card.addView(photo, new LayoutParams(-1, -1));
+            breathe(photo);
+        } else {
+            card.addView(icon(c, model), new LayoutParams(-1, dp(110)));
+        }
+        View fade = new View(c);          // fondu vers la couleur du metier
+        fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x00000000, 0x66000000, 0xF2080A0E, CwUi.alpha(color, 0.9f)}));
+        card.addView(fade, new LayoutParams(-1, -1));
+
+        LinearLayout info = new LinearLayout(c);
+        info.setOrientation(LinearLayout.VERTICAL);
+        info.setPadding(dp(10), 0, dp(10), dp(10));
+        info.addView(CwUi.text(c, name.toUpperCase(Locale.FRANCE), 14f, 0xFFFFFFFF, CwUi.black(c)));
+        TextView sub = CwUi.text(c, "Prime " + money(bonus) + " · " + dist(d), 10.5f, 0xFFE5E7EB, CwUi.bold(c));
+        sub.setPadding(0, dp(5), 0, dp(8));
+        info.addView(sub);
+        LinearLayout actions = new LinearLayout(c);
+        btn(c, actions, "GPS", false, "bgps " + id);
+        if (id != myJob && myJob == 0) btn(c, actions, "SIGNER", true, "bsign " + id);
+        else if (id == myJob) btn(c, actions, "SERVICE", true, "bstart");
+        info.addView(actions);
+        card.addView(info, new LayoutParams(-1, -2, Gravity.BOTTOM));
+
+        card.setOnTouchListener((v, e) -> {          // la carte s'enfonce sous le doigt
+            boolean down = e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN;
+            if (down || e.getActionMasked() == android.view.MotionEvent.ACTION_UP || e.getActionMasked() == android.view.MotionEvent.ACTION_CANCEL)
+                v.animate().scaleX(down ? 0.95f : 1f).scaleY(down ? 0.95f : 1f).setStartDelay(0).setDuration(140).start();
+            return false;
+        });
+        card.setClickable(true);
+        return card;
+    }
+
+    /** Photo et couleur propres a chaque metier ; silhouette si le metier n'a pas de photo. */
+    private void art(Context c, LinearLayout card, String name, int model) {
+        String n = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        String file = null;
+        int color = 0xFF3B82FF;
+        if (n.contains("bucheron") || n.contains("bois")) { file = "bucheron"; color = 0xFFEA580C; }
+        else if (n.contains("bus")) { file = "bus"; color = 0xFF65A30D; }
+        else if (n.contains("eboueur") || n.contains("ordure") || n.contains("dechet")) { file = "eboueur"; color = 0xFF059669; }
+        else if (n.contains("taxi")) { file = "taxi"; color = 0xFFCA8A04; }
+        if (file == null) {
+            card.addView(icon(c, model), new LinearLayout.LayoutParams(dp(96), dp(72)));
+            return;
+        }
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{CwUi.alpha(color, 0.45f), CwUi.alpha(color, 0.08f)});
+        g.setCornerRadius(dp(10));
+        g.setStroke(Math.max(1, dp(1)), color);
+        card.setBackground(g);
+        android.widget.ImageView photo = new android.widget.ImageView(c);
+        photo.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        try (java.io.InputStream in = c.getAssets().open("jobs/" + file + ".jpg")) {
+            photo.setImageBitmap(android.graphics.BitmapFactory.decodeStream(in));
+        } catch (java.io.IOException ignored) { }
+        card.addView(photo, new LinearLayout.LayoutParams(dp(96), dp(72)));
     }
 
     private LinearLayout texts(Context c, LinearLayout parent, String title, String sub) {
@@ -317,18 +427,22 @@ public class NativeJobTablet extends FrameLayout {
         int myJob = me.optInt("j", 0);
         JSONArray b = data.optJSONArray("b");
         section(c, "Métiers de la ville");
+        android.widget.HorizontalScrollView strip = new android.widget.HorizontalScrollView(c);
+        strip.setHorizontalScrollBarEnabled(false);
+        LinearLayout cards = new LinearLayout(c);
+        strip.addView(cards);
         if (b != null) for (int i = 0; i < b.length(); i++) {
             JSONArray r = b.optJSONArray(i);
             if (r == null) continue;
-            int id = r.optInt(0), model = r.optInt(2), bonus = r.optInt(3), d = r.optInt(4, -1);
-            LinearLayout k = card(c);
-            k.addView(icon(c, model), new LinearLayout.LayoutParams(dp(54), dp(40)));
-            texts(c, k, r.optString(1), (model >= 400 ? "Véhicule de service" : "À pied") + " · prime " + money(bonus) + (id == myJob ? " · TON CONTRAT" : ""));
-            badge(c, k, dist(d));
-            btn(c, k, "GPS", false, "bgps " + id);
-            if (id != myJob && myJob == 0) btn(c, k, "SIGNER", true, "bsign " + id);
-            else if (id == myJob) btn(c, k, "SERVICE", true, "bstart");
+            View card = jobCard(c, r, myJob);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(164), dp(228));
+            p.rightMargin = dp(10);
+            cards.addView(card, p);
+            if (animateNext) enter(card, 180 + i * 110L, dp(60), 0);
         }
+        LinearLayout.LayoutParams stripLp = new LinearLayout.LayoutParams(-1, -2);
+        stripLp.topMargin = dp(8);
+        list.addView(strip, stripLp);
         JSONArray s = data.optJSONArray("s");
         section(c, "Emplois Crestwood (staff)");
         if (s == null || s.length() == 0) {
@@ -342,7 +456,7 @@ public class NativeJobTablet extends FrameLayout {
             int id = r.optInt(0), type = r.optInt(2), model = r.optInt(3), pay = r.optInt(4), d = r.optInt(5, -1), stops = r.optInt(6), runs = r.optInt(7);
             int lvl = Math.min(5, runs / 5) + 1;
             LinearLayout k = card(c);
-            k.addView(icon(c, model), new LinearLayout.LayoutParams(dp(54), dp(40)));
+            art(c, k, r.optString(1), model);
             texts(c, k, r.optString(1), TYPES[Math.max(0, Math.min(3, type))] + " · " + stops + " arrêts · " + money(pay) + "/arrêt · niv. " + lvl);
             badge(c, k, dist(d));
             btn(c, k, "GPS", false, "sgps " + id);
@@ -391,7 +505,7 @@ public class NativeJobTablet extends FrameLayout {
         View fill = new View(c);
         fill.setBackgroundColor(CwUi.ACCENT);
         bar.addView(fill, new LayoutParams(0, -1));
-        bar.post(() -> { LayoutParams lp = (LayoutParams) fill.getLayoutParams(); lp.width = Math.round(bar.getWidth() * Math.max(0f, Math.min(1f, f))); fill.setLayoutParams(lp); });
+        bar.post(() -> { LayoutParams lp = (LayoutParams) fill.getLayoutParams(); lp.width = Math.round(bar.getWidth() * Math.max(0f, Math.min(1f, f))); fill.setLayoutParams(lp); fill.setPivotX(0f); fill.setScaleX(0f); fill.animate().scaleX(1f).setStartDelay(250).setDuration(700).start(); });
         box.addView(bar, new LinearLayout.LayoutParams(-1, dp(4)));
         TextView t = CwUi.text(c, label, 10f, CwUi.MUTED, CwUi.medium(c));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);

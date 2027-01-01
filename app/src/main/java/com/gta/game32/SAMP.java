@@ -2157,8 +2157,12 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     applyWheel();
                     return;
                 }
+                if (p.equals("arret")) { showStop(o.optString("moi")); return; }
+                if (p.equals("arretfin")) { if (stopCard != null) stopCard.dismiss(); return; }
                 if (hudWebView == null || authOpen || !p.matches("cw_mdt|ems|fbi|armee|gouv|gfaction|arsenal|talkie|routiere")) return;
                 if (p.equals("talkie")) { openTalkie(); return; }
+                if (p.equals("routiere")) { openRoute(o.optString("moi")); return; }
+                if (p.equals("arsenal")) { openArsenal(o.optString("moi")); return; }
                 cwPageOpen = true;
                 configOpen = true;
                 hudWebView.setWheelOpen(false);
@@ -2170,6 +2174,39 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 Log.e(TAG, "page Crestwood", e);
             }
         });
+    }
+
+    private com.gta.game.ui.NativeArsenalPanel arsenalPanel;
+
+    private void openArsenal(String who) {
+        if (arsenalPanel == null) {
+            arsenalPanel = new com.gta.game.ui.NativeArsenalPanel(this, new com.gta.game.ui.NativeArsenalPanel.Listener() {
+                @Override public void take(String item) { sendHudCommand("/cwsys arsenal prendre " + item); }
+                @Override public void closed() { }
+            });
+            addContentView(arsenalPanel, new android.view.ViewGroup.LayoutParams(-1, -1));
+        }
+        arsenalPanel.open(who);
+    }
+
+    private com.gta.game.ui.NativeRoutePanel routePanel;
+
+    private void openRoute(String who) {
+        if (routePanel == null) {
+            routePanel = new com.gta.game.ui.NativeRoutePanel(this, id -> sendHudCommand("/cwsys routiere " + id + " "));
+            addContentView(routePanel, new android.view.ViewGroup.LayoutParams(-1, -1));
+        }
+        routePanel.open(who);
+    }
+
+    private com.gta.game.ui.NativeStopCard stopCard;
+
+    private void showStop(String officer) {
+        if (stopCard == null) {
+            stopCard = new com.gta.game.ui.NativeStopCard(this);
+            addContentView(stopCard, com.gta.game.ui.NativeStopCard.place(this));
+        }
+        stopCard.show(officer);
     }
 
     private volatile String cwWheel = "";
@@ -5197,6 +5234,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
         if (invOpen) {
             closeInvPage(true);
+            return;
+        }
+        if (routePanel != null && routePanel.isOpen()) {
+            routePanel.close();
+            return;
+        }
+        if (arsenalPanel != null && arsenalPanel.isOpen()) {
+            arsenalPanel.close();
             return;
         }
         if (bankPanel != null && bankPanel.isOpen()) {
