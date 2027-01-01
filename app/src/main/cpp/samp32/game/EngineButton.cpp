@@ -5,6 +5,7 @@
 #include "gui/gui.h"
 #include "EngineButton.h"
 #include "gui/CharacterCreator.h"
+#include "game/aimstuff.h"
 #include "game/Widgets/TouchInterface.h"
 
 #include <atomic>
@@ -97,8 +98,43 @@ namespace
     }
 }
 
+// Point de visee : a pied avec une arme a feu (sniper et lance-roquettes gardent leur lunette)
+static void CwDrawAimDot()
+{
+    if (ButtonLayout::Editing() || !pGame || !pNetGame || pGame->IsGamePaused()) return;
+    if (CharacterCreator::IsVisible()) return;
+    CPlayerPed* ped = pGame->FindPlayerPed();
+    if (!ped || !ped->m_pPed || ped->IsInVehicle()) return;
+    const int w = (int)ped->GetCurrentWeapon();
+    if (w < 22 || w > 38 || (w >= 34 && w <= 36)) return;
+    const ImVec2 ds = ImGui::GetIO().DisplaySize;
+    ImDrawList* dl = ImGui::GetForegroundDrawList();
+    if (!dl || ds.x <= 1.0f || ds.y <= 1.0f) return;
+    // le point suit le tir : 20 m devant le personnage, a hauteur de l'arme
+    const CMatrix& m = ped->m_pPed->GetMatrix();
+    CVector aim, scr;
+    aim.x = m.m_pos.x + m.m_forward.x * 20.0f;
+    aim.y = m.m_pos.y + m.m_forward.y * 20.0f;
+    aim.z = m.m_pos.z + 0.6f;
+    ImVec2 c;
+    const int cam = (int)GameGetLocalPlayerCameraMode();
+    if (cam == 53 || cam == 55) {
+        // mode visee : les balles vont au viseur du jeu (voir DrawCrosshair_hook)
+        const float k = ds.x / ds.y - 4.0f / 3.0f;
+        c = ImVec2(ds.x * (0.530f - k * 0.01125f), ds.y * (0.400f + k * 0.03600f));
+    } else {
+        ((void (*)(CVector*, CVector*, float*, float*, bool, bool))(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x5F449C)))(&aim, &scr, 0, 0, 0, 0);
+        if (scr.z < 0.5f || scr.x < 0.0f || scr.x > ds.x || scr.y < 0.0f || scr.y > ds.y) return;
+        c = ImVec2(scr.x, scr.y);
+    }
+    const float r = std::fmax(3.0f, ds.y * 0.006f);
+    dl->AddCircleFilled(c, r + 1.5f, IM_COL32(0, 0, 0, 160), 20);
+    dl->AddCircleFilled(c, r, IM_COL32(255, 255, 255, 255), 20);
+}
+
 void EngineButton::Render(ImGuiRenderer* renderer)
 {
+    CwDrawAimDot();
     // l'appui a ete vu par OnTouch (fil tactile) : la commande part sur le fil du jeu
     if (s_sendToggle.exchange(false) && pNetGame) pNetGame->SendChatCommand("/moteur");
 

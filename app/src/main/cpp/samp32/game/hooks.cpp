@@ -2203,6 +2203,24 @@ static void InstallVehiclePartsFix()
     CHook::InlineHook("_ZN18CVisibilityPlugins19SetRenderWareCameraEP8RwCamera", &CwSetRwCamera_hook, &CwSetRwCamera_orig);
 }
 
+// [morpho] les os etires allongent les normales (rendu chrome) : on les renormalise dans le shader du jeu
+static int (*CwBuildSource)(uint32_t flags, const char** pixel, const char** vertex);
+static int CwBuildSource_hook(uint32_t flags, const char** pixel, const char** vertex)
+{
+    const int res = CwBuildSource(flags, pixel, vertex);
+    if (!vertex || !*vertex) return res;
+    static std::string patched;
+    std::string src(*vertex);
+    const std::string key = "(Normal * mat3(BoneToLocal));";
+    const size_t at = src.find(key);
+    if (at != std::string::npos) {
+        src.insert(at + key.size(), " WorldNormal /= max(length(WorldNormal), 0.001);");
+        patched.swap(src);
+        *vertex = patched.c_str();
+    }
+    return res;
+}
+
 void InstallHooks()
 {
     InstallVehiclePartsFix();
@@ -2274,6 +2292,7 @@ void InstallHooks()
 
     ms_fAspectRatio = (float*)(g_libGTASA+(VER_x32 ? 0xA26A90:0xCC7F00));
     CHook::InlineHook("_ZN4CHud14DrawCrossHairsEv", &DrawCrosshair_hook, &DrawCrosshair);
+    CHook::InlineHook("_ZN8RQShader11BuildSourceEjPPKcS2_", &CwBuildSource_hook, &CwBuildSource);
 
     // retexture
     CHook::InlineHook("_ZN7CEntity6RenderEv", &CEntity_Render_hook, &CEntity_Render);

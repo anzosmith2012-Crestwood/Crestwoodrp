@@ -39,6 +39,9 @@ public final class CwControls {
         "M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z",
         "M4,7H7L9,4H15L17,7H20Q22,7 22,9V18Q22,20 20,20H4Q2,20 2,18V9Q2,7 4,7ZM12,9A4.5,4.5 0 1,0 12.01,9ZM12,11A2.5,2.5 0 1,1 11.99,11Z"
     };
+    // bouton de tir : pistolet avec eclats au bout du canon (arme a feu en main)
+    private static final String GUN = "M1,7H17V11H11.500V12Q11.500,14.500 9,14.500H8.500L7,20H2.500L4.500,12Q2.500,11.500 1,11ZM18.500,8.200H23V9.800H18.500ZM18.200,6L20.700,3.900L21.700,5.100L19.200,7.200ZM19.200,10.800L21.700,12.900L20.700,14.100L18.200,12Z";
+
     // {controle, icone, x depuis la droite, y depuis le bas, rayon} en unites d'un ecran haut de 1080
     private static final Object[][] FOOT = {
         {"fire", 0, 200, 220, 86}, {"sprint", 4, 76, 464, 58}, {"mic", 15, 284, 368, 58},
@@ -103,7 +106,12 @@ public final class CwControls {
         heli = inHeli;   // helicoptere : toujours le joystick
         applyPrefs();
         if (near != nearVehicle) { near = nearVehicle; showNear(); }
-        if (weapon != weaponId) { weapon = weaponId; showWeapon(); }
+        if (weapon != weaponId) {
+            weapon = weaponId;
+            showWeapon();
+            // meme bouton, meme fondu : seule l'icone change (poing / tir)
+            ((Key) foot[0]).setIcon(weaponId >= 22 && weaponId <= 38 ? GUN : ICONS[0]);
+        }
     }
 
     private static String weaponItem(int id) {
@@ -182,7 +190,7 @@ public final class CwControls {
 
     private static final class Key extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path icon;
+        private Path icon;
         private final String control;
         private final Listener listener;
         private boolean down;
@@ -204,6 +212,11 @@ public final class CwControls {
             cv.drawPath(icon, p);
             cv.restore();
             p.setColor(0xFF000000);
+        }
+
+        void setIcon(String path) {
+            icon = PathParser.createPathFromPathData(path);
+            invalidate();
         }
 
         private void set(boolean on) {

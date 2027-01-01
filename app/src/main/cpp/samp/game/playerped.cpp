@@ -470,7 +470,8 @@ void CPlayerPed::PlayAnimationFromIndex(int iIndex, float fDelta)
 // 0.3.7
 uint8_t CPlayerPed::GetCurrentWeapon()
 {
-    return GetCurrentWeaponSlot()->dwType;
+    CWeapon* slot = GetCurrentWeaponSlot();
+    return slot ? slot->dwType : 0;
 }
 // 0.3.7
 void CPlayerPed::RemoveWeaponWhenEnteringVehicle()
@@ -864,12 +865,10 @@ void CPlayerPed::SetAimZ(float fAimZ)
 // 0.3.7
 CWeapon* CPlayerPed::GetCurrentWeaponSlot()
 {
-    if (m_pPed)
-    {
-        PED_TYPE * m_ped2 = (PED_TYPE *) m_pPed;
-        return reinterpret_cast<CWeapon *>(&m_ped2->WeaponSlots[m_ped2->byteCurWeaponSlot]);
-    }
-    return NULL;
+    // structure CPedGTA (64 bits) : les anciens decalages PED_TYPE 32 bits lisaient la mauvaise arme
+    if (m_pPed && m_pPed->m_nActiveWeaponSlot < 13)
+        return &m_pPed->m_aWeapons[m_pPed->m_nActiveWeaponSlot];
+    return nullptr;
 }
 // 0.3.7
 void CPlayerPed::SetCameraMode(uint8_t byteCameraMode)
