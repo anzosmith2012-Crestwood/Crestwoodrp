@@ -4,6 +4,7 @@
 #include "net/netgame.h"
 #include "gui/gui.h"
 #include "EngineButton.h"
+#include "ButtonLayout.h"
 #include "gui/CharacterCreator.h"
 #include "game/aimstuff.h"
 #include "game/Widgets/TouchInterface.h"
