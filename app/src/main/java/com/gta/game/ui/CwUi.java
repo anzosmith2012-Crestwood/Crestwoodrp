@@ -21,8 +21,8 @@ import com.gta.game.R;
 public final class CwUi {
     private CwUi() {}
 
-    public static final int BG_PANEL   = 0xD60A0B0E;   // verre sombre (84 %)
-    public static final int BG_CARD    = 0x1FFFFFFF;
+    public static final int BG_PANEL   = 0xFF111216;   // verre sombre (84 %)
+    public static final int BG_CARD    = 0xFF262930;
     public static final int BG_CARD_ON = 0x33FFFFFF;
     public static final int LINE       = 0x26FFFFFF;
     public static final int TEXT       = 0xFFF3F4F6;
@@ -108,6 +108,8 @@ public final class CwUi {
         t.setPadding(px, py, px, py);
         t.setBackground(on ? button(c, TEXT, 0xFFD6D8DC, 0) : button(c, BG_CARD, BG_CARD_ON, LINE));
         t.setClickable(true);
+        if (CwMotion.action(s) == CwMotion.RED) CwMotion.style(t, CwMotion.RED, false);
+        CwMotion.press(t);
         return t;
     }
 
@@ -117,6 +119,9 @@ public final class CwUi {
         t.setLetterSpacing(0.12f);
         t.setBackground(button(c, ACCENT, 0xFF2F6BD6, 0));
         t.setClickable(true);
+        int k = CwMotion.action(s);
+        CwMotion.style(t, k != 0 ? k : ACCENT, true);
+        CwMotion.press(t);
         return t;
     }
 
@@ -126,6 +131,9 @@ public final class CwUi {
         t.setLetterSpacing(0.1f);
         t.setBackground(button(c, 0x00000000, BG_CARD_ON, 0x40FFFFFF));
         t.setClickable(true);
+        int k = CwMotion.action(s);
+        CwMotion.style(t, k != 0 ? k : ACCENT, false);
+        CwMotion.press(t);
         return t;
     }
 

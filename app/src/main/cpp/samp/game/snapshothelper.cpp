@@ -337,6 +337,7 @@ RwTexture* CSnapShotHelper::CreatePedSnapShot(int iModel, uint32_t dwColor, CVec
 
 RwTexture* CSnapShotHelper::CreateVehicleSnapShot(int iModel, uint32_t dwColor, CVector* vecRot, float fZoom, uint32_t dwColor1, uint32_t dwColor2)
 {
+    Log("[apercu3d] demande modele %d (pret=%d)", iModel, m_camera && m_frame && m_light && m_zBuffer);
     if (iModel <= 0 || iModel > 20000) return nullptr;
 
     RwRaster* raster = RwRasterCreate(256, 256, 32, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
@@ -464,5 +465,6 @@ RwTexture* CSnapShotHelper::CreateVehicleSnapShot(int iModel, uint32_t dwColor, 
     delete pVehicle;
     CStreaming::RemoveModelIfNoRefs(iModel);
 
+    Log("[apercu3d] photo du modele %d terminee", iModel);
     return bufferTexture;
 }

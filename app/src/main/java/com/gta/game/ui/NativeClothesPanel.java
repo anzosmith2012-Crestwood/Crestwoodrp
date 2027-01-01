@@ -199,6 +199,7 @@ public class NativeClothesPanel extends FrameLayout {
 
     public NativeClothesPanel(Context c, Callback cb) {
         super(c);
+        CwMotion.attach(this);
         this.cb = cb;
         setClickable(false);            // le vide laisse passer le tactile vers le jeu
         setFocusable(false);

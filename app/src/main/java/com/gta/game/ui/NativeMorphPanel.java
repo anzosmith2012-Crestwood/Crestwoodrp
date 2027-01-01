@@ -27,6 +27,7 @@ public class NativeMorphPanel extends FrameLayout {
 
     public NativeMorphPanel(Context c, Callback cb) {
         super(c);
+        CwMotion.attach(this);
         this.cb = cb;
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);

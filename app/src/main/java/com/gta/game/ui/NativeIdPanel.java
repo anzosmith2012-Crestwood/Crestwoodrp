@@ -54,6 +54,7 @@ public class NativeIdPanel extends FrameLayout {
 
     public NativeIdPanel(Context c, Callback cb) {
         super(c);
+        CwMotion.attach(this);
         this.cb = cb;
         setClickable(true);
         setFocusable(true);

@@ -46,6 +46,7 @@ public class NativeJobTablet extends FrameLayout {
 
     public NativeJobTablet(Context c, Callback cb) {
         super(c);
+        CwMotion.attach(this);
         this.cb = cb;
         setClickable(true);
         setVisibility(GONE);

@@ -43,6 +43,7 @@ public final class NativeBankPanel extends FrameLayout {
 
     public NativeBankPanel(Activity activity, Listener listener) {
         super(activity);
+        CwMotion.attach(this);
         this.activity = activity;
         this.listener = listener;
         setClickable(true);                       // bloque le tactile vers le jeu

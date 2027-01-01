@@ -59,6 +59,7 @@ public final class NativeShopPanel extends FrameLayout {
 
     public NativeShopPanel(Context c, Callback cb) {
         super(c);
+        CwMotion.attach(this);
         callback = cb;
         setClickable(true);
         setBackgroundColor(0x99000000);

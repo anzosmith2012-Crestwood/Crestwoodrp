@@ -33,6 +33,7 @@ public final class NativeNpcPanel extends FrameLayout {
 
     public NativeNpcPanel(Context c, Callback cb) {
         super(c);
+        CwMotion.attach(this);
         callback = cb;
         setClickable(true); // bloque les touches vers le jeu pendant le dialogue
         int screenH = c.getResources().getDisplayMetrics().heightPixels;

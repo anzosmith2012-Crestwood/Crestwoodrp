@@ -28,6 +28,7 @@ public final class NativeRoutePanel extends FrameLayout {
 
     public NativeRoutePanel(Activity activity, Listener listener) {
         super(activity);
+        CwMotion.attach(this);
         this.activity = activity;
         this.listener = listener;
         setClickable(true);

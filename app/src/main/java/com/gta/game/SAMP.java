@@ -2478,66 +2478,47 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 closeReportPage(false);
             } else if (dialogId == 9640) {
                 openReportPage(json);
-            } else if (reportOpen) {
-                hudWebView.evaluateJavascript("window.ReportApp && ReportApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            } else if (reportOpen && supportPanel != null) {
+                supportPanel.apply(json);
             }
         });
     }
 
+    private com.gta.game.ui.NativeSupportPanel supportPanel;
+
     private void openReportPage(String json) {
-        if (hudWebView == null || authOpen) return;
-        if (reportOpen && reportReady) {
-            hudWebView.evaluateJavascript("window.ReportApp && ReportApp.openFromNative(" + JSONObject.quote(json) + ")", null);
-            return;
+        if (authOpen || isFinishing()) return;
+        if (supportPanel == null) {
+            supportPanel = new com.gta.game.ui.NativeSupportPanel(this, new com.gta.game.ui.NativeSupportPanel.Callback() {
+                @Override public void onNew(int cat, int target, String text) {
+                    String t = cleanSupportText(text);
+                    if (!t.isEmpty()) sendHudCommand("/repact new " + cat + " " + target + " " + t);
+                }
+                @Override public void onMessage(String text) {
+                    String t = cleanSupportText(text);
+                    if (!t.isEmpty()) sendHudCommand("/repact msg " + t);
+                }
+                @Override public void onCancel() { sendHudCommand("/repact cancel"); }
+                @Override public void onClose() { closeReportPage(true); }
+            });
+            addContentView(supportPanel, new android.widget.FrameLayout.LayoutParams(-1, -1));
         }
-        if (reportOpen) {                              // page en cours de chargement : on garde le dernier etat
-            pendingReportJson = json;
-            return;
-        }
-        Log.i(TAG, "[report] ouverture du support");
         reportOpen = true;
-        reportReady = false;
-        adminOpen = false;
-        uiOpen = false;
-        shopOpen = false;
-        jobOpen = false;
-        lockerOpen = false;
-        hideLockerPanel();
-        policeOpen = false;
-        configOpen = true;
-        invOpen = false;
-        bankOpen = false;
-        pharmacyOpen = false;
-        pendingReportJson = json;
-        hudWebView.setWheelOpen(false);
-        hudWebView.setPhonePage(false);
-        hudWebView.setFullscreenPage(true);
-        hudWebView.setVisibility(View.VISIBLE);
-        navigate("file:///android_asset/report/index.html");
-        if (reportWatchdog != null) authHandler.removeCallbacks(reportWatchdog);
-        reportWatchdog = () -> {
-            if (reportOpen && !reportReady) {
-                Log.e(TAG, "[report] la page ne s'est pas affichee a temps -> fermeture de secours");
-                closeReportPage(true);
-            }
-        };
-        authHandler.postDelayed(reportWatchdog, 5000);
+        supportPanel.setVisibility(View.VISIBLE);
+        supportPanel.bringToFront();
+        supportPanel.apply(json);
     }
 
     private void closeReportPage(final boolean notifyServer) {
         runOnUiThread(() -> {
-            if (hudWebView == null) return;
             boolean wasOpen = reportOpen;
-            if (reportWatchdog != null) { authHandler.removeCallbacks(reportWatchdog); reportWatchdog = null; }
             reportOpen = false;
-            reportReady = false;
-            configOpen = false;
-            pendingReportJson = null;
-            hudWebView.hideKeyboard();
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setPhonePage(false);
-            hudWebView.setVisibility(View.VISIBLE);
-            navigate("file:///android_asset/hud/index.html");
+            if (supportPanel != null) {
+                android.view.inputmethod.InputMethodManager imm =
+                        (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(supportPanel.getWindowToken(), 0);
+                supportPanel.setVisibility(View.GONE);
+            }
             if (notifyServer && wasOpen) sendChatInput("/repact hide");
         });
     }
@@ -3932,69 +3913,40 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             } else if (dialogId == 9730) {
                 openHousePage(json);
             } else if (houseOpen) {
-                hudWebView.evaluateJavascript("window.HouseApp && HouseApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+                if (housePanel != null) housePanel.apply(json);
             }
         });
     }
 
+    private com.gta.game.ui.NativeHousePanel housePanel;
+
     private void openHousePage(String json) {
-        if (hudWebView == null || authOpen || adminOpen) return;
-        String curUrl = hudWebView.getUrl();
-        if (houseOpen && houseReady && curUrl != null && curUrl.endsWith("house/index.html")) {
-            hudWebView.evaluateJavascript("window.HouseApp && HouseApp.openFromNative(" + JSONObject.quote(json) + ")", null);
-            return;
+        if (authOpen || adminOpen || isFinishing()) return;
+        if (housePanel == null) {
+            housePanel = new com.gta.game.ui.NativeHousePanel(this, new com.gta.game.ui.NativeHousePanel.Callback() {
+                @Override public void onAction(String type, String arg) {
+                    sendHudCommand("/houseact " + type + (arg.isEmpty() ? "" : " " + arg));
+                }
+                @Override public void onClose() { closeHousePage(true); }
+            });
+            addContentView(housePanel, new android.widget.FrameLayout.LayoutParams(-1, -1));
         }
-        if (houseOpen && !houseReady && curUrl != null && curUrl.endsWith("house/index.html")) {
-            pendingHouseJson = json;
-            return;
-        }
-        Log.i(TAG, "[house] ouverture de la page");
         houseOpen = true;
-        houseReady = false;
-        facOpen = false;
-        gangOpen = false;
-        govOpen = false;
-        uiOpen = false;
-        shopOpen = false;
-        jobOpen = false;
-        lockerOpen = false;
-        hideLockerPanel();
-        policeOpen = false;
-        configOpen = true;
-        invOpen = false;
-        bankOpen = false;
-        pharmacyOpen = false;
-        pendingHouseJson = json;
-        hudWebView.setWheelOpen(false);
-        hudWebView.setPhonePage(false);
-        hudWebView.setFullscreenPage(true);
-        hudWebView.setVisibility(View.VISIBLE);
-        navigate("file:///android_asset/house/index.html");
-        if (houseWatchdog != null) authHandler.removeCallbacks(houseWatchdog);
-        houseWatchdog = () -> {
-            if (houseOpen && !houseReady) {
-                Log.e(TAG, "[house] la page ne s'est pas affichee a temps -> fermeture de secours");
-                closeHousePage(true);
-            }
-        };
-        authHandler.postDelayed(houseWatchdog, 5000);
+        housePanel.setVisibility(View.VISIBLE);
+        housePanel.bringToFront();
+        housePanel.apply(json);
     }
 
     private void closeHousePage(final boolean notifyServer) {
         runOnUiThread(() -> {
-            if (hudWebView == null) return;
             boolean wasOpen = houseOpen;
-            if (houseWatchdog != null) { authHandler.removeCallbacks(houseWatchdog); houseWatchdog = null; }
             houseOpen = false;
-            houseReady = false;
-            pendingHouseJson = null;
-            String curUrl = hudWebView.getUrl();
-            if (!wasOpen && (curUrl == null || !curUrl.endsWith("house/index.html"))) return;
-            configOpen = false;
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setPhonePage(false);
-            hudWebView.setVisibility(View.VISIBLE);
-            navigate("file:///android_asset/hud/index.html");
+            if (housePanel != null) {
+                android.view.inputmethod.InputMethodManager imm =
+                        (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(housePanel.getWindowToken(), 0);
+                housePanel.setVisibility(View.GONE);
+            }
             if (notifyServer && wasOpen) sendChatInput("/houseact close");
         });
     }

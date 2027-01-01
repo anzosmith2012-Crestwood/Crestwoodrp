@@ -23,7 +23,7 @@ namespace
     std::vector<Slot> g_slots;
     std::map<unsigned long long, RwTexture*> g_photos;   // thread du jeu uniquement
 
-    constexpr uint32_t BACKGROUND = 0x111B30FF;          // meme bleu nuit que NativeGaragePanel.PHOTO_BG
+    constexpr uint32_t BACKGROUND = 0x1B1E23FF;          // meme graphite que NativeGaragePanel.PHOTO_BG
 
     unsigned long long Key(const Slot& s)
     {
@@ -84,7 +84,7 @@ void VehiclePreview::Render()
         const ImVec2 a(s.x * screen.x, s.y * screen.y);
         const float w = s.w * screen.x, h = s.h * screen.y;
         list->PushClipRect(ImVec2(s.cx0 * screen.x, s.cy0 * screen.y), ImVec2(s.cx1 * screen.x, s.cy1 * screen.y));
-        list->AddRectFilled(a, ImVec2(a.x + w, a.y + h), IM_COL32(0x11, 0x1B, 0x30, 0xFF));
+        list->AddRectFilled(a, ImVec2(a.x + w, a.y + h), IM_COL32(0x1B, 0x1E, 0x23, 0xFF));
         auto photo = g_photos.find(Key(s));
         if (photo != g_photos.end() && photo->second)
         {

@@ -25,6 +25,7 @@ public final class NativeLockerPanel extends FrameLayout {
 
     public NativeLockerPanel(Context c, Callback cb) {
         super(c);
+        CwMotion.attach(this);
         callback = cb;
         setClickable(true);
 

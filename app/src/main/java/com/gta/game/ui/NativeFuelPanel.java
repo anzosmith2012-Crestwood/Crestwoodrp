@@ -27,6 +27,7 @@ public final class NativeFuelPanel extends FrameLayout {
 
     public NativeFuelPanel(Context c, Callback cb) {
         super(c);
+        CwMotion.attach(this);
         callback = cb;
         setClickable(true);
         setBackgroundColor(0x66000000);

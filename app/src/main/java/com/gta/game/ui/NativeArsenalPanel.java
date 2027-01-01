@@ -32,6 +32,7 @@ public final class NativeArsenalPanel extends FrameLayout {
 
     public NativeArsenalPanel(Activity activity, Listener listener) {
         super(activity);
+        CwMotion.attach(this);
         this.activity = activity;
         this.listener = listener;
         setClickable(true);

@@ -54,7 +54,8 @@ public class NativeGaragePanel extends FrameLayout {
     }
 
     private static final String TAG = "CwGarage";
-    private static final int PHOTO_BG = 0xFF111B30;   // meme couleur que VehiclePreview.cpp
+    private static final int ACC = 0xFFF3F4F6;   // blanc : la seule couleur vient du vehicule et des etats
+    private static final int PHOTO_BG = 0xFF1B1E23;   // meme couleur que VehiclePreview.cpp
     // emplacements ou le moteur dessine le vehicule : le panneau y est troue
     private final List<View> photos = new ArrayList<>();
     private final List<int[]> photoCars = new ArrayList<>();
@@ -302,19 +303,17 @@ public class NativeGaragePanel extends FrameLayout {
         Context c = getContext();
         LinearLayout root = row(c);
         root.setGravity(Gravity.TOP);
-        root.setPadding(dp(16), dp(10), dp(10), dp(10));
-        root.setBackground(CwUi.box(c, 0xF5070C18, 0x663B82FF));
-        android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
-        addView(root, new LayoutParams(Math.min(dp(700), dm.widthPixels * 82 / 100),
-                Math.min(dp(420), dm.heightPixels * 86 / 100), Gravity.CENTER));
+        root.setPadding(dp(30), dp(14), dp(24), dp(12));
+        root.setBackgroundColor(PHOTO_BG);   // meme couleur que le vehicule 3D : aucun cadre visible
+        addView(root, new LayoutParams(-1, -1));   // plein ecran, facon showroom
 
         // ---------------- gauche : titre, vehicule en grand, carrousel ----------------
         LinearLayout left = col(c);
-        root.addView(left, lp(0, -1, 0.58f));
+        root.addView(left, lp(0, -1, 0.64f));
 
         LinearLayout brand = row(c);
         LinearLayout names = col(c);
-        names.addView(CwUi.text(c, "GARAGE", 24f, CwUi.TEXT, CwUi.black(c)));
+        names.addView(CwUi.text(c, "GARAGE", 30f, CwUi.TEXT, CwUi.black(c)));
         placeText = CwUi.text(c, "", 10f, CwUi.MUTED, CwUi.medium(c));
         names.addView(placeText);
         brand.addView(names, lp(0, -2, 1f));
@@ -339,7 +338,7 @@ public class NativeGaragePanel extends FrameLayout {
         vName.setSingleLine(true);
         vName.setEllipsize(TextUtils.TruncateAt.END);
         title.addView(vName);
-        vNick = CwUi.text(c, "", 10f, CwUi.ACCENT, CwUi.bold(c));
+        vNick = CwUi.text(c, "", 10f, ACC, CwUi.bold(c));
         title.addView(vNick);
         head.addView(title, lp(0, -2, 1f));
         head.addView(buildPlate(c), new LinearLayout.LayoutParams(-2, dp(26)));
@@ -379,8 +378,8 @@ public class NativeGaragePanel extends FrameLayout {
         // ---------------- droite : volet d'actions ----------------
         LinearLayout sheet = col(c);
         sheet.setPadding(dp(12), dp(10), dp(12), dp(10));
-        sheet.setBackground(CwUi.box(c, 0xF00B1220, 0x553B82FF));
-        LinearLayout.LayoutParams sl = lp(0, -1, 0.42f);
+        sheet.setPadding(dp(18), 0, 0, 0);
+        LinearLayout.LayoutParams sl = lp(0, -1, 0.36f);
         sl.leftMargin = dp(12);
         root.addView(sheet, sl);
 
@@ -421,7 +420,7 @@ public class NativeGaragePanel extends FrameLayout {
         TextView t = CwUi.text(c, s, 10.5f, on ? 0xFFFFFFFF : CwUi.TEXT, CwUi.bold(c));
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(10), 0, dp(10), 0);
-        t.setBackground(CwUi.box(c, on ? CwUi.ACCENT : 0x1AFFFFFF, on ? 0 : CwUi.LINE));
+        t.setBackground(CwUi.box(c, on ? ACC : 0x1AFFFFFF, on ? 0 : CwUi.LINE));
         return t;
     }
 
@@ -429,7 +428,7 @@ public class NativeGaragePanel extends FrameLayout {
     private TextView walletChip(Context c, String label) {
         LinearLayout box = col(c);
         box.setPadding(dp(10), dp(5), dp(10), dp(5));
-        box.setBackground(CwUi.box(c, 0x14FFFFFF, CwUi.LINE));
+        
         TextView l = CwUi.eyebrow(c, label);
         l.setTextSize(8f);
         box.addView(l);
@@ -445,7 +444,7 @@ public class NativeGaragePanel extends FrameLayout {
         vPlateBand = CwUi.text(c, "CW", 8.5f, 0xFFFFFFFF, CwUi.black(c));
         vPlateBand.setGravity(Gravity.CENTER);
         GradientDrawable band = new GradientDrawable();
-        band.setColor(CwUi.ACCENT);
+        band.setColor(0xFF1F2937);
         band.setCornerRadii(new float[]{dp(3), dp(3), 0, 0, 0, 0, dp(3), dp(3)});
         vPlateBand.setBackground(band);
         plate.addView(vPlateBand, new LinearLayout.LayoutParams(dp(18), -1));
@@ -457,11 +456,41 @@ public class NativeGaragePanel extends FrameLayout {
         return plate;
     }
 
+    private GradientDrawable flat(int color) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(4));   // angles nets, style jeu
+        return g;
+    }
+
+    private android.graphics.Typeface heavy, strong, plain;
+    private final java.util.WeakHashMap<View, Boolean> condensed = new java.util.WeakHashMap<>();
+
+    private android.graphics.Typeface font(String weight) {
+        return android.graphics.Typeface.createFromAsset(getContext().getAssets(), "fonts/BarlowCondensed-" + weight + ".ttf");
+    }
+
+    private void condense(View v) {
+        if (v instanceof TextView) {
+            if (condensed.put(v, true) != null) return;   // une seule fois par vue
+            TextView t = (TextView) v;
+            if (heavy == null) { heavy = font("ExtraBold"); strong = font("Bold"); plain = font("SemiBold"); }
+            float px = t.getTextSize();
+            float sp = px / getResources().getDisplayMetrics().scaledDensity;
+            t.setTypeface(sp >= 12f ? heavy : sp >= 10f ? strong : plain);
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px * 1.15f);   // la police etroite parait plus petite
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) condense(g.getChildAt(i));
+        }
+    }
+
     // =====================================================================
     // Rendu
     // =====================================================================
     private void render() {
         if (!open) return;
+        post(() -> condense(this));
         Context c = getContext();
         placeText.setText(at ? garage + "  ·  sur place, sortie à l'entrée du garage"
                 : "À distance  ·  livraison à côté de toi : " + money(deliv));
@@ -529,10 +558,10 @@ public class NativeGaragePanel extends FrameLayout {
         statusRow.removeAllViews();
         if (v.im > 0) status(c, "FOURRIÈRE", RED);
         else status(c, v.o == 1 ? "SORTI" : "AU GARAGE", v.o == 1 ? ORANGE : GREEN);
-        if (v.o == 1) status(c, v.lk == 1 ? "VERROUILLÉ" : "OUVERT", v.lk == 1 ? CwUi.ACCENT : CwUi.MUTED);
-        status(c, v.ins > 0 ? "ASSURÉ · " + v.ins + " J" : "NON ASSURÉ", v.ins > 0 ? CwUi.ACCENT : ORANGE);
+        if (v.o == 1) status(c, v.lk == 1 ? "VERROUILLÉ" : "OUVERT", v.lk == 1 ? ACC : CwUi.MUTED);
+        status(c, v.ins > 0 ? "ASSURÉ · " + v.ins + " J" : "NON ASSURÉ", v.ins > 0 ? ACC : ORANGE);
         if (v.w >= 85) status(c, "MOTEUR USÉ", RED);
-        if (v.f == 1) status(c, "★ FAVORI", CwUi.ACCENT);
+        if (v.f == 1) status(c, "★ FAVORI", ACC);
         if (v.ow == 1 && !v.sh.isEmpty()) status(c, "CLÉS : " + v.sh, CwUi.MUTED);
 
         tabRow.removeAllViews();
@@ -543,7 +572,7 @@ public class NativeGaragePanel extends FrameLayout {
             t.setGravity(Gravity.CENTER);
             t.setLetterSpacing(0.14f);
             GradientDrawable under = new GradientDrawable();
-            under.setColor(on ? 0x1F3B82FF : 0x00000000);
+            under.setColor(0x00000000);
             under.setStroke(0, 0);
             t.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{under, underline(on)}));
             t.setClickable(true);
@@ -562,7 +591,7 @@ public class NativeGaragePanel extends FrameLayout {
 
     private android.graphics.drawable.Drawable underline(boolean on) {
         android.graphics.drawable.ShapeDrawable line = new android.graphics.drawable.ShapeDrawable();
-        line.getPaint().setColor(on ? CwUi.ACCENT : 0x1FFFFFFF);
+        line.getPaint().setColor(on ? ACC : 0x1FFFFFFF);
         android.graphics.drawable.InsetDrawable in = new android.graphics.drawable.InsetDrawable(line, 0, 0, 0, 0);
         android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{in});
         ld.setLayerGravity(0, Gravity.BOTTOM);
@@ -574,14 +603,14 @@ public class NativeGaragePanel extends FrameLayout {
         TextView t = CwUi.text(c, s, 9f, color, CwUi.bold(c));
         t.setLetterSpacing(0.1f);
         t.setPadding(dp(8), dp(4), dp(8), dp(4));
-        t.setBackground(CwUi.box(c, CwUi.alpha(color, 0.12f), CwUi.alpha(color, 0.45f)));
+        
         statusRow.addView(t, lpm(-2, -2, 0, 0, 6, 0));
     }
 
     // ---------------- APERCU ----------------
     private void renderOverview(Context c, Veh v) {
-        gauge(c, "État général", v.hp + " %", v.hp, v.hp < 30 ? RED : v.hp < 60 ? ORANGE : CwUi.ACCENT);
-        gauge(c, "Carburant", v.fu + " L / 100", v.fu, v.fu < 15 ? RED : v.fu < 35 ? ORANGE : CwUi.ACCENT);
+        gauge(c, "État général", v.hp + " %", v.hp, v.hp < 30 ? RED : v.hp < 60 ? ORANGE : ACC);
+        gauge(c, "Carburant", v.fu + " L / 100", v.fu, v.fu < 15 ? RED : v.fu < 35 ? ORANGE : ACC);
         gauge(c, "Usure moteur", v.w + " %", v.w, v.w >= 85 ? RED : v.w >= 60 ? ORANGE : GREEN);
 
         LinearLayout facts = row(c);
@@ -652,7 +681,7 @@ public class NativeGaragePanel extends FrameLayout {
     private void fact(Context c, LinearLayout parent, String label, String value) {
         LinearLayout f = col(c);
         f.setPadding(dp(9), dp(7), dp(9), dp(7));
-        f.setBackground(CwUi.box(c, 0x12FFFFFF, CwUi.LINE));
+        
         TextView l = CwUi.eyebrow(c, label);
         l.setTextSize(8f);
         f.addView(l);
@@ -668,7 +697,8 @@ public class NativeGaragePanel extends FrameLayout {
     private TextView action(Context c, String label, boolean primary) {
         TextView t = primary ? CwUi.primaryButton(c, label) : CwUi.ghostButton(c, label);
         t.setTextColor(0xFFFFFFFF);
-        t.setBackground(CwDialog.solid(c, primary ? CwDialog.BLUE : CwDialog.NAVY));
+        t.setBackground(flat(primary ? ACC : 0xFF2A2E35));
+        if (primary) t.setTextColor(0xFF101216);
         t.setTextSize(11.5f);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
@@ -684,7 +714,7 @@ public class NativeGaragePanel extends FrameLayout {
 
     private void section(Context c, String s) {
         TextView t = CwUi.eyebrow(c, s);
-        t.setTextColor(CwUi.ACCENT);
+        t.setTextColor(ACC);
         tabBody.addView(t, lpm(-1, -2, 0, tabBody.getChildCount() == 0 ? 0 : 10, 0, 6));
     }
 
@@ -699,7 +729,7 @@ public class NativeGaragePanel extends FrameLayout {
         txt.addView(d, lpm(-2, -2, 0, 3, 0, 0));
         r.addView(txt, lp(0, -2, 1f));
         if (price != null) {
-            TextView p = CwUi.text(c, price, 11.5f, CwUi.ACCENT, CwUi.black(c));
+            TextView p = CwUi.text(c, price, 11.5f, ACC, CwUi.black(c));
             r.addView(p, lpm(-2, -2, 6, 0, 8, 0));
         }
         TextView b = action(c, button, enabled);
@@ -775,7 +805,7 @@ public class NativeGaragePanel extends FrameLayout {
             GradientDrawable d = new GradientDrawable();
             d.setColor(VehicleSilhouetteView.saColor(id));
             d.setCornerRadius(dp(2));
-            d.setStroke(on ? dp(2) : Math.max(1, dp(1)), on ? CwUi.ACCENT : 0x40FFFFFF);
+            d.setStroke(on ? dp(2) : Math.max(1, dp(1)), on ? ACC : 0x40FFFFFF);
             sw.setBackground(d);
             sw.setClickable(true);
             sw.setOnClickListener(x -> {
@@ -912,7 +942,7 @@ public class NativeGaragePanel extends FrameLayout {
         Context c = getContext();
         toast.setText((ok ? "✓  " : "✕  ") + msg);
         toast.setTextColor(ok ? CwUi.TEXT : 0xFFFFD0D3);
-        toast.setBackground(CwUi.box(c, ok ? 0xF20F1B33 : 0xF2361114, ok ? CwUi.ACCENT : RED));
+        toast.setBackground(CwUi.box(c, ok ? 0xF21B1E23 : 0xF2361114, ok ? ACC : RED));
         toast.animate().cancel();
         toast.setTranslationY(dp(8));
         toast.animate().alpha(1f).translationY(0).setDuration(160).start();
@@ -937,7 +967,7 @@ public class NativeGaragePanel extends FrameLayout {
             name.setSingleLine(true);
             name.setEllipsize(TextUtils.TruncateAt.END);
             top.addView(name, lp(0, -2, 1f));
-            star = CwUi.text(c, "★", 12f, CwUi.ACCENT, CwUi.bold(c));
+            star = CwUi.text(c, "★", 12f, ACC, CwUi.bold(c));
             top.addView(star);
             root.addView(top);
             nick = CwUi.text(c, "", 9f, CwUi.MUTED, CwUi.bold(c));
@@ -984,7 +1014,7 @@ public class NativeGaragePanel extends FrameLayout {
         void bind(Veh v) {
             Context c = root.getContext();
             boolean sel = v.id == selId;
-            root.setBackground(CwUi.box(c, PHOTO_BG, sel ? CwUi.ACCENT : CwUi.LINE));
+            root.setBackground(CwUi.box(c, sel ? 0xFF30353E : 0xFF22262D, sel ? ACC : 0));
             name.setText(v.n);
             nick.setText(!v.k.isEmpty() ? "« " + v.k.toUpperCase(Locale.FRANCE) + " »" : v.ow == 1 ? catLabel(v.m) : "DOUBLE DES CLÉS");
             star.setVisibility(v.f == 1 ? VISIBLE : GONE);
@@ -992,7 +1022,7 @@ public class NativeGaragePanel extends FrameLayout {
             if (v.im > 0) { state.setText("● FOURRIÈRE"); state.setTextColor(RED); }
             else if (v.o == 1) { state.setText("● SORTI"); state.setTextColor(ORANGE); }
             else { state.setText("● AU GARAGE"); state.setTextColor(GREEN); }
-            setBar(hpBar, v.hp, v.hp < 30 ? RED : CwUi.ACCENT);
+            setBar(hpBar, v.hp, v.hp < 30 ? RED : ACC);
             setBar(fuBar, v.fu, v.fu < 15 ? RED : 0xFF8B93A1);
         }
     }
