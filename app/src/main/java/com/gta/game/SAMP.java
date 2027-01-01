@@ -210,10 +210,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private volatile String pendingAuthJson;
     private final Handler authHandler = new Handler(Looper.getMainLooper());
     private Runnable authWatchdog;
-    private volatile String pendingBankJson;
-    private volatile boolean bankReady;
-    private final Handler bankHandler = new Handler(Looper.getMainLooper());
-    private Runnable bankWatchdog;
     // Magasin de vetements natif (NativeClothesPanel), pilote par le moteur (CharacterCreator)
     private boolean clothesPageOpen;
     // [natif] studio de style sans WebView (com.gta.game.ui.NativeClothesPanel)
@@ -1287,7 +1283,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
         hudWebView.addJavascriptInterface(new SampHudBridge(hudWebView), "SampHud");
         hudWebView.addJavascriptInterface(new SampCwBridge(), "Android");
-        hudWebView.addJavascriptInterface(new SampBankBridge(), "SampBank");
         hudWebView.setVisibility(View.VISIBLE);
         return hudWebView;
     }
@@ -1396,11 +1391,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             pendingAuthJson = null;
             view.evaluateJavascript("window.DXAuth && DXAuth.openFromNative(" + JSONObject.quote(authJson) + ")", null);
         }
-        String json = pendingBankJson;
-        if (json != null && url != null && url.endsWith("bank/index.html")) {
-            pendingBankJson = null;
-            view.evaluateJavascript("window.BankApp && BankApp.openFromNative(" + JSONObject.quote(json) + ")", null);
-        }
     }
 
     /**
@@ -1409,6 +1399,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
      */
     private void navigate(String url) {
         if (hudMain == null || url == null) return;
+        // une autre page s'ouvre : la banque native se ferme (et libere le joueur cote serveur)
+        if (!url.equals(HUD_PAGE) && bankPanel != null && bankPanel.isOpen()) {
+            bankPanel.dismiss();
+            sendChatInput("/bankact close 0 0 0");
+        }
         if (nativePhone != null && nativePhone.isOpen()) {
             nativePhone.close();
             HudWebView.notifyPhone(false);
@@ -1431,7 +1426,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                     hudPanel.loadedUrl = null;
                 }
             }
-            if (fromPanel) schedulePanelPrewarm();
             hudMain.resetHudMode();
             hudMain.setVisibility(View.VISIBLE);
             if (cwTopBanner != null) cwTopBanner.setVisibility(View.VISIBLE);
@@ -1531,7 +1525,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             {"shop", "SampShop"}, {"jbl", "SampJbl"}, {"mapadmin", "SampMaps"}, {"svc", "SampSvc"}, {"ui", "SampUi"},
             {"gov", "SampGov"}, {"phone", "SampPhone"}, {"npc", "SampNpc"}, {"spawn", "SampSpawn"}, {"rp", "SampRp"}, {"faction", "SampFaction"},
             {"house", "SampHouse"}, {"fish", "SampFish"}, {"garage", "SampGarage"}, {"gang", "SampGang"},
-            {"job", "SampJob"}, {"locker", "SampLocker"}, {"bank", "SampBank"}, {"map", ""}, {"service", ""}
+            {"job", "SampJob"}, {"locker", "SampLocker"}, {"map", ""}, {"service", ""}
         };
         for (String[] e : b) PAGE_BRIDGE.put(e[0], e[1]);
     }
@@ -1585,21 +1579,6 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         if (bridge != null && !bridge.isEmpty()) {
             view.evaluateLocal("try{window." + bridge + "&&" + bridge + ".ready&&" + bridge + ".ready()}catch(e){}");
         }
-    }
-    private boolean panelPrewarmDone;
-    /** Prechauffe l'inventaire (panneau le plus ouvert) dans la couche cachee, une fois apres la connexion. */
-    private void schedulePanelPrewarm() {
-        if (panelPrewarmDone || hudPanel == null || !pageCacheEnabled()) return;
-        panelPrewarmDone = true;
-        authHandler.postDelayed(() -> {
-            if (hudPanel == null || isFinishing()) return;
-            if (hudPanel.getVisibility() == View.GONE && hudPanel.loadedUrl == null && hudWebView == hudMain) {
-                hudPanel.loadedUrl = "file:///android_asset/inventory/index.html";
-                hudPanel.pageFinished = false;
-                hudPanel.loadUrl(hudPanel.loadedUrl);
-                Log.i(TAG, "[webview] inventaire prechauffe");
-            }
-        }, 4000);
     }
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
@@ -4918,104 +4897,38 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         return v.length() > max ? v.substring(0, max) : v;
     }
 
-    // ---- Banque (page assets/bank/index.html) ----
+    // ---- Banque (panneau natif) ----
+    private com.gta.game.ui.NativeBankPanel bankPanel;
+
     private void handleBankDialog(final int dialogId, final String rawJson) {
-        String tmp = rawJson == null ? "{}" : rawJson;
-        int js = tmp.indexOf('{');
-        int je = tmp.lastIndexOf('}');
-        final String json = (js >= 0 && je > js) ? tmp.substring(js, je + 1) : "{}";
+        final String json = extractJson(rawJson);
         runOnUiThread(() -> {
-            if (hudWebView == null || isFinishing()) {
-                Log.e(TAG, "[bank] WebView indisponible, ouverture impossible");
+            if (isFinishing()) return;
+            if (dialogId == 9502) {            // fermeture demandee par le serveur
+                if (bankPanel != null) bankPanel.dismiss();
+                bankOpen = false;
                 return;
             }
-            if (dialogId == 9502) {            // fermeture demandee par le serveur
-                closeBankPage(false);
-            } else if (dialogId == 9500) {     // ouverture
-                openBankPage(json);
-            } else if (bankOpen) {             // 9501 : mise a jour (solde, historique, message)
-                hudWebView.evaluateJavascript("window.BankApp && BankApp.onUpdateFromNative(" + JSONObject.quote(json) + ")", null);
+            if (dialogId != 9500) {            // 9501 : mise a jour (solde, historique, message)
+                if (bankOpen && bankPanel != null) bankPanel.update(json);
+                return;
             }
+            if (authOpen || adminOpen) { sendChatInput("/bankact close 0 0 0"); return; }
+            if (bankPanel == null) {
+                bankPanel = new com.gta.game.ui.NativeBankPanel(this, new com.gta.game.ui.NativeBankPanel.Listener() {
+                    @Override public void action(String type, long pin, long amount, long target) {
+                        sendHudCommand("/bankact " + type + " " + Math.min(9999L, pin) + " " + amount + " " + Math.min(1000L, target));
+                    }
+                    @Override public void closed() {
+                        bankOpen = false;
+                        sendChatInput("/bankact close 0 0 0");
+                    }
+                });
+                addContentView(bankPanel, new android.view.ViewGroup.LayoutParams(-1, -1));
+            }
+            bankOpen = true;
+            bankPanel.open(json);
         });
-    }
-
-    private void openBankPage(String json) {
-        if (hudWebView == null) return;
-        Log.i(TAG, "[bank] ouverture de la page banque");
-        bankOpen = true;
-        bankReady = false;
-        configOpen = true;
-        pharmacyOpen = false;
-        pendingBankJson = json;
-        hudWebView.setWheelOpen(false);
-        hudWebView.setPhonePage(false);
-        hudWebView.setFullscreenPage(true);
-        hudWebView.setVisibility(View.VISIBLE);
-        navigate("file:///android_asset/bank/index.html");
-
-        // Garde-fou : si la page n'a pas confirme son affichage en 5 s, on la ferme et on previent le
-        // serveur (/bankact close) pour que le joueur ne reste JAMAIS fige (TogglePlayerControllable).
-        cancelBankWatchdog();
-        bankWatchdog = () -> {
-            if (bankOpen && !bankReady) {
-                Log.e(TAG, "[bank] la page ne s'est pas affichee a temps -> fermeture de secours");
-                Toast.makeText(SAMP.this, "Banque indisponible, reessaie.", Toast.LENGTH_SHORT).show();
-                closeBankPage(true);
-            }
-        };
-        bankHandler.postDelayed(bankWatchdog, 5000);
-    }
-
-    private void cancelBankWatchdog() {
-        if (bankWatchdog != null) {
-            bankHandler.removeCallbacks(bankWatchdog);
-            bankWatchdog = null;
-        }
-    }
-
-    private void closeBankPage(final boolean notifyServer) {
-        runOnUiThread(() -> {
-            if (hudWebView == null) return;
-            boolean wasOpen = bankOpen;
-            cancelBankWatchdog();
-            bankOpen = false;
-            bankReady = false;
-            configOpen = false;
-            pendingBankJson = null;
-            hudWebView.setFullscreenPage(false);
-            hudWebView.setPhonePage(false);
-            hudWebView.setVisibility(View.VISIBLE);
-            navigate("file:///android_asset/hud/index.html");
-            if (notifyServer && wasOpen) sendChatInput("/bankact close 0 0 0");
-        });
-    }
-
-    private final class SampBankBridge {
-        // JS -> serveur : /bankact <type> <pin> <montant> <cible>
-        @JavascriptInterface public void action(String type, String json) {
-            try {
-                String t = type == null ? "" : type.replaceAll("[^a-z_]", "");
-                if (t.isEmpty()) return;
-                JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
-                long pin = Math.max(0L, Math.min(9999L, o.optLong("pin", 0)));
-                long amount = Math.max(0L, Math.min(2000000000L, o.optLong("amount", 0)));
-                long target = Math.max(0L, Math.min(1000L, o.optLong("target", 0)));
-                sendHudCommand("/bankact " + t + " " + pin + " " + amount + " " + target);
-            } catch (Exception e) {
-                Log.e(TAG, "bank action", e);
-            }
-        }
-
-        @JavascriptInterface public void close() {
-            closeBankPage(true);
-        }
-
-        // Appele par bank.js quand la page est bien affichee (annule le garde-fou)
-        @JavascriptInterface public void ready() {
-            bankReady = true;
-            runOnUiThread(() -> cancelBankWatchdog());
-            Log.i(TAG, "[bank] page affichee");
-        }
     }
 
     // ---- Vetements (panneau natif) ----
@@ -5397,8 +5310,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             closeInvPage(true);
             return;
         }
-        if (bankOpen) {
-            closeBankPage(true);
+        if (bankPanel != null && bankPanel.isOpen()) {
+            bankPanel.back();
             return;
         }
         if (clothesPageOpen) {
