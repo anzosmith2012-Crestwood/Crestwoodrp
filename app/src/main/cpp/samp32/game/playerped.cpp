@@ -248,6 +248,20 @@ bool CPlayerPed::IsDead()
 void CPlayerPed::TogglePlayerControllable(bool bControllable)
 {
     FLog("TogglePlayerControllable");
+    // [fige au spawn] joueur local : le ped peut changer (nouvel identifiant) -> le deblocage etait ignore en silence
+    if (m_bytePlayerNumber == 0)
+    {
+        CPedGTA* cur = GamePool_FindPlayerPed();
+        if (cur)
+        {
+            const int id = GamePool_Ped_GetIndex(cur);
+            if (id != (int)m_dwGTAId) FLog("[controle] identifiant du ped %d -> %d", (int)m_dwGTAId, id);
+            m_pPed = reinterpret_cast<decltype(m_pPed)>(cur);
+            m_dwGTAId = id;
+        }
+        // les commandes du joueur ne dependent pas du ped : appliquees meme si les controles ci-dessous echouent
+        ScriptCommand(&toggle_player_controllable, m_bytePlayerNumber, bControllable ? 1 : 0);
+    }
     if (!m_pPed) return;
     FLog("TogglePlayerControllable2");
     if(!m_dwGTAId)return;
